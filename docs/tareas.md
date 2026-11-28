@@ -45,7 +45,7 @@ Estado: ✅ Acabada (con su PR) · 🟡 Empezada · ⬜ Pendiente · ➖ No apli
 | ID   | Tarea                                                                                              | Quién | Notas                          | Estado |
 | ---- | -------------------------------------------------------------------------------------------------- | ----- | ------------------------------ | ------ |
 | A-11 | Comprar dominio montcactiu.com en OVH a nombre de la asociación                                    | M + S | Comprado en noviembre 2026      | ✅ Hecha (noviembre 2026) |
-| A-12 | Apuntar el DNS del dominio a Netlify y comprobar HTTPS                                             | S     | Tras A-11 y B-02               | ⬜ Pendiente |
+| A-12 | Apuntar el DNS del dominio a Netlify y comprobar HTTPS, y publicar con el dominio: pasos debajo del bloque de A-33 | S     | Tras A-11 (hecha), B-02 y A-32. Se hace cuando las inscripciones estén listas para publicarse | ⬜ Pendiente |
 | A-13 | Cuenta de Google de Montca: confirmar acceso; ahí vivirán el Sheet-CRM y el Apps Script            | M + S | Bloquea C-03                   | ⬜ Pendiente |
 | A-14 | Proyecto Supabase (región UE) a nombre de Montca, con Saúl y Pablo como miembros                   | S     | Bloquea C-04                   | ⬜ Pendiente |
 | A-15 | Servicio de envío de correo para inscripciones y avisos: proveedor decidido, **Brevo** ([decisiones.md](decisiones.md), 28/11/2026). La cuenta, el DPA y la verificación del dominio pasan a A-33 | S     | Resto en A-33                  | ✅ Hecha (28/11/2026) |
@@ -53,7 +53,7 @@ Estado: ✅ Acabada (con su PR) · 🟡 Empezada · ⬜ Pendiente · ➖ No apli
 | A-25 | Pedir Google Workspace para entidades sin ánimo de lucro (correo profesional)                      | M + S | Cuando la web esté publicada   | ⬜ Pendiente |
 | A-27 | Documento de Drive compartido (Saúl, Pablo y Montca) con los datos personales que no pueden ir al repo | S     | Ya hay datos que guardar        | ✅ Acabada |
 | A-32 | Transferir el sitio de Netlify a la cuenta de Montca (montcaadventure@gmail.com): pasos justo debajo de la tabla | P     | Antes de configurar Supabase, el correo y el dominio en producción (A-12, A-14, A-15) | ⬜ Pendiente |
-| A-33 | Crear la cuenta de Brevo de Montca (montcaadventure@gmail.com): pasos debajo del bloque de A-32 | S     | Antes de implementar los correos de la spec 002; la verificación del dominio depende de A-32 y A-15 | ⬜ Pendiente |
+| A-33 | Crear la cuenta de Brevo de Montca (montcaadventure@gmail.com): pasos debajo del bloque de A-32 | S     | Antes de implementar los correos de la spec 002; la verificación del dominio depende de A-32 y A-12 | ⬜ Pendiente |
 
 **A-32 · Transferir Netlify a la cuenta de Montca**
 
@@ -80,8 +80,19 @@ Estado: ✅ Acabada (con su PR) · 🟡 Empezada · ⬜ Pendiente · ➖ No apli
   4. Al aceptar los términos se acepta el DPA (apéndice 3). Repasar la lista de subencargados de Brevo.
   5. Actualizar la fila de Brevo en la tabla de encargados de [legal/tratamientos.md](legal/tratamientos.md): DPA aceptado, con fecha.
   6. Más adelante (no al crear la cuenta):
-     - verificar el dominio de envío (SPF/DKIM) con registros DNS en OVH cuando el dominio esté conectado (depende de A-11, la compra del dominio, y de A-32);
+     - verificar el dominio de envío (SPF/DKIM) con registros DNS en OVH cuando el dominio esté conectado (depende de A-32 y A-12, conectar el dominio);
      - generar la clave de API al implementar los correos de la spec 002 y guardarla solo en las variables de entorno de Netlify, nunca en el repositorio.
+
+**A-12 · Conectar montcactiu.com a Netlify y publicar con el dominio**
+
+- **Motivo:** el dominio ya está comprado (A-11) pero la web sigue en la dirección de Netlify con el `noindex` de la demo. Se hace cuando las inscripciones estén listas para publicarse, con el sitio ya en la cuenta de Montca (A-32).
+- **Pasos:**
+  1. Añadir `montcactiu.com` como dominio del sitio en Netlify y poner en OVH los registros DNS que Netlify indique.
+  2. Comprobar que el HTTPS funciona y que `www` y el dominio sin `www` llevan al mismo sitio.
+  3. Definir `site` con `https://montcactiu.com` en `astro.config.mjs` (línea 13) y quitar el `TODO` de `src/layouts/BaseLayout.astro` (línea 67), que existe para esto.
+  4. Quitar el bloque `noindex` global de `netlify.toml` (línea 9, B-17). Las cabeceras `noindex` propias de las páginas de inscripción y de administración se quedan.
+  5. Comprobar que `og:image` y los enlaces absolutos usan el dominio nuevo.
+  6. Avisar para verificar el dominio de envío de Brevo (A-33, paso 6).
 
 ### A3. Legal
 
