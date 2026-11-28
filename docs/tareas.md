@@ -48,7 +48,7 @@ Estado: ✅ Acabada (con su PR) · 🟡 Empezada · ⬜ Pendiente · ➖ No apli
 | A-12 | Apuntar el DNS del dominio a Netlify y comprobar HTTPS                                             | S     | Tras A-11 y B-02               | ⬜ Pendiente |
 | A-13 | Cuenta de Google de Montca: confirmar acceso; ahí vivirán el Sheet-CRM y el Apps Script            | M + S | Bloquea C-03                   | ⬜ Pendiente |
 | A-14 | Proyecto Supabase (región UE) a nombre de Montca, con Saúl y Pablo como miembros                   | S     | Bloquea C-04                   | ⬜ Pendiente |
-| A-15 | Servicio de envío de correo para inscripciones y avisos (decidir proveedor y verificar el dominio) | S     | Tras A-11                      | ⬜ Pendiente |
+| A-15 | Servicio de envío de correo para inscripciones y avisos: proveedor decidido, **Brevo** ([decisiones.md](decisiones.md), 28/11/2026). La cuenta, el DPA y la verificación del dominio pasan a A-33 | S     | Resto en A-33                  | ✅ Hecha (28/11/2026) |
 | A-16 | Ficha de Google Business                                                                           | M + S | Mejor con el dominio ya activo | ⬜ Pendiente |
 | A-25 | Pedir Google Workspace para entidades sin ánimo de lucro (correo profesional)                      | M + S | Cuando la web esté publicada   | ⬜ Pendiente |
 | A-27 | Documento de Drive compartido (Saúl, Pablo y Montca) con los datos personales que no pueden ir al repo | S     | Ya hay datos que guardar        | ✅ Acabada |
