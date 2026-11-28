@@ -190,12 +190,12 @@ El **panel de webmaster también va por Functions**, no por RPC directa con el J
 
 ## R8 · Textos legales: una sola fuente y el texto exacto del registro
 
-**Decisión**: la fuente única son los archivos de `docs/legal/` que ya existen y que revisa Montca (`consentimientos.md`, `capas-formularios.md`). Un script sin dependencias, `scripts/legal/generar-textos.ts`, los **lee y genera** un JSON que usan a la vez las páginas (al construir) y las Functions. Nadie copia un texto a mano.
+**Decisión**: la fuente única son los archivos de `docs/legal/` que ya existen (`consentimientos.md`, `capas-formularios.md`): los textos en castellano los aprobó Montca y su traducción al valenciano, Saúl, el 28/11/2026. Un script sin dependencias, `scripts/legal/generar-textos.ts`, los **lee y genera** un JSON que usan a la vez las páginas (al construir) y las Functions. Nadie copia un texto a mano.
 
 - El script reconoce los bloques `### Título · \`id\` · obligatoria` y, debajo, el texto castellano y el bloque `**Versió en valencià · \`id-ca\`**`. Extrae para cada casilla: código (A1…A7 o nombre), identificador de versión, obligatoriedad, texto en cada idioma y si lleva la marca `BORRADOR`. Para los recuadros informativos (`capas-formularios.md`), el texto de cada formulario en cada idioma.
 - **El identificador de versión** (`representacion-tutor-v2`…) es el que se guarda. El texto en valenciano lleva el sufijo `-ca` que ya tiene el documento.
 - Los huecos `{evento}`, `{fechas}`, `{lugar}` los rellena una función pura con los datos del YAML del evento, por idioma, igual para la página y para el registro.
-- **Puerta de calidad** (FR-098, FR-099, constitución IV): con `CONTEXT=production`, el build **falla** si alguna casilla o recuadro que use un formulario activo conserva la marca `BORRADOR` en cualquier idioma. Así, **ningún formulario sale sin sus textos legales revisados** (y el valenciano pasa la revisión de Montca antes). En vistas previas y en local salen con un aviso visible de «texto provisional».
+- **Puerta de calidad** (FR-098, FR-099, constitución IV): con `CONTEXT=production`, el build **falla** si alguna casilla o recuadro que use un formulario activo conserva la marca `BORRADOR` en cualquier idioma. Así, **ningún formulario sale sin sus textos legales revisados**. Hoy no queda ninguna marca (el valenciano lo aprobó Saúl el 28/11/2026, `docs/decisiones.md`); la puerta se mantiene para los textos que se añadan o cambien. En vistas previas y en local salen con un aviso visible de «texto provisional».
 - Se genera en el *build* y en `npm test` (antes de las pruebas), **no se sube al repositorio** (`.gitignore`). Un test comprueba que cada texto de `docs/legal/` aparece en el JSON y que cada casilla de la spec (A1 a A7 y las cinco de adultos) existe.
 
 **Cómo se guarda el texto exacto (HU-10, FR-053, FR-056)**:
@@ -300,7 +300,7 @@ Ninguno bloquea `/speckit-tasks`; cada uno tiene dueño y un valor por defecto.
 | # | Qué | Quién | Valor por defecto del plan |
 |---|---|---|---|
 | O1 | Lista inicial de términos ofensivos para nombres de equipo | Montca (con Saúl) | La tabla nace vacía y los tests usan términos de prueba. El filtro automático **no es efectivo hasta que haya lista**; el renombrado manual sí. |
-| O2 | Revisión de Montca de los textos en valenciano (FR-098) y los valores de `{fechas}` y `{lugar}` en valenciano | Montca + Saúl | El build de producción falla mientras sigan en `BORRADOR`. |
+| O2 | ~~Revisión de los textos en valenciano (FR-098)~~ | — | **Resuelto (28/11/2026):** la traducción la revisó y aprobó Saúl (`docs/decisiones.md`, PR #132). Los valores de `{fechas}` y `{lugar}` salen del YAML del evento. La marca `BORRADOR` sigue bloqueando el build de producción para los textos futuros |
 | O3 | Marcador de versión en `docs/legal/privacidad.md` | Saúl (PR de documentación) | `Versión: AAAA-MM-DD` en la cabecera. |
 | O4 | RN-15: «también si coincide el correo». El plan lo interpreta como duplicado **solo por correo** en juvenil/sénior. Dos adultos que compartan correo no podrían inscribirse | Montca | Interpretación estricta; fácil de relajar quitando un índice. **Conviene confirmarlo.** |
 | O5 | Proveedor de correo (Brevo): DPA vigente, subencargados, cuenta de Montca y dominio verificado | Montca + Saúl (A-15, tras A-11) | Brevo, con la interfaz que permite cambiarlo. |

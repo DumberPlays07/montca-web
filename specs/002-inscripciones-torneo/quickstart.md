@@ -36,7 +36,7 @@ Comprobar a mano: `SELECT * FROM plazas_por_categoria` con la clave `anon` devue
 1. `npm run generar:legal`.
 2. Con `CONTEXT=production` en el entorno, repetirlo.
 
-**Debe verse**: el primero genera el JSON; el segundo **falla** mientras `docs/legal/` conserve la marca `BORRADOR`, y dice qué texto la tiene. Es la puerta de FR-098 y FR-099. Cuando Montca revise el valenciano y se quite la marca, pasa.
+**Debe verse**: los dos generan el JSON. Hoy `docs/legal/` no tiene ninguna marca `BORRADOR` (el valenciano lo aprobó Saúl el 28/11/2026), así que el segundo **pasa**. Para comprobar la puerta de FR-098 y FR-099, añadir a mano `BORRADOR` a un texto en una copia local: el segundo debe **fallar** y decir qué texto la tiene.
 
 ## 4. Recorrido manual en el navegador
 
@@ -85,7 +85,7 @@ Sin esperar días reales: **se mueven las fechas de los datos** (no el reloj).
 - [ ] En Supabase Auth: **registro público desactivado**; cuentas de webmaster creadas a mano; doble factor recomendado.
 - [ ] Variables de Netlify solo para el contexto `production` y para Functions; las *deploy previews* **sin** claves de la base.
 - [ ] `IBAN_ASOCIACION` con el IBAN real de Montca (y revisado por ellos).
-- [ ] Los textos de `docs/legal/` sin `BORRADOR`, revisados por Montca, y el build de producción pasa; `privacidad.md` con su `Versión:` y con el proveedor de correo; `tratamientos.md` con el encargado nuevo.
+- [ ] Los textos de `docs/legal/` sin `BORRADOR` (castellano aprobado por Montca y valenciano por Saúl, 28/11/2026) y el build de producción pasa; `privacidad.md` con su `Versión:` y con el proveedor de correo; `tratamientos.md` con el encargado nuevo.
 - [ ] Lista de términos ofensivos entregada por Montca y cargada (si no, avisar de que el filtro no actúa).
 - [ ] Montca sabe que **el plan gratuito de Supabase no tiene copia de seguridad automática** y que se pausa por inactividad; decisión anotada.
 - [ ] `docs/decisiones.md` con el proveedor de correo y `pg_cron`.

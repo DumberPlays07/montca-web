@@ -1,6 +1,6 @@
 # Contrato · Textos legales (una sola fuente)
 
-Resuelve el punto 7 del plan ([research R8](../research.md)). **Fuente única**: los documentos de `docs/legal/` que revisa Montca. Nadie copia un texto a mano a un componente ni a un YAML.
+Resuelve el punto 7 del plan ([research R8](../research.md)). **Fuente única**: los documentos de `docs/legal/` (castellano aprobado por Montca; valenciano revisado y aprobado por Saúl el 28/11/2026, `docs/decisiones.md`). Nadie copia un texto a mano a un componente ni a un YAML.
 
 ## Fuentes
 
