@@ -1,6 +1,6 @@
 # Tareas · Web Montca Actiu
 
-Actualizado: 2026-11-28 (A-32: transferir el sitio de Netlify a la cuenta de Montca; A-03 y A-26 descartadas y C-04, C-05 y C-06 ajustadas a las historias de inscripción; antes, 2026-11-25: catálogo y Repte de Montca: A-08 y A-09 empezadas; el mapa pasa a ser el menú de la web: nuevas B-21, B-22, B-23 y A-31; B-19 se replantea). Las decisiones que justifican este reparto están en [decisiones.md](decisiones.md).
+Actualizado: 2026-11-28 (A-33: crear la cuenta de Brevo de Montca; A-32: transferir el sitio de Netlify a la cuenta de Montca; A-03 y A-26 descartadas y C-04, C-05 y C-06 ajustadas a las historias de inscripción; antes, 2026-11-25: catálogo y Repte de Montca: A-08 y A-09 empezadas; el mapa pasa a ser el menú de la web: nuevas B-21, B-22, B-23 y A-31; B-19 se replantea). Las decisiones que justifican este reparto están en [decisiones.md](decisiones.md).
 
 Cada tarea está clasificada por **cómo se hace**:
 
@@ -44,15 +44,16 @@ Estado: ✅ Acabada (con su PR) · 🟡 Empezada · ⬜ Pendiente · ➖ No apli
 
 | ID   | Tarea                                                                                              | Quién | Notas                          | Estado |
 | ---- | -------------------------------------------------------------------------------------------------- | ----- | ------------------------------ | ------ |
-| A-11 | Comprar dominio .es en OVH a nombre de la asociación                                               | M + S | ~6 €/año                       | ⬜ Pendiente |
-| A-12 | Apuntar el DNS del dominio a Netlify y comprobar HTTPS                                             | S     | Tras A-11 y B-02               | ⬜ Pendiente |
+| A-11 | Comprar dominio montcactiu.com en OVH a nombre de la asociación                                    | M + S | Comprado en noviembre 2026      | ✅ Hecha (noviembre 2026) |
+| A-12 | Apuntar el DNS del dominio a Netlify y comprobar HTTPS, y publicar con el dominio: pasos debajo del bloque de A-33 | S     | Tras A-11 (hecha), B-02 y A-32. Se hace cuando las inscripciones estén listas para publicarse | ⬜ Pendiente |
 | A-13 | Cuenta de Google de Montca: confirmar acceso; ahí vivirán el Sheet-CRM y el Apps Script            | M + S | Bloquea C-03                   | ⬜ Pendiente |
 | A-14 | Proyecto Supabase (región UE) a nombre de Montca, con Saúl y Pablo como miembros                   | S     | Bloquea C-04                   | ⬜ Pendiente |
-| A-15 | Servicio de envío de correo para inscripciones y avisos (decidir proveedor y verificar el dominio) | S     | Tras A-11                      | ⬜ Pendiente |
+| A-15 | Servicio de envío de correo para inscripciones y avisos: proveedor decidido, **Brevo** ([decisiones.md](decisiones.md), 28/11/2026). La cuenta, el DPA y la verificación del dominio pasan a A-33 | S     | Resto en A-33                  | ✅ Hecha (28/11/2026) |
 | A-16 | Ficha de Google Business                                                                           | M + S | Mejor con el dominio ya activo | ⬜ Pendiente |
 | A-25 | Pedir Google Workspace para entidades sin ánimo de lucro (correo profesional)                      | M + S | Cuando la web esté publicada   | ⬜ Pendiente |
 | A-27 | Documento de Drive compartido (Saúl, Pablo y Montca) con los datos personales que no pueden ir al repo | S     | Ya hay datos que guardar        | ✅ Acabada |
 | A-32 | Transferir el sitio de Netlify a la cuenta de Montca (montcaadventure@gmail.com): pasos justo debajo de la tabla | P     | Antes de configurar Supabase, el correo y el dominio en producción (A-12, A-14, A-15) | ⬜ Pendiente |
+| A-33 | Crear la cuenta de Brevo de Montca (montcaadventure@gmail.com): pasos debajo del bloque de A-32 | S     | Antes de implementar los correos de la spec 002; la verificación del dominio solo necesita A-11 (hecha) y los pasos 1 a 4; hacerlo antes de probar los correos, no al publicar | ⬜ Pendiente |
 
 **A-32 · Transferir Netlify a la cuenta de Montca**
 
@@ -68,6 +69,30 @@ Estado: ✅ Acabada (con su PR) · 🟡 Empezada · ⬜ Pendiente · ➖ No apli
   5. Aceptar el contrato de encargado del tratamiento (DPA) de Netlify desde la cuenta de Montca.
   6. Dar acceso a Saúl. Si el plan gratuito no permite tantos miembros, decidir entre Pablo y Saúl quién se queda con acceso y anotarlo en [decisiones.md](decisiones.md).
   7. Cuando esté hecho, actualizar la fila de Netlify en la tabla de encargados de [legal/tratamientos.md](legal/tratamientos.md) (estado del DPA) y añadir una entrada en [decisiones.md](decisiones.md) con la fecha de la transferencia.
+
+**A-33 · Crear la cuenta de Brevo de Montca**
+
+- **Motivo:** Brevo es el proveedor de correo de las inscripciones ([decisiones.md](decisiones.md), 28/11/2026). La cuenta tiene que ser de la asociación para que el contrato de encargado sea entre Brevo y Montca, y para que el acceso no dependa de una persona.
+- **Pasos:**
+  1. Crear la cuenta con montcaadventure@gmail.com y los datos de la asociación (nombre, NIF, dirección del aviso legal y dominio de la web).
+  2. Plan gratuito por ahora. Antes de abrir inscripciones, comprobar que su límite diario de envíos basta para los días de más inscripciones.
+  3. Activar la verificación en dos pasos y guardar la contraseña en un sitio al que Montca también tenga acceso.
+  4. Al aceptar los términos se acepta el DPA (apéndice 3). Repasar la lista de subencargados de Brevo.
+  5. Actualizar la fila de Brevo en la tabla de encargados de [legal/tratamientos.md](legal/tratamientos.md): DPA aceptado, con fecha.
+  6. Más adelante (no al crear la cuenta):
+     - verificar el dominio de envío (SPF/DKIM) con registros DNS en OVH cuando el dominio esté conectado (solo depende de A-11, hecha, y de los pasos 1 a 4; son registros DNS en OVH que no afectan a la web). Hacerlo antes de probar los correos de la spec 002, no al publicar;
+     - generar la clave de API al implementar los correos de la spec 002 y guardarla solo en las variables de entorno de Netlify, nunca en el repositorio.
+
+**A-12 · Conectar montcactiu.com a Netlify y publicar con el dominio**
+
+- **Motivo:** el dominio ya está comprado (A-11) pero la web sigue en la dirección de Netlify con el `noindex` de la demo. Se hace cuando las inscripciones estén listas para publicarse, con el sitio ya en la cuenta de Montca (A-32).
+- **Pasos:**
+  1. Añadir `montcactiu.com` como dominio del sitio en Netlify y poner en OVH los registros DNS que Netlify indique. **Solo se tocan los registros de la web** (el dominio sin `www` y `www`): no se cambian los servidores de nombres ni se borra ningún otro registro, en especial los de Brevo (SPF, DKIM y DMARC) si ya existen.
+  2. Comprobar que el HTTPS funciona y que `www` y el dominio sin `www` llevan al mismo sitio.
+  3. Definir `site` con `https://montcactiu.com` en `astro.config.mjs` (línea 13) y quitar el `TODO` de `src/layouts/BaseLayout.astro` (línea 67), que existe para esto.
+  4. Quitar el bloque `noindex` global de `netlify.toml` (línea 9, B-17). Las cabeceras `noindex` propias de las páginas de inscripción y de administración se quedan.
+  5. Comprobar que `og:image` y los enlaces absolutos usan el dominio nuevo.
+  6. Comprobar que la verificación del dominio de Brevo (A-33) sigue activa tras el cambio de DNS.
 
 ### A3. Legal
 
