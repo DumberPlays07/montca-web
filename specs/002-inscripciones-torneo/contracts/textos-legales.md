@@ -13,7 +13,7 @@ Resuelve el punto 7 del plan ([research R8](../research.md)). **Fuente única**:
 
 ## Generador: `scripts/legal/generar-textos.ts`
 
-Sin dependencias (solo `node:fs`). Se ejecuta con `npm run generar:legal`, antes del build y antes de `npm test`. **El resultado no se sube al repositorio** (`.gitignore`).
+Solo `node:fs` y, para leer el YAML del evento, `yaml` como `devDependency` (research R12, pendiente de la aprobación de Pablo). Se ejecuta con `npm run generar:legal`, antes del build y antes de `npm test`. **El resultado no se sube al repositorio** (`.gitignore`).
 
 Salida: `src/content/legal/textos-legales.generated.json`
 

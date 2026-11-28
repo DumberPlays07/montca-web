@@ -48,19 +48,19 @@ El **estado de un jugador** solo cambia por estas vías (no hay otra): alta juve
 | Columna | Tipo | Notas |
 |---|---|---|
 | `id` | text PK | `id` del evento en el YAML: `torneig-nadal-2026` |
-| `nombre` | text | El que escribe el webmaster para confirmar los borrados (FR-084), del YAML |
+| `nombre` | text | El que escribe el webmaster para confirmar los borrados (FR-084): `nombre.ca` del YAML («Torneig de Nadal»), como en diseno.md |
 | `ultimo_dia` | date | `2027-01-03`. De él salen todos los plazos de conservación |
 | `cierre_automatico` | timestamptz | `2026-12-20 23:59:59+01`, del YAML |
 | `cierre_efectivo` | timestamptz | Empieza igual que `cierre_automatico`. Lo cambia el webmaster al reabrir con otra fecha |
 | `cerrada_a_mano` | boolean | **Empieza en `true`**: la web se abre con el botón de HU-16 |
-| `importe_centimos` | integer | `1000` |
+| `importe_centimos` | integer | `1000`, de `precio.importeCentimos` del YAML |
 | `actualizado_en` | timestamptz | |
 
 Función `inscripciones_abiertas(torneo)` = `NOT cerrada_a_mano AND ahora < cierre_efectivo`. **Es lo único que decide si se acepta una inscripción**; no hay ningún proceso que "cierre".
 Funciones `fecha_borrado_inscripciones(torneo)` y `fecha_borrado_registros(torneo)` devuelven `ultimo_dia + 3 meses` y `ultimo_dia + 1 año`, a las 00:00 de Madrid.
 
 ### `categoria_torneo`
-`torneo` + `categoria` (PK compuesta, los `id` del YAML: `infantil-cadet`, `juvenil-senior`), `max_equipos`, `min_jugadores`, `max_jugadores`, `anio_nacimiento_desde` (nullable), `anio_nacimiento_hasta` (nullable). Valores: infantil/cadete 8 / 5 / 10, años 2011 a 2014; juvenil/sénior 6 / 5 / 12, años hasta 2010. Se **siembra desde el YAML** con un script (`scripts/sembrar-torneo`), nunca a mano; un test compara el YAML con la semilla. Esta fila es la que se bloquea para contar plazas (research R2).
+`torneo` + `categoria` (PK compuesta, los `id` del YAML: `infantil-cadet`, `juvenil-senior`), `max_equipos`, `min_jugadores`, `max_jugadores`, `anio_nacimiento_desde` (nullable), `anio_nacimiento_hasta` (nullable). Valores: infantil/cadete 8 / 5 / 10, años 2011 a 2014; juvenil/sénior 6 / 5 / 12, años hasta 2010. Se **siembra desde el YAML** con un script (`scripts/sembrar-torneo`), nunca a mano: los años salen de `anioNacimientoDesde` y `anioNacimientoHasta` de cada categoría, y el importe de `torneo`, de `precio.importeCentimos` (research R11); un test compara el YAML con la semilla. Esta fila es la que se bloquea para contar plazas (research R2).
 
 ### `webmaster`
 `usuario_id` uuid PK → `auth.users(id) ON DELETE CASCADE`, `alta_en`. Lista de permitidos: estar en Supabase Auth no basta.

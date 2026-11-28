@@ -245,7 +245,7 @@ El **panel de webmaster también va por Functions**, no por RPC directa con el J
 
 | Dato | Dónde | Por qué |
 |---|---|---|
-| Importe (10 €), máximos de equipos, mínimos y máximos de jugadores, años por categoría, cierre automático | Tablas `torneo` y `categoria_torneo` | No son secretos y tienen que poder cambiar sin publicar. Se **siembran desde el YAML del evento** con un script, para que no haya dos fuentes escritas a mano; un test compara ambos. |
+| Importe (10 €), máximos de equipos, mínimos y máximos de jugadores, años por categoría, cierre automático | Tablas `torneo` y `categoria_torneo` | No son secretos y tienen que poder cambiar sin publicar. Se **siembran desde el YAML del evento** con un script, para que no haya dos fuentes escritas a mano; un test compara ambos. Del YAML salen `precio.importeCentimos` (1000), `anioNacimientoDesde` y `anioNacimientoHasta` de cada categoría (números; sin «Desde» no hay mínimo), sus máximos y mínimos, `inscripcion.cierre`, la última jornada (`ultimo_dia`) y `nombre.ca` como nombre del torneo para confirmar los borrados. |
 | **IBAN** | Variable de entorno `IBAN_ASOCIACION` de las Functions | Es el único dato privado de Montca (el repositorio es público). Un test recorre el repositorio y falla si encuentra un patrón de IBAN. |
 | Secretos: `SUPABASE_SERVICE_ROLE_KEY`, `IP_HASH_PEPPER`, `CODIGO_HASH_PEPPER`, `CORREO_API_KEY` | Variables de entorno de Netlify, marcadas como secretas, **solo para Functions** | Nunca en el build ni con `PUBLIC_`. |
 | `PUBLIC_SUPABASE_URL`, `PUBLIC_SUPABASE_ANON_KEY`, `PUBLIC_FUENTE_PLAZAS` | Como ya define la 001 | La clave `anon` es pública por diseño. |
@@ -270,6 +270,8 @@ El **panel de webmaster también va por Functions**, no por RPC directa con el J
 **Qué no se propone**: instalar Playwright u otro marco de navegador. Sería una librería nueva (constitución VI) para algo que la 001 resolvió con comprobaciones manuales; se puede plantear más adelante, con la aprobación de la otra persona.
 
 **Herramientas nuevas que requieren la aprobación de Pablo antes de usarse** (constitución VI): la **CLI de Supabase** y **Docker** (base local y pgTAP) y, opcionalmente, la **CLI de Netlify** (`netlify dev`, para probar a mano). Son herramientas de desarrollo, no dependencias de la web. **Ninguna librería nueva en tiempo de ejecución.**
+
+**Lector de YAML para los scripts** (decidido el 29/11/2026, **pendiente de la aprobación de Pablo**): `scripts/sembrar-torneo.ts` y `scripts/legal/generar-textos.ts` tienen que leer `src/content/eventos/torneig-nadal-2026.yaml` fuera de Astro, y Node no trae lector de YAML. La web lo lee con el cargador `glob` de Astro, que solo funciona dentro del build. Se propone **`yaml` como `devDependency`**, en la misma versión que ya instala Astro (`yaml@2.9.1`, que llega por `@astrojs/internal-helpers` y `vite`), para no depender de una dependencia indirecta. No entra en el código de la web ni en las Functions. *Alternativas descartadas*: importar la dependencia indirecta sin declararla (puede desaparecer al actualizar Astro); escribir un lector propio de YAML (más código que mantener para un formato que ya resuelve una librería); duplicar los datos en JSON (dos fuentes).
 
 ---
 
