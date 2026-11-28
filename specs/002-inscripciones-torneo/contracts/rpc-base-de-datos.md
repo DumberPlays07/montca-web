@@ -19,7 +19,7 @@ La frontera entre `netlify/functions/` y Postgres. Cada una se llama con `POST {
 | `registrar_intento` | `ip_hash`, `accion` | Suma al contador de la ventana de 10 min y devuelve `{ permitido, intentos, reintentar_en }`. Se llama **antes** de resolver un código y de recuperar un enlace |
 | `resolver_acceso` | `token` o `codigo` | `{ equipo: { nombre, categoria }, formulario, admite, motivo? }`. No devuelve ni el código ni los tokens |
 | `inscribir_jugador_adulto` | equipo (por token o código), datos, casillas con textos, `clave_envio` | Bloquea el equipo, comprueba abiertas, cupo, categoría por año y jugador único; inserta `inscrito_pendiente_pago`, sus consentimientos y las filas de D; encola C4 |
-| `inscribir_menor` | equipo, tutor, menor, contacto 2, salud, casillas A1 a A7 con textos, `codigo_hash`, `clave_envio` | Comprueba abiertas, categoría y jugador único (**cuenta también a los pendientes**). **No** comprueba el cupo (el menor aún no cuenta). Inserta `pendiente_verificacion` + tutor + `verificacion` + salud si A4. Encola C2. Devuelve `{ token_reanudacion, caduca_codigo, caduca_inscripcion }` |
+| `inscribir_menor` | equipo, tutor, menor, contacto 2, salud, casillas A1 a A7 con textos, `codigo_hash`, `clave_envio` | Bloquea por identidad del menor (`pg_advisory_xact_lock` sobre torneo + `identidad_norm`). Comprueba abiertas, categoría y jugador único **solo contra inscritos y pagados** (los pendientes no cuentan, FR-103). **No** comprueba el cupo (el menor aún no cuenta). Si hay un `pendiente_verificacion` con la misma `identidad_norm` en el torneo, en cualquier equipo, **lo borra** con todo lo suyo (cascada: tutor, salud, verificación, correos sin enviar) en la misma transacción. Inserta `pendiente_verificacion` + tutor + `verificacion` + salud si A4. Encola C2. Devuelve `{ token_reanudacion, caduca_codigo, caduca_inscripcion, sustituida }` |
 | `verificar_inscripcion` | `token_reanudacion`, `codigo_hash` | Ver abajo |
 | `renovar_codigo` | `token_reanudacion`, `codigo_hash` | Comprueba 48 h y 1 por minuto; sustituye el hash, intentos a 0, caducidad +30 min; encola C2 |
 | `panel_capitan` | `token_gestion` | Solo nombres y estados, estado del equipo y faltan/quedan |
@@ -29,11 +29,12 @@ La frontera entre `netlify/functions/` y Postgres. Cada una se llama con `POST {
 
 Orden de comprobaciones, dentro de una transacción que bloquea primero el equipo y luego la verificación:
 
+0. ¿No existe el `token_reanudacion`? (borrada a las 48 h por la purga, o **sustituida** por un envío nuevo del mismo menor, FR-103) → `enlace_no_valido`.
 1. ¿Existe y han pasado ≥ 48 h? → borra la inscripción y devuelve `inscripcion_caducada`.
 2. ¿Anulada (5 fallos)? → `codigo_anulado`. ¿Caducada (30 min)? → `codigo_caducado`.
 3. ¿Hash distinto? → suma un intento, **lo confirma** y devuelve `codigo_incorrecto` con `intentos_restantes`; al quinto, anula.
 4. Con el hash correcto, ¿el equipo está `completo`? → **borra al menor y a todo lo suyo** y devuelve `equipo_completo` (FR-051).
-5. Si no: pasa el jugador a `inscrito_pendiente_pago`, **inserta el `registro_autorizacion`** (con tutor, menor, equipo, casillas, versión de la privacidad y los tres datos de la verificación), `consentimiento_imagen` / `lista_futuras_actividades` si A6/A7, borra la `verificacion` y encola C5.
+5. Si no: pasa el jugador a `inscrito_pendiente_pago` (si el índice de jugador único choca, devuelve `jugador_duplicado` y borra al menor; no debería pasar, porque solo hay un pendiente por menor y la categoría impide que sea adulto), **inserta el `registro_autorizacion`** (con tutor, menor, equipo, casillas, versión de la privacidad y los tres datos de la verificación), `consentimiento_imagen` / `lista_futuras_actividades` si A6/A7, borra la `verificacion` y encola C5.
 6. **No mira si las inscripciones siguen abiertas** (P-18).
 
 Un disparador impide que un menor pase a `inscrito` si no existe su `registro_autorizacion` en la misma transacción.
@@ -71,3 +72,4 @@ Todas reciben `p_webmaster` y **empiezan comprobando que está en `webmaster`** 
 3. `registro_autorizacion` y `registro_administracion` no admiten `UPDATE` ni `DELETE` ni con `service_role`.
 4. Los dos borrados no funcionan antes de su fecha y, ya en fecha, dejan intacto lo que no les toca.
 5. Con la concurrencia de [plan.md](../plan.md#estrategia-de-pruebas), los máximos no se superan.
+6. Sustitución (FR-103): un segundo `inscribir_menor` del mismo menor, en el mismo equipo o en otro, deja **una sola** fila `pendiente_verificacion`; el `token_reanudacion` y el código anteriores devuelven `enlace_no_valido`; no queda tutor, salud, verificación ni correo sin enviar del primero. Con el menor ya inscrito, `jugador_duplicado`. Dos envíos simultáneos dejan una sola fila.

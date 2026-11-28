@@ -372,6 +372,7 @@
 9. **Dado** que han pasado **48 horas** sin verificar, **cuando** se cumple ese plazo, **entonces** la inscripción se borra junto con todos sus datos (no se guardan datos de menores sin autorización).
 10. **Dado** que el equipo ha llegado a 10 jugadores mientras la inscripción estaba pendiente, **cuando** introduzco el código correcto, **entonces** el menor no se inscribe, se me explica que el equipo está completo y se borran los datos.
 11. **Dado** que las inscripciones han cerrado mientras la inscripción estaba pendiente, **cuando** introduzco el código correcto dentro de las 48 h, **entonces** la inscripción se completa igualmente.
+12. **Dado** que me he equivocado al escribir mi correo y la inscripción sigue pendiente, **cuando** vuelvo a rellenar el formulario del mismo menor (mismo nombre y apellidos y misma fecha de nacimiento) con el correo bueno, **entonces** el envío nuevo sustituye al anterior: se borran los datos de la inscripción pendiente, su código deja de valer y recibo un código nuevo en el correo bueno. Una inscripción pendiente no cuenta para la regla de jugador único (RN-15) ni para los límites (RN-14).
 
 > El código se guarda cifrado con *hash*, nunca en texto plano. El recordatorio y el borrado se hacen con una tarea programada (por ejemplo, `pg_cron` en Supabase o una función programada de Netlify).
 

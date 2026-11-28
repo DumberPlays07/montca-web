@@ -109,7 +109,8 @@ Restricciones: **único `(torneo, nombre_norm)`**; único `(codigo)`; `CHECK` de
 | `creado_en`, `pagado_en`, `pagado_por` | | `pagado_por` → webmaster (uuid, sin FK, para poder borrar al usuario) |
 
 Restricciones e índices:
-- **Único `(torneo, identidad_norm)`** → «mismo jugador en otro equipo» (FR-004). Cubre también a los menores `pendiente_verificacion`.
+- **Único `(torneo, identidad_norm)` donde `estado <> 'pendiente_verificacion'`** → «mismo jugador en otro equipo» (FR-004). Los menores pendientes **no cuentan** (FR-103).
+- **Único `(torneo, identidad_norm)` donde `estado = 'pendiente_verificacion'`** → como mucho una inscripción pendiente por menor. `inscribir_menor` borra la anterior antes de insertar la nueva (sustitución, FR-103) bajo un bloqueo por identidad, así que este índice solo salta ante un error de programación.
 - **Único `(torneo, correo_norm)` donde `correo_norm` no es nulo** → misma persona por correo en juvenil/sénior (research O4).
 - Índice `(equipo_id, estado)` para contar contables.
 - *Contable* = `estado IN ('inscrito_pendiente_pago','pagado')`. `pendiente_verificacion` **no cuenta** (FR-006).
@@ -229,7 +230,9 @@ Se aplican con la CLI de Supabase (`supabase/migrations/`), numeradas por fecha,
 Menor:   (formulario del tutor) ──► pendiente_verificacion ──[código correcto ≤30 min, <5 fallos,
                                      equipo no completo, ≤48 h]──► inscrito_pendiente_pago ◄──► pagado
                                               │ 24 h: C3 (una vez)
-                                              └ 48 h: se borra todo (pg_cron + salvaguarda al leer)
+                                              ├ 48 h: se borra todo (pg_cron + salvaguarda al leer)
+                                              └ envío nuevo del mismo menor: se borra todo y lo
+                                                sustituye el nuevo pendiente (FR-103)
 
 Adulto:  (formulario) ───────────────► inscrito_pendiente_pago ◄──► pagado
 
@@ -241,7 +244,8 @@ Inscripciones:       abiertas = no cerrada a mano  Y  ahora < cierre_efectivo
 |---|---|
 | Categoría por año de nacimiento; 2015 o después sin categoría | RPC (y la Function antes de llamar, para dar el mensaje) |
 | Plazas, jugadores por equipo | Bloqueo de fila + recuento en la RPC |
-| Jugador único, nombre único, código único | Índices únicos |
+| Jugador único (solo inscritos y pagados), nombre único, código único | Índices únicos |
+| Un solo pendiente por menor; el envío nuevo sustituye al anterior (FR-103) | `inscribir_menor` (bloqueo por identidad + borrado) + índice único parcial |
 | Datos de salud solo con A4 y solo si se rellenó algo | RPC + `CHECK` + disparador |
 | Menor inscrito solo con verificación | RPC + disparador |
 | Verificación tras el cierre dentro de 48 h (P-18) | `verificar_inscripcion` no comprueba el cierre, sí las 48 h y que el equipo no esté completo |

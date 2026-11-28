@@ -68,14 +68,15 @@ Errores: `enlace_no_valido`, `codigo_no_valido`, `inscripciones_cerradas`, `equi
 
 Petición: `{ idioma, claveEnvio, token | codigo, tutor: { nombre, dni, fechaNacimiento, correo, telefono, relacion }, menor: { nombre, fechaNacimiento }, contacto2?: { nombre, telefono, relacion }, salud?: { alergias?, lesiones?, enfermedad?, medicacion?, observaciones? }, casillas: { a1, a2, a3, a4, a5, a6, a7 } }`
 Reglas en la Function antes de la base: DNI/NIE (formato y letra), tutor mayor de 18, **si hay algún campo de salud con texto, `a4` obligatoria** y, si no hay ninguno, `salud` se descarta y no se guarda nada.
-Respuesta `200`: `{ ok: true, tokenReanudacion, caduca: { codigoEn, inscripcionEn }, reutilizado }`. Efecto: C2 con el código. El menor queda `pendiente_verificacion` y **no cuenta**.
+Respuesta `200`: `{ ok: true, tokenReanudacion, caduca: { codigoEn, inscripcionEn }, reutilizado, sustituida }`. Efecto: C2 con el código. El menor queda `pendiente_verificacion` y **no cuenta** ni para el cupo ni para el jugador único (FR-103).
+**Sustitución** (FR-103): si el mismo menor (nombre normalizado y fecha de nacimiento) ya tiene una inscripción `pendiente_verificacion` en el torneo, en este equipo o en otro, este envío la sustituye: se borra la anterior con todo lo suyo y su código y su `tokenReanudacion` dejan de valer. La respuesta lleva `sustituida: true`; la interfaz no dice nada distinto (la pantalla del código ya explica la salida). Con el mismo `claveEnvio` no hay sustitución: es `reutilizado`. Si el menor ya está `inscrito_pendiente_pago` o `pagado`: `jugador_duplicado`.
 Errores: los de arriba y `salud_sin_consentimiento`, `dni_no_valido`, `tutor_menor_de_edad` (en `campos`).
 
 ### `POST /api/inscripciones/menor/verificar` · introducir el código (US11, FR-044 a FR-046, FR-051, FR-052)
 
 Petición: `{ tokenReanudacion, codigo }`
 Respuesta `200`: `{ ok: true, jugador: { estado: "inscrito_pendiente_pago" }, equipo: { nombre } }`. Efecto: se crea el **registro de autorización** y sale **C5**.
-Errores: `codigo_incorrecto` (con `intentosRestantes`), `codigo_anulado` (5 fallos: pedir otro), `codigo_caducado` (30 min), `inscripcion_caducada` (410, más de 48 h: «empiece de nuevo»), `equipo_completo` (**y se borran los datos del menor**, FR-051), `enlace_no_valido`.
+Errores: `codigo_incorrecto` (con `intentosRestantes`), `codigo_anulado` (5 fallos: pedir otro), `codigo_caducado` (30 min), `inscripcion_caducada` (410, más de 48 h: «empiece de nuevo»), `equipo_completo` (**y se borran los datos del menor**, FR-051), `enlace_no_valido` (también cuando la inscripción fue sustituida por un envío nuevo, FR-103: no queda rastro de la anterior para distinguirlo).
 Sin comprobar el cierre de inscripciones: dentro de las 48 h se completa aunque hayan cerrado (FR-052, P-18).
 
 ### `POST /api/inscripciones/menor/reenviar` · «Reenviar código» (US11, FR-047, FR-048)

@@ -238,6 +238,7 @@ El tutor introduce el código que le llega al correo para demostrar que es quien
 9. **Dado** que han pasado 48 horas sin verificar, **cuando** se cumple ese plazo, **entonces** la inscripción se borra junto con todos sus datos.
 10. **Dado** que el equipo ha llegado a 10 jugadores mientras la inscripción estaba pendiente, **cuando** introduzco el código correcto, **entonces** el menor no se inscribe, se me explica que el equipo está completo y se borran los datos.
 11. **Dado** que las inscripciones han cerrado mientras la inscripción estaba pendiente, **cuando** introduzco el código correcto dentro de las 48 h, **entonces** la inscripción se completa igualmente (P-18).
+12. **Dado** que me he equivocado al escribir mi correo y la inscripción sigue pendiente, **cuando** vuelvo a rellenar el formulario del mismo menor con el correo bueno, **entonces** el envío nuevo sustituye al anterior: se borran los datos del pendiente, su código deja de valer y recibo un código nuevo en el correo bueno (FR-103).
 
 ---
 
@@ -416,7 +417,9 @@ El capitán (o su tutor) abre un enlace de gestión privado, distinto del de inv
 - **Última plaza de equipo**: dos capitanes envían a la vez el formulario cuando solo queda una plaza en la categoría. Solo se crea un equipo; el otro recibe «no quedan plazas». La comprobación es del servidor, no del formulario (HU-01, 8.3).
 - **Último jugador del equipo**: dos jugadores (o dos tutores que verifican a la vez) intentan ocupar la última plaza del equipo. Solo entra uno; el otro recibe el aviso de equipo completo y, si es un menor, se borran sus datos (HU-06 crit. 5, HU-09 crit. 10).
 - **Doble envío**: doble clic en «enviar» o en «Reenviar código», o reenvío del formulario tras recargar, no crea dos equipos ni dos jugadores ni dos correos de pago.
-- **Mismo jugador, otro equipo**: coinciden nombre y apellidos (sin distinguir mayúsculas, tildes ni espacios) y fecha de nacimiento; en juvenil/sénior, también si coincide el correo (RN-15). Un menor con inscripción `pendiente de verificación` en otro equipo también se considera ya inscrito para evitar duplicados.
+- **Mismo jugador, otro equipo**: coinciden nombre y apellidos (sin distinguir mayúsculas, tildes ni espacios) y fecha de nacimiento; en juvenil/sénior, también si coincide el correo (RN-15). Solo cuentan los jugadores en `inscrito, pendiente de pago` o `pagado`: un menor en `pendiente de verificación` no bloquea un envío nuevo (FR-103).
+- **Envío nuevo de un menor que ya tiene otra inscripción pendiente**: si llega un formulario de tutor con el mismo nombre normalizado y la misma fecha de nacimiento que una inscripción `pendiente de verificación` del torneo, sea del mismo equipo o de otro, el nuevo envío sustituye al anterior: se borran los datos del pendiente (tutor, salud, verificación y correos sin enviar) y su código y su enlace dejan de valer. Es la salida cuando el tutor se equivoca de correo o de equipo (FR-103). Si el menor ya está `inscrito, pendiente de pago` o `pagado`, el envío se rechaza (FR-004).
+- **Dos envíos del mismo menor a la vez**: solo queda una inscripción pendiente, la del último envío que se guarda; el otro tutor no recibe un código válido.
 - **Nombre de equipo casi igual**: «Los Rayos», «los rayos» y «Los  Ráyos» se consideran el mismo nombre (RN-18).
 
 **Códigos de verificación y de equipo**
@@ -449,7 +452,7 @@ El capitán (o su tutor) abre un enlace de gestión privado, distinto del de inv
 - **Tutor menor de 18 años**: se rechaza.
 - **Capitán infantil/cadete**: nunca se guarda su fecha de nacimiento, ni siquiera si el envío falla.
 - **Textos largos, tildes, ñ y comillas** en nombres de equipo y de personas: se aceptan y se guardan sin alterarse; los nombres con caracteres de control o solo espacios se rechazan.
-- **Correo con errata**: el correo del tutor es la única vía para verificar; si no llega, «Reenviar código» y el enlace de recuperación son la salida. Un webmaster puede reenviar los correos fallidos (HU-03 crit. 8).
+- **Correo con errata**: el correo del tutor es la única vía para verificar. Si el correo está mal escrito, el tutor vuelve a rellenar el formulario con el correo bueno y el nuevo envío sustituye al pendiente (FR-103); la pantalla del código lo explica. Si el correo es correcto pero no llega, «Reenviar código» es la salida. Un webmaster puede reenviar los correos fallidos (HU-03 crit. 8).
 - **Fallo del servicio de correo**: el equipo o la inscripción se guardan igualmente y el fallo queda registrado para reenviar; no se pierde ningún dato por un correo fallido.
 - **Dos pestañas con el mismo formulario**: la segunda envía detecta el duplicado y no crea nada.
 
@@ -468,7 +471,7 @@ El capitán (o su tutor) abre un enlace de gestión privado, distinto del de inv
 - **FR-001**: La categoría de un equipo o de un jugador MUST determinarse por el año de nacimiento: infantil/cadete 2011 a 2014, juvenil/sénior 2010 o antes; los nacidos en 2015 o después no pueden inscribirse (RN-01 a RN-04).
 - **FR-002**: La categoría de un equipo MUST fijarla la fecha de nacimiento de su capitán al crearlo y no cambiar después (RN-05).
 - **FR-003**: Todo jugador que entre a un equipo MUST pertenecer a la categoría de ese equipo (RN-06, HU-05b).
-- **FR-004**: Un jugador MUST estar como máximo en un equipo por torneo. Se considera el mismo jugador si coinciden nombre y apellidos (sin distinguir mayúsculas, tildes ni espacios) y fecha de nacimiento; en juvenil/sénior, también si coincide el correo. El rechazo MUST usar el mensaje «Este jugador ya está inscrito en otro equipo del torneo» (RN-15, HU-05b).
+- **FR-004**: Un jugador MUST estar como máximo en un equipo por torneo. Se considera el mismo jugador si coinciden nombre y apellidos (sin distinguir mayúsculas, tildes ni espacios) y fecha de nacimiento; en juvenil/sénior, también si coincide el correo. Para esta regla solo cuentan los jugadores en `inscrito, pendiente de pago` o `pagado`; un menor en `pendiente de verificación` no cuenta (FR-103). El rechazo MUST usar el mensaje «Este jugador ya está inscrito en otro equipo del torneo» (RN-15, HU-05b).
 - **FR-005**: El torneo MUST admitir como máximo 8 equipos en infantil/cadete y 6 en juvenil/sénior, y todo equipo, también en estado `creado`, MUST ocupar una de esas plazas (RN-13, RN-19).
 - **FR-006**: Cada equipo MUST admitir, contando jugadores en `inscrito, pendiente de pago` o `pagado`, de 5 a 10 jugadores en infantil/cadete y de 5 a 12 en juvenil/sénior; los jugadores en `pendiente de verificación` MUST NOT contar (RN-14).
 - **FR-007**: El estado del equipo MUST calcularse solo, según los jugadores contables: `creado` (menos de 5), `inscrito` (5 o más sin llegar al máximo) y `completo` (10 o 12). MUST bajar al estado que corresponda si un jugador sale, y MUST NOT cambiar por cambios de pago (RN-19, HU-17).
@@ -538,6 +541,7 @@ El capitán (o su tutor) abre un enlace de gestión privado, distinto del de inv
 - **FR-050**: A las 48 horas sin verificar, la inscripción MUST borrarse junto con todos sus datos; no se conservan datos de menores sin autorización. Este borrado MUST ejecutarse sin intervención de nadie (HU-09 crit. 9, 8.4).
 - **FR-051**: Si el equipo ha llegado a 10 jugadores antes de verificar, la verificación correcta MUST NOT inscribir al menor, MUST explicar que el equipo está completo y MUST borrar sus datos (HU-09 crit. 10).
 - **FR-052**: Una verificación correcta dentro de las 48 horas MUST completar la inscripción aunque las inscripciones hayan cerrado entretanto, si el equipo no está completo (HU-09 crit. 11, P-18).
+- **FR-103**: Una inscripción en `pendiente de verificación` MUST NOT contar para la regla de jugador único (FR-004) ni para los límites (FR-006). Si llega un envío nuevo del formulario de tutor con el mismo nombre y apellidos normalizados y la misma fecha de nacimiento que una inscripción pendiente del mismo torneo, en el mismo equipo o en otro, el envío nuevo MUST sustituir al anterior: MUST borrarse en la misma operación todo lo del pendiente (tutor, datos de salud, verificación y correos sin enviar) y su código y su enlace MUST dejar de valer. En ningún momento MUST haber más de una inscripción pendiente del mismo menor en el torneo. La pantalla del código MUST explicar esta salida para quien se ha equivocado de correo (HU-09 crit. 12).
 
 **Prueba de la autorización (HU-10, RN-11, T4)**
 
