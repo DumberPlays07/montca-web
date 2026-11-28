@@ -1,6 +1,6 @@
 # Tareas · Web Montca Actiu
 
-Actualizado: 2026-11-28 (A-32: transferir el sitio de Netlify a la cuenta de Montca; A-03 y A-26 descartadas y C-04, C-05 y C-06 ajustadas a las historias de inscripción; antes, 2026-11-25: catálogo y Repte de Montca: A-08 y A-09 empezadas; el mapa pasa a ser el menú de la web: nuevas B-21, B-22, B-23 y A-31; B-19 se replantea). Las decisiones que justifican este reparto están en [decisiones.md](decisiones.md).
+Actualizado: 2026-11-28 (A-33: crear la cuenta de Brevo de Montca; A-32: transferir el sitio de Netlify a la cuenta de Montca; A-03 y A-26 descartadas y C-04, C-05 y C-06 ajustadas a las historias de inscripción; antes, 2026-11-25: catálogo y Repte de Montca: A-08 y A-09 empezadas; el mapa pasa a ser el menú de la web: nuevas B-21, B-22, B-23 y A-31; B-19 se replantea). Las decisiones que justifican este reparto están en [decisiones.md](decisiones.md).
 
 Cada tarea está clasificada por **cómo se hace**:
 
@@ -53,6 +53,7 @@ Estado: ✅ Acabada (con su PR) · 🟡 Empezada · ⬜ Pendiente · ➖ No apli
 | A-25 | Pedir Google Workspace para entidades sin ánimo de lucro (correo profesional)                      | M + S | Cuando la web esté publicada   | ⬜ Pendiente |
 | A-27 | Documento de Drive compartido (Saúl, Pablo y Montca) con los datos personales que no pueden ir al repo | S     | Ya hay datos que guardar        | ✅ Acabada |
 | A-32 | Transferir el sitio de Netlify a la cuenta de Montca (montcaadventure@gmail.com): pasos justo debajo de la tabla | P     | Antes de configurar Supabase, el correo y el dominio en producción (A-12, A-14, A-15) | ⬜ Pendiente |
+| A-33 | Crear la cuenta de Brevo de Montca (montcaadventure@gmail.com): pasos debajo del bloque de A-32 | S     | Antes de implementar los correos de la spec 002; la verificación del dominio depende de A-32 y A-15 | ⬜ Pendiente |
 
 **A-32 · Transferir Netlify a la cuenta de Montca**
 
@@ -68,6 +69,19 @@ Estado: ✅ Acabada (con su PR) · 🟡 Empezada · ⬜ Pendiente · ➖ No apli
   5. Aceptar el contrato de encargado del tratamiento (DPA) de Netlify desde la cuenta de Montca.
   6. Dar acceso a Saúl. Si el plan gratuito no permite tantos miembros, decidir entre Pablo y Saúl quién se queda con acceso y anotarlo en [decisiones.md](decisiones.md).
   7. Cuando esté hecho, actualizar la fila de Netlify en la tabla de encargados de [legal/tratamientos.md](legal/tratamientos.md) (estado del DPA) y añadir una entrada en [decisiones.md](decisiones.md) con la fecha de la transferencia.
+
+**A-33 · Crear la cuenta de Brevo de Montca**
+
+- **Motivo:** Brevo es el proveedor de correo de las inscripciones ([decisiones.md](decisiones.md), 28/11/2026). La cuenta tiene que ser de la asociación para que el contrato de encargado sea entre Brevo y Montca, y para que el acceso no dependa de una persona.
+- **Pasos:**
+  1. Crear la cuenta con montcaadventure@gmail.com y los datos de la asociación (nombre, NIF, dirección del aviso legal y dominio de la web).
+  2. Plan gratuito por ahora. Antes de abrir inscripciones, comprobar que su límite diario de envíos basta para los días de más inscripciones.
+  3. Activar la verificación en dos pasos y guardar la contraseña en un sitio al que Montca también tenga acceso.
+  4. Al aceptar los términos se acepta el DPA (apéndice 3). Repasar la lista de subencargados de Brevo.
+  5. Actualizar la fila de Brevo en la tabla de encargados de [legal/tratamientos.md](legal/tratamientos.md): DPA aceptado, con fecha.
+  6. Más adelante (no al crear la cuenta):
+     - verificar el dominio de envío (SPF/DKIM) con registros DNS en OVH cuando el dominio esté conectado (depende de A-32);
+     - generar la clave de API al implementar los correos de la spec 002 y guardarla solo en las variables de entorno de Netlify, nunca en el repositorio.
 
 ### A3. Legal
 
