@@ -50,7 +50,7 @@ Salida: `src/content/legal/textos-legales.generated.json`
 
 1. El navegador envía, por casilla, solo si está marcada (nunca el texto): ver [api-publica.md](api-publica.md).
 2. La Function busca la casilla por su clave, elige la plantilla del idioma de la petición, la renderiza y calcula su SHA-256.
-3. La RPC guarda, **por cada casilla (marcada o no)**: `codigo`, `idTexto`, `idioma`, `texto`, `sha256`, `obligatoria`, `aceptada`, `en`. Los menores, dentro de `registro_autorizacion.casillas`; los adultos, en `jugador_consentimiento`.
+3. La RPC guarda, **por cada casilla (marcada o no)**: `codigo`, `idTexto`, `idioma`, `texto`, `sha256`, `obligatoria`, `aceptada`, `en`. Los menores, en `autorizacion_pendiente.casillas` mientras la inscripción está pendiente, y al verificar se copian tal cual a `registro_autorizacion.casillas`; los adultos, en `jugador_consentimiento`.
 4. Se añaden `version_privacidad` y los datos de la verificación (menores).
 5. Un registro antiguo **conserva su copia**: cambiar `docs/legal/` después no lo altera.
 

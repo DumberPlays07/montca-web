@@ -449,7 +449,7 @@ El capitán (o su tutor) abre un enlace de gestión privado, distinto del de inv
 
 **Datos y formularios**
 
-- **Menor de 14 años y datos de salud**: el formulario nunca guarda datos de salud sin A4 marcada, ni aunque se manipule la petición.
+- **Menor de 14 años y datos de salud**: el formulario nunca guarda datos de salud sin A4 marcada, ni aunque se manipule la petición. Mientras el tutor no verifica, los datos de salud y las casillas esperan con la inscripción pendiente y desaparecen con ella si caduca o se sustituye; no hay datos de salud de ningún menor sin autorización verificada (FR-089, FR-105).
 - **DNI/NIE con letra incorrecta o formato dudoso**: se rechaza con un mensaje que explica qué corregir.
 - **Tutor menor de 18 años**: se rechaza.
 - **Capitán infantil/cadete**: nunca se guarda su fecha de nacimiento, ni siquiera si el envío falla.
@@ -549,6 +549,7 @@ El capitán (o su tutor) abre un enlace de gestión privado, distinto del de inv
 **Prueba de la autorización (HU-10, RN-11, T4)**
 
 - **FR-053**: Al completar la verificación MUST crearse un registro con: nombre del tutor, correo verificado, fecha y hora de la autorización con zona horaria, datos del menor, texto exacto de cada autorización aceptada, versión de la política de privacidad, casillas obligatorias y opcionales marcadas y no marcadas, y registro de la verificación (cuándo se envió, cuándo se verificó y número de intentos) (HU-10, RN-11).
+- **FR-105**: Las casillas A1 a A7 del menor, marcadas o no, con su texto exacto tal como lo vio el tutor y la versión de la política de privacidad, MUST guardarse con la inscripción pendiente al enviar el formulario y MUST pasar al registro de autorización cuando el tutor verifica. Si la inscripción caduca o se sustituye (FR-103), MUST borrarse con ella (HU-10, RN-11).
 - **FR-054**: El registro MUST conservar el texto y la versión aceptados en su momento aunque Montca los cambie después, y MUST NOT poder modificarse ni borrarse desde la web; solo se añaden registros (HU-10 crit. 2 y 3).
 - **FR-055**: Alguien sin permisos de webmaster MUST NOT obtener ningún registro de autorización, aunque use la clave pública (HU-10 crit. 4, 8.3).
 - **FR-056**: Cada casilla de cada formulario, de menores y adultos, MUST guardarse con su identificador de versión de texto, si fue aceptada o no y cuándo, para que un cambio de texto cree una versión nueva sin alterar las anteriores (`docs/legal/consentimientos.md`, RN-11).
@@ -601,7 +602,7 @@ El capitán (o su tutor) abre un enlace de gestión privado, distinto del de inv
 
 - **FR-087**: Los datos que se piden MUST limitarse a los listados en las historias y en `docs/legal/tratamientos.md`; no se piden DNI de jugadores, dorsales ni más datos de contacto de los previstos (8.3 minimización, D-1, D-3).
 - **FR-088**: Ninguna página pública, enlace de invitación, respuesta del navegador ni código fuente de las páginas públicas MUST contener datos personales ni nombres de equipo; lo único que sale hacia fuera de Montca son los recuentos por categoría y el contenido que ya ve el propio interesado (HU-19 crit. 5, T7 suprimido, D-4).
-- **FR-089**: Los datos de salud MUST guardarse separados del resto, solo existir si se rellenaron y con el consentimiento A4, MUST ser visibles solo para los webmasters y MUST NOT llegar a la aseguradora ni al panel del capitán (T9, 8.3).
+- **FR-089**: Los datos de salud MUST guardarse separados del resto, solo existir si se rellenaron y con el consentimiento A4, MUST ser visibles solo para los webmasters y MUST NOT llegar a la aseguradora ni al panel del capitán (T9, 8.3). Mientras la inscripción del menor está `pendiente de verificación`, MUST guardarse solo con lo pendiente y MUST NOT pasar a los datos de salud del jugador hasta que el tutor verifica, en la misma operación que crea el registro de autorización; si la inscripción caduca o se sustituye, MUST borrarse con ella.
 - **FR-090**: El DNI del tutor y los datos de salud MUST ser visibles solo para webmasters; el público MUST poder únicamente enviar inscripciones a través de operaciones controladas, nunca leerlas (8.3).
 - **FR-091**: La web MUST NOT escribir datos personales en sus registros técnicos (`docs/legal/tratamientos.md` §5).
 - **FR-092**: Las casillas de imagen y de futuras actividades MUST ser siempre opcionales, MUST aparecer desmarcadas y MUST NOT condicionar la inscripción; quien no da su imagen no sale en fotos ni vídeos (RN-12, constitución IV).
@@ -628,7 +629,8 @@ El capitán (o su tutor) abre un enlace de gestión privado, distinto del de inv
 - **Equipo**: nombre, nombre normalizado para detectar repetidos, categoría (la del capitán, inmutable), estado (`creado`, `inscrito`, `completo`), código de 6 dígitos único, enlace de invitación, enlace de gestión, correo y teléfono de contacto (el del capitán juvenil/sénior o el del tutor del capitán infantil/cadete) y fecha de creación. Ocupa plaza de su categoría desde que se crea.
 - **Jugador**: pertenece a un equipo. Nombre y apellidos, fecha de nacimiento, correo y teléfono (solo juvenil/sénior), contacto de emergencia, si es capitán y estado (`pendiente de verificación`, `inscrito, pendiente de pago`, `pagado`). El capitán infantil/cadete es un jugador más que se inscribe por la vía del tutor, no con la creación del equipo.
 - **Tutor**: padre, madre o tutor legal de un menor. Nombre y apellidos, DNI/NIE, fecha de nacimiento, correo, teléfono, relación con el menor y segundo contacto de emergencia opcional. Un mismo tutor puede inscribir a más de un menor, cada uno con su propia verificación.
-- **Datos de salud**: datos opcionales del menor (alergias, lesiones, enfermedad o circunstancia relevante, medicación de emergencia, observaciones), guardados aparte, con acceso muy restringido y solo si se dio la casilla A4.
+- **Datos de salud**: datos opcionales del menor (alergias, lesiones, enfermedad o circunstancia relevante, medicación de emergencia, observaciones), guardados aparte, con acceso muy restringido y solo si se dio la casilla A4. Mientras la inscripción está pendiente, esperan con ella y solo pasan a su sitio al verificar.
+- **Autorización pendiente**: lo que el tutor ha enviado y todavía no vale: las casillas A1 a A7 con su texto exacto, la versión de la política y, si los hay, los datos de salud. Se convierte en registro de autorización (y en datos de salud) al verificar, y se borra con la inscripción si caduca o se sustituye.
 - **Consentimiento**: una casilla de un formulario. Persona o menor al que se refiere, tipo, si fue aceptada o no, texto exacto, identificador de versión del texto, versión de la política de privacidad y fecha y hora.
 - **Verificación**: la comprobación del correo del tutor. Huella del código (no el código), cuándo se envió, cuándo caduca, número de intentos, cuándo se envió el recordatorio y cuándo se verificó. Forma parte de la prueba de la autorización.
 - **Pago**: si un jugador ha pagado, qué webmaster lo marcó y cuándo, y el historial de cambios. La web no cobra: refleja lo que el webmaster comprueba en la transferencia.

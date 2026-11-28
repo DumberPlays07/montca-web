@@ -15,7 +15,7 @@ El requisito más importante del modelo es que **borrar un grupo no se lleve por
 | Grupo | Qué contiene | Se borra | Cómo |
 |---|---|---|---|
 | **A · Configuración** | `torneo`, `categoria_torneo`, `webmaster`, `termino_prohibido` | No se borra con el torneo | — |
-| **B · Datos de inscripción** (T2, T3, T9) | `equipo`, `jugador`, `tutor`, `datos_salud`, `verificacion`, `jugador_consentimiento`, `pago_historial`, `correo_pendiente` | **A las 48 h** (los menores sin verificar). **Desde el 03/04/2027** (todo lo demás), con el botón «Borrar datos de inscripción» | `DELETE FROM equipo` / `jugador` con `ON DELETE CASCADE` |
+| **B · Datos de inscripción** (T2, T3, T9) | `equipo`, `jugador`, `tutor`, `datos_salud`, `verificacion`, `autorizacion_pendiente`, `jugador_consentimiento`, `pago_historial`, `correo_pendiente` | **A las 48 h** (los menores sin verificar). **Desde el 03/04/2027** (todo lo demás), con el botón «Borrar datos de inscripción» | `DELETE FROM equipo` / `jugador` con `ON DELETE CASCADE` |
 | **C · Registros conservados hasta 2028** (T4, T8) | `registro_autorizacion`, `registro_administracion` | **Desde el 03/01/2028**, con el botón «Borrar registros de autorización» | RPC de borrado que levanta la protección de inmutabilidad dentro de su transacción |
 | **D · Listas con otra vida** (T5, T6) | `consentimiento_imagen`, `lista_futuras_actividades` | **No** con el torneo: mientras la persona no retire el consentimiento o no se dé de baja | A mano (fuera de esta feature, ver research R13) |
 | *Técnicas* | `intento_acceso`, `aviso_borrado`, `verificacion_cerrada` | `intento_acceso`: a la hora (hash de IP, máximo 24 h). `aviso_borrado`: con el registro de administración. `verificacion_cerrada`: a los 7 días, y antes si se borra el equipo | `pg_cron` / botón / cascada |
@@ -120,7 +120,9 @@ Restricciones e índices:
 `jugador_id` uuid PK/FK → `jugador` `ON DELETE CASCADE` (**una fila por menor**), `nombre_completo`, `dni` (normalizado en mayúsculas, validado), `fecha_nacimiento` (mayor de 18 años, `CHECK`), `correo`, `telefono`, `relacion` (`padre`, `madre`, `tutor_legal`), `contacto2_nombre`, `contacto2_telefono`, `contacto2_relacion` (los tres juntos o ninguno).
 
 ### `datos_salud`
-`jugador_id` uuid PK/FK → `jugador` `ON DELETE CASCADE`, `alergias`, `lesiones`, `enfermedad`, `medicacion`, `observaciones` (todos texto, nulos si no se dieron). **`CHECK`: al menos un campo no nulo** (si no hay nada, no hay fila: FR-040). Disparador: solo se inserta si el registro de autorización incluye A4 marcada; **la RPC lo comprueba también** y devuelve `salud_sin_consentimiento`.
+`jugador_id` uuid PK/FK → `jugador` `ON DELETE CASCADE`, `alergias`, `lesiones`, `enfermedad`, `medicacion`, `observaciones` (todos texto, nulos si no se dieron). **`CHECK`: al menos un campo no nulo** (si no hay nada, no hay fila: FR-040). Disparador: solo se inserta si el registro de autorización del jugador (`registro_autorizacion.jugador_id`) incluye A4 marcada; **la RPC lo comprueba también** y devuelve `salud_sin_consentimiento`.
+
+**Solo tiene filas de menores ya verificados.** Mientras la inscripción está pendiente, los datos de salud esperan en `autorizacion_pendiente`; `verificar_inscripcion` crea en la misma transacción el registro de autorización (con A4) y, después, la fila de `datos_salud`. Así el disparador funciona sin cambiar su lógica y ningún dato de salud llega a esta tabla sin una autorización verificada.
 
 ### `verificacion`
 | Columna | Notas |
@@ -135,8 +137,20 @@ Restricciones e índices:
 
 Al verificar con éxito, **estos hechos se copian al registro de autorización** (enviado, verificado, intentos) y la fila se borra.
 
+### `autorizacion_pendiente`
+Lo que el tutor ha enviado y todavía no vale porque no ha verificado. **Una fila por menor pendiente.**
+
+| Columna | Notas |
+|---|---|
+| `jugador_id` | PK/FK → `jugador` `ON DELETE CASCADE` |
+| `casillas` | JSON con las siete casillas A1 a A7, **marcadas o no**, con la misma forma que `registro_autorizacion.casillas`: `{codigo, id_texto, idioma, texto (renderizado completo), sha256, obligatoria, aceptada, en}` |
+| `version_privacidad` | Identificador de la versión de la política que vio el tutor (`privacidad-v1`) |
+| `salud` | JSON con los cinco campos de salud (`alergias`, `lesiones`, `enfermedad`, `medicacion`, `observaciones`), o nulo si no se rellenó ninguno. Solo puede tener valor si A4 está aceptada en `casillas` (`CHECK` y RPC) |
+
+La crea `inscribir_menor` en la misma transacción que el jugador pendiente. `verificar_inscripcion` la lee, pasa las casillas y la versión al `registro_autorizacion`, crea `datos_salud` si hay salud y la borra. Si la inscripción caduca (48 h), se sustituye (FR-103) o se borra por equipo completo (FR-051), **desaparece en cascada con el jugador**, con las casillas y la salud. Ningún listado ni RPC de administración la devuelve.
+
 ### `jugador_consentimiento`
-Una fila por casilla y persona: `jugador_id` FK `ON DELETE CASCADE`, `codigo` (`normas`, `aptitud`, `proteccion_datos`, `imagen`, `info_actividades` para adultos), `id_texto` (con versión e idioma), `aceptada`, `en`. **Es la prueba de los adultos** (FR-056) y se borra con el jugador el 03/04/2027. La prueba de los menores es el registro de autorización (grupo C).
+Una fila por casilla de un adulto: `jugador_id` FK `ON DELETE CASCADE`, `codigo` (`normas`, `aptitud`, `proteccion_datos`, `imagen`, `info_actividades`), `id_texto` (con versión e idioma), `idioma`, `texto` (renderizado completo), `sha256`, `obligatoria`, `aceptada`, `en` ([textos-legales.md](contracts/textos-legales.md), «Cómo se guarda», punto 3). **Es la prueba de los adultos** (FR-056) y se borra con el jugador el 03/04/2027. La prueba de los menores es el registro de autorización (grupo C); mientras están pendientes, sus casillas están en `autorizacion_pendiente`.
 
 ### `pago_historial`
 `id`, `jugador_id` FK `ON DELETE CASCADE`, `pagado` (boolean), `webmaster_id` (uuid), `en`. Solo se inserta (cada marcar/desmarcar, FR-066). El estado actual está en `jugador.estado`.
@@ -154,11 +168,12 @@ Una fila por casilla y persona: `jugador_id` FK `ON DELETE CASCADE`, `codigo` (`
 | Columna | Contenido |
 |---|---|
 | `id`, `torneo` | `torneo` es texto sin FK |
+| `jugador_id` | uuid **sin FK** (el jugador se borra el 03/04/2027 y el registro sigue). Solo sirve para que los disparadores de `jugador` y `datos_salud` encuentren el registro de su menor en la misma transacción; no es un dato personal |
 | `tutor_nombre`, `tutor_correo_verificado`, `tutor_dni` | Copiados |
 | `menor_nombre`, `menor_fecha_nacimiento`, `equipo_nombre`, `categoria` | **Copiados** (no hay FK: el equipo se borra el 03/04/2027) |
 | `autorizado_en` | timestamptz (con zona) |
-| `version_privacidad` | Fecha de versión de `docs/legal/privacidad.md` |
-| `casillas` | JSON: por cada A1 a A7, `{codigo, id_texto, idioma, texto (renderizado completo), sha256, obligatoria, aceptada, en}`. **Incluye las no marcadas** |
+| `version_privacidad` | Identificador de versión de `docs/legal/privacidad.md` (`privacidad-v1`), copiado de `autorizacion_pendiente` |
+| `casillas` | JSON: por cada A1 a A7, `{codigo, id_texto, idioma, texto (renderizado completo), sha256, obligatoria, aceptada, en}`. **Incluye las no marcadas**. Se copia tal cual de `autorizacion_pendiente`: es lo que el tutor vio al enviar |
 | `salud_declarada` | boolean (si se dieron datos de salud; **no** el contenido) |
 | `verificacion_enviada_en`, `verificada_en`, `verificacion_intentos` | Los tres datos de la verificación |
 
@@ -211,7 +226,7 @@ Se aplican con la CLI de Supabase (`supabase/migrations/`), numeradas por fecha,
 | # | Archivo | Contenido |
 |---|---|---|
 | 1 | `…_base_y_configuracion.sql` | Extensiones (`pgcrypto`, `pg_cron`), esquema `inscripciones`, tipos, `torneo`, `categoria_torneo`, `webmaster`, `termino_prohibido`; privilegios por defecto cerrados (nada de `EXECUTE` ni `SELECT` automáticos a `anon`/`authenticated`) |
-| 2 | `…_datos_de_inscripcion.sql` | `equipo`, `jugador`, `tutor`, `datos_salud`, `verificacion`, `jugador_consentimiento`, `pago_historial`, `correo_pendiente`; índices únicos; disparadores; RLS activada sin políticas |
+| 2 | `…_datos_de_inscripcion.sql` | `equipo`, `jugador`, `tutor`, `datos_salud`, `verificacion`, `autorizacion_pendiente`, `jugador_consentimiento`, `pago_historial`, `correo_pendiente`; índices únicos; disparadores; RLS activada sin políticas |
 | 3 | `…_registros_conservados.sql` | `registro_autorizacion`, `registro_administracion`, disparadores de inmutabilidad, `consentimiento_imagen`, `lista_futuras_actividades`, tablas técnicas |
 | 4 | `…_rpc_publicas.sql` | Funciones de acceso, alta, verificación y panel del capitán |
 | 5 | `…_rpc_administracion.sql` | Funciones del panel de webmaster y de los dos borrados |
@@ -247,7 +262,8 @@ Inscripciones:       abiertas = no cerrada a mano  Y  ahora < cierre_efectivo
 | Plazas, jugadores por equipo | Bloqueo de fila + recuento en la RPC |
 | Jugador único (solo inscritos y pagados), nombre único, código único | Índices únicos |
 | Un solo pendiente por menor; el envío nuevo sustituye al anterior (FR-103) | `inscribir_menor` (bloqueo por identidad + borrado) + índice único parcial |
-| Datos de salud solo con A4 y solo si se rellenó algo | RPC + `CHECK` + disparador |
+| Datos de salud solo con A4 y solo si se rellenó algo | RPC + `CHECK` + disparador. Mientras la inscripción está pendiente, en `autorizacion_pendiente.salud`; pasan a `datos_salud` solo al verificar |
+| Casillas del menor pendiente con su texto exacto | `autorizacion_pendiente.casillas`; pasan al registro al verificar y se borran con la inscripción si caduca o se sustituye |
 | Menor inscrito solo con verificación | RPC + disparador |
 | Verificación tras el cierre dentro de 48 h (P-18) | `verificar_inscripcion` no comprueba el cierre, sí las 48 h y que el equipo no esté completo |
 | Verificación con equipo completo: no se inscribe y **se borran los datos** | `verificar_inscripcion` |
