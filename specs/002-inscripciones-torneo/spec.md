@@ -342,10 +342,10 @@ Las inscripciones se cierran solas el 20/12/2026 a las 23:59 (hora de Madrid) y 
 
 1. **Dado** que son más de las 23:59 del 20/12/2026 (hora de Madrid), **cuando** alguien intenta crear un equipo o inscribirse, **entonces** ve que el plazo ha terminado.
 2. **Dado** que soy webmaster, **cuando** pulso «Cerrar inscripciones», **entonces** se cierran inmediatamente aunque no haya llegado la fecha.
-3. **Dado** que están cerradas (por fecha o a mano), **cuando** pulso «Abrir inscripciones», **entonces** vuelven a estar abiertas hasta que las cierre de nuevo o hasta la fecha de cierre que indique.
-4. **Dado** que se cambia el estado, **cuando** se guarda, **entonces** queda registrado qué webmaster lo hizo y cuándo.
+3. **Dado** que están cerradas (por fecha o a mano), **cuando** pulso «Abrir inscripciones», **entonces** vuelven a estar abiertas hasta que las cierre de nuevo o hasta la fecha de cierre que indique.4. **Dado** que se cambia el estado, **cuando** se guarda, **entonces** queda registrado qué webmaster lo hizo y cuándo.
 5. **Dado** que están cerradas, **cuando** un webmaster entra al panel, **entonces** puede seguir marcando pagos con normalidad.
 6. **Dado** que la página del torneo se muestra, **cuando** la visito, **entonces** veo si las inscripciones están abiertas o cerradas y la fecha de cierre.
+7. **Dado** que el IBAN de la asociación no está configurado, **cuando** intento abrir las inscripciones, **entonces** no se abren y el panel explica que falta el IBAN para los correos de pago (FR-060).
 
 ---
 
@@ -559,7 +559,7 @@ El capitán (o su tutor) abre un enlace de gestión privado, distinto del de inv
 - **FR-057**: El jugador juvenil/sénior MUST recibir el correo de pago C4 al enviar su formulario (incluido el capitán de HU-01) y el tutor, el C5 al verificar el código y nunca antes (HU-11 crit. 1 y 2).
 - **FR-058**: El correo de pago MUST incluir importe de 10 €, método de transferencia bancaria, el IBAN de la asociación, el concepto exacto «Nombre equipo - Nombre jugador» ya relleno con los datos reales, y el aviso de que la plaza solo es válida cuando Montca confirma el pago y de que se recibirá un correo cuando ocurra (HU-11 crit. 3, RN-17).
 - **FR-059**: Ninguna página ni correo de la web MUST mostrar una fecha límite de pago (HU-11 crit. 4, P-17).
-- **FR-060**: El IBAN y el importe MUST leerse de la configuración y MUST NOT figurar en el repositorio (HU-11 crit. 5, 8.3).
+- **FR-060**: El IBAN y el importe MUST leerse de la configuración y MUST NOT figurar en el repositorio (HU-11 crit. 5, 8.3). Sin IBAN configurado MUST NOT poder abrirse las inscripciones: el botón de abrirlas (FR-070) lo comprueba y explica por qué. Si aun así falta el IBAN con las inscripciones abiertas, toda petición que cree o complete una inscripción MUST rechazarse sin guardar nada, con un mensaje de servicio no disponible, para que nadie quede inscrito sin poder recibir el correo de pago.
 - **FR-061**: Cuando un webmaster marca como pagado a un menor, el tutor MUST recibir el correo C6 de confirmación con un justificante que contenga los datos del menor, el equipo, la fecha y hora de la autorización, el correo verificado, las autorizaciones aceptadas y rechazadas con su texto y la versión de la política de privacidad (HU-13 crit. 1 y 2).
 - **FR-062**: Cuando un webmaster marca como pagado a un jugador juvenil/sénior, MUST recibir el correo C7 con su equipo, su categoría, los datos del torneo y un resumen de lo que aceptó (HU-14 crit. 1 y 2).
 - **FR-063**: Desmarcar y volver a marcar un pago MUST NOT reenviar los correos C6 ni C7 (HU-13 crit. 3, HU-14 crit. 3).

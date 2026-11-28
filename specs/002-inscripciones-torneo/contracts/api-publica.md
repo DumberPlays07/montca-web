@@ -10,6 +10,8 @@ Frontera entre la interfaz (formularios de Pablo) y la lógica de servidor (de S
 - Las peticiones que crean algo llevan `claveEnvio` (UUID generado al cargar el formulario): el mismo valor devuelve el resultado ya guardado con `reutilizado: true` y **no vuelve a enviar correo** (FR-018).
 - **Éxito**: `200 { ok: true, ... }`. **Error de negocio**: `409`, `410` o `429` con `{ ok: false, error: "<codigo>", campos?: { <campo>: "<codigo>" } }`. **Datos mal formados**: `400` con `campos`. **No configurado o caído**: `503 { ok: false, error: "no_disponible" }`. Nunca trazas ni códigos internos (FR-100).
 - Los errores de validación de campo llevan `campos` para que la interfaz marque cada uno **sin perder lo rellenado**.
+- **Sin IBAN configurado** (`IBAN_ASOCIACION`), `/api/equipos`, `/api/jugadores/adulto`, `/api/inscripciones/menor` y `/api/inscripciones/menor/verificar` responden `503 no_disponible` **antes de llamar a la base**: no se guarda nada ni se encola ningún correo (FR-060, research R11). No debería pasar, porque sin IBAN no se pueden abrir las inscripciones; es una defensa.
+- **Si falla el proveedor de correo**, en cambio, lo hecho se guarda y la respuesta es `200` con `avisoCorreo: true` (FR-024).
 - **Ningún dato personal en los registros** de la Function: se registra el nombre del *endpoint*, el código de error y la duración (FR-091).
 - La **IP** no se usa en claro: la Function calcula `HMAC(IP, IP_HASH_PEPPER)` y pasa solo eso (research R4).
 - Todas validan en el servidor **todo** lo que ya validó el formulario (FR-030).
@@ -31,7 +33,7 @@ Frontera entre la interfaz (formularios de Pablo) y la lógica de servidor (de S
 | `limite_intentos` | 429 | Superado el límite por IP (lleva `reintentarEnSegundos`) | — |
 | `salud_sin_consentimiento` | 400 | Datos de salud sin A4 | — |
 | `casilla_obligatoria` | 400 | Falta una casilla obligatoria (`campos` dice cuál) | — |
-| `no_disponible` | 503 | Falta configuración, proveedor caído o base no disponible | — |
+| `no_disponible` | 503 | Falta configuración (también el IBAN) o la base no está disponible. No se ha guardado nada | — |
 
 ---
 

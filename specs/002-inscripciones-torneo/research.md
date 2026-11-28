@@ -253,7 +253,10 @@ El **panel de webmaster también va por Functions**, no por RPC directa con el J
 
 **Contextos de Netlify**: las claves de producción solo se asignan al contexto `production`. Las *deploy previews* **no reciben** ninguna clave de la base: sus Functions responden «no configurado» y la web usa `PUBLIC_FUENTE_PLAZAS=prueba`. Así ninguna vista previa toca datos reales. El desarrollo de los formularios se hace contra la base local (R12) o con el modo `prueba` de la API.
 
-**Un fallo de configuración debe verse**: si falta `IBAN_ASOCIACION`, la Function que tendría que enviar C4 o C5 devuelve un error 503 y deja el correo en la cola; no se envía un correo con el IBAN vacío.
+**Un fallo de configuración debe verse** (decidido el 29/11/2026, FR-060):
+- **Sin IBAN no se abren las inscripciones.** `POST /api/admin/inscripciones` con `abrir` comprueba `IBAN_ASOCIACION` antes de llamar a la RPC y, si falta, responde `409 iban_no_configurado`. El panel recibe `ibanConfigurado` y explica por qué no se puede abrir antes de pulsar.
+- **Defensa en tiempo de ejecución**: si falta el IBAN con las inscripciones abiertas (por ejemplo, se borró la variable), los endpoints que crean o completan una inscripción (`/api/equipos`, `/api/jugadores/adulto`, `/api/inscripciones/menor` y `/api/inscripciones/menor/verificar`) responden `503 no_disponible` **antes de llamar a la RPC**: no se guarda nada ni se encola ningún correo, y nadie queda inscrito sin poder recibir C4 o C5. El reintento de la cola tampoco envía un C4 o un C5 con el IBAN vacío: los deja pendientes.
+- Un fallo **del proveedor de correo** es otra cosa: la inscripción se guarda y la respuesta es `200` con `avisoCorreo: true` (FR-024).
 
 ---
 
@@ -303,6 +306,6 @@ Ninguno bloquea `/speckit-tasks`; cada uno tiene dueño y un valor por defecto.
 | O5 | Proveedor de correo (Brevo): DPA vigente, subencargados, cuenta de Montca y dominio verificado | Montca + Saúl (A-15, tras A-11) | Brevo, con la interfaz que permite cambiarlo. |
 | O6 | Frecuencia mínima de las funciones programadas de Netlify en el plan gratuito | Saúl, al implementar | `*/10`; si no se admite, `@hourly`. |
 | O7 | Supabase en plan gratuito: sin copias de seguridad automáticas y pausa por inactividad | Montca + Saúl (coste) | Se acepta durante el torneo; hay que decidirlo antes de abrir (constitución VI: si algo cuesta dinero, se decide con Montca). |
-| O8 | Valor del IBAN y, si se quiere, el nombre del titular | Montca | `IBAN_ASOCIACION` sin valor: C4 y C5 no salen hasta que exista. |
+| O8 | Valor del IBAN y, si se quiere, el nombre del titular | Montca | `IBAN_ASOCIACION` sin valor: las inscripciones no se pueden abrir (R11, FR-060). |
 | O9 | Que `destinoInscripcion` respete el prefijo `/es/` | Pablo/Saúl, al implementar | — |
 | O10 | Pantalla para retirar el consentimiento de imagen y darse de baja de futuras actividades | Otra spec | Manual desde Supabase. |

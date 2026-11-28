@@ -38,7 +38,7 @@ Inscripción de equipos y jugadores del Torneo de Navidad: crear equipo, entrar 
 
 **Constraints**:
 - 0 € de coste (constitución VI): Supabase gratuito, Netlify gratuito y Brevo gratuito. **Riesgos conocidos** del plan gratuito abajo.
-- Ningún secreto ni IBAN en el repositorio, que es público.
+- Ningún secreto ni IBAN en el repositorio, que es público. **Sin IBAN configurado no se abren las inscripciones**, y si falta con ellas abiertas, la API responde 503 sin guardar nada (research R11, FR-060).
 - Ningún dato personal en los logs ni en las páginas públicas.
 - Valenciano y castellano; usted en formularios y correos, frases neutras en el resto.
 - Cuentas a nombre de Montca (A-14, A-15, A-32).
