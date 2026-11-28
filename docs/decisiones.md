@@ -110,6 +110,7 @@ Lo que hay en el repositorio no es intocable: se hace lo más útil para la asoc
 | 2026-11-28 | Se sustituye la lista pública de equipos por un contador de plazas libres por categoría, sin datos personales (HU-19). El Google Forms provisional deja de usarse: las inscripciones solo se hacen desde la web | La lista pública y los dorsales se suprimen (D-3 y D-4 de las historias) y las inscripciones pasan a ser solo por la web | Acordada |
 | 2026-11-28 | Montca aprueba los textos de las casillas juvenil/sénior, con cambios en las de imagen y futuras actividades | Los cinco textos están en [legal/consentimientos.md](legal/consentimientos.md); las casillas ya no dicen que el permiso se puede retirar, eso lo dicen el recuadro informativo y la política de privacidad | Acordada |
 | 2026-11-28 | Principio IV de la constitución: los datos de salud opcionales y el segundo contacto de emergencia lo cumplen porque son opcionales, tienen una finalidad de seguridad concreta y están en el registro de tratamientos (T9 y T3). No se cambia la constitución | Que conste por qué esos datos no contradicen el principio IV | Acordada |
+| 2026-11-28 | Traducción al valenciano de los textos legales revisada por Saúl (28/11/2026). Se usa «cookies» y no «galetes» | Que B-08 y los textos futuros usen los mismos términos; la lista está al final de cada archivo de [legal/](legal/) | Acordada |
 
 ## 4. Forma de trabajar
 

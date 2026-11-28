@@ -31,7 +31,7 @@ Casilla obligatoria:
 
 - [ ] He leído la [política de privacidad](/privacidad).
 
-**Versió en valencià · `capa-solicitudes-ca`** · *BORRADOR pendiente de revisión de Saúl*
+**Versió en valencià · `capa-solicitudes-ca`**
 
 > **Informació bàsica sobre protecció de dades**
 >
@@ -75,7 +75,7 @@ Casilla obligatoria:
 
 - [ ] He leído la [política de privacidad](/privacidad).
 
-**Versió en valencià · `capa-crear-equipo-juvenil-senior-ca`** · *BORRADOR pendiente de revisión de Saúl*
+**Versió en valencià · `capa-crear-equipo-juvenil-senior-ca`**
 
 > **Informació bàsica sobre protecció de dades**
 >
@@ -121,7 +121,7 @@ Casilla obligatoria:
 
 - [ ] He leído la [política de privacidad](/privacidad).
 
-**Versió en valencià · `capa-crear-equipo-infantil-cadet-ca`** · *BORRADOR pendiente de revisión de Saúl*
+**Versió en valencià · `capa-crear-equipo-infantil-cadet-ca`**
 
 > **Informació bàsica sobre protecció de dades**
 >
@@ -167,7 +167,7 @@ Casilla obligatoria:
 
 - [ ] He leído la [política de privacidad](/privacidad).
 
-**Versió en valencià · `capa-inscripcion-juvenil-senior-ca`** · *BORRADOR pendiente de revisión de Saúl*
+**Versió en valencià · `capa-inscripcion-juvenil-senior-ca`**
 
 > **Informació bàsica sobre protecció de dades**
 >
@@ -215,7 +215,7 @@ Casilla obligatoria:
 
 - [ ] He leído la [política de privacidad](/privacidad).
 
-**Versió en valencià · `capa-inscripcion-infantil-cadet-ca`** · *BORRADOR pendiente de revisión de Saúl*
+**Versió en valencià · `capa-inscripcion-infantil-cadet-ca`**
 
 > **Informació bàsica sobre protecció de dades**
 >
@@ -241,18 +241,15 @@ Casella obligatòria:
 
 ---
 
-## Dudas de la traducción al valenciano
+## Términos decididos en valenciano
 
-Todos los textos en valenciano de este archivo son **BORRADOR pendiente de revisión de Saúl**. Palabras o frases en las que se dudó entre dos opciones (la primera es la que se ha usado):
+Traducción revisada y aprobada por Saúl (28/11/2026). Para B-08 y los textos futuros, se usa siempre:
 
-- **«Base legal» / «Base jurídica»**: se usó «Base legal», que es lo que dice el original. El RGPD en valenciano suele decir «base jurídica».
-- **«Destinataris» / «Destinataris de les dades»**: se usó la forma corta.
-- **«donar-li d'alta» / «donar d'alta»**: se usó «donar-li d'alta» para conservar el complemento de «darle de alta». Alternativa: «donar-lo d'alta».
-- **«inscriure'l» / «inscriure-li»** (capa 2): se usó «inscriure'l com a jugador». Es la forma del complemento directo.
-- **«perquè s'apunten els companys» / «perquè s'hi apunten»**: se usó la primera, más cercana al original.
-- **«Casella» / «Caseta»**: se usó «casella», que es la forma normativa de «casilla» (checkbox).
-- **«privacitat» / «privadesa»**: se usó «privacitat», que ya está en la web.
-- **«l'esdeveniment» / «l'event»**: se usó «esdeveniment», como en la web.
-- **«emplenar» / «omplir»**: se usó «emplena», «emplene». Alternativa: «ompli».
-- **«li ho recordarem»**: «Si no ho fa, li ho recordarem a les 24 hores». Alternativa: «li ho recordarem passades 24 hores».
-- **Enlace `/privacidad`**: se mantiene la ruta del original. Hay que ajustarla a la ruta en valenciano al hacer B-08.
+- «cookies», no «galetes».
+- «privacitat», no «privadesa».
+- «base legal», no «base jurídica».
+- «esdeveniment», no «event».
+- «la web» y «en la web», no «el web» ni «a la web».
+- «emplenar», no «omplir».
+- «ací», no «aquí»; «tindre», no «tenir».
+- «interés legítim», no «interès».

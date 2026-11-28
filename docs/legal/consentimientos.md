@@ -38,7 +38,7 @@ Lo rellena el propio jugador. No se piden datos de salud.
 
 > Obligatoria. Sin marcarla no puede inscribirse.
 
-**Versió en valencià · `normas-adulto-v1-ca`** · *BORRADOR pendiente de revisión de Saúl*
+**Versió en valencià · `normas-adulto-v1-ca`**
 
 - [ ] Conec i accepte les [normes i condicions de participació del {evento}](/ruta-de-las-normas) i les seues mesures de seguretat. El torneig se celebra {fechas} en {lugar}.
 
@@ -50,7 +50,7 @@ Lo rellena el propio jugador. No se piden datos de salud.
 
 > Obligatoria. Sin marcarla no puede inscribirse.
 
-**Versió en valencià · `aptitud-adulto-v1-ca`** · *BORRADOR pendiente de revisión de Saúl*
+**Versió en valencià · `aptitud-adulto-v1-ca`**
 
 - [ ] Declare que estic en condicions de participar en el {evento} i que les dades que facilite són correctes.
 
@@ -62,7 +62,7 @@ Lo rellena el propio jugador. No se piden datos de salud.
 
 > Obligatoria. Sin marcarla no puede inscribirse.
 
-**Versió en valencià · `proteccion-datos-adulto-v1-ca`** · *BORRADOR pendiente de revisión de Saúl*
+**Versió en valencià · `proteccion-datos-adulto-v1-ca`**
 
 - [ ] He llegit la informació sobre protecció de dades i la [política de privacitat](/privacidad) de Montca Actiu.
 
@@ -74,9 +74,9 @@ Lo rellena el propio jugador. No se piden datos de salud.
 
 > Opcional. Puede inscribirse igualmente sin marcar esta casilla.
 
-**Versió en valencià · `imagen-adulto-v2-ca`** · *BORRADOR pendiente de revisión de Saúl*
+**Versió en valencià · `imagen-adulto-v2-ca`**
 
-- [ ] Autoritze Montca Actiu a fer i publicar fotografies i vídeos en què jo aparega durant el {evento}, a la web i en els perfils oficials de l'associació.
+- [ ] Autoritze Montca Actiu a fer i publicar fotografies i vídeos en què jo aparega durant el {evento}, en la web i en els perfils oficials de l'associació.
 
 > Opcional. Pot inscriure's igualment sense marcar aquesta casella.
 
@@ -86,7 +86,7 @@ Lo rellena el propio jugador. No se piden datos de salud.
 
 > Opcional. Puede inscribirse igualmente sin marcar esta casilla.
 
-**Versió en valencià · `info-actividades-v2-ca`** · *BORRADOR pendiente de revisión de Saúl*
+**Versió en valencià · `info-actividades-v2-ca`**
 
 - [ ] Vull rebre per correu electrònic informació sobre futures activitats i esdeveniments organitzats per Montca Actiu.
 
@@ -116,7 +116,7 @@ Los campos de salud del menor (alergias, lesiones actuales, enfermedad o circuns
 
 > Obligatoria. Sin esta declaración el menor no queda inscrito.
 
-**Versió en valencià · `representacion-tutor-v2-ca`** · *BORRADOR pendiente de revisión de Saúl*
+**Versió en valencià · `representacion-tutor-v2-ca`**
 
 - [ ] Declare que sóc el pare, la mare o el tutor legal del menor les dades del qual facilite i que estic autoritzat/ada per a fer aquesta inscripció. Confirme que les dades proporcionades són correctes.
 
@@ -128,7 +128,7 @@ Los campos de salud del menor (alergias, lesiones actuales, enfermedad o circuns
 
 > Obligatoria. Sin esta autorización el menor no queda inscrito.
 
-**Versió en valencià · `participacion-menor-v2-ca`** · *BORRADOR pendiente de revisión de Saúl*
+**Versió en valencià · `participacion-menor-v2-ca`**
 
 - [ ] Autoritze el menor a participar en el torneig organitzat per l'Associació Juvenil i Esportiva Montca Actiu i manifeste que conec i accepte les seues normes, condicions de participació i mesures de seguretat.
 
@@ -140,7 +140,7 @@ Los campos de salud del menor (alergias, lesiones actuales, enfermedad o circuns
 
 > Obligatoria. Debe enlazar a la [política de privacidad](/privacidad), que se abre en una pestaña nueva sin perder lo rellenado.
 
-**Versió en valencià · `proteccion-datos-menor-v2-ca`** · *BORRADOR pendiente de revisión de Saúl*
+**Versió en valencià · `proteccion-datos-menor-v2-ca`**
 
 - [ ] He llegit la informació sobre protecció de dades i la política de privacitat de Montca Actiu.
 
@@ -152,7 +152,7 @@ Los campos de salud del menor (alergias, lesiones actuales, enfermedad o circuns
 
 > Obligatoria solo si rellena algún dato de salud. Si no rellena ninguno, no se guarda ningún dato de salud.
 
-**Versió en valencià · `salud-menor-v2-ca`** · *BORRADOR pendiente de revisión de Saúl*
+**Versió en valencià · `salud-menor-v2-ca`**
 
 - [ ] Autoritze expressament el tractament de les dades de salut que facilite sobre el menor, exclusivament per a valorar i atendre les necessitats de seguretat i assistència durant el torneig, conforme a la informació de privacitat.
 
@@ -164,7 +164,7 @@ Los campos de salud del menor (alergias, lesiones actuales, enfermedad o circuns
 
 > Obligatoria. Sin esta autorización el menor no queda inscrito.
 
-**Versió en valencià · `emergencias-menor-v2-ca`** · *BORRADOR pendiente de revisión de Saúl*
+**Versió en valencià · `emergencias-menor-v2-ca`**
 
 - [ ] Autoritze Montca Actiu a contactar amb els serveis d'emergència quan siga necessari, facilitar als professionals sanitaris la informació rellevant disponible i avisar els contactes d'emergència indicats.
 
@@ -176,9 +176,9 @@ Los campos de salud del menor (alergias, lesiones actuales, enfermedad o circuns
 
 > Opcional. El menor puede inscribirse igualmente sin marcar esta casilla.
 
-**Versió en valencià · `imagen-menor-v2-ca`** · *BORRADOR pendiente de revisión de Saúl*
+**Versió en valencià · `imagen-menor-v2-ca`**
 
-- [ ] Com a tutor legal, i respectant l'opinió del menor, autoritze Montca Actiu a fer i publicar fotografies i vídeos en què aparega durant el torneig, a la web i en els perfils oficials de l'associació.
+- [ ] Com a tutor legal, i respectant l'opinió del menor, autoritze Montca Actiu a fer i publicar fotografies i vídeos en què aparega durant el torneig, en la web i en els perfils oficials de l'associació.
 
 > Opcional. El menor pot inscriure's igualment sense marcar aquesta casella.
 
@@ -188,7 +188,7 @@ Los campos de salud del menor (alergias, lesiones actuales, enfermedad o circuns
 
 > Opcional. El menor puede inscribirse igualmente sin marcar esta casilla.
 
-**Versió en valencià · `info-actividades-tutor-v2-ca`** · *BORRADOR pendiente de revisión de Saúl*
+**Versió en valencià · `info-actividades-tutor-v2-ca`**
 
 - [ ] Vull rebre per correu electrònic informació sobre futures activitats i esdeveniments organitzats per Montca Actiu.
 
@@ -196,23 +196,20 @@ Los campos de salud del menor (alergias, lesiones actuales, enfermedad o circuns
 
 ---
 
-## Dudas de la traducción al valenciano
+## Términos decididos en valenciano
 
-Todos los textos en valenciano de este archivo son **BORRADOR pendiente de revisión de Saúl**. Palabras o frases en las que se dudó entre dos opciones (la primera es la que se ha usado):
+Traducción revisada y aprobada por Saúl (28/11/2026). Para B-08 y los textos futuros, se usa siempre:
 
-- **«la web» / «el web»**: se usó «la web», como hace el resto del sitio en valenciano. Alternativa: «el web».
-- **«se celebra» / «es celebra»**: se usó «se celebra», igual que la web actual. Alternativa: «es celebra».
-- **«en {lugar}» / «a {lugar}»**: se usó «en», porque `{lugar}` se rellena con «el Poliesportiu Municipal de Cocentaina» y «a el» no existe (sería «al»). Si se prefiere «al», el hueco tendría que llevar solo «Poliesportiu Municipal de Cocentaina».
-- **«emplenar» / «omplir»** (casillas A3 y A4): se usó «emplenar» («emplena», «emplene»). Alternativa: «omplir» («ompli»).
-- **«privacitat» / «privadesa»**: se usó «privacitat», que ya está en la web. Alternativa: «privadesa».
-- **«esdeveniment» / «event»**: se usó «esdeveniment», como en la web.
-- **«autoritzat/ada»** (A1): se mantuvo la barra del original. Alternativa: «autoritzat o autoritzada», o una forma sin género.
-- **«que s'obri en una pestanya nova»** (nota de A3): es una nota para quien programa, no un texto que vea el usuario; por eso se tradujo de forma literal. Alternativa: «que s'ha d'obrir».
-- **«Sense marcar-la no pot inscriure's»**: es la forma de vosté (tercera persona). Coincide con la del tuteo ("no pots"), así que la forma verbal no la distingue; se ha mantenido «pot».
+- «cookies», no «galetes».
+- «privacitat», no «privadesa».
+- «base legal», no «base jurídica».
+- «esdeveniment», no «event».
+- «la web» y «en la web», no «el web» ni «a la web».
+- «emplenar», no «omplir».
+- «ací», no «aquí»; «tindre», no «tenir».
+- «interés legítim», no «interès».
 
-### Valores de los huecos en valenciano
-
-Los huecos se quedan como `{evento}`, `{fechas}` y `{lugar}`. Para el torneo de Navidad, la versión en valenciano los rellena así:
+Valores de los huecos en valenciano (los huecos se quedan como `{evento}`, `{fechas}` y `{lugar}`). Para el torneo de Navidad:
 
 - `{evento}`: Torneig de Nadal de Montca Sports
 - `{fechas}`: els dies 27 de desembre de 2026 i 3 de gener de 2027

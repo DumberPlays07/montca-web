@@ -155,7 +155,7 @@ Si cambiamos esta política, publicaremos aquí la nueva versión con su fecha. 
 
 ---
 
-**Versió en valencià · `privacidad-ca`** · *BORRADOR pendiente de revisión de Saúl*
+**Versió en valencià · `privacidad-ca`**
 
 # Política de privacitat
 
@@ -209,7 +209,7 @@ Si el menor és qui crea l'equip, ens facilita el correu del seu tutor i un tel�
 Un menor no queda inscrit fins que el seu tutor autoritza la seua participació. L'autorització es dona només en aquesta web: el tutor emplena el formulari i verifica el seu correu electrònic amb un codi que rep per correu. Guardem constància d'aquesta autorització: el nom del tutor, el seu correu verificat, la data i l'hora, les dades del menor, el text exacte de cada autorització que va acceptar, la versió d'aquesta política, quines caselles va marcar i quines no, i quan es va enviar i es va verificar el codi i quants intents hi va haver.
 
 - **Finalitat:** poder acreditar que la participació del menor va ser autoritzada.
-- **Base legal:** el nostre interés legítim a poder demostrar l'autorització si se'ns demana o hi ha una reclamació (art. 6.1.f del RGPD).
+- **Base legal:** el nostre interés legítim en el fet de poder demostrar l'autorització si se'ns demana o hi ha una reclamació (art. 6.1.f del RGPD).
 - **Conservació:** un any després de l'última jornada de l'esdeveniment.
 
 ### 2.5. Dades de salut del menor
@@ -300,21 +300,15 @@ Si canviem aquesta política, publicarem ací la nova versió amb la seua data. 
 
 ---
 
-## Dudas de la traducción al valenciano
+## Términos decididos en valenciano
 
-Todo el texto en valenciano de este archivo es **BORRADOR pendiente de revisión de Saúl**. Palabras o frases en las que se dudó entre dos opciones (la primera es la que se ha usado):
+Traducción revisada y aprobada por Saúl (28/11/2026). Para B-08 y los textos futuros, se usa siempre:
 
-- **«privacitat» / «privadesa»**: se usó «privacitat», que ya está en la web.
-- **«la web» / «el web»**: se usó «la web», como el resto del sitio.
-- **«ací» / «aquí»**: se usó «ací». Alternativa: «aquí».
-- **«tindre» / «tenir»**: se usó «tindre» («arriba a tindre jugadors»). Alternativa: «tenir».
-- **«emplenar» / «omplir»**: se usó «emplena», «emplene». Alternativa: «ompli».
-- **«interés legítim» / «interès legítim»**: se usó «interés» (forma normativa de la AVL; «interès» es la del IEC). Alternativa: «interès».
-- **«a poder demostrar» / «en poder demostrar»** (apartado 2.4): se usó «a poder demostrar» («interés a...»). Alternativa: «en el fet de poder demostrar».
-- **«base legal» / «base jurídica»**: se usó «base legal» porque es lo que dice el original. El RGPD en valenciano suele decir «base jurídica».
-- **«hash»**: se mantuvo en cursiva como en el original. Alternativa: «funció de resum (*hash*)».
-- **«Marc de Privacitat de Dades UE-EUA»**: es la traducción literal del Marco de Privacidad de Datos UE-EE. UU. No se ha comprobado el nombre oficial de la Comisión en valenciano.
-- **«escriga'ns»** (apartado 7): imperativo de vosté. Alternativa: «pot escriure'ns».
-- **«Llei 34/2002»**: se tradujo el nombre de la ley y se mantuvo el número y el artículo. Si se prefiere el nombre oficial completo, es «Llei 34/2002, d'11 de juliol, de serveis de la societat de la informació i de comerç electrònic».
-- **«[data de publicació]»**: es un hueco que se rellena al publicar; se tradujo el texto del hueco.
-- **Enlaces `/aviso-legal` y `/privacidad`**: se mantienen las rutas del original. Hay que ajustarlas a las rutas en valenciano al hacer B-08.
+- «cookies», no «galetes».
+- «privacitat», no «privadesa».
+- «base legal», no «base jurídica».
+- «esdeveniment», no «event».
+- «la web» y «en la web», no «el web» ni «a la web».
+- «emplenar», no «omplir».
+- «ací», no «aquí»; «tindre», no «tenir».
+- «interés legítim», no «interès».

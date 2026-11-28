@@ -50,19 +50,19 @@ Si en el futuro empezamos a usar otras cookies, actualizaremos esta política y,
 
 ---
 
-**Versió en valencià · `cookies-ca`** · *BORRADOR pendiente de revisión de Saúl*
+**Versió en valencià · `cookies-ca`**
 
-# Política de galetes
+# Política de cookies
 
 Última actualització: [data de publicació]
 
-## 1. Què són les galetes
+## 1. Què són les cookies
 
-Les galetes són xicotets arxius que una web guarda en el seu dispositiu per a recordar informació sobre la seua visita. Hi ha altres tecnologies paregudes, com l'emmagatzematge local del navegador, que serveixen per al mateix. En aquesta política anomenem «galetes» a totes elles.
+Les cookies són xicotets arxius que una web guarda en el seu dispositiu per a recordar informació sobre la seua visita. Hi ha altres tecnologies paregudes, com l'emmagatzematge local del navegador, que serveixen per al mateix. En aquesta política anomenem «cookies» a totes elles.
 
-## 2. Quines galetes usa aquesta web
+## 2. Quines cookies usa aquesta web
 
-Aquesta web, de l'Associació Juvenil i Esportiva Montca Actiu, **no usa galetes d'anàlisi, de publicitat ni de tercers**. No seguim la seua navegació ni elaborem perfils, i per això no li demanem que accepte galetes en entrar.
+Aquesta web, de l'Associació Juvenil i Esportiva Montca Actiu, **no usa cookies d'anàlisi, de publicitat ni de tercers**. No seguim la seua navegació ni elaborem perfils, i per això no li demanem que accepte cookies en entrar.
 
 L'única informació que es guarda en el seu dispositiu és tècnica:
 
@@ -76,29 +76,29 @@ Aquest tipus d'emmagatzematge és estrictament necessari perquè funcione un ser
 
 ## 3. Enllaços a altres webs
 
-Aquesta web conté enllaços a Google Maps, Instagram, TikTok i WhatsApp. No hi ha contingut d'aquests serveis incrustat en les nostres pàgines: només es connecta amb ells si vosté prem l'enllaç. A partir d'aquest moment s'apliquen les seues pròpies polítiques de galetes i de privacitat.
+Aquesta web conté enllaços a Google Maps, Instagram, TikTok i WhatsApp. No hi ha contingut d'aquests serveis incrustat en les nostres pàgines: només es connecta amb ells si vosté prem l'enllaç. A partir d'aquest moment s'apliquen les seues pròpies polítiques de cookies i de privacitat.
 
-## 4. Com eliminar les galetes
+## 4. Com eliminar les cookies
 
-Pot veure i esborrar les galetes i les dades guardades per qualsevol web des de la configuració del seu navegador. Si esborra les d'aquesta web, l'únic que ocorrerà és que, si estava en la zona de gestió, haurà de tornar a iniciar sessió.
+Pot veure i esborrar les cookies i les dades guardades per qualsevol web des de la configuració del seu navegador. Si esborra les d'aquesta web, l'únic que ocorrerà és que, si estava en la zona de gestió, haurà de tornar a iniciar sessió.
 
 ## 5. Més informació
 
 Per a qualsevol dubte, pot escriure'ns a montcaadventure@gmail.com. Sobre el tractament de les seues dades personals, consulte la nostra [política de privacitat](/privacidad).
 
-Si en el futur comencem a usar altres galetes, actualitzarem aquesta política i, si la llei ho exigeix, li demanarem el seu consentiment abans d'instal·lar-les.
+Si en el futur comencem a usar altres cookies, actualitzarem aquesta política i, si la llei ho exigeix, li demanarem el seu consentiment abans d'instal·lar-les.
 
 ---
 
-## Dudas de la traducción al valenciano
+## Términos decididos en valenciano
 
-Todo el texto en valenciano de este archivo es **BORRADOR pendiente de revisión de Saúl**. Palabras o frases en las que se dudó entre dos opciones (la primera es la que se ha usado):
+Traducción revisada y aprobada por Saúl (28/11/2026). Para B-08 y los textos futuros, se usa siempre:
 
-- **«galetes» / «cookies»**: se usó «galetes» en todo el texto. La web aún no usa ninguna de las dos formas; hay que decidirlo también para el enlace del pie. Alternativa: «cookies» en todo el texto.
-- **«xicotets» / «petits»**: se usó «xicotets». Alternativa: «menuts» o «petits».
-- **«paregudes» / «semblants»**: se usó «paregudes». Alternativa: «semblants».
-- **«emmagatzematge» / «magatzematge»**: se usó «emmagatzematge».
-- **«Mantindre» / «Mantenir»**: se usó «mantindre». Alternativa: «mantenir».
-- **«consulte»** (apartado 5): imperativo de vosté. Alternativa: «pot consultar».
-- **«privacitat» / «privadesa»**: se usó «privacitat», que ya está en la web.
-- **Enlace `/privacidad`**: se mantiene la ruta del original. Hay que ajustarla a la ruta en valenciano al hacer B-08.
+- «cookies», no «cookies».
+- «privacitat», no «privadesa».
+- «base legal», no «base jurídica».
+- «esdeveniment», no «event».
+- «la web» y «en la web», no «el web» ni «a la web».
+- «emplenar», no «omplir».
+- «ací», no «aquí»; «tindre», no «tenir».
+- «interés legítim», no «interès».
