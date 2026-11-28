@@ -80,7 +80,7 @@ Estado: ✅ Acabada (con su PR) · 🟡 Empezada · ⬜ Pendiente · ➖ No apli
   4. Al aceptar los términos se acepta el DPA (apéndice 3). Repasar la lista de subencargados de Brevo.
   5. Actualizar la fila de Brevo en la tabla de encargados de [legal/tratamientos.md](legal/tratamientos.md): DPA aceptado, con fecha.
   6. Más adelante (no al crear la cuenta):
-     - verificar el dominio de envío (SPF/DKIM) con registros DNS en OVH cuando el dominio esté conectado (depende de A-32);
+     - verificar el dominio de envío (SPF/DKIM) con registros DNS en OVH cuando el dominio esté conectado (depende de A-11, la compra del dominio, y de A-32);
      - generar la clave de API al implementar los correos de la spec 002 y guardarla solo en las variables de entorno de Netlify, nunca en el repositorio.
 
 ### A3. Legal
