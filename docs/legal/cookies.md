@@ -1,6 +1,6 @@
 # Borrador · Política de cookies
 
-Borrador de A-17 en castellano, para la revisión legal de Montca. Cuando esté revisado se traduce al valenciano y se pasa a `src/content` en B-08.
+Borrador de A-17 en castellano, para la revisión legal de Montca. Traducción al valenciano revisada y aprobada el 28/11/2026; el texto `-ca` va debajo del texto en castellano. B-08 lo pasa a `src/content`.
 
 Notas para quien lo revise (no forman parte del texto publicado):
 

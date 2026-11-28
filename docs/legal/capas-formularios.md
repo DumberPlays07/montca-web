@@ -1,6 +1,6 @@
 # Borrador · Información básica junto a cada formulario
 
-Borrador de A-17 en castellano, para la revisión legal de Montca. Es la "primera capa": un recuadro corto junto al botón de enviar de cada formulario, con enlace a la [política de privacidad](privacidad.md). Cuando esté revisado se traduce al valenciano y se pasa a `src/content` en B-08. Adaptado el 2026-11-28 a las [historias de usuario de las inscripciones](../historias-usuario-inscripciones.md) v3.1.
+Borrador de A-17 en castellano, para la revisión legal de Montca. Es la "primera capa": un recuadro corto junto al botón de enviar de cada formulario, con enlace a la [política de privacidad](privacidad.md). Traducción al valenciano revisada y aprobada el 28/11/2026; los recuadros `-ca` van debajo de cada recuadro en castellano. B-08 los pasa a `src/content`. Adaptado el 2026-11-28 a las [historias de usuario de las inscripciones](../historias-usuario-inscripciones.md) v3.1.
 
 Notas para quien lo revise (no forman parte del texto publicado):
 

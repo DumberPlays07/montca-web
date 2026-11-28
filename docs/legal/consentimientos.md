@@ -1,6 +1,6 @@
 # Borrador · Textos de las casillas y autorización del tutor
 
-Borrador de A-18 en castellano, para la revisión legal de Montca. Cuando esté revisado se traduce al valenciano y se pasa a `src/content` en B-08. Sale de [tratamientos.md](tratamientos.md) (T4, T5, T6 y T9) y de las [historias de usuario de las inscripciones](../historias-usuario-inscripciones.md) v3.1 (HU-06, HU-08 y Anexo A), y completa la [política de privacidad](privacidad.md) y la [información de cada formulario](capas-formularios.md). Adaptado el 2026-11-28.
+Borrador de A-18 en castellano, para la revisión legal de Montca. Traducción al valenciano revisada y aprobada el 28/11/2026; los textos `-ca` van debajo de cada casilla en castellano. B-08 los pasa a `src/content`. Sale de [tratamientos.md](tratamientos.md) (T4, T5, T6 y T9) y de las [historias de usuario de las inscripciones](../historias-usuario-inscripciones.md) v3.1 (HU-06, HU-08 y Anexo A), y completa la [política de privacidad](privacidad.md) y la [información de cada formulario](capas-formularios.md). Adaptado el 2026-11-28.
 
 Notas para quien lo revise (no forman parte de los textos):
 
