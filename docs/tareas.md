@@ -53,7 +53,7 @@ Estado: ✅ Acabada (con su PR) · 🟡 Empezada · ⬜ Pendiente · ➖ No apli
 | A-25 | Pedir Google Workspace para entidades sin ánimo de lucro (correo profesional)                      | M + S | Cuando la web esté publicada   | ⬜ Pendiente |
 | A-27 | Documento de Drive compartido (Saúl, Pablo y Montca) con los datos personales que no pueden ir al repo | S     | Ya hay datos que guardar        | ✅ Acabada |
 | A-32 | Transferir el sitio de Netlify a la cuenta de Montca (montcaadventure@gmail.com): pasos justo debajo de la tabla | P     | Antes de configurar Supabase, el correo y el dominio en producción (A-12, A-14, A-15) | ⬜ Pendiente |
-| A-33 | Crear la cuenta de Brevo de Montca (montcaadventure@gmail.com): pasos debajo del bloque de A-32 | S     | Antes de implementar los correos de la spec 002; la verificación del dominio depende de A-32 y A-12 | ⬜ Pendiente |
+| A-33 | Crear la cuenta de Brevo de Montca (montcaadventure@gmail.com): pasos debajo del bloque de A-32 | S     | Antes de implementar los correos de la spec 002; la verificación del dominio solo necesita A-11 (hecha) y los pasos 1 a 4; hacerlo antes de probar los correos, no al publicar | ⬜ Pendiente |
 
 **A-32 · Transferir Netlify a la cuenta de Montca**
 
@@ -80,19 +80,19 @@ Estado: ✅ Acabada (con su PR) · 🟡 Empezada · ⬜ Pendiente · ➖ No apli
   4. Al aceptar los términos se acepta el DPA (apéndice 3). Repasar la lista de subencargados de Brevo.
   5. Actualizar la fila de Brevo en la tabla de encargados de [legal/tratamientos.md](legal/tratamientos.md): DPA aceptado, con fecha.
   6. Más adelante (no al crear la cuenta):
-     - verificar el dominio de envío (SPF/DKIM) con registros DNS en OVH cuando el dominio esté conectado (depende de A-32 y A-12, conectar el dominio);
+     - verificar el dominio de envío (SPF/DKIM) con registros DNS en OVH cuando el dominio esté conectado (solo depende de A-11, hecha, y de los pasos 1 a 4; son registros DNS en OVH que no afectan a la web). Hacerlo antes de probar los correos de la spec 002, no al publicar;
      - generar la clave de API al implementar los correos de la spec 002 y guardarla solo en las variables de entorno de Netlify, nunca en el repositorio.
 
 **A-12 · Conectar montcactiu.com a Netlify y publicar con el dominio**
 
 - **Motivo:** el dominio ya está comprado (A-11) pero la web sigue en la dirección de Netlify con el `noindex` de la demo. Se hace cuando las inscripciones estén listas para publicarse, con el sitio ya en la cuenta de Montca (A-32).
 - **Pasos:**
-  1. Añadir `montcactiu.com` como dominio del sitio en Netlify y poner en OVH los registros DNS que Netlify indique.
+  1. Añadir `montcactiu.com` como dominio del sitio en Netlify y poner en OVH los registros DNS que Netlify indique. **Solo se tocan los registros de la web** (el dominio sin `www` y `www`): no se cambian los servidores de nombres ni se borra ningún otro registro, en especial los de Brevo (SPF, DKIM y DMARC) si ya existen.
   2. Comprobar que el HTTPS funciona y que `www` y el dominio sin `www` llevan al mismo sitio.
   3. Definir `site` con `https://montcactiu.com` en `astro.config.mjs` (línea 13) y quitar el `TODO` de `src/layouts/BaseLayout.astro` (línea 67), que existe para esto.
   4. Quitar el bloque `noindex` global de `netlify.toml` (línea 9, B-17). Las cabeceras `noindex` propias de las páginas de inscripción y de administración se quedan.
   5. Comprobar que `og:image` y los enlaces absolutos usan el dominio nuevo.
-  6. Avisar para verificar el dominio de envío de Brevo (A-33, paso 6).
+  6. Comprobar que la verificación del dominio de Brevo (A-33) sigue activa tras el cambio de DNS.
 
 ### A3. Legal
 
