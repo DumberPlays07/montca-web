@@ -1,0 +1,73 @@
+# Contrato · Funciones de la base de datos (RPC)
+
+La frontera entre `netlify/functions/` y Postgres. Cada una se llama con `POST {SUPABASE_URL}/rest/v1/rpc/<nombre>` y la clave del servidor. **No hay otra forma de escribir en las tablas.** Detalle de tablas en [data-model.md](../data-model.md).
+
+## Convenciones
+
+- **Una llamada = una transacción.** Los bloqueos están dentro (research R2): categoría → equipo.
+- Devuelven `jsonb`: `{ "ok": true, ... }` o `{ "ok": false, "error": "<codigo>" }`. Solo lanzan por errores inesperados. Los códigos son los de [api-publica.md](api-publica.md) más los que se citan aquí.
+- `SECURITY DEFINER`, `SET search_path = ''`, `EXECUTE` solo a `service_role`.
+- **Parámetros de tiempo: ninguno.** La base lee su reloj (`ahora_madrid()`); una Function no puede mentir sobre la hora.
+- **Ninguna RPC recibe la IP en claro**, solo `p_ip_hash`.
+- Los **hashes de códigos llegan ya calculados** (la base nunca ve un código de verificación).
+
+## Públicas
+
+| RPC | Entra | Sale / hace |
+|---|---|---|
+| `crear_equipo` | torneo, categoría, nombre, contacto (correo, teléfono, idioma), `clave_envio`; **si juvenil/sénior**: datos del capitán, casillas con textos renderizados y su versión | Bloquea la categoría y cuenta. Comprueba abiertas, cupo, nombre (único y no prohibido) y, si procede, jugador único. Genera código (muestreo con rechazo, reintento si choca) y dos tokens. Inserta equipo, y capitán + consentimientos + `consentimiento_imagen` / `lista_futuras_actividades` si marcó. Encola C1 (y C4). Devuelve `{ equipo, codigo, token_invitacion, token_gestion, reutilizado, correos: [ids] }` |
+| `registrar_intento` | `ip_hash`, `accion` | Suma al contador de la ventana de 10 min y devuelve `{ permitido, intentos, reintentar_en }`. Se llama **antes** de resolver un código y de recuperar un enlace |
+| `resolver_acceso` | `token` o `codigo` | `{ equipo: { nombre, categoria }, formulario, admite, motivo? }`. No devuelve ni el código ni los tokens |
+| `inscribir_jugador_adulto` | equipo (por token o código), datos, casillas con textos, `clave_envio` | Bloquea el equipo, comprueba abiertas, cupo, categoría por año y jugador único; inserta `inscrito_pendiente_pago`, sus consentimientos y las filas de D; encola C4 |
+| `inscribir_menor` | equipo, tutor, menor, contacto 2, salud, casillas A1 a A7 con textos, `codigo_hash`, `clave_envio` | Comprueba abiertas, categoría y jugador único (**cuenta también a los pendientes**). **No** comprueba el cupo (el menor aún no cuenta). Inserta `pendiente_verificacion` + tutor + `verificacion` + salud si A4. Encola C2. Devuelve `{ token_reanudacion, caduca_codigo, caduca_inscripcion }` |
+| `verificar_inscripcion` | `token_reanudacion`, `codigo_hash` | Ver abajo |
+| `renovar_codigo` | `token_reanudacion`, `codigo_hash` | Comprueba 48 h y 1 por minuto; sustituye el hash, intentos a 0, caducidad +30 min; encola C2 |
+| `panel_capitan` | `token_gestion` | Solo nombres y estados, estado del equipo y faltan/quedan |
+| `recuperar_gestion` | `codigo`, `correo` | Si coinciden, encola C8; **siempre responde igual** |
+
+### `verificar_inscripcion` en detalle (US11, US12)
+
+Orden de comprobaciones, dentro de una transacción que bloquea primero el equipo y luego la verificación:
+
+1. ¿Existe y han pasado ≥ 48 h? → borra la inscripción y devuelve `inscripcion_caducada`.
+2. ¿Anulada (5 fallos)? → `codigo_anulado`. ¿Caducada (30 min)? → `codigo_caducado`.
+3. ¿Hash distinto? → suma un intento, **lo confirma** y devuelve `codigo_incorrecto` con `intentos_restantes`; al quinto, anula.
+4. Con el hash correcto, ¿el equipo está `completo`? → **borra al menor y a todo lo suyo** y devuelve `equipo_completo` (FR-051).
+5. Si no: pasa el jugador a `inscrito_pendiente_pago`, **inserta el `registro_autorizacion`** (con tutor, menor, equipo, casillas, versión de la privacidad y los tres datos de la verificación), `consentimiento_imagen` / `lista_futuras_actividades` si A6/A7, borra la `verificacion` y encola C5.
+6. **No mira si las inscripciones siguen abiertas** (P-18).
+
+Un disparador impide que un menor pase a `inscrito` si no existe su `registro_autorizacion` en la misma transacción.
+
+## De administración
+
+Todas reciben `p_webmaster` y **empiezan comprobando que está en `webmaster`** (si no, `no_autorizado`). Todas insertan su fila en `registro_administracion`.
+
+| RPC | Hace |
+|---|---|
+| `admin_panel` | Devuelve el listado de [api-admin.md](api-admin.md) (el contacto solo con el filtro de pago pendiente) |
+| `admin_detalle_jugador` | Jugador, tutor (DNI) y salud |
+| `admin_marcar_pago` | Cambia estado y anota en `pago_historial`. Devuelve `enviar_confirmacion: true` **solo** si `confirmacion_enviada_en` pasó de nulo a fecha en esta llamada. Si hay confirmación, encola C6 o C7 |
+| `admin_renombrar_equipo` | Mismas reglas que al crear |
+| `admin_sacar_jugador` / `admin_borrar_equipo` | `DELETE` con cascada |
+| `admin_cambiar_inscripciones` | `abrir` (con fecha opcional) o `cerrar` |
+| `admin_borrar_datos_inscripcion` | Comprueba `ahora ≥ fecha_borrado_inscripciones` y la confirmación. Borra **todos los `equipo`** del torneo (la cascada lleva jugadores, tutores, salud, verificaciones, consentimientos, pagos, correos). **No toca** C ni D |
+| `admin_borrar_registros_autorizacion` | Comprueba `ahora ≥ fecha_borrado_registros`. Levanta la inmutabilidad en la transacción, borra `registro_autorizacion` y `registro_administracion` del torneo y **inserta su propia anotación** |
+| `admin_correos_fallidos` | Lista y deja reenviar |
+
+## De tareas programadas
+
+| RPC | Hace |
+|---|---|
+| `encolar_recordatorios` | Para las verificaciones con ≥ 24 h, sin verificar y sin recordatorio, **pone `recordatorio_enviado_en` y encola C3** en una sola sentencia (envío único). Devuelve cuántos |
+| `reclamar_correos` | Devuelve hasta N correos `pendiente` o `fallido` con `proximo_intento_en` vencido y `reservado_hasta` vencido, con `FOR UPDATE SKIP LOCKED`, y los reserva unos minutos. Incluye lo necesario para construir el correo (destinatario, enlaces, concepto de pago) |
+| `marcar_correo` | `{ id, resultado: ok \| error(código) }`. Sube intentos con espera creciente; a los 5, `fallido` definitivo |
+| `avisos_borrado_vencidos` | Para cada tipo de borrado cuya fecha ya llegó y no consta en `aviso_borrado`, devuelve los correos de los webmasters (de `auth.users`) y lo marca. Es el único sitio que lee `auth.users` |
+| `purgar_caducados` | La que ejecuta `pg_cron` cada 5 min: borra las inscripciones pendientes con ≥ 48 h y los correos enviados de más de 7 días |
+| `purgar_intentos` | `pg_cron` cada 10 min: borra `intento_acceso` de más de 1 hora |
+
+## Qué prueba pgTAP de este contrato
+1. Ni `anon` ni `authenticated` pueden ejecutar ninguna función de `public` ni leer ninguna tabla de `inscripciones` (se recorre el catálogo).
+2. Cada RPC de administración rechaza a un usuario que no está en `webmaster`.
+3. `registro_autorizacion` y `registro_administracion` no admiten `UPDATE` ni `DELETE` ni con `service_role`.
+4. Los dos borrados no funcionan antes de su fecha y, ya en fecha, dejan intacto lo que no les toca.
+5. Con la concurrencia de [plan.md](../plan.md#estrategia-de-pruebas), los máximos no se superan.

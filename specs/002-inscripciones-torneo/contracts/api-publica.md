@@ -1,0 +1,105 @@
+# Contrato · API pública (Netlify Functions)
+
+Frontera entre la interfaz (formularios de Pablo) y la lógica de servidor (de Saúl): si las dos partes respetan este contrato, pueden trabajar a la vez, como con `FuentePlazas` en la 001. Archivo: `netlify/functions/api-publica.mts`. Todo bajo `/api/`.
+
+## Reglas comunes
+
+- **JSON** de ida y vuelta, `Content-Type: application/json`. Solo `POST`.
+- **El servidor no devuelve texto para el usuario.** Devuelve un **código de error**; la interfaz lo traduce con sus diccionarios VAL/CAST y el trato de usted (FR-093, FR-094). Las **únicas** frases literales de las historias («Ya hay un equipo con este nombre», «Código no válido»…) se mantienen en el diccionario con esas palabras.
+- Todas las peticiones llevan `idioma` (`ca` | `es`), que decide el idioma de los correos y el del texto guardado de cada casilla.
+- Las peticiones que crean algo llevan `claveEnvio` (UUID generado al cargar el formulario): el mismo valor devuelve el resultado ya guardado con `reutilizado: true` y **no vuelve a enviar correo** (FR-018).
+- **Éxito**: `200 { ok: true, ... }`. **Error de negocio**: `409`, `410` o `429` con `{ ok: false, error: "<codigo>", campos?: { <campo>: "<codigo>" } }`. **Datos mal formados**: `400` con `campos`. **No configurado o caído**: `503 { ok: false, error: "no_disponible" }`. Nunca trazas ni códigos internos (FR-100).
+- Los errores de validación de campo llevan `campos` para que la interfaz marque cada uno **sin perder lo rellenado**.
+- **Ningún dato personal en los registros** de la Function: se registra el nombre del *endpoint*, el código de error y la duración (FR-091).
+- La **IP** no se usa en claro: la Function calcula `HMAC(IP, IP_HASH_PEPPER)` y pasa solo eso (research R4).
+- Todas validan en el servidor **todo** lo que ya validó el formulario (FR-030).
+
+## Códigos de error (comunes)
+
+| `error` | HTTP | Cuándo | Frase de la historia |
+|---|---|---|---|
+| `inscripciones_cerradas` | 409 | Cerradas a mano o pasado el cierre | — |
+| `categoria_completa` | 409 | La categoría tiene su máximo de equipos | — |
+| `equipo_completo` | 409 | El equipo tiene su máximo de jugadores | — |
+| `nombre_repetido` | 409 | Nombre de equipo ya existente | «Ya hay un equipo con este nombre» |
+| `nombre_ofensivo` | 409 | Nombre en la lista prohibida | «Este nombre no está permitido por ser ofensivo» |
+| `jugador_duplicado` | 409 | Ya inscrito en otro equipo (RN-15) | «Este jugador ya está inscrito en otro equipo del torneo» |
+| `sin_categoria` | 409 | Nacido en 2015 o después | — |
+| `fuera_de_categoria` | 409 | Año fuera de la categoría del equipo (lleva `categoriaCorrecta`) | — |
+| `codigo_no_valido` | 409 | El código de equipo no existe | «Código no válido» |
+| `enlace_no_valido` | 409 | Token inexistente | — |
+| `limite_intentos` | 429 | Superado el límite por IP (lleva `reintentarEnSegundos`) | — |
+| `salud_sin_consentimiento` | 400 | Datos de salud sin A4 | — |
+| `casilla_obligatoria` | 400 | Falta una casilla obligatoria (`campos` dice cuál) | — |
+| `no_disponible` | 503 | Falta configuración, proveedor caído o base no disponible | — |
+
+---
+
+## Endpoints
+
+### `POST /api/equipos` · crear equipo (US1, FR-012 a FR-019, FR-022, FR-057)
+
+Petición — **el capitán juvenil/sénior**:
+`{ idioma, claveEnvio, categoria: "juvenil-senior", equipo: { nombre }, capitan: { nombre, fechaNacimiento, correo, telefono, contactoEmergencia?: { nombre, telefono } }, casillas: { normas, aptitud, proteccionDatos, imagen, infoActividades } , privacidadLeida: true }`
+
+Petición — **el capitán infantil/cadete** (sin su nombre ni su fecha de nacimiento: la fecha solo la usa la Function para decidir la categoría, **no se reenvía a la base**):
+`{ idioma, claveEnvio, categoria: "infantil-cadet", fechaNacimientoCapitan, equipo: { nombre }, contacto: { correo, telefono }, privacidadLeida: true }`
+
+Respuesta `200`: `{ ok: true, equipo: { nombre, categoria }, enlaceInvitacion, codigo, enlaceGestion, reutilizado }` (FR-023: se muestra en pantalla además de por correo). El capitán juvenil/sénior queda inscrito en el mismo paso.
+Efectos: C1 siempre; C4 si es juvenil/sénior. Si un correo falla, la respuesta sigue siendo `200` con `avisoCorreo: true` (FR-024).
+Errores: `inscripciones_cerradas`, `categoria_completa`, `nombre_repetido`, `nombre_ofensivo`, `jugador_duplicado`, `sin_categoria`, `fuera_de_categoria` (si la pista `?categoria=` no coincide con la fecha), `casilla_obligatoria`, `400 campos`.
+
+### `POST /api/acceso` · entrar con enlace o código (US5, US6, FR-025 a FR-028)
+
+Petición: `{ token }` **o** `{ codigo }` (6 cifras, con o sin espacios). Con código, aplica el límite de intentos (10 por 10 min por IP, FR-028).
+Respuesta `200`: `{ ok: true, equipo: { nombre, categoria }, formulario: "adulto" | "tutor", admite: true }`. Si el equipo no admite jugadores, el motivo va en `admite: false` y `motivo: "inscripciones_cerradas" | "equipo_completo"` (FR-026) **sin dar acceso al formulario**.
+Errores: `codigo_no_valido`, `enlace_no_valido` (la interfaz ofrece introducir un código), `limite_intentos`.
+El token y el código **no se devuelven**: la interfaz ya los tiene.
+
+### `POST /api/jugadores/adulto` · unirse juvenil/sénior (US8, FR-032 a FR-034, FR-041)
+
+Petición: `{ idioma, claveEnvio, token | codigo, jugador: { nombre, fechaNacimiento, correo, telefono, contactoEmergencia?: { nombre, telefono } }, casillas: { normas, aptitud, proteccionDatos, imagen, infoActividades }, privacidadLeida: true }`
+Respuesta `200`: `{ ok: true, jugador: { estado: "inscrito_pendiente_pago" }, equipo: { nombre } }`. Efecto: C4.
+Errores: `enlace_no_valido`, `codigo_no_valido`, `inscripciones_cerradas`, `equipo_completo`, `jugador_duplicado`, `fuera_de_categoria`, `sin_categoria`, `casilla_obligatoria`.
+
+### `POST /api/inscripciones/menor` · formulario del tutor (US9, US10, FR-035 a FR-040, FR-045)
+
+Petición: `{ idioma, claveEnvio, token | codigo, tutor: { nombre, dni, fechaNacimiento, correo, telefono, relacion }, menor: { nombre, fechaNacimiento }, contacto2?: { nombre, telefono, relacion }, salud?: { alergias?, lesiones?, enfermedad?, medicacion?, observaciones? }, casillas: { a1, a2, a3, a4, a5, a6, a7 }, privacidadLeida: true }`
+Reglas en la Function antes de la base: DNI/NIE (formato y letra), tutor mayor de 18, **si hay algún campo de salud con texto, `a4` obligatoria** y, si no hay ninguno, `salud` se descarta y no se guarda nada.
+Respuesta `200`: `{ ok: true, tokenReanudacion, caduca: { codigoEn, inscripcionEn }, reutilizado }`. Efecto: C2 con el código. El menor queda `pendiente_verificacion` y **no cuenta**.
+Errores: los de arriba y `salud_sin_consentimiento`, `dni_no_valido`, `tutor_menor_de_edad` (en `campos`).
+
+### `POST /api/inscripciones/menor/verificar` · introducir el código (US11, FR-044 a FR-046, FR-051, FR-052)
+
+Petición: `{ tokenReanudacion, codigo }`
+Respuesta `200`: `{ ok: true, jugador: { estado: "inscrito_pendiente_pago" }, equipo: { nombre } }`. Efecto: se crea el **registro de autorización** y sale **C5**.
+Errores: `codigo_incorrecto` (con `intentosRestantes`), `codigo_anulado` (5 fallos: pedir otro), `codigo_caducado` (30 min), `inscripcion_caducada` (410, más de 48 h: «empiece de nuevo»), `equipo_completo` (**y se borran los datos del menor**, FR-051), `enlace_no_valido`.
+Sin comprobar el cierre de inscripciones: dentro de las 48 h se completa aunque hayan cerrado (FR-052, P-18).
+
+### `POST /api/inscripciones/menor/reenviar` · «Reenviar código» (US11, FR-047, FR-048)
+
+Petición: `{ tokenReanudacion, idioma }`. Genera un código nuevo, invalida el anterior, reinicia intentos y caducidad. Sale **C2**.
+Respuesta `200`: `{ ok: true, caduca: { codigoEn } }`.
+Errores: `reenvio_demasiado_pronto` (429, con `reintentarEnSegundos`: como mucho 1 por minuto), `inscripcion_caducada`, `enlace_no_valido`.
+Sirve también para **volver desde el enlace del correo sin rellenar todo otra vez** (FR-048): `tokenReanudacion` identifica la inscripción pendiente.
+
+### `POST /api/gestion/panel` · panel del capitán (US20, FR-073, FR-074)
+
+Petición: `{ token }` (el de gestión).
+Respuesta `200`: `{ ok: true, equipo: { nombre, categoria, estado, codigo, enlaceInvitacion }, cierreEfectivo, jugadores: [{ nombre, estado }], minimo, maximo, faltanParaMinimo, plazasLibres }`.
+**Nunca** correos, teléfonos, fechas de nacimiento, DNI ni salud. Errores: `enlace_no_valido`.
+
+### `POST /api/gestion/recuperar` · recuperar el enlace de gestión (US20 crit. 8, FR-075)
+
+Petición: `{ codigo, correo, idioma }`. Aplica el límite de intentos (5 por 10 min por IP).
+Respuesta: **siempre `200 { ok: true }`**, coincidan o no el código y el correo, para no revelar si existen. Si coinciden, sale **C8** solo a ese correo.
+Errores: `limite_intentos`.
+
+---
+
+## Cabeceras y seguridad
+
+- Sin `Access-Control-Allow-Origin` (todo es del mismo origen).
+- `Cache-Control: no-store` en todas las respuestas.
+- Cuerpo máximo de 32 KB.
+- Las páginas que usan estos endpoints llevan el token en el fragmento de la dirección (`#`), que no se envía al servidor.
