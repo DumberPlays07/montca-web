@@ -18,7 +18,7 @@ El requisito más importante del modelo es que **borrar un grupo no se lleve por
 | **B · Datos de inscripción** (T2, T3, T9) | `equipo`, `jugador`, `tutor`, `datos_salud`, `verificacion`, `jugador_consentimiento`, `pago_historial`, `correo_pendiente` | **A las 48 h** (los menores sin verificar). **Desde el 03/04/2027** (todo lo demás), con el botón «Borrar datos de inscripción» | `DELETE FROM equipo` / `jugador` con `ON DELETE CASCADE` |
 | **C · Registros conservados hasta 2028** (T4, T8) | `registro_autorizacion`, `registro_administracion` | **Desde el 03/01/2028**, con el botón «Borrar registros de autorización» | RPC de borrado que levanta la protección de inmutabilidad dentro de su transacción |
 | **D · Listas con otra vida** (T5, T6) | `consentimiento_imagen`, `lista_futuras_actividades` | **No** con el torneo: mientras la persona no retire el consentimiento o no se dé de baja | A mano (fuera de esta feature, ver research R13) |
-| *Técnicas* | `intento_acceso`, `aviso_borrado` | `intento_acceso`: a la hora (hash de IP, máximo 24 h). `aviso_borrado`: con el registro de administración | `pg_cron` / botón |
+| *Técnicas* | `intento_acceso`, `aviso_borrado`, `verificacion_cerrada` | `intento_acceso`: a la hora (hash de IP, máximo 24 h). `aviso_borrado`: con el registro de administración. `verificacion_cerrada`: a los 7 días, y antes si se borra el equipo | `pg_cron` / botón / cascada |
 
 > **Lo que sobrevive al botón de 03/04/2027** (FR-082): los registros de autorización (C), los consentimientos de imagen vigentes y la lista de futuras actividades (D) y el registro de administración (C). Lo prueba un test de base de datos.
 > **Lo que se borra el 03/04/2027 y es fácil olvidar**: los **equipos sin jugadores**, la lista de quién no puede salir en fotos (que no es una tabla: son los jugadores con `imagen_aceptada = false`, así que se borra con ellos), los datos de salud y el historial de pagos.
@@ -181,8 +181,9 @@ Inmutabilidad: un disparador `BEFORE UPDATE OR DELETE` lanza una excepción **sa
 
 ## 7. Tablas técnicas
 
-- **`intento_acceso`**: `ip_hash`, `accion` (`codigo_equipo`, `recuperar_gestion`), `ventana` (inicio de la ventana de 10 min), `contador`; PK `(ip_hash, accion, ventana)`. `pg_cron` cada 10 min borra lo de más de 1 h.
+- **`intento_acceso`**: `ip_hash`, `accion` (`codigo_equipo`, `recuperar_gestion`, `estado_verificacion`), `ventana` (inicio de la ventana de 10 min), `contador`; PK `(ip_hash, accion, ventana)`. `pg_cron` cada 10 min borra lo de más de 1 h.
 - **`aviso_borrado`**: `torneo`, `tipo` (`inscripciones`, `registros`), `enviado_en`; PK `(torneo, tipo)`. Marca que el aviso del día de la fecha ya salió (se envía una vez, FR-081). Se borra con el registro de administración.
+- **`verificacion_cerrada`** (FR-104): rastro mínimo de un enlace de verificación que ya no está vivo, para que S6 diga qué pasó en vez de «enlace no válido». `token_reanudacion` (PK), `equipo_id` FK → `equipo` `ON DELETE CASCADE` (para dar nombre y categoría), `motivo` (`caducado`, `sustituido`, `verificado`), `cerrado_en`. **Ninguna columna de personas**: ni el menor, ni el tutor, ni su correo, ni `jugador_id`. La escriben `purgar_caducados` y `verificar_inscripcion` (`caducado`), `inscribir_menor` (`sustituido`) y `verificar_inscripcion` (`verificado`); el borrado por equipo completo (FR-051) no la escribe. `purgar_caducados` borra las filas de más de 7 días.
 
 ---
 
@@ -190,7 +191,7 @@ Inmutabilidad: un disparador `BEFORE UPDATE OR DELETE` lanza una excepción **sa
 
 **Interfaz completa de las RPC** en [contracts/rpc-base-de-datos.md](contracts/rpc-base-de-datos.md). Aquí, la agrupación y los principios:
 
-- **Públicas** (las llama una Function con la clave del servidor): `crear_equipo`, `resolver_acceso`, `inscribir_jugador_adulto`, `inscribir_menor`, `verificar_inscripcion`, `renovar_codigo`, `panel_capitan`, `recuperar_gestion`, `registrar_intento`.
+- **Públicas** (las llama una Function con la clave del servidor): `crear_equipo`, `resolver_acceso`, `inscribir_jugador_adulto`, `inscribir_menor`, `verificar_inscripcion`, `renovar_codigo`, `estado_verificacion`, `panel_capitan`, `recuperar_gestion`, `registrar_intento`.
 - **De administración** (llevan el `webmaster_id` que la Function ya validó; **cada una vuelve a comprobar que está en `webmaster`**): `admin_panel`, `admin_detalle_jugador` (con salud), `admin_marcar_pago`, `admin_renombrar_equipo`, `admin_sacar_jugador`, `admin_borrar_equipo`, `admin_cambiar_inscripciones`, `admin_borrar_datos_inscripcion`, `admin_borrar_registros_autorizacion`, `admin_correos_fallidos`.
 - **De tareas** (las llama la función programada): `reclamar_correos`, `marcar_correo`, `encolar_recordatorios`, `avisos_borrado_vencidos`.
 - **Internas** (nadie las llama de fuera): `estado_equipo`, `inscripciones_abiertas`, `ahora_madrid`, `purgar_caducados` (la que ejecuta `pg_cron`), los disparadores.

@@ -367,6 +367,8 @@ Vosté. Misma estructura que la variante juvenil/sénior de S1, sin el nombre de
 
 ### S5 · Inscripción infantil/cadete para el tutor (HU-07, HU-08)
 
+Se entra con `#t=` (invitación), con el código de equipo o, desde «S'ha equivocat de correu?» de S6, con `#r=` (el token de la inscripción pendiente, FR-104); la pantalla es la misma en los tres casos.
+
 Vosté. Una página, cinco tramos (D1). Es la pantalla más larga y la más delicada: el diseño se apoya en tres cosas, **saber dónde se está** (tramos numerados), **saber qué se acepta** (casillas completas, una a una) y **no perder nada** (errores que llevan al campo, datos que no se borran).
 
 ```
@@ -493,23 +495,28 @@ Vosté. Se llega justo después de enviar S5 o desde el enlace de C2 y C3.
 └─────────────────────────────────────┘
 ```
 
-- **Las horas** salen de `caduca` de la respuesta (hora de Madrid), no de una cuenta atrás: un número que cambia cada segundo no ayuda aquí.
+- **Al cargar** (FR-104), S6 pide `POST /api/inscripciones/menor/estado` con el token del enlace y, mientras tanto, muestra «Carregant l'equip…» con el espacio reservado (sin el campo del código). Con `pendiente`, la pantalla de arriba; con `caducado`, `sustituido` o `verificado`, directamente su pantalla de estado (tabla de abajo), sin pasar por el campo del código. Si se viene de S5, la consulta también se hace (es la misma página), aunque el resultado esperado sea `pendiente`.
+- **Las horas** salen de `caduca` de la respuesta de S5 (hora de Madrid), no de una cuenta atrás: un número que cambia cada segundo no ayuda aquí. **Desde el enlace del correo no hay horas**: la consulta de estado no las da (solo estado y equipo), así que la línea «El codi és vàlid fins a les…» y la frase con la fecha del aviso Pedra no se muestran; las horas ya están en el correo. Tras «Enviar un codi nou», la hora del código vuelve a salir (la da `reenviar`).
 - **El correo escrito** solo se muestra si se viene de S5 (está en la página); desde el enlace del correo no hace falta. Sirve para descubrir una errata a tiempo.
-- **«S'ha equivocat de correu?»** (FR-103, HU-09 crit. 12): bloque fijo debajo de «No li ha arribat?», con su `h2` pequeño, una frase y el enlace «Torne a emplenar el formulari» (castellano: «¿Se ha equivocado de correo? Vuelva a rellenar el formulario con el correo correcto. La nueva inscripción sustituirá a esta y este código dejará de valer.»). Es un enlace normal, no un botón: lleva al formulario S5 **del mismo equipo** (si se viene de S5, la página lo sabe; desde el enlace del correo, la respuesta de la API no da el equipo, así que lleva al portal S3 para escribir el código del equipo). **Va vacío**: como nada se guarda en el navegador, hay que rellenarlo otra vez, y la frase no promete lo contrario. No pide confirmación: lo pendiente solo se sustituye cuando se envía el formulario nuevo.
+- **«S'ha equivocat de correu?»** (FR-103, HU-09 crit. 12): bloque fijo debajo de «No li ha arribat?», con su `h2` pequeño, una frase y el enlace «Torne a emplenar el formulari» (castellano: «¿Se ha equivocado de correo? Vuelva a rellenar el formulario con el correo correcto. La nueva inscripción sustituirá a esta y este código dejará de valer.»). Es un enlace normal, no un botón: lleva **directamente** al formulario S5 **del mismo equipo**, también desde el enlace del correo (FR-104). El destino es `/inscripcio/equip/#r=<tokenReanudacion>`: S5 entra con `POST /api/acceso { tokenReanudacion }`, que solo vale mientras la inscripción está pendiente, y envía con ese mismo token. Así S6 no necesita el token ni el código del equipo, que la consulta de estado no da. **Va vacío**: como nada se guarda en el navegador, hay que rellenarlo otra vez, y la frase no promete lo contrario. No pide confirmación: lo pendiente solo se sustituye cuando se envía el formulario nuevo.
 - Sale **solo mientras la inscripción está pendiente**; en las pantallas de estado (caducada, equipo completo, éxito) no se muestra.
 - **«Enviar un codi nou»:** tras pulsarlo queda desactivado y dice «Podrà demanar-ne un altre d'ací a 1 minut»; se anuncia una vez, no cada segundo. Tras el envío: «Li hem enviat un codi nou. L'anterior ja no val.»
 
 | Estado | Qué se ve |
 |---|---|
+| Carga del estado | «Carregant l'equip…» con el espacio reservado |
+| Límite de intentos al cargar | El aviso de S3: «Massa intents seguits. Torne-ho a provar d'ací a 8 minuts.» |
+| Servicio caído al cargar | La pantalla de siempre con el campo del código: si el enlace ya no vale, se sabrá al verificar, como antes de FR-104 |
 | Código incorrecto | En el campo: «El codi no és correcte. Li queden 3 intents.» |
 | Anulado (5 fallos) | En el campo: «Ha fallat 5 vegades i aquest codi s'ha anul·lat. Demane'n un de nou.» «Verificar» se desactiva y **«Enviar un codi nou» pasa a ser la teja** |
 | Caducado (30 min) | «El codi ha caducat: dura 30 minuts. Demane'n un de nou.» Mismo cambio de botones |
 | Reenvío demasiado pronto | «Espere un moment: podrà demanar un codi nou d'ací a 40 segons.» |
-| Inscripción caducada (48 h) | Pantalla de estado: «La inscripció ha caducat» · «Han passat més de 48 hores sense verificar i hem esborrat les dades. Per a inscriure el menor, cal emplenar el formulari de nou amb l'enllaç o el codi de l'equip.» Acción: «Tinc un codi d'equip» |
+| Inscripción caducada (48 h), al cargar (`caducado`) o al verificar | Pantalla de estado: «La inscripció ha caducat» · «Han passat més de 48 hores sense verificar i hem esborrat les dades. Per a inscriure el menor, cal emplenar el formulari de nou amb l'enllaç o el codi de l'equip.» Acción: «Tinc un codi d'equip» |
 | Equipo completo al verificar | Pantalla de estado: «L'equip s'ha completat» · «Los Rayos ha arribat al màxim de 10 jugadors abans de la verificació. Hem esborrat les dades del menor.» |
-| Enlace no válido (también si la inscripción fue sustituida por un envío nuevo) | Pantalla de estado: «Aquest enllaç ja no funciona» · «Pot ser que la inscripció haja caducat o que s'haja tornat a emplenar el formulari del menor. Si ha rebut un codi més nou, use l'enllaç d'aquell correu.» y la pieza S3 debajo |
+| Enlace no válido, o sustituida por un envío nuevo (`sustituido` al cargar) | Pantalla de estado: «Aquest enllaç ja no funciona» · «Pot ser que la inscripció haja caducat o que s'haja tornat a emplenar el formulari del menor. Si ha rebut un codi més nou, use l'enllaç d'aquell correu.» y la pieza S3 debajo |
 | Verificando | «Verificant…» en el botón |
 | Éxito | Pantalla de estado: «✓ Inscripció completada» · «El menor ja està inscrit a Los Rayos.» Etiqueta «inscrit, pendent de pagament» · «Li hem enviat un correu amb com pagar els 10 €. La plaça és vàlida quan Montca confirma el pagament.» Con las inscripciones ya cerradas se completa igual y no se dice nada distinto (FR-052) |
+| Ya verificada (`verificado` al cargar) | La pantalla de éxito, con el equipo de la consulta, **sin la etiqueta de estado**: el pago puede haber cambiado desde entonces y la consulta no lo da |
 
 ### S7 · Panel del capitán (HU-15) · `/inscripcio/gestio/#g=…`
 
@@ -831,7 +838,7 @@ Texto en Label (0.875rem, 600) y Tinta: así el contraste es de más de 10:1 en 
 |---|---|---|---|
 | O1 | ~~Dos casillas casi iguales de privacidad~~ | — | **Decidido (28/11/2026):** una sola casilla, la de `consentimientos.md` (A3 / `proteccion-datos-adulto-v1`). El recuadro de `capas-formularios.md` queda solo informativo. Crear equipo infantil/cadete conserva «He llegit la política de privacitat» porque no tiene otra. Cambiados FR-043, la API (`privacidadLeida` solo en ese formulario) y `capas-formularios.md` |
 | O2 | ~~Errata en el correo del tutor~~ | — | **Decidido (28/11/2026):** un pendiente no cuenta para el jugador único ni para los límites, y un envío nuevo del mismo menor (nombre normalizado y fecha de nacimiento) lo sustituye. S6 lleva el bloque «S'ha equivocat de correu?». Ver FR-103, HU-09 crit. 12, `inscribir_menor` y `data-model.md` |
-| O3 | **S6 no sabe al cargar si el enlace sigue vivo.** No hay *endpoint* de consulta; desde un enlace caducado, la persona escribe el código y entonces se entera | Un paso en balde, sin riesgo | Aceptarlo, o añadir `POST /api/inscripciones/menor/estado` que devuelva `pendiente` / `caducada` y las horas |
+| O3 | ~~S6 no sabe al cargar si el enlace sigue vivo~~ | — | **Decidido (29/11/2026):** `POST /api/inscripciones/menor/estado` devuelve solo el estado (`pendiente`, `caducado`, `sustituido`, `verificado`) y el nombre y la categoría del equipo, con el límite de 10 por 10 min por IP. S6 lo consulta al cargar y «S'ha equivocat de correu?» lleva a S5 del mismo equipo con `#r=`. Ver FR-104, `api-publica.md` y `verificacion_cerrada` en `data-model.md` |
 | O4 | **Sin color de error en el sistema.** Los errores van con icono, texto y borde Tinta | Se entienden sin color (FR-096), pero se ven menos que con un tono propio | Probarlo así en el audit. Si Pablo quiere un tono de error, se saca del mapa, se mide el contraste y se añade a `DESIGN.md` antes de usarlo |
 | O5 | **Confirmar el primer pago** antes de enviar C6/C7 | Evita mandar una confirmación a quien no ha pagado, a cambio de un toque más | Comprobar en el quickstart que se sigue cumpliendo SC-014 (menos de 30 s) |
 | O6 | **Panel de webmaster sin la cabecera pública** | No es una página del público y gana espacio en el móvil | Una variante de `BaseLayout` sin navegación pública; Pablo decide si es variante o *layout* aparte |

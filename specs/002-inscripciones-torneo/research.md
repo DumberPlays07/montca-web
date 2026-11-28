@@ -99,6 +99,9 @@ El **panel de webmaster también va por Functions**, no por RPC directa con el J
 - La IP la da el entorno de Netlify (`context.ip`); la Function calcula el HMAC y **la IP en claro nunca llega a la base ni a los logs**.
 - Se borra con `pg_cron` cada 10 minutos todo lo que tenga más de 1 hora: como máximo viven ~70 minutos, muy por debajo de las 24 h de 8.4.
 - Se aplica con la misma tabla a **«Recuperar enlace de gestión»** (5 por 10 minutos), para que esa pantalla no sirva para enviar correos a un tercero ni para averiguar códigos.
+- Y a la **consulta del estado de la verificación** (FR-104), con el mismo límite que el código de equipo (10 por 10 minutos) y su propia acción, para que recargar S6 no gaste los intentos del código de equipo. El token es de 128 bits y no se puede adivinar; el límite está para que la consulta no sirva de sondeo masivo. Una recarga normal no llega a 10.
+- **Rastro de verificaciones cerradas** (`verificacion_cerrada`, FR-104): para decir «caducada», «sustituida» o «verificada» cuando la fila de `verificacion` ya no existe, se guarda el token, el equipo, el motivo y la fecha, **sin nada de personas**, durante 7 días (lo que razonablemente tarda alguien en volver a un correo; es una suposición, se puede acortar). *Alternativa descartada*: no guardar nada y responder siempre `enlace_no_valido`, que es lo que pasaba antes y obligaba a escribir el código para enterarse.
+- **El token de reanudación abre el formulario de su equipo** mientras la inscripción está pendiente (FR-104). Quien tenga ese enlace ya podía pedir códigos al correo del tutor; ahora también puede rellenar el formulario de tutor de ese equipo. Si el correo C2 llega a un desconocido por una errata, ese desconocido podría inscribir a otro menor en el equipo, verificándolo con su propio correo (que queda en el registro de autorización). Es el mismo actor y el mismo riesgo aceptado para la sustitución (R13); no se añade otra defensa.
 - **Riesgo residual aceptado**: quien tenga muchas IPs podría sondear códigos. Adivinar uno solo da acceso al formulario de unirse a un equipo (nombre del equipo y categoría), no a datos de nadie; con 14 equipos entre un millón de códigos, el ataque es poco rentable. No se añade un límite global porque la spec no lo pide.
 
 **Código de verificación del tutor** (30 min, 5 intentos):
@@ -108,7 +111,7 @@ El **panel de webmaster también va por Functions**, no por RPC directa con el J
 
 **Tokens de enlace** (invitación, gestión y reanudación de verificación):
 - 128 bits aleatorios en base64url (22 caracteres). Se guardan **en claro** porque hay que poder reconstruir el enlace en C1, C3 y C8 y mostrarlo en el panel del capitán.
-- Ninguno da acceso a contacto, DNI ni salud: la invitación abre el formulario de unirse; la gestión, el panel de solo nombres y estados; la reanudación, pedir un código nuevo **al correo del tutor**, que es lo único que sirve para verificar.
+- Ninguno da acceso a contacto, DNI ni salud: la invitación abre el formulario de unirse; la gestión, el panel de solo nombres y estados; la reanudación, pedir un código nuevo **al correo del tutor**, que es lo único que sirve para verificar, saber el estado de la inscripción y, mientras está pendiente, abrir el formulario de tutor de su equipo (FR-104).
 - **Los enlaces llevan el token en el fragmento (`#`)**, no en la ruta ni en la consulta: no se envía al servidor, no queda en los registros de Netlify ni sale en `Referer`. Además esas páginas llevan `noindex`, `Referrer-Policy: no-referrer` y `Cache-Control: no-store`.
 
 **Alternativas descartadas**: token en la ruta con regla de reescritura (queda en logs); *hash* de los tokens (no se podría rehacer el enlace en C1/C3/C8, habría que rotarlos y las invitaciones ya compartidas dejarían de funcionar); `bcrypt`/`argon2` para el código (otra librería y no añade nada frente a un HMAC con secreto cuando hay 5 intentos).
@@ -226,7 +229,7 @@ El **panel de webmaster también va por Functions**, no por RPC directa con el J
 - Rutas (valenciano; el castellano repite con el prefijo `/es/`, como el resto de la web):
   - `/esdeveniments/torneig-nadal-2026/inscripcio/` — **portal**: crear equipo (un botón por categoría con su contador), «Tengo un código de equipo» y «Recuperar enlace de gestión».
   - `/esdeveniments/torneig-nadal-2026/inscripcio/crear-equip/` — formulario de crear equipo (acepta `?categoria=` como pista).
-  - `/inscripcio/equip/#t=<token>` — unirse (formulario juvenil/sénior o de tutor, según el equipo).
+  - `/inscripcio/equip/#t=<token>` — unirse (formulario juvenil/sénior o de tutor, según el equipo). Con `#r=<token de reanudación>`, el formulario de tutor del equipo de esa inscripción pendiente (la salida de FR-103 desde S6, FR-104).
   - `/inscripcio/verificar/#v=<token>` — introducir/pedir el código del tutor.
   - `/inscripcio/gestio/#g=<token>` — panel del capitán.
   - `/admin/` — panel de webmaster (no enlazado desde ninguna página).

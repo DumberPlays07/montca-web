@@ -426,7 +426,8 @@ El capitán (o su tutor) abre un enlace de gestión privado, distinto del de inv
 **Códigos de verificación y de equipo**
 
 - **Código caducado, fallado 5 veces o sustituido por «Reenviar»**: se rechaza con un mensaje que dice qué hacer (pedir uno nuevo). El código anterior deja de valer en cuanto se genera el nuevo.
-- **Volver desde el enlace del correo con la inscripción ya borrada (más de 48 h)**: se explica que la inscripción caducó y que hay que empezar de nuevo; no se conserva nada.
+- **Volver desde el enlace del correo con la inscripción ya borrada (más de 48 h)**: se explica al abrir la página, antes de escribir el código, que la inscripción caducó y que hay que empezar de nuevo; no se conserva nada del menor ni del tutor (FR-104).
+- **Volver desde el enlace de un correo antiguo**: si la inscripción fue sustituida por un envío nuevo o ya se verificó, la página lo dice al abrirse (FR-104). Pasados 7 días, o si se borró porque el equipo se completó, el enlace se trata como no válido.
 - **Verificación justo en el límite de las 48 h**: gana el instante en que se ejecuta el borrado; después, el código ya no vale aunque fuera correcto.
 - **Código de equipo con ceros iniciales** («004217»): se acepta y se compara como texto.
 - **Fuerza bruta sobre el código de equipo**: tras el límite de intentos se frena al origen sin revelar si algún código existe.
@@ -543,6 +544,7 @@ El capitán (o su tutor) abre un enlace de gestión privado, distinto del de inv
 - **FR-051**: Si el equipo ha llegado a 10 jugadores antes de verificar, la verificación correcta MUST NOT inscribir al menor, MUST explicar que el equipo está completo y MUST borrar sus datos (HU-09 crit. 10).
 - **FR-052**: Una verificación correcta dentro de las 48 horas MUST completar la inscripción aunque las inscripciones hayan cerrado entretanto, si el equipo no está completo (HU-09 crit. 11, P-18).
 - **FR-103**: Una inscripción en `pendiente de verificación` MUST NOT contar para la regla de jugador único (FR-004) ni para los límites (FR-006). Si llega un envío nuevo del formulario de tutor con el mismo nombre y apellidos normalizados y la misma fecha de nacimiento que una inscripción pendiente del mismo torneo, en el mismo equipo o en otro, el envío nuevo MUST sustituir al anterior: MUST borrarse en la misma operación todo lo del pendiente (tutor, datos de salud, verificación y correos sin enviar) y su código y su enlace MUST dejar de valer. En ningún momento MUST haber más de una inscripción pendiente del mismo menor en el torneo. La pantalla del código MUST explicar esta salida para quien se ha equivocado de correo (HU-09 crit. 12).
+- **FR-104**: La pantalla del código MUST saber al abrirse si la inscripción de su enlace está pendiente, caducada, sustituida (FR-103) o verificada, y mostrar lo que corresponde sin que haga falta escribir el código. Esa consulta MUST devolver solo el estado y el nombre y la categoría del equipo, nunca datos del menor ni del tutor, y MUST tener el mismo límite de intentos por dirección de conexión que la entrada por código (FR-028). El rastro que lo permite cuando la inscripción ya no existe MUST NOT contener datos de personas y MUST borrarse a los 7 días. Mientras la inscripción está pendiente, la salida de FR-103 MUST llevar directamente al formulario de tutor del mismo equipo, también desde el enlace del correo.
 
 **Prueba de la autorización (HU-10, RN-11, T4)**
 

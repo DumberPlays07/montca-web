@@ -53,7 +53,8 @@ Errores: `inscripciones_cerradas`, `categoria_completa`, `nombre_repetido`, `nom
 
 ### `POST /api/acceso` · entrar con enlace o código (US5, US6, FR-025 a FR-028)
 
-Petición: `{ token }` **o** `{ codigo }` (6 cifras, con o sin espacios). Con código, aplica el límite de intentos (10 por 10 min por IP, FR-028).
+Petición: `{ token }` **o** `{ codigo }` (6 cifras, con o sin espacios) **o** `{ tokenReanudacion }`. Con código, aplica el límite de intentos (10 por 10 min por IP, FR-028).
+Con `tokenReanudacion` (el enlace «Torne a emplenar el formulari» de S6, FR-104): solo vale mientras esa inscripción está **pendiente**; si no, `enlace_no_valido`. Siempre da `formulario: "tutor"`. Sin límite por IP, como el `token`: los dos son de 128 bits.
 Respuesta `200`: `{ ok: true, equipo: { nombre, categoria }, formulario: "adulto" | "tutor", admite: true }`. Si el equipo no admite jugadores, el motivo va en `admite: false` y `motivo: "inscripciones_cerradas" | "equipo_completo"` (FR-026) **sin dar acceso al formulario**.
 Errores: `codigo_no_valido`, `enlace_no_valido` (la interfaz ofrece introducir un código), `limite_intentos`.
 El token y el código **no se devuelven**: la interfaz ya los tiene.
@@ -66,7 +67,7 @@ Errores: `enlace_no_valido`, `codigo_no_valido`, `inscripciones_cerradas`, `equi
 
 ### `POST /api/inscripciones/menor` · formulario del tutor (US9, US10, FR-035 a FR-040, FR-045)
 
-Petición: `{ idioma, claveEnvio, token | codigo, tutor: { nombre, dni, fechaNacimiento, correo, telefono, relacion }, menor: { nombre, fechaNacimiento }, contacto2?: { nombre, telefono, relacion }, salud?: { alergias?, lesiones?, enfermedad?, medicacion?, observaciones? }, casillas: { a1, a2, a3, a4, a5, a6, a7 } }`
+Petición: `{ idioma, claveEnvio, token | codigo | tokenReanudacion, tutor: { nombre, dni, fechaNacimiento, correo, telefono, relacion }, menor: { nombre, fechaNacimiento }, contacto2?: { nombre, telefono, relacion }, salud?: { alergias?, lesiones?, enfermedad?, medicacion?, observaciones? }, casillas: { a1, a2, a3, a4, a5, a6, a7 } }`
 Reglas en la Function antes de la base: DNI/NIE (formato y letra), tutor mayor de 18, **si hay algún campo de salud con texto, `a4` obligatoria** y, si no hay ninguno, `salud` se descarta y no se guarda nada.
 Respuesta `200`: `{ ok: true, tokenReanudacion, caduca: { codigoEn, inscripcionEn }, reutilizado, sustituida }`. Efecto: C2 con el código. El menor queda `pendiente_verificacion` y **no cuenta** ni para el cupo ni para el jugador único (FR-103).
 **Sustitución** (FR-103): si el mismo menor (nombre normalizado y fecha de nacimiento) ya tiene una inscripción `pendiente_verificacion` en el torneo, en este equipo o en otro, este envío la sustituye: se borra la anterior con todo lo suyo y su código y su `tokenReanudacion` dejan de valer. La respuesta lleva `sustituida: true`; la interfaz no dice nada distinto (la pantalla del código ya explica la salida). Con el mismo `claveEnvio` no hay sustitución: es `reutilizado`. Si el menor ya está `inscrito_pendiente_pago` o `pagado`: `jugador_duplicado`.
@@ -76,7 +77,7 @@ Errores: los de arriba y `salud_sin_consentimiento`, `dni_no_valido`, `tutor_men
 
 Petición: `{ tokenReanudacion, codigo }`
 Respuesta `200`: `{ ok: true, jugador: { estado: "inscrito_pendiente_pago" }, equipo: { nombre } }`. Efecto: se crea el **registro de autorización** y sale **C5**.
-Errores: `codigo_incorrecto` (con `intentosRestantes`), `codigo_anulado` (5 fallos: pedir otro), `codigo_caducado` (30 min), `inscripcion_caducada` (410, más de 48 h: «empiece de nuevo»), `equipo_completo` (**y se borran los datos del menor**, FR-051), `enlace_no_valido` (también cuando la inscripción fue sustituida por un envío nuevo, FR-103: no queda rastro de la anterior para distinguirlo).
+Errores: `codigo_incorrecto` (con `intentosRestantes`), `codigo_anulado` (5 fallos: pedir otro), `codigo_caducado` (30 min), `inscripcion_caducada` (410, más de 48 h: «empiece de nuevo»), `equipo_completo` (**y se borran los datos del menor**, FR-051), `enlace_no_valido` (también cuando la inscripción fue sustituida por un envío nuevo, FR-103; S6 ya lo distingue al cargar con `/estado`).
 Sin comprobar el cierre de inscripciones: dentro de las 48 h se completa aunque hayan cerrado (FR-052, P-18).
 
 ### `POST /api/inscripciones/menor/reenviar` · «Reenviar código» (US11, FR-047, FR-048)
@@ -85,6 +86,18 @@ Petición: `{ tokenReanudacion, idioma }`. Genera un código nuevo, invalida el 
 Respuesta `200`: `{ ok: true, caduca: { codigoEn } }`.
 Errores: `reenvio_demasiado_pronto` (429, con `reintentarEnSegundos`: como mucho 1 por minuto), `inscripcion_caducada`, `enlace_no_valido`.
 Sirve también para **volver desde el enlace del correo sin rellenar todo otra vez** (FR-048): `tokenReanudacion` identifica la inscripción pendiente.
+
+### `POST /api/inscripciones/menor/estado` · estado del enlace de verificación (US11, FR-104)
+
+Lo llama S6 **al cargar**, antes de enseñar el campo del código.
+Petición: `{ tokenReanudacion }`. Aplica el límite de intentos por IP de la entrada por código (**10 por 10 min**, FR-028), con su propia acción `estado_verificacion` en `intento_acceso`.
+Respuesta `200`: `{ ok: true, estado: "pendiente" | "caducado" | "sustituido" | "verificado", equipo: { nombre, categoria } }`. **Nada más**: ni horas, ni correo, ni nombre del menor ni del tutor, ni tokens ni el código del equipo.
+- `pendiente`: la inscripción espera el código y no han pasado 48 h.
+- `caducado`: han pasado 48 h sin verificar (esté o no purgada).
+- `sustituido`: un envío nuevo del mismo menor la sustituyó (FR-103).
+- `verificado`: el código ya se introdujo bien.
+Errores: `enlace_no_valido` (token desconocido; borrado por equipo completo, FR-051, o por un webmaster; o han pasado más de 7 días desde que la inscripción caducó, se sustituyó o se verificó), `limite_intentos`.
+**No cambia nada**: no cuenta intentos del código, no reenvía y no borra; la purga sigue siendo de `pg_cron`.
 
 ### `POST /api/gestion/panel` · panel del capitán (US20, FR-073, FR-074)
 
