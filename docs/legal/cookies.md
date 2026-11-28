@@ -1,6 +1,6 @@
 # Borrador · Política de cookies
 
-Borrador de A-17 en castellano, para la revisión legal de Montca. Cuando esté revisado se traduce al valenciano y se pasa a `src/content` en B-08.
+Borrador de A-17 en castellano, para la revisión legal de Montca. Traducción al valenciano revisada y aprobada el 28/11/2026; el texto `-ca` va debajo del texto en castellano. B-08 lo pasa a `src/content`.
 
 Notas para quien lo revise (no forman parte del texto publicado):
 
@@ -47,3 +47,58 @@ Puede ver y borrar las cookies y los datos guardados por cualquier web desde la 
 Para cualquier duda, puede escribirnos a montcaadventure@gmail.com. Sobre el tratamiento de sus datos personales, consulte nuestra [política de privacidad](/privacidad).
 
 Si en el futuro empezamos a usar otras cookies, actualizaremos esta política y, si la ley lo exige, le pediremos su consentimiento antes de instalarlas.
+
+---
+
+**Versió en valencià · `cookies-ca`**
+
+# Política de cookies
+
+Última actualització: [data de publicació]
+
+## 1. Què són les cookies
+
+Les cookies són xicotets arxius que una web guarda en el seu dispositiu per a recordar informació sobre la seua visita. Hi ha altres tecnologies paregudes, com l'emmagatzematge local del navegador, que serveixen per al mateix. En aquesta política anomenem «cookies» a totes elles.
+
+## 2. Quines cookies usa aquesta web
+
+Aquesta web, de l'Associació Juvenil i Esportiva Montca Actiu, **no usa cookies d'anàlisi, de publicitat ni de tercers**. No seguim la seua navegació ni elaborem perfils, i per això no li demanem que accepte cookies en entrar.
+
+L'única informació que es guarda en el seu dispositiu és tècnica:
+
+| Nom | Per a què serveix | Qui la instal·la | Durada |
+| --- | ----------------- | ---------------- | ------ |
+| Sessió de la zona de gestió (inici de sessió de Supabase Auth) | Mantindre iniciada la sessió de les persones de Montca Actiu que gestionen les inscripcions, que entren amb el seu correu i contrasenya. Els comptes els crea l'equip: no hi ha registre públic | Aquesta web (servei Supabase) | Fins que la persona tanca la sessió, encara que tanque el navegador |
+
+Només s'instal·la si vosté entra en la zona de gestió, que és privada. Si només visita la web o s'inscriu en un esdeveniment, no es guarda res en el seu dispositiu. Això inclou la verificació del correu amb un codi que reben els tutors dels menors i els enllaços privats de cada equip: funcionen amb l'adreça de la pàgina i amb el que vosté escriu, sense guardar res en el seu dispositiu.
+
+Aquest tipus d'emmagatzematge és estrictament necessari perquè funcione un servei que vosté sol·licita, per la qual cosa la llei no n'exigeix el consentiment (art. 22.2 de la Llei 34/2002, de serveis de la societat de la informació i de comerç electrònic).
+
+## 3. Enllaços a altres webs
+
+Aquesta web conté enllaços a Google Maps, Instagram, TikTok i WhatsApp. No hi ha contingut d'aquests serveis incrustat en les nostres pàgines: només es connecta amb ells si vosté prem l'enllaç. A partir d'aquest moment s'apliquen les seues pròpies polítiques de cookies i de privacitat.
+
+## 4. Com eliminar les cookies
+
+Pot veure i esborrar les cookies i les dades guardades per qualsevol web des de la configuració del seu navegador. Si esborra les d'aquesta web, l'únic que ocorrerà és que, si estava en la zona de gestió, haurà de tornar a iniciar sessió.
+
+## 5. Més informació
+
+Per a qualsevol dubte, pot escriure'ns a montcaadventure@gmail.com. Sobre el tractament de les seues dades personals, consulte la nostra [política de privacitat](/privacidad).
+
+Si en el futur comencem a usar altres cookies, actualitzarem aquesta política i, si la llei ho exigeix, li demanarem el seu consentiment abans d'instal·lar-les.
+
+---
+
+## Términos decididos en valenciano
+
+Traducción revisada y aprobada por Saúl (28/11/2026). Para B-08 y los textos futuros, se usa siempre:
+
+- «cookies», no «cookies».
+- «privacitat», no «privadesa».
+- «base legal», no «base jurídica».
+- «esdeveniment», no «event».
+- «la web» y «en la web», no «el web» ni «a la web».
+- «emplenar», no «omplir».
+- «ací», no «aquí»; «tindre», no «tenir».
+- «interés legítim», no «interès».
