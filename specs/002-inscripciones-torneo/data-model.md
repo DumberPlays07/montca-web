@@ -33,7 +33,7 @@ Las fechas **no están escritas en el código**: se calculan desde `torneo.ultim
 |---|---|
 | `estado_jugador` | `pendiente_verificacion`, `inscrito_pendiente_pago`, `pagado` |
 | `estado_equipo` (**no se guarda**: lo devuelve la función `estado_equipo()`) | `creado`, `inscrito`, `completo` |
-| `tipo_correo` | `C1`, `C2`, `C3`, `C4`, `C5`, `C6`, `C7`, `C8`, `aviso_borrado` |
+| `tipo_correo` | `C1`, `C2`, `C3`, `C4`, `C5`, `C6`, `C7`, `C8` (el aviso de borrado no pasa por la cola: ver `aviso_borrado`) |
 | `estado_correo` | `pendiente`, `enviado`, `fallido` |
 | `accion_admin` | `abrir_inscripciones`, `cerrar_inscripciones`, `renombrar_equipo`, `marcar_pago`, `desmarcar_pago`, `sacar_jugador`, `borrar_equipo`, `reenviar_correo`, `borrar_datos_inscripcion`, `borrar_registros_autorizacion` |
 | `idioma` | `ca`, `es` |
@@ -78,7 +78,7 @@ Funciones `fecha_borrado_inscripciones(torneo)` y `fecha_borrado_registros(torne
 | `id` | uuid PK | |
 | `torneo`, `categoria` | FK → `categoria_torneo` | La categoría la fija el capitán y **no cambia** (sin `UPDATE` posible: un disparador lo impide) |
 | `nombre` | text | Se guarda tal cual lo escribió (tildes, `ñ`, comillas) |
-| `nombre_norm` | text | Minúsculas, sin tildes, espacios colapsados |
+| `nombre_norm` | text | Minúsculas, sin tildes, espacios colapsados. Lo calcula la Function con `normalizar.ts` y llega a la RPC (research R13) |
 | `codigo` | char(6) | `^[0-9]{6}$`, **único** |
 | `token_invitacion`, `token_gestion` | text | 128 bits en base64url, únicos y distintos |
 | `contacto_correo`, `contacto_telefono` | text | El del capitán juvenil/sénior o el del tutor del capitán infantil/cadete |
@@ -97,7 +97,7 @@ Restricciones: **único `(torneo, nombre_norm)`**; único `(codigo)`; `CHECK` de
 | `torneo` | text | Desnormalizado para poder hacer únicos los índices por torneo |
 | `nombre_completo` | text | Nombre y apellidos |
 | `fecha_nacimiento` | date | Siempre dentro de los años de la categoría del equipo (RPC y `CHECK` por disparador) |
-| `identidad_norm` | text | `nombre normalizado + '|' + fecha_nacimiento` |
+| `identidad_norm` | text | `nombre normalizado + '|' + fecha_nacimiento`. Como `correo_norm`, lo calcula la Function |
 | `correo`, `telefono` | text | Solo juvenil/sénior. **Nulos en infantil/cadete** (el menor no tiene contacto propio) |
 | `correo_norm` | text | Para el índice único (solo juvenil/sénior) |
 | `contacto_emergencia_nombre`, `contacto_emergencia_telefono` | text | Opcionales. En infantil/cadete, el teléfono del tutor es el contacto por defecto y el segundo contacto va en `tutor` |
@@ -197,7 +197,7 @@ Inmutabilidad: un disparador `BEFORE UPDATE OR DELETE` lanza una excepción **sa
 ## 7. Tablas técnicas
 
 - **`intento_acceso`**: `ip_hash`, `accion` (`codigo_equipo`, `recuperar_gestion`, `estado_verificacion`), `ventana` (inicio de la ventana de 10 min), `contador`; PK `(ip_hash, accion, ventana)`. `pg_cron` cada 10 min borra lo de más de 1 h.
-- **`aviso_borrado`**: `torneo`, `tipo` (`inscripciones`, `registros`), `enviado_en`; PK `(torneo, tipo)`. Marca que el aviso del día de la fecha ya salió (se envía una vez, FR-081). Se borra con el registro de administración.
+- **`aviso_borrado`**: `torneo`, `tipo` (`inscripciones`, `registros`), `enviado_en`; PK `(torneo, tipo)`. Marca que el aviso del día de la fecha ya salió (se envía una vez, FR-081). La escribe `marcar_aviso_borrado` **después** de enviar el correo, así que un envío fallido se repite en la siguiente pasada de la función programada sin pasar por `correo_pendiente`. Se borra con el registro de administración.
 - **`verificacion_cerrada`** (FR-104): rastro mínimo de un enlace de verificación que ya no está vivo, para que S6 diga qué pasó en vez de «enlace no válido». `token_reanudacion` (PK), `equipo_id` FK → `equipo` `ON DELETE CASCADE` (para dar nombre y categoría), `motivo` (`caducado`, `sustituido`, `verificado`), `cerrado_en`. **Ninguna columna de personas**: ni el menor, ni el tutor, ni su correo, ni `jugador_id`. La escriben `purgar_caducados` y `verificar_inscripcion` (`caducado`), `inscribir_menor` (`sustituido`) y `verificar_inscripcion` (`verificado`); el borrado por equipo completo (FR-051) no la escribe. `purgar_caducados` borra las filas de más de 7 días.
 
 ---
@@ -208,7 +208,7 @@ Inmutabilidad: un disparador `BEFORE UPDATE OR DELETE` lanza una excepción **sa
 
 - **Públicas** (las llama una Function con la clave del servidor): `crear_equipo`, `resolver_acceso`, `inscribir_jugador_adulto`, `inscribir_menor`, `verificar_inscripcion`, `renovar_codigo`, `estado_verificacion`, `panel_capitan`, `recuperar_gestion`, `registrar_intento`.
 - **De administración** (llevan el `webmaster_id` que la Function ya validó; **cada una vuelve a comprobar que está en `webmaster`**): `admin_panel`, `admin_detalle_jugador` (con salud), `admin_marcar_pago`, `admin_renombrar_equipo`, `admin_sacar_jugador`, `admin_borrar_equipo`, `admin_cambiar_inscripciones`, `admin_borrar_datos_inscripcion`, `admin_borrar_registros_autorizacion`, `admin_correos_fallidos`.
-- **De tareas** (las llama la función programada): `reclamar_correos`, `marcar_correo`, `encolar_recordatorios`, `avisos_borrado_vencidos`.
+- **De tareas** (las llama la función programada): `reclamar_correos`, `marcar_correo`, `encolar_recordatorios`, `avisos_borrado_vencidos`, `marcar_aviso_borrado`.
 - **Internas** (nadie las llama de fuera): `estado_equipo`, `inscripciones_abiertas`, `ahora_madrid`, `purgar_caducados` (la que ejecuta `pg_cron`), los disparadores.
 
 Principios:

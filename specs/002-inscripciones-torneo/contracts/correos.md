@@ -25,7 +25,7 @@ Fuente: [historias de usuario, 8.2](../../../docs/historias-usuario-inscripcione
 | **C6** | La primera vez que un webmaster marca el pago de un menor. Tutor | **Justificante**: datos del menor, equipo, fecha y hora de la autorización, correo verificado, autorizaciones aceptadas y rechazadas **con su texto** y versión de la política (se leen del `registro_autorizacion`) (FR-061) | Sí |
 | **C7** | La primera vez que un webmaster marca el pago de un adulto. Jugador | Equipo, categoría, datos del torneo y resumen de lo aceptado (normas, aptitud, protección de datos y las opcionales marcadas) (FR-062) | Sí |
 | **C8** | Al pedirlo con código y correo. Capitán o tutor | Enlace de gestión | Sí |
-| *Aviso de borrado* | El día de cada fecha de borrado. **Los webmasters** | Qué botón del panel toca pulsar y que **hay que borrar también las exportaciones fuera de la web** (hojas de cálculo, listas para la aseguradora…) (FR-085) | Sí |
+| *Aviso de borrado* | El día de cada fecha de borrado. **Los webmasters** | Qué botón del panel toca pulsar y que **hay que borrar también las exportaciones fuera de la web** (hojas de cálculo, listas para la aseguradora…) (FR-085) | Sí, sin cola: la función programada lo envía directamente y lo marca en `aviso_borrado` solo cuando sale, así que lo vuelve a intentar en cada pasada |
 
 ## Interfaz del proveedor
 

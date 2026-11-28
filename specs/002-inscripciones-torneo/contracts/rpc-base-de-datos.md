@@ -10,6 +10,7 @@ La frontera entre `netlify/functions/` y Postgres. Cada una se llama con `POST {
 - **Parámetros de tiempo: ninguno.** La base lee su reloj (`ahora_madrid()`); una Function no puede mentir sobre la hora.
 - **Ninguna RPC recibe la IP en claro**, solo `p_ip_hash`.
 - Los **hashes de códigos llegan ya calculados** (la base nunca ve un código de verificación).
+- Los **valores normalizados llegan ya calculados** (`nombre_norm`, `identidad_norm`, `correo_norm`), con `normalizar.ts` en la Function (research R13). La base guarda el nombre tal cual y su versión normalizada, y los índices únicos actúan sobre esta.
 
 ## Públicas
 
@@ -66,7 +67,8 @@ Todas reciben `p_webmaster` y **empiezan comprobando que está en `webmaster`** 
 | `encolar_recordatorios` | Para las verificaciones con ≥ 24 h, sin verificar y sin recordatorio, **pone `recordatorio_enviado_en` y encola C3** en una sola sentencia (envío único). Devuelve cuántos |
 | `reclamar_correos` | Devuelve hasta N correos `pendiente` o `fallido` con `proximo_intento_en` vencido y `reservado_hasta` vencido, con `FOR UPDATE SKIP LOCKED`, y los reserva unos minutos. Incluye lo necesario para construir el correo (destinatario, enlaces, concepto de pago) |
 | `marcar_correo` | `{ id, resultado: ok \| error(código) }`. Sube intentos con espera creciente; a los 5, `fallido` definitivo |
-| `avisos_borrado_vencidos` | Para cada tipo de borrado cuya fecha ya llegó y no consta en `aviso_borrado`, devuelve los correos de los webmasters (de `auth.users`) y lo marca. Es el único sitio que lee `auth.users` |
+| `avisos_borrado_vencidos` | Para cada tipo de borrado cuya fecha ya llegó y no consta en `aviso_borrado`, devuelve los correos de los webmasters (de `auth.users`). **No lo marca**: es el único sitio que lee `auth.users` |
+| `marcar_aviso_borrado` | `{ tipo }`: anota en `aviso_borrado` que el aviso salió. La función programada la llama **después** de enviarlo; si el envío falla, en la siguiente pasada `avisos_borrado_vencidos` lo vuelve a devolver. El aviso no pasa por `correo_pendiente` |
 | `purgar_caducados` | La que ejecuta `pg_cron` cada 5 min: borra las inscripciones pendientes con ≥ 48 h (y anota cada token en `verificacion_cerrada` con motivo `caducado`), los correos enviados de más de 7 días y las filas de `verificacion_cerrada` de más de 7 días |
 | `purgar_intentos` | `pg_cron` cada 10 min: borra `intento_acceso` de más de 1 hora |
 

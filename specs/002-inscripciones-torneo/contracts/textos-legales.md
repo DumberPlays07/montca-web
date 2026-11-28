@@ -8,7 +8,7 @@ Resuelve el punto 7 del plan ([research R8](../research.md)). **Fuente única**:
 |---|---|
 | `docs/legal/consentimientos.md` | Las 5 casillas de adultos (apartado 1) y A1 a A7 de menores (apartado 2): identificador de versión, obligatoriedad, texto castellano y texto valenciano (`**Versió en valencià · \`id-ca\`**`) |
 | `docs/legal/capas-formularios.md` | El recuadro de información básica de cada formulario (apartados 2 a 5), en los dos idiomas, que se muestra «sin cambiar ni una palabra» (FR-043). Los recuadros no llevan casilla propia, salvo el del apartado 3 (crear equipo infantil/cadete), que conserva «He leído la política de privacidad»: es la única que se lee de este archivo |
-| `docs/legal/privacidad.md` | La **versión de la política** (línea `Versión: AAAA-MM-DD` que hay que añadir, research O3) |
+| `docs/legal/privacidad.md` | La **versión de la política**: el identificador de la línea `Versión: privacidad-v1 · Fecha: 28/11/2026` (research R8) |
 | `src/content/eventos/torneig-nadal-2026.yaml` | Los valores de `{evento}`, `{fechas}` y `{lugar}` por idioma |
 
 ## Generador: `scripts/legal/generar-textos.ts`
@@ -19,7 +19,7 @@ Salida: `src/content/legal/textos-legales.generated.json`
 
 ```jsonc
 {
-  "versionPrivacidad": "2026-11-28",
+  "versionPrivacidad": "privacidad-v1",
   "casillas": {
     "representacion-tutor-v2": {            // identificador de versión (el que se guarda)
       "codigo": "A1",                        // A1..A7, o normas|aptitud|proteccion_datos|imagen|info_actividades
