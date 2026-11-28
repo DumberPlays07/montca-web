@@ -4,7 +4,8 @@ Borrador de A-17 en castellano, para la revisión legal de Montca. Es la "primer
 
 Notas para quien lo revise (no forman parte del texto publicado):
 
-- La casilla "He leído la política de privacidad" no es un consentimiento. Estos tratamientos se basan en la petición del interesado (art. 6.1.b RGPD), y la casilla solo deja constancia de que se ha informado.
+- Los recuadros son solo informativos. **Una sola casilla de privacidad por formulario** (decidido el 28/11/2026): en los formularios que llevan casillas de consentimiento (apartados 2, 4 y 5), la constancia de que se ha informado la da la casilla de protección de datos de [consentimientos.md](consentimientos.md) (`proteccion-datos-adulto-v1` en adultos, A3 en menores), y el recuadro no lleva casilla propia. Los formularios sin casillas de consentimiento (apartados 1 y 3) mantienen la casilla "He leído la política de privacidad".
+- Ninguna de esas casillas es un consentimiento. Estos tratamientos se basan en la petición del interesado (art. 6.1.b RGPD), y la casilla solo deja constancia de que se ha informado.
 - Los textos de las casillas de imagen, información sobre otras actividades, datos de salud y autorización del tutor van en [consentimientos.md](consentimientos.md) (A-18).
 - Hay un recuadro por cada formulario de inscripción: crear equipo (juvenil/sénior e infantil/cadete) e inscribirse en un equipo (juvenil/sénior e infantil/cadete).
 - Ninguna capa menciona una lista pública de equipos (ya no existe) ni una fecha límite de pago.
@@ -71,9 +72,7 @@ Lo rellena el capitán, que queda inscrito como primer jugador del equipo. Se pi
 >
 > Más información en la [política de privacidad](/privacidad).
 
-Casilla obligatoria:
-
-- [ ] He leído la [política de privacidad](/privacidad).
+Sin casilla propia: la constancia la da la casilla `proteccion-datos-adulto-v1` de [consentimientos.md](consentimientos.md).
 
 **Versió en valencià · `capa-crear-equipo-juvenil-senior-ca`**
 
@@ -92,10 +91,6 @@ Casilla obligatoria:
 > **Drets:** accés, rectificació, supressió i altres drets escrivint a montcaadventure@gmail.com. Si marca alguna casella opcional (imatges o informació sobre futures activitats), pot retirar aquest consentiment en qualsevol moment escrivint al mateix correu, i els correus de futures activitats inclouen un enllaç per a donar-se de baixa. Retirar-lo no afecta allò que ja s'haja fet.
 >
 > Més informació en la [política de privacitat](/privacidad).
-
-Casella obligatòria:
-
-- [ ] He llegit la [política de privacitat](/privacidad).
 
 ## 3. Crear equipo · versión infantil/cadete
 
@@ -163,9 +158,7 @@ Sirve para unirse a un equipo con el enlace o con el código. Se pide nombre y a
 >
 > Más información en la [política de privacidad](/privacidad).
 
-Casilla obligatoria:
-
-- [ ] He leído la [política de privacidad](/privacidad).
+Sin casilla propia: la constancia la da la casilla `proteccion-datos-adulto-v1` de [consentimientos.md](consentimientos.md).
 
 **Versió en valencià · `capa-inscripcion-juvenil-senior-ca`**
 
@@ -184,10 +177,6 @@ Casilla obligatoria:
 > **Drets:** accés, rectificació, supressió i altres drets escrivint a montcaadventure@gmail.com. Si marca alguna casella opcional (imatges o informació sobre futures activitats), pot retirar aquest consentiment en qualsevol moment escrivint al mateix correu, i els correus de futures activitats inclouen un enllaç per a donar-se de baixa. Retirar-lo no afecta allò que ja s'haja fet.
 >
 > Més informació en la [política de privacitat](/privacidad).
-
-Casella obligatòria:
-
-- [ ] He llegit la [política de privacitat](/privacidad).
 
 ## 5. Inscripción en un equipo · versión infantil/cadete (tutor)
 
@@ -211,9 +200,7 @@ Sirve para unirse a un equipo con el enlace o con el código. Va dirigido al tut
 >
 > Más información en la [política de privacidad](/privacidad).
 
-Casilla obligatoria:
-
-- [ ] He leído la [política de privacidad](/privacidad).
+Sin casilla propia: la constancia la da la casilla A3 (`proteccion-datos-menor-v2`) de [consentimientos.md](consentimientos.md).
 
 **Versió en valencià · `capa-inscripcion-infantil-cadet-ca`**
 
@@ -234,10 +221,6 @@ Casilla obligatoria:
 > **Drets:** vosté pot exercir, en nom del menor i en el seu, els drets d'accés, rectificació, supressió i altres escrivint a montcaadventure@gmail.com.
 >
 > Més informació en la [política de privacitat](/privacidad).
-
-Casella obligatòria:
-
-- [ ] He llegit la [política de privacitat](/privacidad).
 
 ---
 

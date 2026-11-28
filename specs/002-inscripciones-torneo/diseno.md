@@ -61,7 +61,7 @@ Sobre D3: el mensaje lo envía el capitán a sus amigos; no es un formulario, un
 
 ### Recuadro informativo (capa de `capas-formularios.md`)
 
-- Va **justo encima de la casilla «He llegit la política de privacitat» y del botón de enviar** (FR-043).
+- Va **justo encima del botón de enviar**, después de las casillas (FR-043). Es solo informativo: **no lleva casilla propia**. En los formularios con casillas, la constancia la da la casilla de protección de datos (A3 en menores). Solo S1 infantil/cadet, que no tiene casillas de consentimiento, lleva debajo del recuadro «He llegit la política de privacitat» (`capas-formularios.md` §3).
 - Plano Herba clara, 6 px de radio, 16 px de relleno. Título «Informació bàsica sobre protecció de dades» en peso 800 a 1.125rem. Cada apartado en su párrafo, con la palabra clave en negrita («**Finalitat:** …»), tal como está en el documento.
 - **Texto en Body (1rem)**, no en Label: aunque sea "letra legal", es para leerla (16px Floor Rule). **Se muestra entero y abierto**, sin desplegable: el del tutor es largo y así debe verse.
 - El texto se pinta **sin cambiar ni una palabra**, incluido el enlace a la política.
@@ -229,9 +229,7 @@ Formulario: vosté. Tres partes en una página: explicación, fecha del capitán
 │ [ ] Imatge … (Opcional)             │
 │ [ ] Futures activitats (Opcional)   │
 │ ┌ Informació bàsica sobre … ──────┐ │  capa crear-equipo-juvenil-senior
-│ └─────────────────────────────────┘ │
-│ [ ] He llegit la política de        │
-│     privacitat.                     │
+│ └─────────────────────────────────┘ │  (sin casilla propia)
 │ [       Crear l'equip       ]       │  teja
 ```
 
@@ -257,7 +255,7 @@ Formulario: vosté. Tres partes en una página: explicación, fecha del capitán
 │ [       Crear l'equip       ]       │
 ```
 
-Sin casillas de consentimiento: el capitán menor no da ninguno; las da su tutor en S5.
+Sin casillas de consentimiento: el capitán menor no da ninguno; las da su tutor en S5. Por eso es el único formulario que conserva la casilla «He llegit la política de privacitat» debajo del recuadro (FR-043).
 
 | Estado | Qué se ve |
 |---|---|
@@ -352,7 +350,6 @@ Vosté. Misma estructura que la variante juvenil/sénior de S1, sin el nombre de
 │ ▬ Contacte d'emergència (opcional)  │
 │ ▬ Condicions                        │  5 casillas
 │ ┌ Informació bàsica … ────────────┐ │  capa inscripcion-juvenil-senior
-│ [ ] He llegit la política …         │
 │ [     Enviar la inscripció    ]     │  teja
 ```
 
@@ -432,8 +429,7 @@ Vosté. Una página, cinco tramos (D1). Es la pantalla más larga y la más deli
 │ … A2, A3, (A4), A5, A6, A7          │
 │ ┌ Informació bàsica … ────────────┐ │  capa inscripcion-infantil-cadet,
 │ │ (completa, abierta)             │ │  entera
-│ └─────────────────────────────────┘ │
-│ [ ] He llegit la política …         │
+│ └─────────────────────────────────┘ │  (sin casilla propia)
 │ [   Enviar i rebre el codi    ]     │  teja
 └─────────────────────────────────────┘
 ```
@@ -824,7 +820,7 @@ Texto en Label (0.875rem, 600) y Tinta: así el contraste es de más de 10:1 en 
 
 | # | Punto | Por qué importa | Propuesta |
 |---|---|---|---|
-| O1 | **Dos casillas casi iguales de privacidad.** Los formularios de adulto y de tutor llevan la casilla de protección de datos (`proteccion-datos-adulto-v1` / A3, «He leído la información sobre protección de datos y la política de privacidad») **y** la casilla «He leído la política de privacidad» junto al botón (FR-043). La API también lleva las dos (`casillas.proteccionDatos` / `a3` y `privacidadLeida`) | Dos casillas que dicen casi lo mismo confunden y alargan el formulario más delicado | El diseño las pinta las dos, como manda la spec. Que Montca y Saúl decidan si se queda una sola; si se quita, cambia la spec, la API y `capas-formularios.md` |
+| O1 | ~~Dos casillas casi iguales de privacidad~~ | — | **Decidido (28/11/2026):** una sola casilla, la de `consentimientos.md` (A3 / `proteccion-datos-adulto-v1`). El recuadro de `capas-formularios.md` queda solo informativo. Crear equipo infantil/cadete conserva «He llegit la política de privacitat» porque no tiene otra. Cambiados FR-043, la API (`privacidadLeida` solo en ese formulario) y `capas-formularios.md` |
 | O2 | **Errata en el correo del tutor.** Si el tutor escribe mal su correo, no recibe el código y el menor queda como `pendiente de verificación`, que cuenta como «ya inscrito» para el duplicado (Edge Cases) durante 48 h | El tutor no puede volver a inscribirlo con el correo bueno hasta que se borre | S6 muestra el correo escrito para detectarlo a tiempo. Hace falta una salida: un *endpoint* para anular la inscripción pendiente desde S6 («L'adreça no és correcta») o que un nuevo envío del mismo menor al mismo equipo sustituya al pendiente. Decidir en tasks |
 | O3 | **S6 no sabe al cargar si el enlace sigue vivo.** No hay *endpoint* de consulta; desde un enlace caducado, la persona escribe el código y entonces se entera | Un paso en balde, sin riesgo | Aceptarlo, o añadir `POST /api/inscripciones/menor/estado` que devuelva `pendiente` / `caducada` y las horas |
 | O4 | **Sin color de error en el sistema.** Los errores van con icono, texto y borde Tinta | Se entienden sin color (FR-096), pero se ven menos que con un tono propio | Probarlo así en el audit. Si Pablo quiere un tono de error, se saca del mapa, se mide el contraste y se añade a `DESIGN.md` antes de usarlo |

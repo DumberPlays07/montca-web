@@ -40,10 +40,12 @@ Frontera entre la interfaz (formularios de Pablo) y la lógica de servidor (de S
 ### `POST /api/equipos` · crear equipo (US1, FR-012 a FR-019, FR-022, FR-057)
 
 Petición — **el capitán juvenil/sénior**:
-`{ idioma, claveEnvio, categoria: "juvenil-senior", equipo: { nombre }, capitan: { nombre, fechaNacimiento, correo, telefono, contactoEmergencia?: { nombre, telefono } }, casillas: { normas, aptitud, proteccionDatos, imagen, infoActividades } , privacidadLeida: true }`
+`{ idioma, claveEnvio, categoria: "juvenil-senior", equipo: { nombre }, capitan: { nombre, fechaNacimiento, correo, telefono, contactoEmergencia?: { nombre, telefono } }, casillas: { normas, aptitud, proteccionDatos, imagen, infoActividades } }`
 
 Petición — **el capitán infantil/cadete** (sin su nombre ni su fecha de nacimiento: la fecha solo la usa la Function para decidir la categoría, **no se reenvía a la base**):
 `{ idioma, claveEnvio, categoria: "infantil-cadet", fechaNacimientoCapitan, equipo: { nombre }, contacto: { correo, telefono }, privacidadLeida: true }`
+
+**Una sola casilla de privacidad por formulario** (FR-043): en los formularios con casillas de consentimiento, la constancia de que se ha informado es `casillas.proteccionDatos` (adultos) o `casillas.a3` (menores), y no hay `privacidadLeida`. Solo el capitán infantil/cadete, que no da consentimientos, envía `privacidadLeida` (la casilla de `capas-formularios.md` §3). Si falta, `casilla_obligatoria` con `campos.privacidadLeida`.
 
 Respuesta `200`: `{ ok: true, equipo: { nombre, categoria }, enlaceInvitacion, codigo, enlaceGestion, reutilizado }` (FR-023: se muestra en pantalla además de por correo). El capitán juvenil/sénior queda inscrito en el mismo paso.
 Efectos: C1 siempre; C4 si es juvenil/sénior. Si un correo falla, la respuesta sigue siendo `200` con `avisoCorreo: true` (FR-024).
@@ -58,13 +60,13 @@ El token y el código **no se devuelven**: la interfaz ya los tiene.
 
 ### `POST /api/jugadores/adulto` · unirse juvenil/sénior (US8, FR-032 a FR-034, FR-041)
 
-Petición: `{ idioma, claveEnvio, token | codigo, jugador: { nombre, fechaNacimiento, correo, telefono, contactoEmergencia?: { nombre, telefono } }, casillas: { normas, aptitud, proteccionDatos, imagen, infoActividades }, privacidadLeida: true }`
+Petición: `{ idioma, claveEnvio, token | codigo, jugador: { nombre, fechaNacimiento, correo, telefono, contactoEmergencia?: { nombre, telefono } }, casillas: { normas, aptitud, proteccionDatos, imagen, infoActividades } }`
 Respuesta `200`: `{ ok: true, jugador: { estado: "inscrito_pendiente_pago" }, equipo: { nombre } }`. Efecto: C4.
 Errores: `enlace_no_valido`, `codigo_no_valido`, `inscripciones_cerradas`, `equipo_completo`, `jugador_duplicado`, `fuera_de_categoria`, `sin_categoria`, `casilla_obligatoria`.
 
 ### `POST /api/inscripciones/menor` · formulario del tutor (US9, US10, FR-035 a FR-040, FR-045)
 
-Petición: `{ idioma, claveEnvio, token | codigo, tutor: { nombre, dni, fechaNacimiento, correo, telefono, relacion }, menor: { nombre, fechaNacimiento }, contacto2?: { nombre, telefono, relacion }, salud?: { alergias?, lesiones?, enfermedad?, medicacion?, observaciones? }, casillas: { a1, a2, a3, a4, a5, a6, a7 }, privacidadLeida: true }`
+Petición: `{ idioma, claveEnvio, token | codigo, tutor: { nombre, dni, fechaNacimiento, correo, telefono, relacion }, menor: { nombre, fechaNacimiento }, contacto2?: { nombre, telefono, relacion }, salud?: { alergias?, lesiones?, enfermedad?, medicacion?, observaciones? }, casillas: { a1, a2, a3, a4, a5, a6, a7 } }`
 Reglas en la Function antes de la base: DNI/NIE (formato y letra), tutor mayor de 18, **si hay algún campo de salud con texto, `a4` obligatoria** y, si no hay ninguno, `salud` se descarta y no se guarda nada.
 Respuesta `200`: `{ ok: true, tokenReanudacion, caduca: { codigoEn, inscripcionEn }, reutilizado }`. Efecto: C2 con el código. El menor queda `pendiente_verificacion` y **no cuenta**.
 Errores: los de arriba y `salud_sin_consentimiento`, `dni_no_valido`, `tutor_menor_de_edad` (en `campos`).

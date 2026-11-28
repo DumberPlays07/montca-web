@@ -16,7 +16,7 @@ Notas para quien lo revise (no forman parte de los textos):
 - **Imagen de menores de 14 a 17 años.** La LO 1/1982 dice que el menor con madurez suficiente presta él mismo el consentimiento sobre su imagen. El texto A6 dice que el tutor da el permiso "respetando la opinión del menor". Hay que confirmar en la revisión legal que esto es suficiente (ver [tratamientos.md](tratamientos.md), pendientes).
 - El enlace a las normas (`/ruta-de-las-normas`) se cambia por la ruta real de la página del torneo cuando exista (C-04).
 - Las casillas opcionales llevan debajo el aviso "Opcional". No marcarlas no impide inscribirse.
-- La casilla "He leído la política de privacidad" de cada formulario ([capas-formularios.md](capas-formularios.md)) deja constancia de que se ha informado y **no es un consentimiento**.
+- **Una sola casilla de privacidad por formulario** (decidido el 28/11/2026). En los formularios de inscripción, la casilla de protección de datos (`proteccion-datos-adulto-v1` en adultos y A3 en menores) es la que deja constancia de que se ha informado, y el recuadro de [capas-formularios.md](capas-formularios.md) va sin casilla propia. Ya no hay una casilla "He leído la política de privacidad" aparte en estos formularios. Ni una ni otra **son un consentimiento**: la base legal es la inscripción que se solicita (art. 6.1.b RGPD).
 
 ---
 
