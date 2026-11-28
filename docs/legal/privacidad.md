@@ -5,7 +5,8 @@ Borrador de A-17 en castellano, para la revisión legal de Montca. Traducción a
 Notas para quien lo revise (no forman parte del texto publicado):
 
 - Los plazos están escritos de forma relativa ("después de la última jornada del evento") para que la política sirva para todos los eventos sin cambiarla.
-- El proveedor de correo se nombra por categoría porque aún no está decidido (A-15). El art. 13 RGPD permite informar de categorías de destinatarios.
+- El proveedor de correo es **Brevo** (A-15). Cuando Montca cree su cuenta y acepte sus términos (el contrato de encargo forma parte de ellos), hay que comprobar que su lista de subencargados sigue siendo la de [tratamientos.md](tratamientos.md), sección 4.
+- **Versión de la política.** El identificador de la cabecera (`privacidad-v1`) es el que guarda el registro de autorizaciones (HU-10). **Cualquier cambio del texto publicado, en cualquiera de los dos idiomas, sube la versión** (`privacidad-v2`…) con su fecha, y las dos versiones llevan siempre el mismo identificador. Los registros antiguos conservan la versión que aceptó cada persona.
 - El domicilio de la asociación no aparece aquí: está en el aviso legal, al que se enlaza.
 - No se escribe el IBAN ni ninguna fecha límite de pago: el repositorio es público y Montca controla los pagos directamente.
 - Los textos de las casillas de imagen, información de actividades, datos de salud y autorización del tutor van en A-18. Los recuadros que acompañan a cada formulario están en [capas-formularios.md](capas-formularios.md).
@@ -13,6 +14,8 @@ Notas para quien lo revise (no forman parte del texto publicado):
 ---
 
 # Política de privacidad
+
+Versión: privacidad-v1 · Fecha: 28/11/2026
 
 Última actualización: [fecha de publicación]
 
@@ -125,11 +128,11 @@ Para que la web funcione contamos con proveedores que tratan datos siguiendo nue
 - **Supabase**, base de datos de las inscripciones, con los datos alojados en servidores de la Unión Europea.
 - **Netlify, Inc.**, alojamiento de la web y procesamiento de los formularios de inscripción, en Estados Unidos.
 - **Google**, gestión de las solicitudes del formulario y envío de correos, en Estados Unidos.
-- **Un proveedor de envío de correo electrónico**, para las confirmaciones y los avisos de los eventos.
+- **Brevo**, empresa con sede en Francia, para el envío de los correos de las inscripciones y los avisos de los eventos, con los datos alojados en servidores de la Unión Europea.
 
 ## 6. Transferencias internacionales
 
-Algunos de estos proveedores tratan datos en Estados Unidos. En esos casos, la transferencia se ampara en el Marco de Privacidad de Datos UE-EE. UU., al que están adheridos, o en las cláusulas contractuales tipo aprobadas por la Comisión Europea.
+Algunos de estos proveedores tratan datos en Estados Unidos. En esos casos, la transferencia se ampara en el Marco de Privacidad de Datos UE-EE. UU., al que están adheridos, o en las cláusulas contractuales tipo aprobadas por la Comisión Europea. Es el caso de algunos servicios de apoyo de Brevo, como su red de distribución y seguridad o su atención al cliente.
 
 ## 7. Sus derechos
 
@@ -158,6 +161,8 @@ Si cambiamos esta política, publicaremos aquí la nueva versión con su fecha. 
 **Versió en valencià · `privacidad-ca`**
 
 # Política de privacitat
+
+Versió: privacidad-v1 · Data: 28/11/2026
 
 Última actualització: [data de publicació]
 
@@ -270,11 +275,11 @@ Perquè la web funcione comptem amb proveïdors que tracten dades seguint les no
 - **Supabase**, base de dades de les inscripcions, amb les dades allotjades en servidors de la Unió Europea.
 - **Netlify, Inc.**, allotjament de la web i processament dels formularis d'inscripció, als Estats Units.
 - **Google**, gestió de les sol·licituds del formulari i enviament de correus, als Estats Units.
-- **Un proveïdor d'enviament de correu electrònic**, per a les confirmacions i els avisos dels esdeveniments.
+- **Brevo**, empresa amb seu a França, per a l'enviament dels correus de les inscripcions i els avisos dels esdeveniments, amb les dades allotjades en servidors de la Unió Europea.
 
 ## 6. Transferències internacionals
 
-Alguns d'aquests proveïdors tracten dades als Estats Units. En aquests casos, la transferència s'empara en el Marc de Privacitat de Dades UE-EUA, al qual estan adherits, o en les clàusules contractuals tipus aprovades per la Comissió Europea.
+Alguns d'aquests proveïdors tracten dades als Estats Units. En aquests casos, la transferència s'empara en el Marc de Privacitat de Dades UE-EUA, al qual estan adherits, o en les clàusules contractuals tipus aprovades per la Comissió Europea. És el cas d'alguns serveis de suport de Brevo, com la seua xarxa de distribució i seguretat o la seua atenció al client.
 
 ## 7. Els seus drets
 
