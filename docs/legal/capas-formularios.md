@@ -31,6 +31,26 @@ Casilla obligatoria:
 
 - [ ] He leído la [política de privacidad](/privacidad).
 
+**Versió en valencià · `capa-solicitudes-ca`** · *BORRADOR pendiente de revisión de Saúl*
+
+> **Informació bàsica sobre protecció de dades**
+>
+> **Responsable:** Associació Juvenil i Esportiva Montca Actiu.
+>
+> **Finalitat:** respondre a la seua sol·licitud i fer-ne el seguiment.
+>
+> **Base legal:** la seua petició d'informació o pressupost.
+>
+> **Conservació:** dotze mesos des que tanquem la seua sol·licitud.
+>
+> **Drets:** accés, rectificació, supressió i altres drets escrivint a montcaadventure@gmail.com.
+>
+> Més informació en la [política de privacitat](/privacidad).
+
+Casella obligatòria:
+
+- [ ] He llegit la [política de privacitat](/privacidad).
+
 ## 2. Crear equipo · versión juvenil/sénior
 
 Lo rellena el capitán, que queda inscrito como primer jugador del equipo. Se pide su nombre y apellidos, correo electrónico, teléfono de contacto, nombre del equipo y, si quiere, un contacto de emergencia.
@@ -54,6 +74,28 @@ Lo rellena el capitán, que queda inscrito como primer jugador del equipo. Se pi
 Casilla obligatoria:
 
 - [ ] He leído la [política de privacidad](/privacidad).
+
+**Versió en valencià · `capa-crear-equipo-juvenil-senior-ca`** · *BORRADOR pendiente de revisión de Saúl*
+
+> **Informació bàsica sobre protecció de dades**
+>
+> **Responsable:** Associació Juvenil i Esportiva Montca Actiu.
+>
+> **Finalitat:** crear el seu equip, inscriure'l com a jugador, comprovar la seua categoria pel seu any de naixement, donar-li d'alta en l'assegurança de l'esdeveniment, controlar el pagament i enviar-li els avisos de l'esdeveniment, inclosos l'enllaç i el codi de l'equip.
+>
+> **Base legal:** la inscripció que vosté sol·licita.
+>
+> **Destinataris:** l'asseguradora de l'esdeveniment, amb les dades de la inscripció necessàries per a l'assegurança. No publiquem cap llista d'equips ni de jugadors: com a capità, veurà en un panell privat només el nom i l'estat de cada jugador del seu equip.
+>
+> **Conservació:** fins a tres mesos després de l'esdeveniment.
+>
+> **Drets:** accés, rectificació, supressió i altres drets escrivint a montcaadventure@gmail.com. Si marca alguna casella opcional (imatges o informació sobre futures activitats), pot retirar aquest consentiment en qualsevol moment escrivint al mateix correu, i els correus de futures activitats inclouen un enllaç per a donar-se de baixa. Retirar-lo no afecta allò que ja s'haja fet.
+>
+> Més informació en la [política de privacitat](/privacidad).
+
+Casella obligatòria:
+
+- [ ] He llegit la [política de privacitat](/privacidad).
 
 ## 3. Crear equipo · versión infantil/cadete
 
@@ -79,6 +121,28 @@ Casilla obligatoria:
 
 - [ ] He leído la [política de privacidad](/privacidad).
 
+**Versió en valencià · `capa-crear-equipo-infantil-cadet-ca`** · *BORRADOR pendiente de revisión de Saúl*
+
+> **Informació bàsica sobre protecció de dades**
+>
+> **Responsable:** Associació Juvenil i Esportiva Montca Actiu.
+>
+> **Finalitat:** crear l'equip i enviar al seu tutor legal l'enllaç i el codi perquè s'apunten els companys. La data de naixement del capità només serveix per a comprovar la categoria i **no es guarda**.
+>
+> **Base legal:** la creació de l'equip que se sol·licita, que forma part de la inscripció. La inscripció del menor com a jugador la fa després el seu tutor.
+>
+> **Destinataris:** no es comuniquen a ningú. El correu del tutor i el telèfon de contacte només els veu el personal de Montca Actiu que gestiona l'esdeveniment. No publiquem cap llista d'equips ni de jugadors.
+>
+> **Conservació:** fins a tres mesos després de l'esdeveniment.
+>
+> **Drets:** el seu tutor pot exercir, en nom del menor i en el seu, els drets d'accés, rectificació, supressió i altres escrivint a montcaadventure@gmail.com.
+>
+> Més informació en la [política de privacitat](/privacidad).
+
+Casella obligatòria:
+
+- [ ] He llegit la [política de privacitat](/privacidad).
+
 ## 4. Inscripción en un equipo · versión juvenil/sénior
 
 Sirve para unirse a un equipo con el enlace o con el código. Se pide nombre y apellidos, fecha de nacimiento, correo electrónico, teléfono de contacto y, si quiere, un contacto de emergencia.
@@ -102,6 +166,28 @@ Sirve para unirse a un equipo con el enlace o con el código. Se pide nombre y a
 Casilla obligatoria:
 
 - [ ] He leído la [política de privacidad](/privacidad).
+
+**Versió en valencià · `capa-inscripcion-juvenil-senior-ca`** · *BORRADOR pendiente de revisión de Saúl*
+
+> **Informació bàsica sobre protecció de dades**
+>
+> **Responsable:** Associació Juvenil i Esportiva Montca Actiu.
+>
+> **Finalitat:** gestionar la seua inscripció, comprovar la seua categoria, donar-li d'alta en l'assegurança de l'esdeveniment, controlar el pagament i enviar-li els avisos de l'esdeveniment.
+>
+> **Base legal:** la inscripció que vosté sol·licita.
+>
+> **Destinataris:** l'asseguradora de l'esdeveniment, amb les dades de la inscripció necessàries per a l'assegurança. No publiquem cap llista d'equips ni de jugadors. El capità del seu equip veu només el seu nom i l'estat de la seua inscripció, sense les seues dades de contacte.
+>
+> **Conservació:** fins a tres mesos després de l'esdeveniment.
+>
+> **Drets:** accés, rectificació, supressió i altres drets escrivint a montcaadventure@gmail.com. Si marca alguna casella opcional (imatges o informació sobre futures activitats), pot retirar aquest consentiment en qualsevol moment escrivint al mateix correu, i els correus de futures activitats inclouen un enllaç per a donar-se de baixa. Retirar-lo no afecta allò que ja s'haja fet.
+>
+> Més informació en la [política de privacitat](/privacidad).
+
+Casella obligatòria:
+
+- [ ] He llegit la [política de privacitat](/privacidad).
 
 ## 5. Inscripción en un equipo · versión infantil/cadete (tutor)
 
@@ -128,3 +214,45 @@ Sirve para unirse a un equipo con el enlace o con el código. Va dirigido al tut
 Casilla obligatoria:
 
 - [ ] He leído la [política de privacidad](/privacidad).
+
+**Versió en valencià · `capa-inscripcion-infantil-cadet-ca`** · *BORRADOR pendiente de revisión de Saúl*
+
+> **Informació bàsica sobre protecció de dades**
+>
+> **Responsable:** Associació Juvenil i Esportiva Montca Actiu.
+>
+> **Finalitat:** gestionar la inscripció del menor, donar-li d'alta en l'assegurança de l'esdeveniment, comprovar que vosté és major d'edat, controlar el pagament i enviar-li els avisos de l'esdeveniment. El seu DNI serveix per a identificar qui autoritza.
+>
+> **Base legal:** la inscripció que vosté sol·licita en nom del menor. Les dades de salut, que són opcionals, només les tractem amb el seu consentiment explícit (art. 6.1.a i 9.2.a del RGPD), que vosté dona en una casella pròpia; només és obligatòria si emplena alguna dada de salut. Guardem constància de la seua autorització durant un any per a poder acreditar-la.
+>
+> **Verificació:** el menor no queda inscrit fins que vosté verifica el seu correu electrònic amb un codi que li enviem. Si no ho fa, li ho recordarem a les 24 hores i esborrarem la inscripció i les seues dades a les 48 hores.
+>
+> **Destinataris:** l'asseguradora de l'esdeveniment, amb les dades de la inscripció necessàries per a l'assegurança (mai les de salut). Les dades de salut només les veuen les persones de Montca Actiu que gestionen l'esdeveniment, i només es comuniquen als serveis d'emergència i als professionals sanitaris si cal. No publiquem cap llista d'equips ni de jugadors: el capità o el seu tutor veu només el nom i l'estat de cada jugador, sense dades de contacte ni de salut.
+>
+> **Conservació:** les dades de la inscripció i de salut, fins a tres mesos després de l'esdeveniment; la constància de la seua autorització, un any.
+>
+> **Drets:** vosté pot exercir, en nom del menor i en el seu, els drets d'accés, rectificació, supressió i altres escrivint a montcaadventure@gmail.com.
+>
+> Més informació en la [política de privacitat](/privacidad).
+
+Casella obligatòria:
+
+- [ ] He llegit la [política de privacitat](/privacidad).
+
+---
+
+## Dudas de la traducción al valenciano
+
+Todos los textos en valenciano de este archivo son **BORRADOR pendiente de revisión de Saúl**. Palabras o frases en las que se dudó entre dos opciones (la primera es la que se ha usado):
+
+- **«Base legal» / «Base jurídica»**: se usó «Base legal», que es lo que dice el original. El RGPD en valenciano suele decir «base jurídica».
+- **«Destinataris» / «Destinataris de les dades»**: se usó la forma corta.
+- **«donar-li d'alta» / «donar d'alta»**: se usó «donar-li d'alta» para conservar el complemento de «darle de alta». Alternativa: «donar-lo d'alta».
+- **«inscriure'l» / «inscriure-li»** (capa 2): se usó «inscriure'l com a jugador». Es la forma del complemento directo.
+- **«perquè s'apunten els companys» / «perquè s'hi apunten»**: se usó la primera, más cercana al original.
+- **«Casella» / «Caseta»**: se usó «casella», que es la forma normativa de «casilla» (checkbox).
+- **«privacitat» / «privadesa»**: se usó «privacitat», que ya está en la web.
+- **«l'esdeveniment» / «l'event»**: se usó «esdeveniment», como en la web.
+- **«emplenar» / «omplir»**: se usó «emplena», «emplene». Alternativa: «ompli».
+- **«li ho recordarem»**: «Si no ho fa, li ho recordarem a les 24 hores». Alternativa: «li ho recordarem passades 24 hores».
+- **Enlace `/privacidad`**: se mantiene la ruta del original. Hay que ajustarla a la ruta en valenciano al hacer B-08.

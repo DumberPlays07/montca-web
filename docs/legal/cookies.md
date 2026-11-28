@@ -47,3 +47,58 @@ Puede ver y borrar las cookies y los datos guardados por cualquier web desde la 
 Para cualquier duda, puede escribirnos a montcaadventure@gmail.com. Sobre el tratamiento de sus datos personales, consulte nuestra [política de privacidad](/privacidad).
 
 Si en el futuro empezamos a usar otras cookies, actualizaremos esta política y, si la ley lo exige, le pediremos su consentimiento antes de instalarlas.
+
+---
+
+**Versió en valencià · `cookies-ca`** · *BORRADOR pendiente de revisión de Saúl*
+
+# Política de galetes
+
+Última actualització: [data de publicació]
+
+## 1. Què són les galetes
+
+Les galetes són xicotets arxius que una web guarda en el seu dispositiu per a recordar informació sobre la seua visita. Hi ha altres tecnologies paregudes, com l'emmagatzematge local del navegador, que serveixen per al mateix. En aquesta política anomenem «galetes» a totes elles.
+
+## 2. Quines galetes usa aquesta web
+
+Aquesta web, de l'Associació Juvenil i Esportiva Montca Actiu, **no usa galetes d'anàlisi, de publicitat ni de tercers**. No seguim la seua navegació ni elaborem perfils, i per això no li demanem que accepte galetes en entrar.
+
+L'única informació que es guarda en el seu dispositiu és tècnica:
+
+| Nom | Per a què serveix | Qui la instal·la | Durada |
+| --- | ----------------- | ---------------- | ------ |
+| Sessió de la zona de gestió (inici de sessió de Supabase Auth) | Mantindre iniciada la sessió de les persones de Montca Actiu que gestionen les inscripcions, que entren amb el seu correu i contrasenya. Els comptes els crea l'equip: no hi ha registre públic | Aquesta web (servei Supabase) | Fins que la persona tanca la sessió, encara que tanque el navegador |
+
+Només s'instal·la si vosté entra en la zona de gestió, que és privada. Si només visita la web o s'inscriu en un esdeveniment, no es guarda res en el seu dispositiu. Això inclou la verificació del correu amb un codi que reben els tutors dels menors i els enllaços privats de cada equip: funcionen amb l'adreça de la pàgina i amb el que vosté escriu, sense guardar res en el seu dispositiu.
+
+Aquest tipus d'emmagatzematge és estrictament necessari perquè funcione un servei que vosté sol·licita, per la qual cosa la llei no n'exigeix el consentiment (art. 22.2 de la Llei 34/2002, de serveis de la societat de la informació i de comerç electrònic).
+
+## 3. Enllaços a altres webs
+
+Aquesta web conté enllaços a Google Maps, Instagram, TikTok i WhatsApp. No hi ha contingut d'aquests serveis incrustat en les nostres pàgines: només es connecta amb ells si vosté prem l'enllaç. A partir d'aquest moment s'apliquen les seues pròpies polítiques de galetes i de privacitat.
+
+## 4. Com eliminar les galetes
+
+Pot veure i esborrar les galetes i les dades guardades per qualsevol web des de la configuració del seu navegador. Si esborra les d'aquesta web, l'únic que ocorrerà és que, si estava en la zona de gestió, haurà de tornar a iniciar sessió.
+
+## 5. Més informació
+
+Per a qualsevol dubte, pot escriure'ns a montcaadventure@gmail.com. Sobre el tractament de les seues dades personals, consulte la nostra [política de privacitat](/privacidad).
+
+Si en el futur comencem a usar altres galetes, actualitzarem aquesta política i, si la llei ho exigeix, li demanarem el seu consentiment abans d'instal·lar-les.
+
+---
+
+## Dudas de la traducción al valenciano
+
+Todo el texto en valenciano de este archivo es **BORRADOR pendiente de revisión de Saúl**. Palabras o frases en las que se dudó entre dos opciones (la primera es la que se ha usado):
+
+- **«galetes» / «cookies»**: se usó «galetes» en todo el texto. La web aún no usa ninguna de las dos formas; hay que decidirlo también para el enlace del pie. Alternativa: «cookies» en todo el texto.
+- **«xicotets» / «petits»**: se usó «xicotets». Alternativa: «menuts» o «petits».
+- **«paregudes» / «semblants»**: se usó «paregudes». Alternativa: «semblants».
+- **«emmagatzematge» / «magatzematge»**: se usó «emmagatzematge».
+- **«Mantindre» / «Mantenir»**: se usó «mantindre». Alternativa: «mantenir».
+- **«consulte»** (apartado 5): imperativo de vosté. Alternativa: «pot consultar».
+- **«privacitat» / «privadesa»**: se usó «privacitat», que ya está en la web.
+- **Enlace `/privacidad`**: se mantiene la ruta del original. Hay que ajustarla a la ruta en valenciano al hacer B-08.

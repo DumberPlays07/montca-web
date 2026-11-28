@@ -152,3 +152,169 @@ Las personas de Montca Actiu que gestionan la web entran con una cuenta creada p
 ## 10. Cambios en esta política
 
 Si cambiamos esta política, publicaremos aquí la nueva versión con su fecha. Si el cambio afecta a cómo usamos datos que ya nos ha facilitado, se lo comunicaremos.
+
+---
+
+**Versió en valencià · `privacidad-ca`** · *BORRADOR pendiente de revisión de Saúl*
+
+# Política de privacitat
+
+Última actualització: [data de publicació]
+
+A l'Associació Juvenil i Esportiva Montca Actiu tractem les seues dades personals amb cura i només per al que li expliquem ací. Aquesta política s'aplica a les dades que vosté ens facilita a través d'aquesta web: el formulari de sol·licituds i les inscripcions en els nostres esdeveniments.
+
+## 1. Responsable del tractament
+
+- **Responsable:** Associació Juvenil i Esportiva Montca Actiu
+- **NIF:** G88904354
+- **Correu electrònic:** montcaadventure@gmail.com
+- **Domicili i resta de dades:** en l'[avís legal](/aviso-legal)
+
+Per a qualsevol qüestió sobre les seues dades, pot escriure'ns al correu indicat.
+
+## 2. Quines dades tractem, per a què i amb quina base legal
+
+### 2.1. Sol·licituds a través del formulari
+
+Si ens escriu per a demanar informació o un pressupost d'una activitat, tractem les dades que ens facilite en el formulari: tipus de sol·licitant, nom, correu electrònic, telèfon, centre o entitat, nombre de persones, edats, data aproximada i missatge.
+
+- **Finalitat:** respondre a la seua sol·licitud i fer-ne el seguiment.
+- **Base legal:** l'aplicació de mesures precontractuals a petició seua (art. 6.1.b del RGPD).
+- **Conservació:** dotze mesos des que tanquem la seua sol·licitud.
+
+### 2.2. Inscripció de jugadors juvenil/sènior
+
+Si s'inscriu en un dels nostres esdeveniments, com el torneig de Montca Sports, tractem el seu nom i cognoms, data de naixement, correu electrònic, telèfon de contacte, equip i categoria (que assignem segons el seu any de naixement), si és el capità de l'equip, l'estat de la seua inscripció i l'estat del seu pagament. Si ho desitja, pot indicar-nos un contacte d'emergència (nom i telèfon). En aquest cas, tractem les dades d'aquesta persona, que vosté ens facilita.
+
+- **Finalitat:** gestionar la seua inscripció i la del seu equip, comprovar la seua categoria, donar-li d'alta en l'assegurança de l'esdeveniment, organitzar l'esdeveniment, controlar el pagament i enviar-li per correu els avisos relacionats amb aquest.
+- **Base legal:** l'execució de la inscripció que vosté ens sol·licita (art. 6.1.b del RGPD).
+- **Qui veu les seues dades:** les persones de Montca Actiu que gestionen l'esdeveniment. El capità del seu equip veu en un panell privat només el seu nom i l'estat de la seua inscripció, sense les seues dades de contacte. No publiquem en la web cap llista d'equips ni de jugadors.
+- **Pagament:** es fa per transferència al compte de l'associació. Una persona de Montca Actiu comprova la transferència i marca el pagament a mà; guardem qui l'ha marcat i quan.
+- **Conservació:** fins a tres mesos després de l'última jornada de l'esdeveniment, per si hi haguera incidències o reclamacions.
+
+### 2.3. Inscripció de menors d'edat
+
+Els menors d'edat (categoria infantil/cadet) s'inscriuen sempre a través del seu pare, mare o tutor legal, que és qui emplena els formularis. Del menor tractem el seu nom i cognoms, data de naixement, equip, categoria, estat de la seua inscripció i estat del seu pagament. No demanem al menor el seu DNI, telèfon ni correu electrònic. Del tutor tractem el seu nom i cognoms, DNI, data de naixement, correu electrònic, telèfon de contacte i relació amb el menor (pare, mare o tutor legal). El seu telèfon és el contacte d'emergència per defecte, i pot indicar-nos un segon contacte d'emergència (nom, telèfon i relació amb el menor), les dades del qual ens facilita vosté.
+
+Si el menor és qui crea l'equip, ens facilita el correu del seu tutor i un telèfon de contacte, i la seua data de naixement. Usem aquesta data només per a comprovar la categoria i no la guardem. El correu amb l'enllaç d'invitació, el codi i l'enllaç de gestió de l'equip el rep el tutor, no el menor.
+
+- **Finalitat:** la mateixa que en l'apartat 2.2. La data de naixement del tutor ens permet comprovar que és major d'edat, i el seu DNI, identificar qui autoritza.
+- **Verificació:** el menor no queda inscrit fins que el seu tutor verifica el seu correu electrònic amb un codi que li enviem. Si no el verifica, li enviem un recordatori a les 24 hores i esborrem la inscripció, amb totes les seues dades, a les 48 hores.
+- **Qui veu les dades:** les persones de Montca Actiu que gestionen l'esdeveniment. El tutor del capità veu en un panell privat només el nom i l'estat de cada jugador, sense dades de contacte ni de salut. No publiquem en la web cap llista d'equips ni de jugadors.
+- **Base legal:** l'execució de la inscripció que sol·licita el tutor en nom del menor (art. 6.1.b del RGPD).
+- **Conservació:** fins a tres mesos després de l'última jornada de l'esdeveniment. Si l'equip no arriba a tindre jugadors, s'esborra en aquesta mateixa data.
+
+### 2.4. Autorització del tutor
+
+Un menor no queda inscrit fins que el seu tutor autoritza la seua participació. L'autorització es dona només en aquesta web: el tutor emplena el formulari i verifica el seu correu electrònic amb un codi que rep per correu. Guardem constància d'aquesta autorització: el nom del tutor, el seu correu verificat, la data i l'hora, les dades del menor, el text exacte de cada autorització que va acceptar, la versió d'aquesta política, quines caselles va marcar i quines no, i quan es va enviar i es va verificar el codi i quants intents hi va haver.
+
+- **Finalitat:** poder acreditar que la participació del menor va ser autoritzada.
+- **Base legal:** el nostre interés legítim a poder demostrar l'autorització si se'ns demana o hi ha una reclamació (art. 6.1.f del RGPD).
+- **Conservació:** un any després de l'última jornada de l'esdeveniment.
+
+### 2.5. Dades de salut del menor
+
+En el formulari d'inscripció d'un menor, el tutor pot indicar-nos, si vol, al·lèrgies, lesions actuals, alguna malaltia o circumstància rellevant per a la pràctica esportiva, medicació d'emergència i altres observacions. Totes aquestes dades són opcionals. Si no n'emplena cap, no guardem cap dada de salut. No demanem dades de salut als jugadors juvenil/sènior.
+
+- **Finalitat:** valorar i atendre les necessitats de seguretat i assistència del menor durant el torneig.
+- **Base legal:** el seu consentiment explícit com a tutor (art. 6.1.a i art. 9.2.a del RGPD, per tractar-se de dades de salut). Per a donar-lo hi ha una casella pròpia, que només és obligatòria si vosté emplena alguna dada de salut.
+- **Qui veu les dades:** només les persones de Montca Actiu que gestionen l'esdeveniment, amb un accés més restringit que el de la resta de dades. No les veuen l'asseguradora, el capità de l'equip ni el seu tutor.
+- **A qui es comuniquen:** als serveis d'emergència i als professionals sanitaris, només si cal, amb l'autorització que vosté dona en una casella específica.
+- **Conservació:** fins a tres mesos després de l'última jornada de l'esdeveniment.
+
+Pot retirar el seu consentiment en qualsevol moment escrivint a montcaadventure@gmail.com.
+
+### 2.6. Fotografies i vídeos
+
+Durant els esdeveniments podem fer fotografies i vídeos per a publicar-los en aquesta web i en els perfils oficials de l'associació. Només hi apareixeran les persones que hagen donat el seu permís marcant la casella corresponent en inscriure's. En el cas dels menors, aquest permís el dona el seu tutor, respectant l'opinió del menor. Les imatges són només de l'esdeveniment en què s'ha inscrit.
+
+- **Finalitat:** difondre les activitats de l'associació.
+- **Base legal:** el seu consentiment (art. 6.1.a del RGPD), que és opcional i no condiciona la inscripció.
+- **Conservació:** mentre no retire el seu consentiment. A més, guardem a part, fins a un any després de l'última jornada de l'esdeveniment, la prova del que va acceptar el tutor (apartat 2.4).
+
+Perquè ningú aparega sense permís, les persones de Montca Actiu que s'encarreguen de les xarxes socials reben una llista amb el nom i l'equip de qui no ha donat el seu permís. Aquesta llista s'esborra tres mesos després de l'última jornada de l'esdeveniment.
+
+Pot retirar el seu consentiment en qualsevol moment escrivint a montcaadventure@gmail.com. Des d'aquest moment no publicarem noves imatges seues i retirarem les ja publicades que depenguen de nosaltres.
+
+### 2.7. Informació sobre altres activitats
+
+Si marca la casella corresponent en inscriure's, li enviarem per correu electrònic informació sobre altres activitats i esdeveniments de Montca Actiu. Si l'inscrit és menor, la informació s'envia al correu del seu tutor.
+
+- **Base legal:** el seu consentiment (art. 6.1.a del RGPD i art. 21 de la Llei 34/2002, de serveis de la societat de la informació i de comerç electrònic), que és opcional.
+- **Conservació:** fins que es done de baixa. Cada correu inclou una manera senzilla de fer-ho.
+
+### 2.8. Seguretat de les inscripcions
+
+Per a entrar en un equip amb el seu codi de 6 xifres hi ha un límit d'intents, de manera que ningú puga endevinar-lo provant. Per a aplicar-lo guardem l'adreça IP de la connexió, xifrada amb una funció *hash*, de manera que no es guarda tal qual.
+
+- **Finalitat:** protegir les inscripcions d'accessos no autoritzats.
+- **Base legal:** el nostre interés legítim en la seguretat de les inscripcions (art. 6.1.f del RGPD).
+- **Conservació:** com a màxim 24 hores.
+
+## 3. Dades obligatòries i opcionals
+
+En cada formulari s'indica quines dades són obligatòries. Sense elles no podem atendre la seua sol·licitud ni completar la inscripció. Són sempre opcionals el contacte d'emergència (el segon, en el cas dels menors), les dades de salut del menor i les caselles de fotografies i vídeos i d'informació sobre altres activitats: pot inscriure's igualment sense emplenar-los ni marcar-les.
+
+## 4. A qui comuniquem les seues dades
+
+- **A l'asseguradora de l'esdeveniment**, les dades de la inscripció necessàries per a donar d'alta l'assegurança dels participants. L'asseguradora no rep dades de salut.
+- **Als serveis d'emergència i als professionals sanitaris**, quan siga necessari, les dades de salut i de contacte del menor, amb l'autorització que dona el tutor en una casella específica.
+- **En la nostra web i en els perfils oficials de l'associació**, només les imatges de qui haja donat el seu permís (apartat 2.6).
+
+No comuniquem les seues dades a ningú més, llevat d'obligació legal.
+
+## 5. Proveïdors que tracten dades per compte nostre
+
+Perquè la web funcione comptem amb proveïdors que tracten dades seguint les nostres instruccions i amb un contracte que els obliga a protegir-les:
+
+- **Supabase**, base de dades de les inscripcions, amb les dades allotjades en servidors de la Unió Europea.
+- **Netlify, Inc.**, allotjament de la web i processament dels formularis d'inscripció, als Estats Units.
+- **Google**, gestió de les sol·licituds del formulari i enviament de correus, als Estats Units.
+- **Un proveïdor d'enviament de correu electrònic**, per a les confirmacions i els avisos dels esdeveniments.
+
+## 6. Transferències internacionals
+
+Alguns d'aquests proveïdors tracten dades als Estats Units. En aquests casos, la transferència s'empara en el Marc de Privacitat de Dades UE-EUA, al qual estan adherits, o en les clàusules contractuals tipus aprovades per la Comissió Europea.
+
+## 7. Els seus drets
+
+Pot exercir en qualsevol moment els seus drets d'accés, rectificació, supressió, oposició, limitació del tractament i portabilitat, així com retirar els consentiments que ens haja donat. Retirar un consentiment no afecta allò que hàgem fet abans amb ell.
+
+Per a això, escriga'ns a montcaadventure@gmail.com indicant quin dret vol exercir. Si és necessari per a identificar-lo, li demanarem que acredite la seua identitat. Li respondrem en el termini màxim d'un mes. Si es tracta de les dades d'un menor, pot exercir aquests drets el seu tutor.
+
+Si considera que no hem tractat correctament les seues dades, pot presentar una reclamació davant l'Agència Espanyola de Protecció de Dades ([www.aepd.es](https://www.aepd.es)).
+
+## 8. Decisions automatitzades
+
+No prenem decisions basades únicament en el tractament automatitzat de les seues dades que produïsquen efectes jurídics sobre vosté. La web assigna la categoria de cada jugador segons el seu any de naixement i calcula l'estat de cada equip (creat, inscrit o complet) segons el nombre de jugadors que té. Això no té efectes jurídics: el pagament de cada jugador el confirma sempre una persona de Montca Actiu.
+
+## 9. Seguretat
+
+Apliquem mesures per a protegir les seues dades: l'accés està limitat a les persones de Montca Actiu que les necessiten i a les persones que mantenen la web, amb un compromís de confidencialitat; les dades de salut tenen un accés més restringit; els comptes estan protegits amb verificació en dos passos; els enllaços privats de cada equip no es poden endevinar ni apareixen en els cercadors; i l'entrada a un equip amb el codi de 6 xifres té un límit d'intents (apartat 2.8). Els codis de verificació es guarden xifrats, mai en text pla.
+
+Les persones de Montca Actiu que gestionen la web entren amb un compte creat per nosaltres: no hi ha registre públic.
+
+## 10. Canvis en aquesta política
+
+Si canviem aquesta política, publicarem ací la nova versió amb la seua data. Si el canvi afecta com usem dades que ja ens ha facilitat, li ho comunicarem.
+
+---
+
+## Dudas de la traducción al valenciano
+
+Todo el texto en valenciano de este archivo es **BORRADOR pendiente de revisión de Saúl**. Palabras o frases en las que se dudó entre dos opciones (la primera es la que se ha usado):
+
+- **«privacitat» / «privadesa»**: se usó «privacitat», que ya está en la web.
+- **«la web» / «el web»**: se usó «la web», como el resto del sitio.
+- **«ací» / «aquí»**: se usó «ací». Alternativa: «aquí».
+- **«tindre» / «tenir»**: se usó «tindre» («arriba a tindre jugadors»). Alternativa: «tenir».
+- **«emplenar» / «omplir»**: se usó «emplena», «emplene». Alternativa: «ompli».
+- **«interés legítim» / «interès legítim»**: se usó «interés» (forma normativa de la AVL; «interès» es la del IEC). Alternativa: «interès».
+- **«a poder demostrar» / «en poder demostrar»** (apartado 2.4): se usó «a poder demostrar» («interés a...»). Alternativa: «en el fet de poder demostrar».
+- **«base legal» / «base jurídica»**: se usó «base legal» porque es lo que dice el original. El RGPD en valenciano suele decir «base jurídica».
+- **«hash»**: se mantuvo en cursiva como en el original. Alternativa: «funció de resum (*hash*)».
+- **«Marc de Privacitat de Dades UE-EUA»**: es la traducción literal del Marco de Privacidad de Datos UE-EE. UU. No se ha comprobado el nombre oficial de la Comisión en valenciano.
+- **«escriga'ns»** (apartado 7): imperativo de vosté. Alternativa: «pot escriure'ns».
+- **«Llei 34/2002»**: se tradujo el nombre de la ley y se mantuvo el número y el artículo. Si se prefiere el nombre oficial completo, es «Llei 34/2002, d'11 de juliol, de serveis de la societat de la informació i de comerç electrònic».
+- **«[data de publicació]»**: es un hueco que se rellena al publicar; se tradujo el texto del hueco.
+- **Enlaces `/aviso-legal` y `/privacidad`**: se mantienen las rutas del original. Hay que ajustarlas a las rutas en valenciano al hacer B-08.
