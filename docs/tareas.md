@@ -44,7 +44,7 @@ Estado: ✅ Acabada (con su PR) · 🟡 Empezada · ⬜ Pendiente · ➖ No apli
 
 | ID   | Tarea                                                                                              | Quién | Notas                          | Estado |
 | ---- | -------------------------------------------------------------------------------------------------- | ----- | ------------------------------ | ------ |
-| A-11 | Comprar dominio .es en OVH a nombre de la asociación                                               | M + S | ~6 €/año                       | ⬜ Pendiente |
+| A-11 | Comprar dominio montcactiu.com en OVH a nombre de la asociación                                    | M + S | Comprado en noviembre 2026      | ✅ Hecha (noviembre 2026) |
 | A-12 | Apuntar el DNS del dominio a Netlify y comprobar HTTPS                                             | S     | Tras A-11 y B-02               | ⬜ Pendiente |
 | A-13 | Cuenta de Google de Montca: confirmar acceso; ahí vivirán el Sheet-CRM y el Apps Script            | M + S | Bloquea C-03                   | ⬜ Pendiente |
 | A-14 | Proyecto Supabase (región UE) a nombre de Montca, con Saúl y Pablo como miembros                   | S     | Bloquea C-04                   | ⬜ Pendiente |
