@@ -16,25 +16,33 @@ lugar:
 deportes:
   ca: "Futbol sala, bàsquet i pàdel. Cada equip juga les tres modalitats."
   es: "Fútbol sala, básquet y pádel. Cada equipo juega las tres modalidades."
+# Precio de las historias de inscripción (RN-17, P-10). importeCentimos lo usa la spec 002
+# (semilla del torneo y correos de pago); hasta que el esquema lo admita, Astro lo ignora.
 precio:
-  texto: { ca: "Màxim 10 € per jugador", es: "Máximo 10 € por jugador" }
-  confirmado: false
+  texto: { ca: "10 € per jugador", es: "10 € por jugador" }
+  confirmado: true
+  importeCentimos: 1000
 inscripcion:
   apertura: "2026-11-25T00:00:00+01:00"
   cierre: "2026-12-20T23:59:59+01:00"
   cerradaAMano: false
   # Vacía hasta que exista la inscripción por la web (C-05): mientras tanto la página muestra el contacto (FR-019).
   url: ""
+# anioNacimientoDesde/Hasta: años de cada categoría como números (RN-01 a RN-04), para la
+# semilla de la spec 002; sin «Desde», no hay año mínimo. Hasta que el esquema los admita, Astro los ignora.
 categorias:
   - id: "infantil-cadet"
     nombre: { ca: "Infantil/Cadet", es: "Infantil/Cadete" }
     nacidos: { ca: "2011, 2012, 2013 i 2014", es: "2011, 2012, 2013 y 2014" }
+    anioNacimientoDesde: 2011
+    anioNacimientoHasta: 2014
     maxEquipos: 8
     minJugadores: 5
     maxJugadores: 10
   - id: "juvenil-senior"
     nombre: { ca: "Juvenil/Sènior", es: "Juvenil/Sénior" }
     nacidos: { ca: "2010 o abans", es: "2010 o antes" }
+    anioNacimientoHasta: 2010
     maxEquipos: 6
     minJugadores: 5
     maxJugadores: 12
