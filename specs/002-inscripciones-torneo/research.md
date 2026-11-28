@@ -229,12 +229,12 @@ El **panel de webmaster también va por Functions**, no por RPC directa con el J
 - Rutas (valenciano; el castellano repite con el prefijo `/es/`, como el resto de la web):
   - `/esdeveniments/torneig-nadal-2026/inscripcio/` — **portal**: crear equipo (un botón por categoría con su contador), «Tengo un código de equipo» y «Recuperar enlace de gestión».
   - `/esdeveniments/torneig-nadal-2026/inscripcio/crear-equip/` — formulario de crear equipo (acepta `?categoria=` como pista).
-  - `/inscripcio/equip/#t=<token>` — unirse (formulario juvenil/sénior o de tutor, según el equipo). Con `#r=<token de reanudación>`, el formulario de tutor del equipo de esa inscripción pendiente (la salida de FR-103 desde S6, FR-104).
+  - `/inscripcio/equip/#t=<token>` — unirse (formulario juvenil/sénior o de tutor, según el equipo). Con `#c=<código>`, lo mismo tras escribir el código en el portal (S3 de diseno.md). Con `#r=<token de reanudación>`, el formulario de tutor del equipo de esa inscripción pendiente (la salida de FR-103 desde S6, FR-104).
   - `/inscripcio/verificar/#v=<token>` — introducir/pedir el código del tutor.
   - `/inscripcio/gestio/#g=<token>` — panel del capitán.
   - `/admin/` — panel de webmaster (no enlazado desde ninguna página).
 - **Tres toques como máximo** (constitución I): reel → página del torneo → «Inscriure's» (1) → portal → crear equipo (2) → formulario. El código de equipo: portal → campo de código (2).
-- **Cabeceras** (en `netlify.toml`, zona de Saúl): para `/inscripcio/*`, `/es/inscripcio/*` y `/admin/*`: `X-Robots-Tag: noindex`, `Referrer-Policy: no-referrer`, `Cache-Control: no-store`. Ya existe un `noindex` global mientras la web sea una demo; estas cabeceras permanecen cuando se quite.
+- **Cabeceras** (en `netlify.toml`, zona de Saúl): para todas las rutas de inscripción y de administración, con y sin `/es/`: `/inscripcio/*`, `/es/inscripcio/*`, `/esdeveniments/*/inscripcio/*` (portal y crear equipo), `/es/esdeveniments/*/inscripcio/*`, `/admin/*` y `/es/admin/*`: `X-Robots-Tag: noindex`, `Referrer-Policy: no-referrer`, `Cache-Control: no-store`. Si se añade otra ruta de inscripción o de administración, se añade aquí. Ya existe un `noindex` global mientras la web sea una demo; estas cabeceras permanecen cuando se quite.
 - `/api/*`: las Functions declaran su ruta en su propio `config.path`; no hace falta ninguna redirección.
 - **Pista de categoría (`?categoria=`)**: la categoría la fija siempre la fecha de nacimiento del capitán (FR-002), no el botón. El botón por categoría (FR-078) lleva esa categoría como pista: si la fecha no corresponde, el formulario lo dice y propone la otra categoría. Con la categoría completa, el botón no está disponible.
 - **Dirección de inscripción de la 001**: `inscripcion.url` del YAML pasa a ser la del portal. Hay que comprobar que `destinoInscripcion` (`src/lib/eventos/enlaces.ts`) respeta el prefijo `/es/`.
