@@ -73,7 +73,7 @@ Las fechas de T2 a T9 son las del torneo de Navidad (última jornada: 03/01/2027
 | Base legal       | Art. 6.1.b RGPD: ejecución de la inscripción que pide el propio jugador. |
 | Quién lo ve      | Los webmasters de Montca (C-06). El capitán ve en el panel de su equipo solo el nombre y el estado de cada jugador, sin datos de contacto. No se publica ninguna lista. |
 | Destinatarios    | La aseguradora del evento: los datos de la inscripción necesarios para dar de alta el seguro de los participantes. |
-| Encargados       | Supabase (base de datos, UE), Netlify (web y Functions), proveedor de correo (pendiente). |
+| Encargados       | Supabase (base de datos, UE), Netlify (web y Functions), Brevo (correo). |
 | Conservación     | Hasta el 03/04/2027: tres meses después del torneo, por si hay incidencias, reclamaciones o partes del seguro. El historial de cambios del pago se conserva el mismo tiempo. |
 | Cómo se borra    | Un webmaster usa el botón de borrado del panel (HU-18), que elimina los equipos y jugadores del evento, incluidos los equipos sin jugadores. Montca borra también cualquier exportación que haya hecho. |
 
@@ -131,7 +131,7 @@ Las fechas de T2 a T9 son las del torneo de Navidad (última jornada: 03/01/2027
 | Datos            | Nombre, correo (el del tutor si el jugador es menor), idioma, fecha y versión del texto aceptado. |
 | Base legal       | Art. 6.1.a RGPD y art. 21 LSSI: consentimiento en una casilla separada, sin marcar y opcional. |
 | Quién lo ve      | Los webmasters de Montca. |
-| Encargados       | Supabase y el proveedor de correo (pendiente). |
+| Encargados       | Supabase y Brevo (correo). |
 | Conservación     | Hasta que la persona se dé de baja. Cada correo lleva una forma sencilla de darse de baja. Esta lista se guarda aparte de T2 y T3 para que no se borre con ellas. |
 | Cómo se borra    | Al darse de baja se borra de la lista. |
 
@@ -176,7 +176,7 @@ Las fechas de T2 a T9 son las del torneo de Navidad (última jornada: 03/01/2027
 | Supabase | Base de datos de inscripciones y login de la gestión | Región UE (se elige al crear el proyecto, A-14) | Su DPA, con cláusulas contractuales tipo, forma parte de los términos y se acepta al crear la cuenta | ✅ Comprobado (2026-11-19) |
 | Netlify | Alojamiento de la web y Netlify Functions | Web: red de servidores mundial. Functions: EE. UU. (Ohio) por defecto; cambiar a la UE exige plan de pago, así que se queda en EE. UU. | Su DPA forma parte de los términos. Está adherida al Marco de Privacidad de Datos UE-EE. UU., que cubre la transferencia | ✅ Comprobado (2026-11-19) |
 | Google | Apps Script, Sheet-CRM y correo de la cuenta de Montca | EE. UU.; no se puede elegir la región en una cuenta gratuita | Google LLC está adherida al Marco de Privacidad de Datos UE-EE. UU. Con una cuenta gratuita no hay contrato de encargo que aceptar; con Google Workspace sí (A-25) | 🟡 Transferencia cubierta; contrato al pasar a Workspace |
-| Proveedor de correo | Correos de inscripción y avisos (C-07) | Por decidir (A-15) | Elegir uno que lo ofrezca y, si puede ser, con datos en la UE | ⬜ Pendiente |
+| Brevo | Correos de inscripción y avisos (C-07) | Servidores en la UE: OVH (Francia) y Google Cloud (Bélgica). Subencargados de apoyo con datos en EE. UU. y la UE, como Cloudflare (red y seguridad) y Zendesk (atención al cliente) | Su DPA es el apéndice 3 de sus términos y se acepta al crear la cuenta de Montca (A-15). Cita cláusulas contractuales tipo y, para EE. UU., el Marco de Privacidad de Datos UE-EE. UU. Fuente: [términos de Brevo](https://www.brevo.com/legal/termsofuse/), versión del 01/10/2025, consultada el 28/11/2026 | ⬜ Pendiente: crear la cuenta de Montca, aceptar el DPA y repasar su lista de subencargados |
 | OVH | Dominio | No trata datos de quien usa la web | No hace falta | — |
 | Aseguradora | Alta de los jugadores en el seguro | — | Es destinataria, no encargada: recibe los datos de la inscripción necesarios para dar de alta el seguro de los participantes, sin DNI de jugadores y sin datos de salud | ✅ Definido (28/11/2026) |
 | Servicios de emergencia y profesionales sanitarios | Atender una emergencia del menor durante el torneo | — | Son destinatarios, no encargados: reciben los datos de salud y de contacto solo si hace falta (casilla A5) | ✅ Definido (28/11/2026) |
