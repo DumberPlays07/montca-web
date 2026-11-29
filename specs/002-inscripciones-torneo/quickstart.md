@@ -2,7 +2,7 @@
 
 Guía para comprobar que la feature funciona. **No contiene código ni migraciones**: el detalle está en [data-model.md](data-model.md) y en los [contratos](contracts/). Los comandos de `supabase`, `netlify` y los scripts nuevos **se concretan al implementar**; aquí se fija qué se ejecuta y qué debe verse.
 
-Mientras no exista A-14 (Supabase de Montca), A-15 (correo) y A-11 (dominio), la spec 001 sigue publicándose con `PUBLIC_FUENTE_PLAZAS=ninguna` y **nada de esto se activa en producción**.
+Mientras no existan A-14 (Supabase de Montca), A-33 (Brevo de Montca, con el dominio `montcactiu.com` verificado) y A-32 (Netlify de Montca), la spec 001 sigue publicándose con `PUBLIC_FUENTE_PLAZAS=ninguna` y **nada de esto se activa en producción**.
 
 ## 0. Requisitos
 
@@ -80,14 +80,15 @@ Sin esperar días reales: **se mueven las fechas de los datos** (no el reloj).
 
 ## 7. Antes de abrir en producción (checklist de lanzamiento)
 
-- [ ] A-32: el sitio de Netlify está en la cuenta de Montca. A-14: Supabase de Montca, región UE. A-15: Brevo (o el elegido) a nombre de Montca, dominio verificado.
+- [ ] A-32: el sitio de Netlify está en la cuenta de Montca. A-14: Supabase de Montca, región UE. A-33: Brevo a nombre de Montca, DPA aceptado y dominio verificado. A-12: dominio conectado a Netlify.
 - [ ] SPF, DKIM y DMARC correctos: un correo de prueba llega a una bandeja real **y no a spam**, con las cabeceras en verde, y los enlaces no pasan por el proveedor (sin seguimiento de clics).
 - [ ] En Supabase Auth: **registro público desactivado**; cuentas de webmaster creadas a mano; doble factor recomendado.
 - [ ] Variables de Netlify solo para el contexto `production` y para Functions; las *deploy previews* **sin** claves de la base.
 - [ ] `IBAN_ASOCIACION` con el IBAN real de Montca (y revisado por ellos).
-- [ ] Los textos de `docs/legal/` sin `BORRADOR` (castellano aprobado por Montca y valenciano por Saúl, 28/11/2026) y el build de producción pasa; `privacidad.md` con su `Versión:` y con el proveedor de correo; `tratamientos.md` con el encargado nuevo.
+- [ ] Los textos de `docs/legal/` sin `BORRADOR` (castellano aprobado por Montca y valenciano por Saúl, 28/11/2026) y el build de producción pasa; `privacidad.md` con `Versión: privacidad-v1` y Brevo, y `tratamientos.md` con Brevo (hecho en el PR #133); falta anotar el DPA de Brevo con su fecha (A-33).
 - [ ] Lista de términos ofensivos entregada por Montca y cargada (si no, avisar de que el filtro no actúa).
 - [ ] Montca sabe que **el plan gratuito de Supabase no tiene copia de seguridad automática** y que se pausa por inactividad; decisión anotada.
-- [ ] `docs/decisiones.md` con el proveedor de correo y `pg_cron`.
+- [x] `docs/decisiones.md` con el proveedor de correo y `pg_cron` (PR #133).
+- [ ] `docs/decisiones.md` con la aprobación de Pablo de la CLI de Supabase, Docker y `yaml` como `devDependency`.
 - [ ] La cuenta atrás: abrir las inscripciones con el botón del panel y comprobar en la página del torneo que cambia a «obertes» sin publicar de nuevo.
 - [ ] Repasar los mensajes de [spec.md](spec.md) uno por uno contra la checklist de [requirements.md](checklists/requirements.md).

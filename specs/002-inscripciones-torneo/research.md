@@ -157,16 +157,12 @@ El **panel de webmaster también va por Functions**, no por RPC directa con el J
 **Por qué Brevo**: es el único que cumple a la vez el coste 0 €, el volumen del día de apertura y la preferencia por la UE. El tope de 300/día se reparte entre todos los correos; si un día se superase, los correos pasan a la cola de reintento (R7) y salen al día siguiente, sin perder ninguno.
 
 **Condiciones de uso**:
-- Cuenta **a nombre de Montca**, con nosotros como colaboradores (constitución VI). Es la tarea A-15.
-- Dominio propio verificado: registros **SPF y DKIM** y un **DMARC** (empezando en `p=none` y subiendo a `quarantine` cuando se vea que todo llega). Depende de A-11 (dominio) y se configura en OVH.
+- Cuenta **a nombre de Montca**, con nosotros como colaboradores (constitución VI). Es la tarea A-33 (A-15 ya cerró la elección del proveedor).
+- Dominio propio verificado: registros **SPF y DKIM** y un **DMARC** (empezando en `p=none` y subiendo a `quarantine` cuando se vea que todo llega). El dominio `montcactiu.com` ya está comprado (A-11); los registros se ponen en OVH como parte de A-33.
 - **Sin seguimiento de aperturas ni de clics**: reescribir los enlaces pasaría los tokens por un tercero.
 - Remitente `inscripciones@<dominio>`; respuesta al correo de contacto público de Montca.
 
-**Qué hay que añadir en los documentos legales** (antes de abrir las inscripciones, y lo haría un PR aparte de documentación):
-- `docs/legal/tratamientos.md`, sección 4: sustituir la fila «Proveedor de correo · Pendiente» por **Brevo**, con su ubicación de datos, su DPA y el estado de la garantía de transferencia. Y en las fichas T2, T3 y T6 sustituir «proveedor de correo (pendiente)» por Brevo.
-- `docs/legal/privacidad.md`: añadir a Brevo en la lista de encargados con su transferencia fuera de la UE (si la hay) y su garantía. La constitución IV exige que **conste en la política de privacidad**.
-- Anotar la decisión en `docs/decisiones.md` §2 (la constitución VI pide que los servicios estén acordados allí).
-- **Comprobar con el DPA vigente de Brevo** la lista actual de subencargados y sus países: las fuentes consultadas son de terceros y no coinciden entre sí.
+**Documentos legales y decisiones** (hecho en el PR #133, 28/11/2026): Brevo figura como encargado en `docs/legal/tratamientos.md` y en `docs/legal/privacidad.md`, y la decisión está anotada en `docs/decisiones.md`. **Queda**, dentro de A-33: aceptar el DPA desde la cuenta de Montca, repasar la lista vigente de subencargados y sus países, y anotar en `tratamientos.md` la fecha del DPA.
 
 **Alternativas descartadas**: Resend (tope diario y tratamiento en EE. UU.); Amazon SES (coste y tarjeta, y salir del *sandbox* es un trámite más); la cuenta de Gmail/Google Workspace de Montca por SMTP (límites bajos, mala entregabilidad para códigos y mezcla correo personal con automático); Mailjet (parecido a Brevo, pero no se ha comprobado y no aporta nada).
 
@@ -249,7 +245,7 @@ El **panel de webmaster también va por Functions**, no por RPC directa con el J
 | **IBAN** | Variable de entorno `IBAN_ASOCIACION` de las Functions | Es el único dato privado de Montca (el repositorio es público). Un test recorre el repositorio y falla si encuentra un patrón de IBAN. |
 | Secretos: `SUPABASE_SERVICE_ROLE_KEY`, `IP_HASH_PEPPER`, `CODIGO_HASH_PEPPER`, `CORREO_API_KEY` | Variables de entorno de Netlify, marcadas como secretas, **solo para Functions** | Nunca en el build ni con `PUBLIC_`. |
 | `PUBLIC_SUPABASE_URL`, `PUBLIC_SUPABASE_ANON_KEY`, `PUBLIC_FUENTE_PLAZAS` | Como ya define la 001 | La clave `anon` es pública por diseño. |
-| Remitente y correo de respuesta | `CORREO_REMITENTE`, `CORREO_RESPONDER_A` | Dependen del dominio (A-11). |
+| Remitente y correo de respuesta | `CORREO_REMITENTE`, `CORREO_RESPONDER_A` | Dependen del dominio verificado en Brevo (A-33; `montcactiu.com`, A-11). |
 
 **Contextos de Netlify**: las claves de producción solo se asignan al contexto `production`. Las *deploy previews* **no reciben** ninguna clave de la base: sus Functions responden «no configurado» y la web usa `PUBLIC_FUENTE_PLAZAS=prueba`. Así ninguna vista previa toca datos reales. El desarrollo de los formularios se hace contra la base local (R12) o con el modo `prueba` de la API.
 
@@ -304,7 +300,7 @@ Ninguno bloquea `/speckit-tasks`; cada uno tiene dueño y un valor por defecto.
 | O2 | ~~Revisión de los textos en valenciano (FR-098)~~ | — | **Resuelto (28/11/2026):** la traducción la revisó y aprobó Saúl (`docs/decisiones.md`, PR #132). Los valores de `{fechas}` y `{lugar}` salen del YAML del evento. La marca `BORRADOR` sigue bloqueando el build de producción para los textos futuros |
 | O3 | ~~Marcador de versión en `docs/legal/privacidad.md`~~ | — | **Hecho (PR #133):** `Versión: privacidad-v1 · Fecha: 28/11/2026`. Se guarda el identificador (R8) |
 | O4 | RN-15: «también si coincide el correo». El plan lo interpreta como duplicado **solo por correo** en juvenil/sénior. Dos adultos que compartan correo no podrían inscribirse | Montca | Interpretación estricta; fácil de relajar quitando un índice. **Conviene confirmarlo.** |
-| O5 | Proveedor de correo (Brevo): DPA vigente, subencargados, cuenta de Montca y dominio verificado | Montca + Saúl (A-15, tras A-11) | Brevo, con la interfaz que permite cambiarlo. |
+| O5 | Proveedor de correo (Brevo): DPA vigente, subencargados, cuenta de Montca y dominio verificado | Montca + Saúl (A-33; A-11 ya hecha) | Brevo, acordado en `docs/decisiones.md` y con la interfaz que permite cambiarlo. |
 | O6 | Frecuencia mínima de las funciones programadas de Netlify en el plan gratuito | Saúl, al implementar | `*/10`; si no se admite, `@hourly`. |
 | O7 | Supabase en plan gratuito: sin copias de seguridad automáticas y pausa por inactividad | Montca + Saúl (coste) | Se acepta durante el torneo; hay que decidirlo antes de abrir (constitución VI: si algo cuesta dinero, se decide con Montca). |
 | O8 | Valor del IBAN y, si se quiere, el nombre del titular | Montca | `IBAN_ASOCIACION` sin valor: las inscripciones no se pueden abrir (R11, FR-060). |

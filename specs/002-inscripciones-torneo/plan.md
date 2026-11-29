@@ -2,7 +2,7 @@
 
 **Branch**: `002-inscripciones-torneo` | **Date**: 2026-11-28 | **Spec**: [spec.md](spec.md)
 
-**Input**: [spec.md](spec.md) (20 historias, FR-001 a FR-102, SC-001 a SC-015), [historias de usuario v3.1](../../docs/historias-usuario-inscripciones.md), [constitución 2.1.0](../../.specify/memory/constitution.md), `docs/legal/` y la [spec 001](../001-eventos-torneo/spec.md).
+**Input**: [spec.md](spec.md) (20 historias, FR-001 a FR-105, SC-001 a SC-015), [historias de usuario v3.1](../../docs/historias-usuario-inscripciones.md), [constitución 2.1.0](../../.specify/memory/constitution.md), `docs/legal/` y la [spec 001](../001-eventos-torneo/spec.md).
 
 ## Summary
 
@@ -41,7 +41,7 @@ Inscripción de equipos y jugadores del Torneo de Navidad: crear equipo, entrar 
 - Ningún secreto ni IBAN en el repositorio, que es público. **Sin IBAN configurado no se abren las inscripciones**, y si falta con ellas abiertas, la API responde 503 sin guardar nada (research R11, FR-060).
 - Ningún dato personal en los logs ni en las páginas públicas.
 - Valenciano y castellano; usted en formularios y correos, frases neutras en el resto.
-- Cuentas a nombre de Montca (A-14, A-15, A-32).
+- Cuentas a nombre de Montca (A-14 Supabase, A-32 Netlify y A-33 Brevo).
 - Funciones programadas de Netlify: 30 s y solo en el despliegue publicado.
 
 **Scale/Scope**: 1 torneo, 2 categorías, hasta 14 equipos y unos 150 jugadores. Tráfico bajo con picos el día de apertura. Unos 8 tipos de correo, quizá 1.000 en total.
@@ -57,11 +57,11 @@ Inscripción de equipos y jugadores del Torneo de Navidad: crear equipo, entrar 
 | **III. No se inventan datos** | ✅ con dependencias | Importe, límites y fechas vienen de las historias y del YAML aprobados. **El IBAN y la lista de términos ofensivos son de Montca**: sin IBAN no se pueden abrir las inscripciones y sin lista el filtro de nombres no actúa (R11, O1, O8). La traducción al valenciano de los textos legales la aprobó Saúl el 28/11/2026; un texto nuevo con `BORRADOR` hace fallar el build de producción (R8, O2). Nada se rellena con valores inventados |
 | **IV. Privacidad y menores** | ✅ | Un formulario no se publica sin sus textos legales: **el build de producción falla** con un `BORRADOR` (R8). Un menor no queda inscrito sin verificación: invariante en la RPC y un disparador, probado por todos los caminos. Imagen y futuras actividades: opcionales, desmarcadas y fuera de cualquier condición. Datos limitados a los de `tratamientos.md` y la fecha del capitán infantil/cadete **no llega a la base**. Servidores: Supabase en la UE; Netlify Functions en EE. UU. con el Marco UE-EE. UU. (ya en la política); **el proveedor de correo hay que añadirlo** como encargado (R6) |
 | **V. Accesibilidad** | ✅ | Etiquetas y errores asociados, solo teclado, zonas de 44 px, estado por texto y no solo color: se especifica aquí y se verifica con `/impeccable audit` y el quickstart. WCAG 2.2 AA como referencia |
-| **VI. Sencillez** | ✅ con aprobaciones pendientes | Astro y Netlify; Supabase y Netlify Functions ya acordados (decisiones del 15/11); **cero librerías en producción**. **Hay que registrar en `docs/decisiones.md` §2** el proveedor de correo y el uso de `pg_cron` (los servicios han de estar «acordados allí o en la spec»). **Herramientas de desarrollo nuevas que debe aceptar Pablo antes de usarlas**: CLI de Supabase y Docker (base local y pgTAP), opcional la CLI de Netlify y **`yaml` como `devDependency`** para que los scripts lean el YAML del evento (research R12). Coste 0 €: **ver riesgos del plan gratuito** |
+| **VI. Sencillez** | ✅ con aprobaciones pendientes | Astro y Netlify; Supabase y Netlify Functions ya acordados (decisiones del 15/11); **cero librerías en producción**. El proveedor de correo (Brevo) y el uso de `pg_cron` **ya están acordados en `docs/decisiones.md`** (28/11/2026, PR #133). **Herramientas de desarrollo nuevas que debe aceptar Pablo antes de usarlas**: CLI de Supabase y Docker (base local y pgTAP), opcional la CLI de Netlify y **`yaml` como `devDependency`** para que los scripts lean el YAML del evento (research R12). Coste 0 €: **ver riesgos del plan gratuito** |
 | **VII. Flujo de trabajo** | ✅ | Issues por zonas tras el PR de la spec; ramas `tipo/descripcion`; PR revisado por el otro. Las migraciones de base se prueban sobre una base vacía antes de cada PR |
 | **Contenido y datos** | ✅ | Identificadores de categoría en valenciano ya definidos (`infantil-cadet`, `juvenil-senior`); marcas tal cual; decisiones técnicas anotadas en `docs/decisiones.md` |
 
-**Resultado**: sin violaciones. **No se pide ninguna excepción a la constitución.** Hay cuatro **anotaciones obligatorias** (no son excepciones): proveedor de correo en `docs/decisiones.md`, proveedor de correo en `tratamientos.md` y `privacidad.md`, marcador de versión en `privacidad.md`, y aprobación de las herramientas de desarrollo. Están en [Puntos abiertos](research.md#puntos-abiertos-que-no-puede-cerrar-el-plan).
+**Resultado**: sin violaciones. **No se pide ninguna excepción a la constitución.** De las cuatro **anotaciones obligatorias** (no son excepciones), tres ya están hechas (PR #133): el proveedor de correo y `pg_cron` en `docs/decisiones.md`, Brevo como encargado en `tratamientos.md` y `privacidad.md`, y la versión `privacidad-v1` en `privacidad.md`. Queda la aprobación de Pablo de las herramientas de desarrollo y de `yaml` como `devDependency` (research R12). El DPA de Brevo se acepta al crear la cuenta (A-33).
 
 **Tras la Fase 1** (volver a comprobar con el diseño hecho): sin cambios. El diseño no introduce librerías, datos nuevos ni textos fuera de diccionario. El único punto delicado, la vista pública que se ejecuta con los permisos de su dueño, es **necesario** y queda cubierto por pruebas (contracts/plazas-publica.md §1).
 
@@ -126,7 +126,7 @@ src/lib/inscripciones/                             [S] lógica pura y adaptadore
 ├── sesion-admin.ts                                cookies y validación del token de Supabase Auth
 ├── http.ts                                        respuestas JSON, errores y límites de cuerpo
 └── correo/
-    ├── proveedor.ts · brevo.ts · memoria.ts       interfaz y las tres implementaciones
+    ├── proveedor.ts · brevo.ts · memoria.ts · consola.ts   interfaz y las tres implementaciones
     ├── plantillas.ts                              C1 a C8 y aviso de borrado
     └── textos-correos.ts                          diccionario ca/es (provisional hasta B-07)
 

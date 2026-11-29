@@ -37,8 +37,10 @@ Orden de comprobaciones, dentro de una transacción que bloquea primero el equip
 3. ¿Hash distinto? → suma un intento, **lo confirma** y devuelve `codigo_incorrecto` con `intentos_restantes`; al quinto, anula.
 4. Con el hash correcto, ¿el equipo está `completo`? → **borra al menor y a todo lo suyo** y devuelve `equipo_completo` (FR-051).
 5. Si no: **inserta el `registro_autorizacion`** (con `jugador_id`, tutor, menor, equipo, las casillas y la versión de la privacidad copiadas de `autorizacion_pendiente`, y los tres datos de la verificación); **después**, si `autorizacion_pendiente.salud` tiene datos, crea la fila de `datos_salud` (el disparador encuentra ya el registro con A4); pasa el jugador a `inscrito_pendiente_pago` (si el índice de jugador único choca, devuelve `jugador_duplicado` y borra al menor; no debería pasar, porque solo hay un pendiente por menor y la categoría impide que sea adulto); crea `consentimiento_imagen` / `lista_futuras_actividades` si A6/A7; borra la `verificacion` y la `autorizacion_pendiente`; anota el token en `verificacion_cerrada` (`verificado`) y encola C5. Todo en la misma transacción.
-7. El borrado por equipo completo (paso 4) **no** deja rastro: después, el enlace da `enlace_no_valido`.
-6. **No mira si las inscripciones siguen abiertas** (P-18).
+Además, en cualquier paso:
+
+- El borrado por equipo completo (paso 4) **no** deja rastro en `verificacion_cerrada`: después, el enlace da `enlace_no_valido`.
+- **No se mira si las inscripciones siguen abiertas** (P-18).
 
 Un disparador impide que un menor pase a `inscrito` si no existe su `registro_autorizacion` en la misma transacción, y otro impide crear `datos_salud` si ese registro no tiene A4 marcada. Por eso el registro se inserta antes que la salud y antes del cambio de estado.
 
