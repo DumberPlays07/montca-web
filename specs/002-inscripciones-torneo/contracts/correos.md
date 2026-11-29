@@ -6,7 +6,7 @@ Fuente: [historias de usuario, 8.2](../../../docs/historias-usuario-inscripcione
 
 - **Trato de usted** en castellano y **de vosté** en valenciano (constitución II, FR-094, FR-101). Los textos salen de un diccionario `{ ca, es }` con `rellenar()`; nada escrito en la plantilla.
 - Idioma: el guardado en el equipo, el jugador o el tutor al enviar el formulario.
-- **Texto plano y HTML** siempre. Sin imágenes ni seguimiento de aperturas ni de clics (los enlaces llevan tokens).
+- **Texto plano y HTML** siempre. Sin imágenes. Brevo cuenta las aperturas y los clics en modo anónimo, sin asociarlos a cada destinatario: en el plan gratuito no se puede quitar y se acepta, porque Brevo ya ve los tokens al enviar el correo (research R6, `docs/decisiones.md` 29/11/2026).
 - Remitente `inscripciones@<dominio verificado>` con SPF, DKIM y DMARC; `Reply-To` el correo público de contacto de Montca.
 - **Nunca** una fecha límite de pago (FR-059). Un test comprueba todas las plantillas.
 - **Nunca** el IBAN en el repositorio: se lee de `IBAN_ASOCIACION` al enviar. Sin esa variable no se pueden abrir las inscripciones y la API no acepta ninguna (`503 no_disponible`, sin guardar nada); si llegara a faltar con correos de pago en la cola, el reintento los deja pendientes y no envía ninguno con el IBAN vacío (FR-060, research R11).

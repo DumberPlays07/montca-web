@@ -1,6 +1,6 @@
 # Tareas · Web Montca Actiu
 
-Actualizado: 2026-11-29 (A-32 hecha: web en un sitio nuevo de Netlify en la cuenta de Montca; antes, 2026-11-29: A-17 y A-18 hechas: Montca aprueba los textos legales; antes, 2026-11-28: A-33: crear la cuenta de Brevo de Montca; A-32: transferir el sitio de Netlify a la cuenta de Montca; A-03 y A-26 descartadas y C-04, C-05 y C-06 ajustadas a las historias de inscripción; antes, 2026-11-25: catálogo y Repte de Montca: A-08 y A-09 empezadas; el mapa pasa a ser el menú de la web: nuevas B-21, B-22, B-23 y A-31; B-19 se replantea). Las decisiones que justifican este reparto están en [decisiones.md](decisiones.md).
+Actualizado: 2026-11-29 (A-33: pasos 1 a 5 hechos, cuenta de Brevo de Montca creada; antes, 2026-11-29: A-32 hecha: web en un sitio nuevo de Netlify en la cuenta de Montca; antes, 2026-11-29: A-17 y A-18 hechas: Montca aprueba los textos legales; antes, 2026-11-28: A-33: crear la cuenta de Brevo de Montca; A-32: transferir el sitio de Netlify a la cuenta de Montca; A-03 y A-26 descartadas y C-04, C-05 y C-06 ajustadas a las historias de inscripción; antes, 2026-11-25: catálogo y Repte de Montca: A-08 y A-09 empezadas; el mapa pasa a ser el menú de la web: nuevas B-21, B-22, B-23 y A-31; B-19 se replantea). Las decisiones que justifican este reparto están en [decisiones.md](decisiones.md).
 
 Cada tarea está clasificada por **cómo se hace**:
 
@@ -53,7 +53,7 @@ Estado: ✅ Acabada (con su PR) · 🟡 Empezada · ⬜ Pendiente · ➖ No apli
 | A-25 | Pedir Google Workspace para entidades sin ánimo de lucro (correo profesional)                      | M + S | Cuando la web esté publicada   | ⬜ Pendiente |
 | A-27 | Documento de Drive compartido (Saúl, Pablo y Montca) con los datos personales que no pueden ir al repo | S     | Ya hay datos que guardar        | ✅ Acabada |
 | A-32 | Transferir el sitio de Netlify a la cuenta de Montca (montcaadventure@gmail.com): pasos justo debajo de la tabla | P     | Antes de configurar Supabase, el correo y el dominio en producción (A-12, A-14, A-15) | ✅ Acabada (29/11/2026). No se transfirió: sitio nuevo `montcactiu.netlify.app` en la cuenta de Montca; ver [decisiones.md](decisiones.md). Falta guardar el PDF del DPA en el Drive de Montca |
-| A-33 | Crear la cuenta de Brevo de Montca (montcaadventure@gmail.com): pasos debajo del bloque de A-32 | S     | Antes de implementar los correos de la spec 002; la verificación del dominio solo necesita A-11 (hecha) y los pasos 1 a 4; hacerlo antes de probar los correos, no al publicar | ⬜ Pendiente |
+| A-33 | Crear la cuenta de Brevo de Montca (montcaadventure@gmail.com): pasos debajo del bloque de A-32 | S     | Pasos 1 a 5 hechos (29/11/2026). Antes de implementar los correos de la spec 002; la verificación del dominio solo necesita A-11 (hecha) y los pasos 1 a 4; hacerlo antes de probar los correos, no al publicar | ⬜ Pendiente |
 
 **A-32 · Transferir Netlify a la cuenta de Montca**
 
@@ -76,11 +76,11 @@ Estado: ✅ Acabada (con su PR) · 🟡 Empezada · ⬜ Pendiente · ➖ No apli
 
 - **Motivo:** Brevo es el proveedor de correo de las inscripciones ([decisiones.md](decisiones.md), 28/11/2026). La cuenta tiene que ser de la asociación para que el contrato de encargado sea entre Brevo y Montca, y para que el acceso no dependa de una persona.
 - **Pasos:**
-  1. Crear la cuenta con montcaadventure@gmail.com y los datos de la asociación (nombre, NIF, dirección del aviso legal y dominio de la web).
-  2. Plan gratuito por ahora. Antes de abrir inscripciones, comprobar que su límite diario de envíos basta para los días de más inscripciones.
-  3. Activar la verificación en dos pasos y guardar la contraseña en un sitio al que Montca también tenga acceso.
-  4. Al aceptar los términos se acepta el DPA (apéndice 3). Repasar la lista de subencargados de Brevo.
-  5. Actualizar la fila de Brevo en la tabla de encargados de [legal/tratamientos.md](legal/tratamientos.md): DPA aceptado, con fecha.
+  1. Crear la cuenta con montcaadventure@gmail.com y los datos de la asociación (nombre, NIF, dirección del aviso legal y dominio de la web). **✅ Hecho (29/11/2026):** cuenta creada con montcaadventure@gmail.com y los datos de la Associació Juvenil i Esportiva Montca Actiu (web montcactiu.com y la dirección del aviso legal). Un solo usuario, el de Montca. El NIF no se pone: el plan gratuito no tiene campo para él (solo se pide en los datos de facturación al pasar a un plan de pago). La cuenta está a nombre de la asociación con su nombre, su dirección y su web.
+  2. Plan gratuito por ahora. Antes de abrir inscripciones, comprobar que su límite diario de envíos basta para los días de más inscripciones. **✅ Hecho (29/11/2026):** plan gratuito, 300 correos al día, y basta. Con el torneo lleno (14 equipos, 72 adultos y 80 menores), el peor día son unos 246 correos (C1 + C4 + C2 + C5); C6 y C7 dependen del ritmo con que se marquen los pagos. En todo el torneo salen unos 500-550. Si un día se superase el límite, la cola de reintento (research R7) los envía al día siguiente.
+  3. Activar la verificación en dos pasos y guardar la contraseña en un sitio al que Montca también tenga acceso. **✅ Hecho (29/11/2026):** verificación en dos pasos por SMS al teléfono del contacto de Montca. La contraseña y los códigos de recuperación están en el documento privado de Montca, no en el repositorio.
+  4. Al aceptar los términos se acepta el DPA (apéndice 3). Repasar la lista de subencargados de Brevo. **✅ Hecho (29/11/2026):** DPA aceptado al crear la cuenta (términos del 01/10/2025) y lista de subencargados revisada; está resumida en [legal/tratamientos.md](legal/tratamientos.md), sección 4. Desactivados: Aura IA (todos los agentes), el acceso del soporte de Brevo a la cuenta y las noticias de marketing de Brevo; no hay nada de SMS activado. Las notificaciones de actividad de Brevo siguen activadas. El seguimiento de aperturas y clics no se puede quitar en el plan gratuito: está en modo anónimo ([decisiones.md](decisiones.md), 29/11/2026).
+  5. Actualizar la fila de Brevo en la tabla de encargados de [legal/tratamientos.md](legal/tratamientos.md): DPA aceptado, con fecha. **✅ Hecho (29/11/2026).**
   6. Más adelante (no al crear la cuenta):
      - verificar el dominio de envío (SPF/DKIM) con registros DNS en OVH cuando el dominio esté conectado (solo depende de A-11, hecha, y de los pasos 1 a 4; son registros DNS en OVH que no afectan a la web). Hacerlo antes de probar los correos de la spec 002, no al publicar;
      - generar la clave de API al implementar los correos de la spec 002 y guardarla solo en las variables de entorno de Netlify, nunca en el repositorio.
