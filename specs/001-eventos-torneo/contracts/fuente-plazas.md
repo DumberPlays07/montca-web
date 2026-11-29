@@ -4,6 +4,8 @@ La UI de Pablo solo conoce esta interfaz y la capa de datos de Saúl la implemen
 
 > Sustituye (28/11/2026) al contrato `FuenteEquipos`, que servía una lista pública de equipos y jugadores. Ahora solo se publican recuentos por categoría (HU-19 de [las historias de usuario](../../../docs/historias-usuario-inscripciones.md)).
 
+> **Cambio del 28/11/2026 (spec 002, FR-080):** la fuente también debe poder devolver el estado global de las inscripciones y la fecha de cierre efectiva (campos `inscripciones_abiertas` y `cierre_efectivo` de [vista-publica.md](vista-publica.md)). La interfaz de abajo **todavía no los incluye**: ampliar `ResultadoPlazas` y los consumidores es una tarea para `/speckit-plan` de la spec 002. No se cambia el código de la 001 ahora.
+
 ## Interfaz
 
 ```ts
@@ -25,7 +27,7 @@ El máximo de equipos de cada categoría **no** viene de la fuente: sale de los 
 
 ## Garantías que da toda implementación
 
-1. Devuelve solo `{ categoria, equiposActuales }`: ningún nombre de equipo ni de jugador ni ningún otro dato.
+1. Devuelve solo `{ categoria, equiposActuales }` y, desde el cambio del 28/11/2026, el estado global de las inscripciones y la fecha de cierre efectiva: ningún nombre de equipo ni de jugador ni ningún otro dato.
 2. `equiposActuales` cuenta todos los equipos que ocupan plaza, también los de estado `creado` (RN-19).
 3. `categoria` es uno de los `categorias[].id` del YAML del evento. Si llega uno desconocido, la UI lo ignora y deja un aviso en la consola de desarrollo.
 4. Devuelve una entrada por cada categoría del evento. Si falta alguna, la UI lo trata como un error y muestra el aviso en vez de un número, nunca un cero inventado.

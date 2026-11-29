@@ -372,6 +372,7 @@
 9. **Dado** que han pasado **48 horas** sin verificar, **cuando** se cumple ese plazo, **entonces** la inscripción se borra junto con todos sus datos (no se guardan datos de menores sin autorización).
 10. **Dado** que el equipo ha llegado a 10 jugadores mientras la inscripción estaba pendiente, **cuando** introduzco el código correcto, **entonces** el menor no se inscribe, se me explica que el equipo está completo y se borran los datos.
 11. **Dado** que las inscripciones han cerrado mientras la inscripción estaba pendiente, **cuando** introduzco el código correcto dentro de las 48 h, **entonces** la inscripción se completa igualmente.
+12. **Dado** que me he equivocado al escribir mi correo y la inscripción sigue pendiente, **cuando** vuelvo a rellenar el formulario del mismo menor (mismo nombre y apellidos y misma fecha de nacimiento) con el correo bueno, **entonces** el envío nuevo sustituye al anterior: se borran los datos de la inscripción pendiente, su código deja de valer y recibo un código nuevo en el correo bueno. Una inscripción pendiente no cuenta para la regla de jugador único (RN-15) ni para los límites (RN-14).
 
 > El código se guarda cifrado con *hash*, nunca en texto plano. El recordatorio y el borrado se hacen con una tarea programada (por ejemplo, `pg_cron` en Supabase o una función programada de Netlify).
 
@@ -596,7 +597,7 @@
 | **Consentimiento** | jugador, tipo de casilla, aceptada sí/no, texto exacto, versión de la política de privacidad, fecha y hora |
 | **Verificación** | inscripción, hash del código, enviado el, caduca el, intentos, recordatorio enviado el, verificado el |
 | **Pago** | jugador, pagado sí/no, marcado por, marcado el, historial de cambios |
-| **Registro de administración** | acción (abrir/cerrar inscripciones, renombrar equipo, marcar pago), webmaster, fecha y hora |
+| **Registro de administración** | acción (abrir/cerrar inscripciones, renombrar equipo, sacar jugador, borrar equipo, reenviar correo, borrados por plazos), webmaster, fecha y hora, solo con identificadores. Las marcas de pago van en **Pago** (historial de cambios), no aquí |
 
 ### 8.2 Correos transaccionales
 
@@ -620,7 +621,7 @@
 - **Configuración fuera del código:** IBAN, importe, fechas y límites se guardan en la configuración del torneo o en variables de entorno, no en el repositorio público.
 - **Tareas programadas:** recordatorio a las 24 h, borrado a las 48 h y cierre automático el 20/12.
 - **Correo:** servicio de envío transaccional con dominio propio verificado (SPF/DKIM) para que los códigos no acaben en spam.
-- **Webmasters:** Supabase Auth con correo y contraseña; las cuentas las crea a mano el equipo (no hay registro público). Se recomienda activar la verificación en dos pasos, como dice la política de privacidad.
+- **Webmasters:** Supabase Auth con correo y contraseña; las cuentas las crea a mano el equipo (no hay registro público). La verificación en dos pasos es **obligatoria** (código TOTP), como dice la política de privacidad (decisión del 29/11/2026).
 
 ### 8.4 Conservación de datos
 
@@ -636,7 +637,7 @@ Plazos tomados del registro de tratamientos (`docs/legal/tratamientos.md`) y de 
 | Consentimiento de imagen | T5 | Mientras no se retire. La lista de quién no puede salir en fotos se borra con T2/T3 (03/04/2027) | Al retirarlo, no se publican más imágenes y se retiran las ya publicadas |
 | Futuras actividades | T6 | Hasta que la persona se dé de baja (cada correo lleva cómo hacerlo). Se guarda aparte de T2/T3 | Al darse de baja |
 | Usuarios webmaster | T8 | Mientras tengan acceso a la gestión | Se borra su usuario en Supabase |
-| Registro de administración (abrir/cerrar inscripciones, renombrar, borrados) | T8 | 03/01/2028, cuando acaba el último plazo del torneo | Botón del panel (HU-18), con los registros de autorización |
+| Registro de administración (abrir/cerrar inscripciones, renombrar, sacar jugadores, borrar equipos, reenviar correos, borrados), solo con identificadores; los pagos van en su historial (T2/T3) | T8 | 03/01/2028, cuando acaba el último plazo del torneo | Botón del panel (HU-18), con los registros de autorización |
 | Control de intentos del código de equipo (HU-05) | Seguridad | Como máximo 24 h, guardando la IP cifrada con hash | Automáticamente |
 
 ---

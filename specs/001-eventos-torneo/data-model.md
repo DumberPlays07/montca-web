@@ -23,7 +23,7 @@ El `id` es el nombre del archivo (`torneig-nadal-2026`) y forma la ruta. Todo te
 | `precio` | `{ texto: Texto, confirmado: boolean, importe?: number }` | sí | Con `confirmado: false`, la página muestra el texto con la nota de pendiente y el JSON-LD no lleva `offers`. `importe` solo con `confirmado: true` |
 | `inscripcion.apertura` | fecha y hora ISO con diferencia horaria | sí | `2026-11-25T00:00:00+01:00` |
 | `inscripcion.cierre` | fecha y hora ISO con diferencia horaria | sí | `2026-12-20T23:59:59+01:00`; posterior a la apertura |
-| `inscripcion.cerradaAMano` | boolean | sí (por defecto `false`) | FR-013 |
+| `inscripcion.cerradaAMano` | boolean | sí (por defecto `false`) | FR-013. **Deja de usarse (29/11/2026, spec 002)**: el cierre manual se hace desde el panel de webmaster y llega por la consulta pública (`inscripciones_abiertas`). Se queda en `false`; solo cuenta cuando no hay fuente remota |
 | `inscripcion.url` | URL \| vacío | no | Página de inscripción de la web (C-05). Vacía: se muestra el contacto (FR-019) |
 | `categorias` | lista de Categoría | sí, ≥ 1 | Ver abajo |
 | `normas` | lista de Texto | no | Si falta, el apartado no sale (constitución III) |

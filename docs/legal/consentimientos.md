@@ -1,8 +1,8 @@
-# Borrador · Textos de las casillas y autorización del tutor
+# Textos de las casillas y autorización del tutor
 
-Borrador de A-18 en castellano, para la revisión legal de Montca. Traducción al valenciano revisada y aprobada el 28/11/2026; los textos `-ca` van debajo de cada casilla en castellano. B-08 los pasa a `src/content`. Sale de [tratamientos.md](tratamientos.md) (T4, T5, T6 y T9) y de las [historias de usuario de las inscripciones](../historias-usuario-inscripciones.md) v3.1 (HU-06, HU-08 y Anexo A), y completa la [política de privacidad](privacidad.md) y la [información de cada formulario](capas-formularios.md). Adaptado el 2026-11-28.
+Textos de A-18 en castellano, **aprobados por Montca el 29/11/2026**. Traducción al valenciano revisada y aprobada el 28/11/2026; los textos `-ca` van debajo de cada casilla en castellano. B-08 los pasa a `src/content`. Sale de [tratamientos.md](tratamientos.md) (T4, T5, T6 y T9) y de las [historias de usuario de las inscripciones](../historias-usuario-inscripciones.md) v3.1 (HU-06, HU-08 y Anexo A), y completa la [política de privacidad](privacidad.md) y la [información de cada formulario](capas-formularios.md). Adaptado el 2026-11-28.
 
-Notas para quien lo revise (no forman parte de los textos):
+Notas para quien mantenga estos textos (no forman parte de los textos):
 
 - Cada texto tiene un **identificador de versión**. La web guarda qué versión aceptó cada persona (T4, T5, T6, T9). Si un texto cambia después de publicarse, se crea una versión nueva y la anterior no se borra de este archivo.
 - **Los textos `-v1` anteriores a esta actualización quedan sustituidos** por los `-v2` (`autorizacion-tutor-v1`, `imagen-menor-v1`, `info-actividades-tutor-v1`, `imagen-adulto-v1` e `info-actividades-v1`) y no se usan. Ya no existe la autorización en papel.
@@ -13,10 +13,10 @@ Notas para quien lo revise (no forman parte de los textos):
   - `{evento}`: Torneo de Navidad de Montca Sports
   - `{fechas}`: los días 27 de diciembre de 2026 y 3 de enero de 2027
   - `{lugar}`: el Poliesportiu Municipal de Cocentaina
-- **Imagen de menores de 14 a 17 años.** La LO 1/1982 dice que el menor con madurez suficiente presta él mismo el consentimiento sobre su imagen. El texto A6 dice que el tutor da el permiso "respetando la opinión del menor". Hay que confirmar en la revisión legal que esto es suficiente (ver [tratamientos.md](tratamientos.md), pendientes).
+- **Imagen de menores de 14 a 17 años** (decidido el 29/11/2026). En **juvenil/sénior** (16 y 17 años) el permiso lo da el propio jugador con su casilla `imagen-adulto-v2`: el art. 7 LOPDGDD permite consentir desde los 14 años y la LO 1/1982 deja que el menor con madurez suficiente consienta sobre su imagen. En **infantil/cadete** (12 a 15 años) lo da el tutor con A6 (`imagen-menor-v2`), "respetando la opinión del menor", porque es el tutor quien rellena todo el formulario.
 - El enlace a las normas (`/ruta-de-las-normas`) se cambia por la ruta real de la página del torneo cuando exista (C-04).
 - Las casillas opcionales llevan debajo el aviso "Opcional". No marcarlas no impide inscribirse.
-- La casilla "He leído la política de privacidad" de cada formulario ([capas-formularios.md](capas-formularios.md)) deja constancia de que se ha informado y **no es un consentimiento**.
+- **Una sola casilla de privacidad por formulario** (decidido el 28/11/2026). En los formularios de inscripción, la casilla de protección de datos (`proteccion-datos-adulto-v1` en adultos y A3 en menores) es la que deja constancia de que se ha informado, y el recuadro de [capas-formularios.md](capas-formularios.md) va sin casilla propia. Ya no hay una casilla "He leído la política de privacidad" aparte en estos formularios. Ni una ni otra **son un consentimiento**: la base legal es la inscripción que se solicita (art. 6.1.b RGPD).
 
 ---
 
