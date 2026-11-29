@@ -113,7 +113,7 @@ Las fechas de T2 a T9 son las del torneo de Navidad (última jornada: 03/01/2027
 | Campo            | Contenido |
 | ---------------- | --------- |
 | Finalidad        | Publicar fotos y vídeos del evento en la web y en los perfiles oficiales de la asociación solo de quien lo ha permitido, y que los encargados de redes sepan quién no puede salir. |
-| Interesados      | Jugadores juvenil/sénior y menores (en los menores, la casilla la marca el tutor). |
+| Interesados      | Jugadores juvenil/sénior, incluidos los de 16 y 17 años, que dan el permiso ellos mismos (art. 7 LOPDGDD, consentimiento desde los 14 años), y menores infantil/cadete (12 a 15 años), cuya casilla marca el tutor respetando la opinión del menor (texto A6). |
 | Datos            | Si ha marcado la casilla: nombre de la persona (el jugador o el menor) y un correo de contacto (el del jugador o, si es menor, el de su tutor), fecha y versión del texto aceptado. El nombre y el correo se guardan aparte de T2 y T3 para poder atender una retirada del permiso cuando el resto de datos de la inscripción ya se haya borrado. Lista de quien **no** puede salir en fotos y vídeos: nombre y equipo. Las fotos y vídeos en los que aparezca. |
 | Relación con T4  | T5 es el registro vigente del permiso de imagen y dura mientras no se retire. La prueba de lo que aceptó el tutor, incluida esta casilla, se guarda aparte en T4 hasta el 03/01/2028. |
 | Base legal       | Art. 6.1.a RGPD: consentimiento libre, en una casilla separada, sin marcar y opcional (y LO 1/1982 de protección del derecho a la propia imagen). |
@@ -226,4 +226,3 @@ El permiso de imagen (T5) y la lista de información de actividades (T6) no tien
 | --- | ----- | -------- |
 | Google: aceptar su contrato de encargo cuando la cuenta pase a Google Workspace | Montca + Saúl (A-25) | Sección 4 |
 | Compromiso de confidencialidad de Saúl y Pablo (una página) | Saúl | Sección 5 |
-| Consentimiento de imagen de menores de 14 a 17 años: comprobar en la revisión legal si lo acepta también el menor | A-18 | T5 |
