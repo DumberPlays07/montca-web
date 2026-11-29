@@ -1,8 +1,8 @@
-# Borrador · Política de privacidad
+# Política de privacidad
 
-Borrador de A-17 en castellano, para la revisión legal de Montca. Traducción al valenciano revisada y aprobada el 28/11/2026; el texto `-ca` va debajo del texto en castellano. B-08 lo pasa a `src/content`. Sale de [tratamientos.md](tratamientos.md): si cambia algo allí, se cambia aquí. Adaptado el 2026-11-28 a las [historias de usuario de las inscripciones](../historias-usuario-inscripciones.md) v3.1.
+Texto de A-17 en castellano, **aprobado por Montca el 29/11/2026**. Traducción al valenciano revisada y aprobada el 28/11/2026; el texto `-ca` va debajo del texto en castellano. B-08 lo pasa a `src/content`. Sale de [tratamientos.md](tratamientos.md): si cambia algo allí, se cambia aquí. Adaptado el 2026-11-28 a las [historias de usuario de las inscripciones](../historias-usuario-inscripciones.md) v3.1.
 
-Notas para quien lo revise (no forman parte del texto publicado):
+Notas para quien mantenga estos textos (no forman parte del texto publicado):
 
 - Los plazos están escritos de forma relativa ("después de la última jornada del evento") para que la política sirva para todos los eventos sin cambiarla.
 - El proveedor de correo es **Brevo** (A-15). Cuando Montca cree su cuenta y acepte sus términos (el contrato de encargo forma parte de ellos), hay que comprobar que su lista de subencargados sigue siendo la de [tratamientos.md](tratamientos.md), sección 4.

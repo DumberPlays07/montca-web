@@ -1,8 +1,8 @@
-# Borrador · Política de cookies
+# Política de cookies
 
-Borrador de A-17 en castellano, para la revisión legal de Montca. Traducción al valenciano revisada y aprobada el 28/11/2026; el texto `-ca` va debajo del texto en castellano. B-08 lo pasa a `src/content`.
+Texto de A-17 en castellano, **aprobado por Montca el 29/11/2026**. Traducción al valenciano revisada y aprobada el 28/11/2026; el texto `-ca` va debajo del texto en castellano. B-08 lo pasa a `src/content`.
 
-Notas para quien lo revise (no forman parte del texto publicado):
+Notas para quien mantenga estos textos (no forman parte del texto publicado):
 
 - La web no tiene banner de cookies porque no usa ninguna que necesite consentimiento: solo almacenamiento técnico, exento según el art. 22.2 de la LSSI y la guía de cookies de la AEPD.
 - El idioma va en la dirección de la página (`/es/...`) y no se guarda en el navegador. Las fuentes tipográficas se alojan en la propia web.

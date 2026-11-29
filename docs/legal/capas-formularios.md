@@ -1,8 +1,8 @@
-# Borrador · Información básica junto a cada formulario
+# Información básica junto a cada formulario
 
-Borrador de A-17 en castellano, para la revisión legal de Montca. Es la "primera capa": un recuadro corto junto al botón de enviar de cada formulario, con enlace a la [política de privacidad](privacidad.md). Traducción al valenciano revisada y aprobada el 28/11/2026; los recuadros `-ca` van debajo de cada recuadro en castellano. B-08 los pasa a `src/content`. Adaptado el 2026-11-28 a las [historias de usuario de las inscripciones](../historias-usuario-inscripciones.md) v3.1.
+Texto de A-17 en castellano, **aprobado por Montca el 29/11/2026**. Es la "primera capa": un recuadro corto junto al botón de enviar de cada formulario, con enlace a la [política de privacidad](privacidad.md). Traducción al valenciano revisada y aprobada el 28/11/2026; los recuadros `-ca` van debajo de cada recuadro en castellano. B-08 los pasa a `src/content`. Adaptado el 2026-11-28 a las [historias de usuario de las inscripciones](../historias-usuario-inscripciones.md) v3.1.
 
-Notas para quien lo revise (no forman parte del texto publicado):
+Notas para quien mantenga estos textos (no forman parte del texto publicado):
 
 - Los recuadros son solo informativos. **Una sola casilla de privacidad por formulario** (decidido el 28/11/2026): en los formularios que llevan casillas de consentimiento (apartados 2, 4 y 5), la constancia de que se ha informado la da la casilla de protección de datos de [consentimientos.md](consentimientos.md) (`proteccion-datos-adulto-v1` en adultos, A3 en menores), y el recuadro no lleva casilla propia. Los formularios sin casillas de consentimiento (apartados 1 y 3) mantienen la casilla "He leído la política de privacidad".
 - Ninguna de esas casillas es un consentimiento. Estos tratamientos se basan en la petición del interesado (art. 6.1.b RGPD), y la casilla solo deja constancia de que se ha informado.
