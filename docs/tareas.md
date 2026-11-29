@@ -1,6 +1,6 @@
 # Tareas · Web Montca Actiu
 
-Actualizado: 2026-11-29 (A-17 y A-18 hechas: Montca aprueba los textos legales; antes, 2026-11-28: A-33: crear la cuenta de Brevo de Montca; A-32: transferir el sitio de Netlify a la cuenta de Montca; A-03 y A-26 descartadas y C-04, C-05 y C-06 ajustadas a las historias de inscripción; antes, 2026-11-25: catálogo y Repte de Montca: A-08 y A-09 empezadas; el mapa pasa a ser el menú de la web: nuevas B-21, B-22, B-23 y A-31; B-19 se replantea). Las decisiones que justifican este reparto están en [decisiones.md](decisiones.md).
+Actualizado: 2026-11-29 (A-32 hecha: web en un sitio nuevo de Netlify en la cuenta de Montca; antes, 2026-11-29: A-17 y A-18 hechas: Montca aprueba los textos legales; antes, 2026-11-28: A-33: crear la cuenta de Brevo de Montca; A-32: transferir el sitio de Netlify a la cuenta de Montca; A-03 y A-26 descartadas y C-04, C-05 y C-06 ajustadas a las historias de inscripción; antes, 2026-11-25: catálogo y Repte de Montca: A-08 y A-09 empezadas; el mapa pasa a ser el menú de la web: nuevas B-21, B-22, B-23 y A-31; B-19 se replantea). Las decisiones que justifican este reparto están en [decisiones.md](decisiones.md).
 
 Cada tarea está clasificada por **cómo se hace**:
 
@@ -52,10 +52,12 @@ Estado: ✅ Acabada (con su PR) · 🟡 Empezada · ⬜ Pendiente · ➖ No apli
 | A-16 | Ficha de Google Business                                                                           | M + S | Mejor con el dominio ya activo | ⬜ Pendiente |
 | A-25 | Pedir Google Workspace para entidades sin ánimo de lucro (correo profesional)                      | M + S | Cuando la web esté publicada   | ⬜ Pendiente |
 | A-27 | Documento de Drive compartido (Saúl, Pablo y Montca) con los datos personales que no pueden ir al repo | S     | Ya hay datos que guardar        | ✅ Acabada |
-| A-32 | Transferir el sitio de Netlify a la cuenta de Montca (montcaadventure@gmail.com): pasos justo debajo de la tabla | P     | Antes de configurar Supabase, el correo y el dominio en producción (A-12, A-14, A-15) | ⬜ Pendiente |
+| A-32 | Transferir el sitio de Netlify a la cuenta de Montca (montcaadventure@gmail.com): pasos justo debajo de la tabla | P     | Antes de configurar Supabase, el correo y el dominio en producción (A-12, A-14, A-15) | ✅ Acabada (29/11/2026). No se transfirió: sitio nuevo `montcactiu.netlify.app` en la cuenta de Montca; ver [decisiones.md](decisiones.md). Falta guardar el PDF del DPA en el Drive de Montca |
 | A-33 | Crear la cuenta de Brevo de Montca (montcaadventure@gmail.com): pasos debajo del bloque de A-32 | S     | Antes de implementar los correos de la spec 002; la verificación del dominio solo necesita A-11 (hecha) y los pasos 1 a 4; hacerlo antes de probar los correos, no al publicar | ⬜ Pendiente |
 
 **A-32 · Transferir Netlify a la cuenta de Montca**
+
+> Plan inicial, no se siguió: el plan gratuito no permite dos miembros y se creó un sitio nuevo en la cuenta de Montca. Ver [decisiones.md](decisiones.md) (29/11/2026).
 
 - **Motivo:** el sitio está ahora en la cuenta personal de Pablo. El registro de tratamientos dice que el contrato de encargado de Netlify se acepta desde la cuenta de Montca, y Montca tiene que poder acceder a su propia web aunque cambie quien la mantiene. Saúl ya ha creado la cuenta de Netlify de Montca, que está vacía.
 - **Pasos:**

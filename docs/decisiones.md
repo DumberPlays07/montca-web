@@ -1,6 +1,6 @@
 # Decisiones · Web Montca Actiu
 
-Actualizado: 2026-11-28 (historias de usuario de las inscripciones sobre los documentos legales; antes, 2026-11-20: el mapa de Mariola es una imagen con botones encima; el repositorio pasa a público; nombre del responsable de datos aceptado por Montca; registro de tratamientos de datos, A-19, y constitución v2.0.0). Las tareas que salen de aquí están en [tareas.md](tareas.md).
+Actualizado: 2026-11-29 (A-32: Netlify pasa a un sitio nuevo en la cuenta de Montca; antes, 2026-11-28: historias de usuario de las inscripciones sobre los documentos legales; antes, 2026-11-20: el mapa de Mariola es una imagen con botones encima; el repositorio pasa a público; nombre del responsable de datos aceptado por Montca; registro de tratamientos de datos, A-19, y constitución v2.0.0). Las tareas que salen de aquí están en [tareas.md](tareas.md).
 
 Estado: **Acordada** (Saúl y Pablo, o Montca) · **Por confirmar** (propuesta de uno, falta el visto bueno del otro) · **Pendiente** (aún sin decidir).
 
@@ -76,6 +76,7 @@ Lo que hay en el repositorio no es intocable: se hace lo más útil para la asoc
 | 2026-11-28 | **`pg_cron` de Supabase** para el borrado a las 48 h de las inscripciones de menores sin verificar (el recordatorio de 24 h va en una función programada de Netlify) | Es SQL puro dentro de la base, sin red ni secretos, y no depende de Netlify para un borrado con consecuencias legales. Plan técnico de la spec 002 | Acordada |
 | 2026-11-28 | Dominio comprado: **montcactiu.com** (OVH, a nombre de la asociación). Sustituye al .es previsto | El dominio ya está comprado; falta conectarlo a Netlify (A-12) | Acordada |
 | 2026-11-15 | Cuentas (dominio, Google, Supabase, Netlify) a nombre de Montca, con nosotros como colaboradores                           | Que la web no dependa de nuestras cuentas personales                                                                                               | Acordada                                              |
+| 2026-11-29 | **Netlify (A-32): sitio nuevo en la cuenta de Montca en vez de transferir el existente.** El plan gratuito solo admite 1 miembro por equipo y no se pudo invitar a Pablo al equipo de Montca, así que no se podía transferir. Se creó `montcactiu.netlify.app` (equipo de la cuenta de Montca, mismo repositorio y rama `main`, público, con el `noindex` de la demo) y se borró el sitio viejo `montca-actiu.netlify.app` (cuenta personal de Pablo). Variables de entorno: solo `PUBLIC_FUENTE_PLAZAS=ninguna`; las de Supabase se añadirán con A-14. El DPA de Netlify forma parte de sus términos, así que quedó aceptado al crear la cuenta de Montca (15/09/2026); falta guardar copia del PDF en el Drive de Montca. **Acceso:** el equipo tiene un solo miembro (la cuenta de Montca); Saúl y Pablo despliegan con `push` sin ser miembros (el repo es público) y entran al panel con la cuenta de Montca | La transferencia exige ser miembro de los dos equipos y el plan gratuito lo impide; pagar un plan solo por eso no compensa. La dirección vieja deja de existir | Acordada |
 
 ## 3. Legal y datos
 
