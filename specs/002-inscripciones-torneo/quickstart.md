@@ -82,7 +82,7 @@ Sin esperar días reales: **se mueven las fechas de los datos** (no el reloj).
 
 - [ ] **B-08**: la política de privacidad, el aviso legal y la de cookies publicados en `/privacitat`, `/avis-legal` y `/cookies` (y `/es/…`); el build de producción falla si `/privacitat` sigue siendo la página provisional (FR-099).
 - [ ] A-32: el sitio de Netlify está en la cuenta de Montca. A-14: Supabase de Montca, región UE. A-33: Brevo a nombre de Montca, DPA aceptado y dominio verificado. A-12: dominio conectado a Netlify.
-- [ ] SPF, DKIM y DMARC correctos: un correo de prueba llega a una bandeja real **y no a spam**, con las cabeceras en verde, y los enlaces no pasan por el proveedor (sin seguimiento de clics).
+- [ ] SPF, DKIM y DMARC correctos: un correo de prueba llega a una bandeja real **y no a spam**, con las cabeceras en verde. Con la reescritura de enlaces de Brevo, el correo de prueba abre bien los enlaces con token: después de la redirección, la web recibe el fragmento (#…) completo. Si se pierde, no se abren inscripciones hasta resolverlo (por ejemplo, pasando el token en la ruta o en la query).
 - [ ] En Supabase Auth: **registro público desactivado**; cuentas de webmaster creadas a mano; **verificación en dos pasos (TOTP) obligatoria y dada de alta por cada webmaster** (FR-109).
 - [ ] Variables de Netlify solo para el contexto `production` y para Functions; las *deploy previews* **sin** claves de la base.
 - [ ] `IBAN_ASOCIACION` con el IBAN real de Montca (y revisado por ellos).

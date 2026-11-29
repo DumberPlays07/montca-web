@@ -5,7 +5,7 @@ Texto de A-17 en castellano, **aprobado por Montca el 29/11/2026**. Traducción 
 Notas para quien mantenga estos textos (no forman parte del texto publicado):
 
 - Los plazos están escritos de forma relativa ("después de la última jornada del evento") para que la política sirva para todos los eventos sin cambiarla.
-- El proveedor de correo es **Brevo** (A-33). Cuando Montca cree su cuenta y acepte sus términos (el contrato de encargo forma parte de ellos), hay que comprobar que su lista de subencargados sigue siendo la de [tratamientos.md](tratamientos.md), sección 4.
+- El proveedor de correo es **Brevo** (A-33). Su lista de subencargados se comprobó el 29/11/2026, al crear la cuenta de Montca y aceptar sus términos (el contrato de encargo forma parte de ellos), y es la de [tratamientos.md](tratamientos.md), sección 4. Hay que volver a mirarla cuando Brevo avise de un cambio (avisa por correo o en la cuenta, con 30 días para oponerse).
 - **Versión de la política.** El identificador de la cabecera (`privacidad-v1`) es el que guarda el registro de autorizaciones (HU-10). **Cualquier cambio del texto publicado, en cualquiera de los dos idiomas, sube la versión** (`privacidad-v2`…) con su fecha, y las dos versiones llevan siempre el mismo identificador. Los registros antiguos conservan la versión que aceptó cada persona.
 - El domicilio de la asociación no aparece aquí: está en el aviso legal, al que se enlaza.
 - No se escribe el IBAN ni ninguna fecha límite de pago: el repositorio es público y Montca controla los pagos directamente.

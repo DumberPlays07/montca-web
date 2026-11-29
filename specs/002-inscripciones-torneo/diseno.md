@@ -735,7 +735,7 @@ Read. Estructura y jerarquía; el texto va en `textos-correos.ts`. Vosté.
 - Colores del sistema: fondo Boira, bloques Herba clara o Pedra, texto Tinta, títulos Verd bosc, el botón en Teula con texto blanco. Se comprueba que en modo oscuro (programas que invierten colores) el texto sigue legible.
 - **Una acción principal por correo** como botón (enlace con forma de botón, de 44 px de alto), y las demás como enlaces de texto con la dirección completa debajo, por si el botón no se pinta.
 - **El código nunca en el asunto ni en el texto de vista previa**: sale en la pantalla bloqueada del móvil.
-- Nunca una fecha límite de pago. Sin seguimiento de aperturas ni de clics.
+- Nunca una fecha límite de pago. El seguimiento de aperturas y clics de Brevo está en modo anónimo, sin asociarse a cada destinatario: en el plan gratuito no se puede quitar y se acepta (research R6).
 
 **Orden de bloques (de arriba abajo):**
 
