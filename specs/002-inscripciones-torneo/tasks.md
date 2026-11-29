@@ -44,7 +44,7 @@ description: "Tareas de la spec 002: inscripciones del Torneo de Navidad"
 
 **Purpose**: base de datos con sus permisos, textos legales generados, diccionarios, reglas puras, correo y esqueleto de las Functions y del cliente.
 
-**⚠️ Ninguna historia empieza hasta terminar esta fase.** Dentro de la fase, la base (T006 a T014) y el resto (T015 a T044) pueden ir en paralelo.
+**⚠️ Ninguna historia empieza hasta terminar esta fase.** Dentro de la fase, la base (T006 a T014) y el resto (T015 a T045) pueden ir en paralelo.
 
 ### Base de datos
 
@@ -61,54 +61,54 @@ description: "Tareas de la spec 002: inscripciones del Torneo de Navidad"
 ### Configuración del torneo
 
 - [ ] T015 Saúl · `src/lib/inscripciones/semilla-torneo.ts` (lógica pura, con `semilla-torneo.test.ts` que compara YAML y semilla) y `scripts/sembrar-torneo.ts`, que lee `src/content/eventos/torneig-nadal-2026.yaml` con `yaml` y escribe el SQL de `torneo` (`nombre` = `nombre.ca`, `ultimo_dia` = última jornada, `cierre_automatico` y `cierre_efectivo` = `inscripcion.cierre`, `importe_centimos` = `precio.importeCentimos`) y de `categoria_torneo` (`max_equipos`, `min_jugadores`, `max_jugadores`, `anio_nacimiento_desde` y `anio_nacimiento_hasta` de cada categoría). Falla si falta un número (research R11, data-model §3)
-- [ ] TNEW1 Saúl · Ampliar el esquema de `src/content.config.ts` con `precio.importeCentimos` (entero ≥ 0, solo con `confirmado: true`, como la regla actual de `importe`) y `anioNacimientoDesde` y `anioNacimientoHasta` opcionales en cada categoría (enteros, desde ≤ hasta); que `src/lib/eventos/json-ld.ts` y su test tomen el precio de `importeCentimos / 100` (y quitar `importe`, que nadie usa); documentar los campos en `specs/001-eventos-torneo/data-model.md` §1. **Avisar a Pablo**: `json-ld.ts` es de su zona. Hasta entonces Astro ignora los campos nuevos y el JSON-LD no lleva oferta (N4)
+- [ ] T016 Saúl · Ampliar el esquema de `src/content.config.ts` con `precio.importeCentimos` (entero ≥ 0, solo con `confirmado: true`, como la regla actual de `importe`) y `anioNacimientoDesde` y `anioNacimientoHasta` opcionales en cada categoría (enteros, desde ≤ hasta); que `src/lib/eventos/json-ld.ts` y su test tomen el precio de `importeCentimos / 100` (y quitar `importe`, que nadie usa); documentar los campos en `specs/001-eventos-torneo/data-model.md` §1. **Avisar a Pablo**: `json-ld.ts` es de su zona. Hasta entonces Astro ignora los campos nuevos y el JSON-LD no lleva oferta (N4)
 
 ### Textos legales
 
-- [ ] T016 Saúl · `src/lib/inscripciones/textos-legales.ts`: `renderizarTexto(plantilla, datosEvento, idioma)` (rellena `{evento}`, `{fechas}`, `{lugar}` y falla si queda un hueco) y lectura del JSON generado, con `textos-legales.test.ts` (contracts/textos-legales.md, pruebas 3)
-- [ ] T017 Saúl · `scripts/legal/generar-textos.ts` (`node:fs` y `yaml` para los datos del evento de `{evento}`, `{fechas}` y `{lugar}`) que lee `docs/legal/consentimientos.md` (bloques `### … · \`id\` · obligatoria|opcional` y `**Versió en valencià · \`id-ca\`**`), `docs/legal/capas-formularios.md` (apartados 2 a 5 y la casilla del apartado 3) y la versión de `docs/legal/privacidad.md`, y escribe `src/content/legal/textos-legales.generated.json` con la forma del contrato. Convierte los enlaces de la política a la ruta real por idioma (`/privacitat`, `/es/privacitat`). La versión es el identificador de la línea `Versión: privacidad-v1 · Fecha: 28/11/2026` (`versionPrivacidad: "privacidad-v1"`); si falta o cambia de forma, falla (contracts/textos-legales.md, research R8)
-- [ ] T018 Saúl · `scripts/legal/textos-publicados.json` (vacío, `{}`) y `scripts/legal/generar-textos.test.ts`: las 12 casillas (A1 a A7 y las 5 de adultos) en los dos idiomas, texto castellano idéntico a `consentimientos.md`, identificadores no repetidos, fallo con valenciano ausente, fallo con un texto publicado cambiado y fallo con `BORRADOR` y `CONTEXT=production` (contracts/textos-legales.md, reglas 1 a 4 y pruebas 1 a 5; FR-098, FR-099)
+- [ ] T017 Saúl · `src/lib/inscripciones/textos-legales.ts`: `renderizarTexto(plantilla, datosEvento, idioma)` (rellena `{evento}`, `{fechas}`, `{lugar}` y falla si queda un hueco) y lectura del JSON generado, con `textos-legales.test.ts` (contracts/textos-legales.md, pruebas 3)
+- [ ] T018 Saúl · `scripts/legal/generar-textos.ts` (`node:fs` y `yaml` para los datos del evento de `{evento}`, `{fechas}` y `{lugar}`) que lee `docs/legal/consentimientos.md` (bloques `### … · \`id\` · obligatoria|opcional` y `**Versió en valencià · \`id-ca\`**`), `docs/legal/capas-formularios.md` (apartados 2 a 5 y la casilla del apartado 3) y la versión de `docs/legal/privacidad.md`, y escribe `src/content/legal/textos-legales.generated.json` con la forma del contrato. Convierte los enlaces de la política a la ruta real por idioma (`/privacitat`, `/es/privacitat`). La versión es el identificador de la línea `Versión: privacidad-v1 · Fecha: 28/11/2026` (`versionPrivacidad: "privacidad-v1"`); si falta o cambia de forma, falla (contracts/textos-legales.md, research R8)
+- [ ] T019 Saúl · `scripts/legal/textos-publicados.json` (vacío, `{}`) y `scripts/legal/generar-textos.test.ts`: las 12 casillas (A1 a A7 y las 5 de adultos) en los dos idiomas, texto castellano idéntico a `consentimientos.md`, identificadores no repetidos, fallo con valenciano ausente, fallo con un texto publicado cambiado y fallo con `BORRADOR` y `CONTEXT=production` (contracts/textos-legales.md, reglas 1 a 4 y pruebas 1 a 5; FR-098, FR-099)
 
 ### Reglas puras (con su test al lado)
 
-- [ ] T019 [P] Saúl · `src/lib/inscripciones/categoria.ts` y `categoria.test.ts`: año → `juvenil-senior` (≤ 2010), `infantil-cadet` (2011 a 2014), sin categoría (≥ 2015); años 2009, 2010, 2011, 2014 y 2015; fecha inválida (FR-001, plan §1)
-- [ ] T020 [P] Saúl · `src/lib/inscripciones/normalizar.ts` y `normalizar.test.ts`: nombre normalizado (minúsculas, sin tildes, espacios colapsados: «Los Rayos», «los rayos» y «Los  Ráyos» iguales), `identidad_norm` = nombre normalizado + `|` + fecha, correo normalizado; rechazo de solo espacios y caracteres de control; texto muy largo; `ñ`, tildes y comillas se conservan en el valor guardado. La normalización se hace aquí y la RPC recibe `nombre_norm`, `identidad_norm` y `correo_norm` ya calculados (research R13, contrato RPC; RN-15, RN-18, FR-004, FR-010)
-- [ ] T021 [P] Saúl · `src/lib/inscripciones/validaciones.ts` y `validaciones.test.ts`: DNI/NIE (letra correcta e incorrecta, X/Y/Z, minúsculas, espacios y guiones, vacío), correo, teléfono, tutor de 17 y de 18 años exactos, fecha futura (FR-017, FR-036)
-- [ ] T022 [P] Saúl · `src/lib/inscripciones/codigos.ts` y `codigos.test.ts` (usa `node:crypto`, solo servidor): normalizar el código de equipo («123 456» → «123456», «004217» como texto, error si no son 6 cifras), código de verificación con `crypto.randomInt` sin sesgo (histograma con muestra fija), HMAC-SHA-256 determinista con `CODIGO_HASH_PEPPER` y con `IP_HASH_PEPPER`, sin devolver nunca la entrada (research R4, FR-028, FR-045)
-- [ ] T023 [P] Saúl · `src/lib/inscripciones/sin-secretos.test.ts`: recorre el repositorio y falla ante un IBAN (`ES` + 22 cifras), una clave de servicio de Supabase o un `.env` subido (FR-060, plan §1)
+- [ ] T020 [P] Saúl · `src/lib/inscripciones/categoria.ts` y `categoria.test.ts`: año → `juvenil-senior` (≤ 2010), `infantil-cadet` (2011 a 2014), sin categoría (≥ 2015); años 2009, 2010, 2011, 2014 y 2015; fecha inválida (FR-001, plan §1)
+- [ ] T021 [P] Saúl · `src/lib/inscripciones/normalizar.ts` y `normalizar.test.ts`: nombre normalizado (minúsculas, sin tildes, espacios colapsados: «Los Rayos», «los rayos» y «Los  Ráyos» iguales), `identidad_norm` = nombre normalizado + `|` + fecha, correo normalizado; rechazo de solo espacios y caracteres de control; texto muy largo; `ñ`, tildes y comillas se conservan en el valor guardado. La normalización se hace aquí y la RPC recibe `nombre_norm`, `identidad_norm` y `correo_norm` ya calculados (research R13, contrato RPC; RN-15, RN-18, FR-004, FR-010)
+- [ ] T022 [P] Saúl · `src/lib/inscripciones/validaciones.ts` y `validaciones.test.ts`: DNI/NIE (letra correcta e incorrecta, X/Y/Z, minúsculas, espacios y guiones, vacío), correo, teléfono, tutor de 17 y de 18 años exactos, fecha futura (FR-017, FR-036)
+- [ ] T023 [P] Saúl · `src/lib/inscripciones/codigos.ts` y `codigos.test.ts` (usa `node:crypto`, solo servidor): normalizar el código de equipo («123 456» → «123456», «004217» como texto, error si no son 6 cifras), código de verificación con `crypto.randomInt` sin sesgo (histograma con muestra fija), HMAC-SHA-256 determinista con `CODIGO_HASH_PEPPER` y con `IP_HASH_PEPPER`, sin devolver nunca la entrada (research R4, FR-028, FR-045)
+- [ ] T024 [P] Saúl · `src/lib/inscripciones/sin-secretos.test.ts`: recorre el repositorio y falla ante un IBAN (`ES` + 22 cifras), una clave de servicio de Supabase o un `.env` subido (FR-060, plan §1)
 
 ### Diccionarios
 
-- [ ] T024 [P] Saúl · `src/components/inscripciones/textos-inscripciones.ts` (`{ ca, es }` y `rellenar()`, aviso «provisional hasta B-07»): un texto por cada código de error de contracts/api-publica.md, con las frases literales de las historias tal cual, y los textos comunes de diseno.md §2 (carga, servicio caído, botón ocupado, sin JavaScript). Formularios en usted/vosté; portal y paneles con frases neutras (FR-093, FR-094)
-- [ ] T025 [P] Saúl · `src/lib/inscripciones/correo/textos-correos.ts` (`{ ca, es }`, usted/vosté, provisional hasta B-07): marca en texto, pie (por qué lo recibe, contacto, política) y textos comunes de la pieza 10 de diseno.md (contracts/correos.md)
-- [ ] T026 Saúl · `src/lib/inscripciones/diccionarios.test.ts`: mismas claves en `ca` y `es`, ningún texto vacío y, en formularios y correos, ninguna forma de tuteo de la lista de research R8. Cada historia que añade claves vuelve a pasarlo (FR-093, FR-094, SC-011)
+- [ ] T025 [P] Saúl · `src/components/inscripciones/textos-inscripciones.ts` (`{ ca, es }` y `rellenar()`, aviso «provisional hasta B-07»): un texto por cada código de error de contracts/api-publica.md, con las frases literales de las historias tal cual, y los textos comunes de diseno.md §2 (carga, servicio caído, botón ocupado, sin JavaScript). Formularios en usted/vosté; portal y paneles con frases neutras (FR-093, FR-094)
+- [ ] T026 [P] Saúl · `src/lib/inscripciones/correo/textos-correos.ts` (`{ ca, es }`, usted/vosté, provisional hasta B-07): marca en texto, pie (por qué lo recibe, contacto, política) y textos comunes de la pieza 10 de diseno.md (contracts/correos.md)
+- [ ] T027 Saúl · `src/lib/inscripciones/diccionarios.test.ts`: mismas claves en `ca` y `es`, ningún texto vacío y, en formularios y correos, ninguna forma de tuteo de la lista de research R8. Cada historia que añade claves vuelve a pasarlo (FR-093, FR-094, SC-011)
 
 ### Servidor
 
-- [ ] T027 [P] Saúl · `src/lib/inscripciones/configuracion.ts` y su test: lee las variables de research R11 y dice qué falta; las Functions responden `503 no_disponible` si falta algo imprescindible. **Archivo nuevo, no está en el árbol del plan**: separa la lectura del entorno de `http.ts` (research R11)
-- [ ] T028 [P] Saúl · `src/lib/inscripciones/http.ts` y `http.test.ts`: respuestas JSON con los HTTP de api-publica.md (200, 400 con `campos`, 409, 410, 429 con `reintentarEnSegundos`, 503), `Cache-Control: no-store`, rechazo de cuerpos de más de 32 KB, solo `POST`, y registro técnico con solo endpoint, código de error y duración (FR-091, FR-100)
-- [ ] T029 Saúl · `src/lib/inscripciones/repositorio.ts` y su test: interfaz con una operación por RPC y la implementación `fetch` contra `POST {SUPABASE_URL}/rest/v1/rpc/<nombre>` con la clave del servidor, más un repositorio falso en memoria para los tests de casos de uso (research R1, contrato RPC)
-- [ ] T030 [P] Saúl · `src/lib/inscripciones/correo/proveedor.ts` (interfaz `ProveedorCorreo`, `CorreoSaliente`, `ResultadoEnvio` del contrato), `correo/memoria.ts` y `correo/consola.ts` (no imprime el cuerpo), elegidos por `CORREO_PROVEEDOR` (contracts/correos.md). El árbol del plan no lista `consola.ts`, pero el contrato sí
-- [ ] T031 Saúl · `src/lib/inscripciones/correo/brevo.ts` y su test con `fetch` falso: envío transaccional sin seguimiento de aperturas ni de clics, nunca lanza, fallos reintentables (red, 5xx, límite diario) y no reintentables. El punto de acceso y la cabecera de la clave se confirman en la documentación de Brevo al implementar (contracts/correos.md, research R6)
-- [ ] T032 Saúl · `src/lib/inscripciones/correo/plantillas.ts` (estructura de la pieza 10 de diseno.md: columna de 600 px, HTML con tablas y estilos en línea, texto plano en el mismo orden, sin imágenes, una acción principal, código nunca en el asunto ni en la vista previa) y `plantillas.test.ts` con las reglas comunes (contracts/correos.md)
-- [ ] T033 Saúl · RPC `marcar_correo` en `supabase/migrations/…_rpc_tareas.sql` (sube intentos con espera creciente; a los 5, `fallido`) y `src/lib/inscripciones/correo/despachar.ts`: intenta enviar una fila de `correo_pendiente` en la misma petición con un máximo de 8 s y la marca; si falla, queda para el reintento. **Archivo nuevo**: evita repetir el envío en cada caso de uso (research R7, FR-024)
-- [ ] T034 Saúl · Comprobación de producción en el mismo sitio donde la 001 rechaza `PUBLIC_FUENTE_PLAZAS=prueba` (`src/lib/eventos/fuente-plazas.ts`, función que comprueba el entorno al construir; **avisar a Pablo**, es su zona): con `CONTEXT=production`, el build falla si `CORREO_PROVEEDOR` es `memoria` o `consola` o si el cliente de inscripciones está en modo `prueba` (contracts/correos.md, plan)
-- [ ] T035 Saúl · `netlify/functions/tipos.ts` (tipos de `Context` y `Config` escritos a mano, research R13) y esqueleto de `netlify/functions/api-publica.mts` con `config.path` bajo `/api/`, reparto por ruta a los casos de uso, `405` si no es `POST` y `404` en JSON para rutas desconocidas. La IP sale de `context.ip` y solo se pasa su HMAC (research R4)
-- [ ] T036 [P] Saúl · Esqueleto de `netlify/functions/api-admin.mts` bajo `/api/admin/` (exige `X-Montca-Panel: 1` y `Content-Type: application/json`, si no `400`) (contracts/api-admin.md)
-- [ ] T037 [P] Saúl · Esqueleto de `netlify/functions/tareas-programadas.mts` con `schedule` `*/10 * * * *` (si Netlify no lo admite en el plan gratuito, `@hourly`: punto abierto O6 del research), sin tareas todavía (research R5)
+- [ ] T028 [P] Saúl · `src/lib/inscripciones/configuracion.ts` y su test: lee las variables de research R11 y dice qué falta; las Functions responden `503 no_disponible` si falta algo imprescindible. **Archivo nuevo, no está en el árbol del plan**: separa la lectura del entorno de `http.ts` (research R11)
+- [ ] T029 [P] Saúl · `src/lib/inscripciones/http.ts` y `http.test.ts`: respuestas JSON con los HTTP de api-publica.md (200, 400 con `campos`, 409, 410, 429 con `reintentarEnSegundos`, 503), `Cache-Control: no-store`, rechazo de cuerpos de más de 32 KB, solo `POST`, y registro técnico con solo endpoint, código de error y duración (FR-091, FR-100)
+- [ ] T030 Saúl · `src/lib/inscripciones/repositorio.ts` y su test: interfaz con una operación por RPC y la implementación `fetch` contra `POST {SUPABASE_URL}/rest/v1/rpc/<nombre>` con la clave del servidor, más un repositorio falso en memoria para los tests de casos de uso (research R1, contrato RPC)
+- [ ] T031 [P] Saúl · `src/lib/inscripciones/correo/proveedor.ts` (interfaz `ProveedorCorreo`, `CorreoSaliente`, `ResultadoEnvio` del contrato), `correo/memoria.ts` y `correo/consola.ts` (no imprime el cuerpo), elegidos por `CORREO_PROVEEDOR` (contracts/correos.md). El árbol del plan no lista `consola.ts`, pero el contrato sí
+- [ ] T032 Saúl · `src/lib/inscripciones/correo/brevo.ts` y su test con `fetch` falso: envío transaccional sin seguimiento de aperturas ni de clics, nunca lanza, fallos reintentables (red, 5xx, límite diario) y no reintentables. El punto de acceso y la cabecera de la clave se confirman en la documentación de Brevo al implementar (contracts/correos.md, research R6)
+- [ ] T033 Saúl · `src/lib/inscripciones/correo/plantillas.ts` (estructura de la pieza 10 de diseno.md: columna de 600 px, HTML con tablas y estilos en línea, texto plano en el mismo orden, sin imágenes, una acción principal, código nunca en el asunto ni en la vista previa) y `plantillas.test.ts` con las reglas comunes (contracts/correos.md)
+- [ ] T034 Saúl · RPC `marcar_correo` en `supabase/migrations/…_rpc_tareas.sql` (sube intentos con espera creciente; a los 5, `fallido`) y `src/lib/inscripciones/correo/despachar.ts`: intenta enviar una fila de `correo_pendiente` en la misma petición con un máximo de 8 s y la marca; si falla, queda para el reintento. **Archivo nuevo**: evita repetir el envío en cada caso de uso (research R7, FR-024)
+- [ ] T035 Saúl · Comprobación de producción en el mismo sitio donde la 001 rechaza `PUBLIC_FUENTE_PLAZAS=prueba` (`src/lib/eventos/fuente-plazas.ts`, función que comprueba el entorno al construir; **avisar a Pablo**, es su zona): con `CONTEXT=production`, el build falla si `CORREO_PROVEEDOR` es `memoria` o `consola` o si el cliente de inscripciones está en modo `prueba` (contracts/correos.md, plan)
+- [ ] T036 Saúl · `netlify/functions/tipos.ts` (tipos de `Context` y `Config` escritos a mano, research R13) y esqueleto de `netlify/functions/api-publica.mts` con `config.path` bajo `/api/`, reparto por ruta a los casos de uso, `405` si no es `POST` y `404` en JSON para rutas desconocidas. La IP sale de `context.ip` y solo se pasa su HMAC (research R4)
+- [ ] T037 [P] Saúl · Esqueleto de `netlify/functions/api-admin.mts` bajo `/api/admin/` (exige `X-Montca-Panel: 1` y `Content-Type: application/json`, si no `400`) (contracts/api-admin.md)
+- [ ] T038 [P] Saúl · Esqueleto de `netlify/functions/tareas-programadas.mts` con `schedule` `*/10 * * * *` (si Netlify no lo admite en el plan gratuito, `@hourly`: punto abierto O6 del research), sin tareas todavía (research R5)
 
 ### Cliente y componentes comunes
 
-- [ ] T038 Saúl · `src/scripts/inscripciones-cliente.ts` (base): `fetch` a `/api/…` con `claveEnvio` (UUID al cargar el formulario), lectura del token del fragmento (`#t=`, `#c=`, `#r=`, `#v=`, `#g=`), traducción de códigos de error con los diccionarios, botón ocupado con `aria-busy`, resumen de errores con foco, `beforeunload` con datos sin enviar, **nada en `localStorage` ni `sessionStorage`**, y modo `prueba` con respuestas de ejemplo en `src/scripts/inscripciones-prueba.ts` para que Pablo construya los formularios sin la base (plan, reparto; diseno.md §2)
-- [ ] T039 [P] Pablo · Iconos nuevos en `src/components/Icono.astro`: copiar, compartir, información, error, correcto y candado (trazo de 2 px, 24 px) (diseno.md §6)
-- [ ] T040 [P] Pablo · `src/components/inscripciones/CampoTexto.astro`, `CampoFecha.astro` (día, mes y año numéricos, un solo error), `CampoCodigo.astro` (un campo, espacios, `inputmode="numeric"`, variante `one-time-code`), `GrupoOpciones.astro` (radios de 44 px en `fieldset`) y `TramoFormulario.astro` (`fieldset` con marca numerada). Etiqueta encima, ayuda y error asociados con `aria-describedby`, `aria-invalid`, campos de 48 px y texto de 1rem (diseno.md §2 y §6, FR-095)
-- [ ] T041 [P] Pablo · `src/components/inscripciones/CasillaLegal.astro` (título, texto literal completo como etiqueta, nota literal, error en la fila, enlaces en pestaña nueva con texto oculto, sin premarcar) y `RecuadroInformativo.astro` (capa entera, abierta, Body 1rem). Reciben los textos ya renderizados del JSON y muestran «TEXT PROVISIONAL / TEXTO PROVISIONAL» si `borrador: true` (FR-039, FR-041, FR-042, FR-043, contracts/textos-legales.md)
-- [ ] T042 [P] Pablo · `src/components/inscripciones/ResumenErrores.astro` (`role="alert"`, enlaces a cada campo), `AvisoFormulario.astro` (plano Pedra con icono), `BotonEnviar.astro` (teja, estado ocupado sin rueda), `PantallaEstado.astro` (icono, `h1` con foco, frase y acción) y `EtiquetaEstado.astro` (estado en texto con el plano y la marca de diseno.md §6) (FR-096, FR-100)
+- [ ] T039 Saúl · `src/scripts/inscripciones-cliente.ts` (base): `fetch` a `/api/…` con `claveEnvio` (UUID al cargar el formulario), lectura del token del fragmento (`#t=`, `#c=`, `#r=`, `#v=`, `#g=`), traducción de códigos de error con los diccionarios, botón ocupado con `aria-busy`, resumen de errores con foco, `beforeunload` con datos sin enviar, **nada en `localStorage` ni `sessionStorage`**, y modo `prueba` con respuestas de ejemplo en `src/scripts/inscripciones-prueba.ts` para que Pablo construya los formularios sin la base (plan, reparto; diseno.md §2)
+- [ ] T040 [P] Pablo · Iconos nuevos en `src/components/Icono.astro`: copiar, compartir, información, error, correcto y candado (trazo de 2 px, 24 px) (diseno.md §6)
+- [ ] T041 [P] Pablo · `src/components/inscripciones/CampoTexto.astro`, `CampoFecha.astro` (día, mes y año numéricos, un solo error), `CampoCodigo.astro` (un campo, espacios, `inputmode="numeric"`, variante `one-time-code`), `GrupoOpciones.astro` (radios de 44 px en `fieldset`) y `TramoFormulario.astro` (`fieldset` con marca numerada). Etiqueta encima, ayuda y error asociados con `aria-describedby`, `aria-invalid`, campos de 48 px y texto de 1rem (diseno.md §2 y §6, FR-095)
+- [ ] T042 [P] Pablo · `src/components/inscripciones/CasillaLegal.astro` (título, texto literal completo como etiqueta, nota literal, error en la fila, enlaces en pestaña nueva con texto oculto, sin premarcar) y `RecuadroInformativo.astro` (capa entera, abierta, Body 1rem). Reciben los textos ya renderizados del JSON y muestran «TEXT PROVISIONAL / TEXTO PROVISIONAL» si `borrador: true` (FR-039, FR-041, FR-042, FR-043, contracts/textos-legales.md)
+- [ ] T043 [P] Pablo · `src/components/inscripciones/ResumenErrores.astro` (`role="alert"`, enlaces a cada campo), `AvisoFormulario.astro` (plano Pedra con icono), `BotonEnviar.astro` (teja, estado ocupado sin rueda), `PantallaEstado.astro` (icono, `h1` con foco, frase y acción) y `EtiquetaEstado.astro` (estado en texto con el plano y la marca de diseno.md §6) (FR-096, FR-100)
 
 ### Pruebas de extremo a extremo (utilidades)
 
-- [ ] T043 Saúl · `pruebas/utilidades.ts`: reinicio de la base local, creación de `Request` para los *handlers*, proveedor de correo `memoria`, ayudas para mover fechas de los datos (nunca el reloj) y lanzar N llamadas simultáneas; `pruebas/concurrencia/ultima-plaza.test.ts` vacío con la estructura de la tabla de concurrencia del plan (plan §3 y §4, research R12)
-- [ ] T044 Saúl · Comprobar el punto de partida: `supabase db reset` sin errores sobre base vacía, `npm test` (incluidos los tests actuales de la 001) y `npm run test:db` en verde antes de empezar las historias (quickstart §1 y §2, CLAUDE.md §2)
+- [ ] T044 Saúl · `pruebas/utilidades.ts`: reinicio de la base local, creación de `Request` para los *handlers*, proveedor de correo `memoria`, ayudas para mover fechas de los datos (nunca el reloj) y lanzar N llamadas simultáneas; `pruebas/concurrencia/ultima-plaza.test.ts` vacío con la estructura de la tabla de concurrencia del plan (plan §3 y §4, research R12)
+- [ ] T045 Saúl · Comprobar el punto de partida: `supabase db reset` sin errores sobre base vacía, `npm test` (incluidos los tests actuales de la 001) y `npm run test:db` en verde antes de empezar las historias (quickstart §1 y §2, CLAUDE.md §2)
 
 **Checkpoint**: la base se crea desde cero, los permisos están cerrados, los textos legales se generan y el cliente tiene modo `prueba`.
 
@@ -122,23 +122,23 @@ description: "Tareas de la spec 002: inscripciones del Torneo de Navidad"
 
 ### Tests de US1
 
-- [ ] T045 [P] [US1] Saúl · pgTAP `supabase/tests/10_crear_equipo.test.sql`: cupo (8 y 6), inscripciones cerradas (a mano y por fecha), nombre repetido normalizado, nombre ofensivo en modo `palabra` y `contiene`, capitán adulto ya inscrito → `jugador_duplicado`, misma `clave_envio` → `reutilizado` sin segunda fila ni segundo correo, infantil/cadete sin fila en `jugador`, C1 (y C4 en adulto) encolados (FR-005, FR-010, FR-016, FR-018)
-- [ ] T046 [P] [US1] Saúl · `src/lib/inscripciones/casos-de-uso/crear-equipo.test.ts` con repositorio y proveedor falsos: la fecha del capitán infantil/cadete **nunca** llega a la RPC; sin `privacidadLeida` → `casilla_obligatoria`; casillas obligatorias de adulto; traducción de cada error de la RPC; fallo de correo → `200` con `avisoCorreo: true` (FR-014, FR-024, FR-043)
-- [ ] T047 [P] [US1] Saúl · En `pruebas/concurrencia/ultima-plaza.test.ts`: 20 `crear_equipo` con 1 plaza libre → 1 éxito y 19 `categoria_completa`; 20 con el mismo nombre → 1 éxito; el mismo envío 5 veces con la misma `clave_envio` → 1 equipo y un solo correo (SC-003, plan §3)
+- [ ] T046 [P] [US1] Saúl · pgTAP `supabase/tests/10_crear_equipo.test.sql`: cupo (8 y 6), inscripciones cerradas (a mano y por fecha), nombre repetido normalizado, nombre ofensivo en modo `palabra` y `contiene`, capitán adulto ya inscrito → `jugador_duplicado`, misma `clave_envio` → `reutilizado` sin segunda fila ni segundo correo, infantil/cadete sin fila en `jugador`, C1 (y C4 en adulto) encolados (FR-005, FR-010, FR-016, FR-018)
+- [ ] T047 [P] [US1] Saúl · `src/lib/inscripciones/casos-de-uso/crear-equipo.test.ts` con repositorio y proveedor falsos: la fecha del capitán infantil/cadete **nunca** llega a la RPC; sin `privacidadLeida` → `casilla_obligatoria`; casillas obligatorias de adulto; traducción de cada error de la RPC; fallo de correo → `200` con `avisoCorreo: true` (FR-014, FR-024, FR-043)
+- [ ] T048 [P] [US1] Saúl · En `pruebas/concurrencia/ultima-plaza.test.ts`: 20 `crear_equipo` con 1 plaza libre → 1 éxito y 19 `categoria_completa`; 20 con el mismo nombre → 1 éxito; el mismo envío 5 veces con la misma `clave_envio` → 1 equipo y un solo correo (SC-003, plan §3)
 
 ### Implementación de US1
 
-- [ ] T048 [US1] Saúl · RPC `crear_equipo` en `supabase/migrations/…_rpc_publicas.sql`: bloquea `categoria_torneo … FOR UPDATE`, comprueba abiertas, cupo, nombre (único y no prohibido) y, en adulto, jugador único; genera código (reintento hasta 10 veces si choca) y dos tokens; inserta equipo y, si es adulto, capitán (`es_capitan`), sus consentimientos y las filas de `consentimiento_imagen` y `lista_futuras_actividades` solo si se marcaron; encola C1 y C4; devuelve `{ equipo, codigo, token_invitacion, token_gestion, reutilizado, correos }` (contrato RPC, research R2)
-- [ ] T049 [US1] Saúl · `src/lib/inscripciones/casos-de-uso/crear-equipo.ts`: valida todo en el servidor, decide la categoría con `categoria.ts` (si no coincide con la enviada → `fuera_de_categoria`), descarta la fecha del capitán infantil/cadete, resuelve el texto de cada casilla desde el JSON en el idioma de la petición (nunca del navegador), llama a la RPC y despacha C1 con `despachar.ts`. El cliente manda la categoría calculada por la fecha, así que `fuera_de_categoria` solo sale con peticiones manipuladas (FR-012 a FR-019, FR-030)
-- [ ] T050 [US1] Saúl · Ruta `POST /api/equipos` en `netlify/functions/api-publica.mts` (contracts/api-publica.md)
-- [ ] T051 [P] [US1] Saúl · Claves de S1 en `src/components/inscripciones/textos-inscripciones.ts`: paso de la fecha, las dos variantes, aviso del capitán menor, sin categoría, pista que no cuadra y los estados de la tabla de S1 (diseno.md S1)
-- [ ] T052 [P] [US1] Pablo · `src/components/inscripciones/FormularioCrearEquipo.astro`: paso de la fecha con resumen y «Canviar», variante juvenil/sénior (datos, equipo, contacto de emergencia opcional, 5 casillas y capa `crear-equipo-juvenil-senior`) y variante infantil/cadete (aviso, correo del tutor, teléfono, equipo, capa y casilla «He llegit la política de privacitat»). Una sola teja por paso (diseno.md S1, FR-012 a FR-014, FR-043)
-- [ ] T053 [US1] Compartido · Páginas `src/pages/esdeveniments/torneig-nadal-2026/inscripcio/crear-equip.astro` y `src/pages/es/esdeveniments/torneig-nadal-2026/inscripcio/crear-equip.astro` con `FormularioCrearEquipo`, aviso sin JavaScript y `noindex` (research R10)
-- [ ] T054 [US1] Saúl · En `src/scripts/inscripciones-cliente.ts`, lógica de S1: categoría por la fecha con `categoria.ts`, cambio de variante conservando el nombre del equipo, foco al primer título, `role="status"` con la categoría, pista `?categoria=`, envío y pintado de errores por campo y de las pantallas de estado (cerradas, categoría completa) (diseno.md S1)
-- [ ] T055 [P] [US1] Pablo · `src/components/inscripciones/PortalInscripcion.astro`: estado de las inscripciones con `EstatInscripcio`, «Crear un equip» (secundario verde, a `crear-equip/` sin pista: el botón por categoría con contador llega en US18) y los huecos para «Tinc un codi d'equip» (US6) y «He perdut l'enllaç del panell» (US20) (diseno.md P)
-- [ ] T056 [US1] Compartido · Páginas del portal `src/pages/esdeveniments/torneig-nadal-2026/inscripcio/index.astro` y `src/pages/es/esdeveniments/torneig-nadal-2026/inscripcio/index.astro` (research R10)
-- [ ] T057 [US1] Saúl · `inscripcion.url` de `src/content/eventos/torneig-nadal-2026.yaml` pasa a apuntar al portal y se comprueba en `src/lib/eventos/enlaces.test.ts` que `destinoInscripcion` respeta el prefijo `/es/` (**avisar a Pablo**: `enlaces.ts` es de su zona) (research R10, punto abierto O9)
-- [ ] T058 [US1] Saúl · E2E `pruebas/e2e/e1-e2-crear-equipo.test.ts`: E1 (equipo `creado`, capitán `inscrito_pendiente_pago`, C1 con enlace y código, el contador público sube 1) y E2 (C1 al tutor con el aviso del capitán, **ninguna tabla contiene la fecha enviada**) (plan §4)
+- [ ] T049 [US1] Saúl · RPC `crear_equipo` en `supabase/migrations/…_rpc_publicas.sql`: bloquea `categoria_torneo … FOR UPDATE`, comprueba abiertas, cupo, nombre (único y no prohibido) y, en adulto, jugador único; genera código (reintento hasta 10 veces si choca) y dos tokens; inserta equipo y, si es adulto, capitán (`es_capitan`), sus consentimientos y las filas de `consentimiento_imagen` y `lista_futuras_actividades` solo si se marcaron; encola C1 y C4; devuelve `{ equipo, codigo, token_invitacion, token_gestion, reutilizado, correos }` (contrato RPC, research R2)
+- [ ] T050 [US1] Saúl · `src/lib/inscripciones/casos-de-uso/crear-equipo.ts`: valida todo en el servidor, decide la categoría con `categoria.ts` (si no coincide con la enviada → `fuera_de_categoria`), descarta la fecha del capitán infantil/cadete, resuelve el texto de cada casilla desde el JSON en el idioma de la petición (nunca del navegador), llama a la RPC y despacha C1 con `despachar.ts`. El cliente manda la categoría calculada por la fecha, así que `fuera_de_categoria` solo sale con peticiones manipuladas (FR-012 a FR-019, FR-030)
+- [ ] T051 [US1] Saúl · Ruta `POST /api/equipos` en `netlify/functions/api-publica.mts` (contracts/api-publica.md)
+- [ ] T052 [P] [US1] Saúl · Claves de S1 en `src/components/inscripciones/textos-inscripciones.ts`: paso de la fecha, las dos variantes, aviso del capitán menor, sin categoría, pista que no cuadra y los estados de la tabla de S1 (diseno.md S1)
+- [ ] T053 [P] [US1] Pablo · `src/components/inscripciones/FormularioCrearEquipo.astro`: paso de la fecha con resumen y «Canviar», variante juvenil/sénior (datos, equipo, contacto de emergencia opcional, 5 casillas y capa `crear-equipo-juvenil-senior`) y variante infantil/cadete (aviso, correo del tutor, teléfono, equipo, capa y casilla «He llegit la política de privacitat»). Una sola teja por paso (diseno.md S1, FR-012 a FR-014, FR-043)
+- [ ] T054 [US1] Compartido · Páginas `src/pages/esdeveniments/torneig-nadal-2026/inscripcio/crear-equip.astro` y `src/pages/es/esdeveniments/torneig-nadal-2026/inscripcio/crear-equip.astro` con `FormularioCrearEquipo`, aviso sin JavaScript y `noindex` (research R10)
+- [ ] T055 [US1] Saúl · En `src/scripts/inscripciones-cliente.ts`, lógica de S1: categoría por la fecha con `categoria.ts`, cambio de variante conservando el nombre del equipo, foco al primer título, `role="status"` con la categoría, pista `?categoria=`, envío y pintado de errores por campo y de las pantallas de estado (cerradas, categoría completa) (diseno.md S1)
+- [ ] T056 [P] [US1] Pablo · `src/components/inscripciones/PortalInscripcion.astro`: estado de las inscripciones con `EstatInscripcio`, «Crear un equip» (secundario verde, a `crear-equip/` sin pista: el botón por categoría con contador llega en US18) y los huecos para «Tinc un codi d'equip» (US6) y «He perdut l'enllaç del panell» (US20) (diseno.md P)
+- [ ] T057 [US1] Compartido · Páginas del portal `src/pages/esdeveniments/torneig-nadal-2026/inscripcio/index.astro` y `src/pages/es/esdeveniments/torneig-nadal-2026/inscripcio/index.astro` (research R10)
+- [ ] T058 [US1] Saúl · `inscripcion.url` de `src/content/eventos/torneig-nadal-2026.yaml` pasa a apuntar al portal y se comprueba en `src/lib/eventos/enlaces.test.ts` que `destinoInscripcion` respeta el prefijo `/es/` (**avisar a Pablo**: `enlaces.ts` es de su zona) (research R10, punto abierto O9)
+- [ ] T059 [US1] Saúl · E2E `pruebas/e2e/e1-e2-crear-equipo.test.ts`: E1 (equipo `creado`, capitán `inscrito_pendiente_pago`, C1 con enlace y código, el contador público sube 1) y E2 (C1 al tutor con el aviso del capitán, **ninguna tabla contiene la fecha enviada**) (plan §4)
 
 **Checkpoint**: se crean equipos de las dos categorías y salen en el recuento público.
 
@@ -150,10 +150,10 @@ description: "Tareas de la spec 002: inscripciones del Torneo de Navidad"
 
 **Independent Test**: abrir crear equipo a 360 px y comprobar que la explicación está antes de los campos, cubre todos los puntos de HU-02 y se lee sin zoom ni desplazamiento horizontal.
 
-- [ ] T059 [P] [US2] Saúl · Claves de la explicación en `src/components/inscripciones/textos-inscripciones.ts`, con huecos para las cifras (8 y 6 equipos, 5–10 y 5–12 jugadores, 10 €, 20/12), que salen de los datos del evento y no del diccionario (FR-015, constitución III)
-- [ ] T060 [P] [US2] Pablo · `src/components/inscripciones/ExplicacionInscripcion.astro`: lista numerada de seis puntos con la tabla de categorías de dos columnas en el punto 1, abierta y en plano Herba clara (diseno.md S1)
-- [ ] T061 [US2] Compartido · Poner `ExplicacionInscripcion` antes del paso de la fecha en las dos páginas `crear-equip.astro` de T053 (FR-015)
-- [ ] T062 [US2] Compartido · Comprobación manual M1 del quickstart a 360 px y 375 px: explicación completa antes de los campos, sin zoom ni desplazamiento horizontal (US2, SC-010)
+- [ ] T060 [P] [US2] Saúl · Claves de la explicación en `src/components/inscripciones/textos-inscripciones.ts`, con huecos para las cifras (8 y 6 equipos, 5–10 y 5–12 jugadores, 10 €, 20/12), que salen de los datos del evento y no del diccionario (FR-015, constitución III)
+- [ ] T061 [P] [US2] Pablo · `src/components/inscripciones/ExplicacionInscripcion.astro`: lista numerada de seis puntos con la tabla de categorías de dos columnas en el punto 1, abierta y en plano Herba clara (diseno.md S1)
+- [ ] T062 [US2] Compartido · Poner `ExplicacionInscripcion` antes del paso de la fecha en las dos páginas `crear-equip.astro` de T054 (FR-015)
+- [ ] T063 [US2] Compartido · Comprobación manual M1 del quickstart a 360 px y 375 px: explicación completa antes de los campos, sin zoom ni desplazamiento horizontal (US2, SC-010)
 
 ---
 
@@ -165,18 +165,18 @@ description: "Tareas de la spec 002: inscripciones del Torneo de Navidad"
 
 ### Tests de US3
 
-- [ ] T063 [P] [US3] Saúl · En `src/lib/inscripciones/correo/plantillas.test.ts`: C1 juvenil/sénior y C1 infantil/cadete (aviso de capitán no inscrito y enlace para inscribirlo) con nombre, categoría, enlace de invitación, código, enlace de gestión e instrucciones; enlaces absolutos con el token en `#` (FR-022, contracts/correos.md)
-- [ ] T064 [P] [US3] Saúl · pgTAP `supabase/tests/20_cola_correos.test.sql`: `reclamar_correos` con `FOR UPDATE SKIP LOCKED`, reserva y vencimientos; `marcar_correo` con espera creciente y `fallido` a los 5 (research R7)
+- [ ] T064 [P] [US3] Saúl · En `src/lib/inscripciones/correo/plantillas.test.ts`: C1 juvenil/sénior y C1 infantil/cadete (aviso de capitán no inscrito y enlace para inscribirlo) con nombre, categoría, enlace de invitación, código, enlace de gestión e instrucciones; enlaces absolutos con el token en `#` (FR-022, contracts/correos.md)
+- [ ] T065 [P] [US3] Saúl · pgTAP `supabase/tests/20_cola_correos.test.sql`: `reclamar_correos` con `FOR UPDATE SKIP LOCKED`, reserva y vencimientos; `marcar_correo` con espera creciente y `fallido` a los 5 (research R7)
 
 ### Implementación de US3
 
-- [ ] T065 [US3] Saúl · RPC `reclamar_correos` en `supabase/migrations/…_rpc_tareas.sql`: devuelve hasta N filas vencidas con lo necesario para construir el correo (destinatario, enlaces, concepto) y las reserva unos minutos (contrato RPC)
-- [ ] T066 [US3] Saúl · Plantilla C1 (las dos variantes) en `src/lib/inscripciones/correo/plantillas.ts` y sus textos en `correo/textos-correos.ts` (diseno.md pieza 10, tabla de correos)
-- [ ] T067 [US3] Saúl · En `netlify/functions/tareas-programadas.mts`, reintentos: `reclamar_correos` → construir → enviar → `marcar_correo`. C2 no se reintenta (research R7)
-- [ ] T068 [P] [US3] Pablo · `src/components/inscripciones/BloqueCompartir.astro`: enlace de invitación (se parte, no se corta) y código en dos grupos de tres, «Copiar» con «Copiat» y `role="status"`, «Compartir» con Web Share (si no existe, «Copiar l'enllaç» pasa a ser la teja). Nunca el enlace de gestión (diseno.md S2, D3)
-- [ ] T069 [P] [US3] Pablo · `src/components/inscripciones/ConfirmacionEquipo.astro` (S2): «Equip creat», `BloqueCompartir`, «Què passa ara» en sus dos variantes, aviso del panel privado y aviso de `avisoCorreo` (diseno.md S2, FR-023)
-- [ ] T070 [US3] Saúl · En `src/scripts/inscripciones-cliente.ts`, S2 tras el éxito de S1: datos de la respuesta, mensaje para compartir desde el diccionario (con tú, permitido: diseno.md D3) y código copiado sin espacio (FR-023)
-- [ ] T071 [US3] Saúl · En `pruebas/e2e/e1-e2-crear-equipo.test.ts`: contenido de C1 en las dos categorías y, con el proveedor fallando, equipo creado, `200` con `avisoCorreo` y la fila de C1 pendiente de reintento (US3 crit. 8, FR-024)
+- [ ] T066 [US3] Saúl · RPC `reclamar_correos` en `supabase/migrations/…_rpc_tareas.sql`: devuelve hasta N filas vencidas con lo necesario para construir el correo (destinatario, enlaces, concepto) y las reserva unos minutos (contrato RPC)
+- [ ] T067 [US3] Saúl · Plantilla C1 (las dos variantes) en `src/lib/inscripciones/correo/plantillas.ts` y sus textos en `correo/textos-correos.ts` (diseno.md pieza 10, tabla de correos)
+- [ ] T068 [US3] Saúl · En `netlify/functions/tareas-programadas.mts`, reintentos: `reclamar_correos` → construir → enviar → `marcar_correo`. C2 no se reintenta (research R7)
+- [ ] T069 [P] [US3] Pablo · `src/components/inscripciones/BloqueCompartir.astro`: enlace de invitación (se parte, no se corta) y código en dos grupos de tres, «Copiar» con «Copiat» y `role="status"`, «Compartir» con Web Share (si no existe, «Copiar l'enllaç» pasa a ser la teja). Nunca el enlace de gestión (diseno.md S2, D3)
+- [ ] T070 [P] [US3] Pablo · `src/components/inscripciones/ConfirmacionEquipo.astro` (S2): «Equip creat», `BloqueCompartir`, «Què passa ara» en sus dos variantes, aviso del panel privado y aviso de `avisoCorreo` (diseno.md S2, FR-023)
+- [ ] T071 [US3] Saúl · En `src/scripts/inscripciones-cliente.ts`, S2 tras el éxito de S1: datos de la respuesta, mensaje para compartir desde el diccionario (con tú, permitido: diseno.md D3) y código copiado sin espacio (FR-023)
+- [ ] T072 [US3] Saúl · En `pruebas/e2e/e1-e2-crear-equipo.test.ts`: contenido de C1 en las dos categorías y, con el proveedor fallando, equipo creado, `200` con `avisoCorreo` y la fila de C1 pendiente de reintento (US3 crit. 8, FR-024)
 
 ---
 
@@ -186,9 +186,9 @@ description: "Tareas de la spec 002: inscripciones del Torneo de Navidad"
 
 **Independent Test**: E7 del plan, con jugadores insertados por SQL de prueba para no depender de US8.
 
-- [ ] T072 [P] [US4] Saúl · pgTAP `supabase/tests/11_estado_equipo.test.sql`: 4 → `creado`, 5.º → `inscrito`, máximo (10 o 12) → `completo`, un cambio de pago no lo cambia, un `pendiente_verificacion` no cuenta, al borrar un jugador baja (FR-006, FR-007)
-- [ ] T073 [P] [US4] Saúl · Claves de los estados de equipo (`creat`, `inscrit`, `complet`) y de jugador en `src/components/inscripciones/textos-inscripciones.ts`, para `EtiquetaEstado` (FR-096)
-- [ ] T074 [US4] Saúl · E2E `pruebas/e2e/e7-estado-equipo.test.ts` (plan §4, E7)
+- [ ] T073 [P] [US4] Saúl · pgTAP `supabase/tests/11_estado_equipo.test.sql`: 4 → `creado`, 5.º → `inscrito`, máximo (10 o 12) → `completo`, un cambio de pago no lo cambia, un `pendiente_verificacion` no cuenta, al borrar un jugador baja (FR-006, FR-007)
+- [ ] T074 [P] [US4] Saúl · Claves de los estados de equipo (`creat`, `inscrit`, `complet`) y de jugador en `src/components/inscripciones/textos-inscripciones.ts`, para `EtiquetaEstado` (FR-096)
+- [ ] T075 [US4] Saúl · E2E `pruebas/e2e/e7-estado-equipo.test.ts` (plan §4, E7)
 
 ---
 
@@ -200,18 +200,18 @@ description: "Tareas de la spec 002: inscripciones del Torneo de Navidad"
 
 ### Tests de US5
 
-- [ ] T075 [P] [US5] Saúl · pgTAP `supabase/tests/12_resolver_acceso.test.sql` (token): válido de cada categoría, inexistente → `enlace_no_valido`, cerradas y completo → `admite: false` con `motivo`, y la salida no lleva código ni tokens (FR-025, FR-026)
-- [ ] T076 [P] [US5] Saúl · `src/lib/inscripciones/casos-de-uso/acceso.test.ts` (rama del token) con repositorio falso
+- [ ] T076 [P] [US5] Saúl · pgTAP `supabase/tests/12_resolver_acceso.test.sql` (token): válido de cada categoría, inexistente → `enlace_no_valido`, cerradas y completo → `admite: false` con `motivo`, y la salida no lleva código ni tokens (FR-025, FR-026)
+- [ ] T077 [P] [US5] Saúl · `src/lib/inscripciones/casos-de-uso/acceso.test.ts` (rama del token) con repositorio falso
 
 ### Implementación de US5
 
-- [ ] T077 [US5] Saúl · RPC `resolver_acceso` (rama `token`) en `supabase/migrations/…_rpc_publicas.sql`: `{ equipo: { nombre, categoria }, formulario, admite, motivo? }` (contrato RPC)
-- [ ] T078 [US5] Saúl · `src/lib/inscripciones/casos-de-uso/acceso.ts` y ruta `POST /api/acceso` en `netlify/functions/api-publica.mts` (contracts/api-publica.md)
-- [ ] T079 [P] [US5] Saúl · Claves de la página de unirse (carga, enlace no válido, cerradas, completo, servicio caído) en `textos-inscripciones.ts` (diseno.md S3)
-- [ ] T080 [P] [US5] Pablo · `src/components/inscripciones/PaginaUnirse.astro`: cabecera con el nombre del equipo, hueco reservado mientras carga y pantallas de estado de la tabla «Página de unirse» de diseno.md, con el hueco para S3 en «enlace no válido»
-- [ ] T081 [US5] Compartido · Páginas `src/pages/inscripcio/equip.astro` y `src/pages/es/inscripcio/equip.astro` (research R10). El nombre del equipo llega por la API, nunca en el HTML publicado (FR-088)
-- [ ] T082 [US5] Saúl · En `src/scripts/inscripciones-cliente.ts`: leer `#t=`, llamar a `/api/acceso` y mostrar el formulario según `formulario` o la pantalla de estado según `motivo` (FR-025, FR-026)
-- [ ] T083 [US5] Saúl · E2E `pruebas/e2e/e3-acceso.test.ts` (parte del enlace): formulario según la categoría, enlace roto, cerradas y completo (plan §4, E3)
+- [ ] T078 [US5] Saúl · RPC `resolver_acceso` (rama `token`) en `supabase/migrations/…_rpc_publicas.sql`: `{ equipo: { nombre, categoria }, formulario, admite, motivo? }` (contrato RPC)
+- [ ] T079 [US5] Saúl · `src/lib/inscripciones/casos-de-uso/acceso.ts` y ruta `POST /api/acceso` en `netlify/functions/api-publica.mts` (contracts/api-publica.md)
+- [ ] T080 [P] [US5] Saúl · Claves de la página de unirse (carga, enlace no válido, cerradas, completo, servicio caído) en `textos-inscripciones.ts` (diseno.md S3)
+- [ ] T081 [P] [US5] Pablo · `src/components/inscripciones/PaginaUnirse.astro`: cabecera con el nombre del equipo, hueco reservado mientras carga y pantallas de estado de la tabla «Página de unirse» de diseno.md, con el hueco para S3 en «enlace no válido»
+- [ ] T082 [US5] Compartido · Páginas `src/pages/inscripcio/equip.astro` y `src/pages/es/inscripcio/equip.astro` (research R10). El nombre del equipo llega por la API, nunca en el HTML publicado (FR-088)
+- [ ] T083 [US5] Saúl · En `src/scripts/inscripciones-cliente.ts`: leer `#t=`, llamar a `/api/acceso` y mostrar el formulario según `formulario` o la pantalla de estado según `motivo` (FR-025, FR-026)
+- [ ] T084 [US5] Saúl · E2E `pruebas/e2e/e3-acceso.test.ts` (parte del enlace): formulario según la categoría, enlace roto, cerradas y completo (plan §4, E3)
 
 ---
 
@@ -223,17 +223,17 @@ description: "Tareas de la spec 002: inscripciones del Torneo de Navidad"
 
 ### Tests de US6
 
-- [ ] T084 [P] [US6] Saúl · pgTAP `supabase/tests/13_intentos.test.sql`: `registrar_intento` cuenta de forma atómica por ventana de 10 min y `purgar_intentos` borra lo de más de 1 hora; la rama `codigo` de `resolver_acceso` compara como texto («004217») (research R4)
-- [ ] T085 [P] [US6] Saúl · En `src/lib/inscripciones/casos-de-uso/acceso.test.ts`: «123 456» vale, menos de 6 cifras → error de campo, inexistente → `codigo_no_valido`, 11.º intento → `limite_intentos` con `reintentarEnSegundos`, la IP en claro no llega al repositorio
+- [ ] T085 [P] [US6] Saúl · pgTAP `supabase/tests/13_intentos.test.sql`: `registrar_intento` cuenta de forma atómica por ventana de 10 min y `purgar_intentos` borra lo de más de 1 hora; la rama `codigo` de `resolver_acceso` compara como texto («004217») (research R4)
+- [ ] T086 [P] [US6] Saúl · En `src/lib/inscripciones/casos-de-uso/acceso.test.ts`: «123 456» vale, menos de 6 cifras → error de campo, inexistente → `codigo_no_valido`, 11.º intento → `limite_intentos` con `reintentarEnSegundos`, la IP en claro no llega al repositorio
 
 ### Implementación de US6
 
-- [ ] T086 [US6] Saúl · RPC `registrar_intento` en `…_rpc_publicas.sql`, `purgar_intentos` en `…_rpc_tareas.sql` y su `cron.schedule` cada 10 min en `supabase/migrations/…_programacion_cron.sql` (contrato RPC, data-model §7)
-- [ ] T087 [US6] Saúl · Rama `codigo` de `resolver_acceso` en `…_rpc_publicas.sql` y, en `casos-de-uso/acceso.ts`, `registrar_intento` **antes** de resolver (10 por 10 min, acción `codigo_equipo`) (FR-028)
-- [ ] T088 [P] [US6] Saúl · Claves de S3 («El codi té 6 números», «Codi no vàlid» / «Código no válido», «Massa intents seguits…») en `textos-inscripciones.ts` (diseno.md S3)
-- [ ] T089 [P] [US6] Pablo · `src/components/inscripciones/EntrarConCodigo.astro` (S3): `CampoCodigo` y «Entrar» al lado en escritorio y debajo a 360 px; se usa en `PortalInscripcion.astro` y en `PaginaUnirse.astro` (diseno.md S3)
-- [ ] T090 [US6] Saúl · En `src/scripts/inscripciones-cliente.ts`: envío del código, navegación a `/inscripcio/equip/#c=…` con el código sin espacios y botón desactivado durante el freno (diseno.md S3, research R10)
-- [ ] T091 [US6] Saúl · En `pruebas/e2e/e3-acceso.test.ts` (parte del código): «123 456», código inexistente y el 11.º intento → `limite_intentos` (plan §4, E3)
+- [ ] T087 [US6] Saúl · RPC `registrar_intento` en `…_rpc_publicas.sql`, `purgar_intentos` en `…_rpc_tareas.sql` y su `cron.schedule` cada 10 min en `supabase/migrations/…_programacion_cron.sql` (contrato RPC, data-model §7)
+- [ ] T088 [US6] Saúl · Rama `codigo` de `resolver_acceso` en `…_rpc_publicas.sql` y, en `casos-de-uso/acceso.ts`, `registrar_intento` **antes** de resolver (10 por 10 min, acción `codigo_equipo`) (FR-028)
+- [ ] T089 [P] [US6] Saúl · Claves de S3 («El codi té 6 números», «Codi no vàlid» / «Código no válido», «Massa intents seguits…») en `textos-inscripciones.ts` (diseno.md S3)
+- [ ] T090 [P] [US6] Pablo · `src/components/inscripciones/EntrarConCodigo.astro` (S3): `CampoCodigo` y «Entrar» al lado en escritorio y debajo a 360 px; se usa en `PortalInscripcion.astro` y en `PaginaUnirse.astro` (diseno.md S3)
+- [ ] T091 [US6] Saúl · En `src/scripts/inscripciones-cliente.ts`: envío del código, navegación a `/inscripcio/equip/#c=…` con el código sin espacios y botón desactivado durante el freno (diseno.md S3, research R10)
+- [ ] T092 [US6] Saúl · En `pruebas/e2e/e3-acceso.test.ts` (parte del código): «123 456», código inexistente y el 11.º intento → `limite_intentos` (plan §4, E3)
 
 ---
 
@@ -243,10 +243,10 @@ description: "Tareas de la spec 002: inscripciones del Torneo de Navidad"
 
 **Independent Test**: el capitán adulto ya inscrito (US1) y las inserciones directas por SQL se rechazan; los formularios de US8 y US9 usan estas mismas piezas, y sus E2E (E4 y E5) prueban la petición manipulada.
 
-- [ ] T092 [P] [US7] Saúl · `src/lib/inscripciones/casos-de-uso/comprobaciones.ts` y su test: categoría del jugador frente a la del equipo (`fuera_de_categoria` con `categoriaCorrecta`, `sin_categoria` con 2015 o después) y traducción de la violación de los índices únicos de `jugador` a `jugador_duplicado`. La usan `crear-equipo`, `inscribir-adulto` e `inscribir-menor` (FR-003, FR-029, FR-030)
-- [ ] T093 [P] [US7] Saúl · pgTAP `supabase/tests/14_jugador_unico.test.sql`: mismo nombre normalizado y fecha en otro equipo → rechazo; en juvenil/sénior, mismo correo → rechazo (punto abierto O4 del research); un `pendiente_verificacion` no bloquea (FR-004, FR-103)
-- [ ] T094 [P] [US7] Saúl · Claves de los mensajes de categoría de S4 y S5 y de «Este jugador ya está inscrito en otro equipo del torneo» en `textos-inscripciones.ts` (diseno.md S4 y S5)
-- [ ] T095 [US7] Saúl · En `pruebas/concurrencia/ultima-plaza.test.ts`: 20 altas del **mismo** jugador en equipos distintos → 1 éxito y 19 `jugador_duplicado` (se completa cuando exista la RPC de T098) (SC-003)
+- [ ] T093 [P] [US7] Saúl · `src/lib/inscripciones/casos-de-uso/comprobaciones.ts` y su test: categoría del jugador frente a la del equipo (`fuera_de_categoria` con `categoriaCorrecta`, `sin_categoria` con 2015 o después) y traducción de la violación de los índices únicos de `jugador` a `jugador_duplicado`. La usan `crear-equipo`, `inscribir-adulto` e `inscribir-menor` (FR-003, FR-029, FR-030)
+- [ ] T094 [P] [US7] Saúl · pgTAP `supabase/tests/14_jugador_unico.test.sql`: mismo nombre normalizado y fecha en otro equipo → rechazo; en juvenil/sénior, mismo correo → rechazo (punto abierto O4 del research); un `pendiente_verificacion` no bloquea (FR-004, FR-103)
+- [ ] T095 [P] [US7] Saúl · Claves de los mensajes de categoría de S4 y S5 y de «Este jugador ya está inscrito en otro equipo del torneo» en `textos-inscripciones.ts` (diseno.md S4 y S5)
+- [ ] T096 [US7] Saúl · En `pruebas/concurrencia/ultima-plaza.test.ts`: 20 altas del **mismo** jugador en equipos distintos → 1 éxito y 19 `jugador_duplicado` (se completa cuando exista la RPC de T099) (SC-003)
 
 ---
 
@@ -258,18 +258,18 @@ description: "Tareas de la spec 002: inscripciones del Torneo de Navidad"
 
 ### Tests de US8
 
-- [ ] T096 [P] [US8] Saúl · pgTAP `supabase/tests/15_inscribir_adulto.test.sql`: cupo con bloqueo del equipo, cerradas, categoría, jugador único, `clave_envio` y C4 encolado (FR-032 a FR-034)
-- [ ] T097 [P] [US8] Saúl · `src/lib/inscripciones/casos-de-uso/inscribir-adulto.test.ts`: casillas obligatorias, opcionales sin marcar guardadas como no aceptadas, textos resueltos en el servidor y traducción de errores (FR-033, SC-007)
+- [ ] T097 [P] [US8] Saúl · pgTAP `supabase/tests/15_inscribir_adulto.test.sql`: cupo con bloqueo del equipo, cerradas, categoría, jugador único, `clave_envio` y C4 encolado (FR-032 a FR-034)
+- [ ] T098 [P] [US8] Saúl · `src/lib/inscripciones/casos-de-uso/inscribir-adulto.test.ts`: casillas obligatorias, opcionales sin marcar guardadas como no aceptadas, textos resueltos en el servidor y traducción de errores (FR-033, SC-007)
 
 ### Implementación de US8
 
-- [ ] T098 [US8] Saúl · RPC `inscribir_jugador_adulto` en `…_rpc_publicas.sql`: equipo por token o código, bloquea el equipo `FOR UPDATE`, comprueba abiertas, cupo, categoría por año y jugador único; inserta `inscrito_pendiente_pago`, sus consentimientos y las filas de D solo si se marcaron; encola C4 (contrato RPC)
-- [ ] T099 [US8] Saúl · `src/lib/inscripciones/casos-de-uso/inscribir-adulto.ts` y ruta `POST /api/jugadores/adulto` en `netlify/functions/api-publica.mts` (contracts/api-publica.md)
-- [ ] T100 [P] [US8] Saúl · Claves de S4 (campos, «L'equip s'ha completat mentre emplenava el formulari», éxito sin fecha límite de pago) en `textos-inscripciones.ts` (diseno.md S4, FR-059)
-- [ ] T101 [P] [US8] Pablo · `src/components/inscripciones/FormularioAdulto.astro` (S4): nombre del equipo arriba, datos, contacto de emergencia opcional, 5 casillas y capa `inscripcion-juvenil-senior` (diseno.md S4, FR-032, FR-041)
-- [ ] T102 [US8] Saúl · En `src/scripts/inscripciones-cliente.ts`: envío de S4, año fuera de categoría al salir del campo, equipo lleno → pantalla de estado y pantalla de éxito (diseno.md S4)
-- [ ] T103 [US8] Saúl · En `pruebas/concurrencia/ultima-plaza.test.ts`: 20 `inscribir_jugador_adulto` con 1 plaza → 1 éxito y 19 `equipo_completo` (SC-003)
-- [ ] T104 [US8] Saúl · E2E `pruebas/e2e/e4-adulto.test.ts`, incluida una petición manipulada con año de otra categoría y con un jugador ya inscrito (plan §4, E4; US7 crit. 4)
+- [ ] T099 [US8] Saúl · RPC `inscribir_jugador_adulto` en `…_rpc_publicas.sql`: equipo por token o código, bloquea el equipo `FOR UPDATE`, comprueba abiertas, cupo, categoría por año y jugador único; inserta `inscrito_pendiente_pago`, sus consentimientos y las filas de D solo si se marcaron; encola C4 (contrato RPC)
+- [ ] T100 [US8] Saúl · `src/lib/inscripciones/casos-de-uso/inscribir-adulto.ts` y ruta `POST /api/jugadores/adulto` en `netlify/functions/api-publica.mts` (contracts/api-publica.md)
+- [ ] T101 [P] [US8] Saúl · Claves de S4 (campos, «L'equip s'ha completat mentre emplenava el formulari», éxito sin fecha límite de pago) en `textos-inscripciones.ts` (diseno.md S4, FR-059)
+- [ ] T102 [P] [US8] Pablo · `src/components/inscripciones/FormularioAdulto.astro` (S4): nombre del equipo arriba, datos, contacto de emergencia opcional, 5 casillas y capa `inscripcion-juvenil-senior` (diseno.md S4, FR-032, FR-041)
+- [ ] T103 [US8] Saúl · En `src/scripts/inscripciones-cliente.ts`: envío de S4, año fuera de categoría al salir del campo, equipo lleno → pantalla de estado y pantalla de éxito (diseno.md S4)
+- [ ] T104 [US8] Saúl · En `pruebas/concurrencia/ultima-plaza.test.ts`: 20 `inscribir_jugador_adulto` con 1 plaza → 1 éxito y 19 `equipo_completo` (SC-003)
+- [ ] T105 [US8] Saúl · E2E `pruebas/e2e/e4-adulto.test.ts`, incluida una petición manipulada con año de otra categoría y con un jugador ya inscrito (plan §4, E4; US7 crit. 4)
 
 ---
 
@@ -281,18 +281,18 @@ description: "Tareas de la spec 002: inscripciones del Torneo de Navidad"
 
 ### Tests de US9
 
-- [ ] T105 [P] [US9] Saúl · pgTAP `supabase/tests/16_inscribir_menor.test.sql`: no comprueba el cupo; el menor no cuenta; sustitución en el mismo equipo y en otro (una sola fila pendiente, token y código anteriores → `enlace_no_valido`, sin tutor, salud, verificación ni correo sin enviar del primero, token anterior en `verificacion_cerrada` como `sustituido`, sin `autorizacion_pendiente` del primero); con el menor ya inscrito → `jugador_duplicado`; dos envíos simultáneos dejan una fila; tras el envío, `autorizacion_pendiente` tiene las siete casillas (también las no marcadas) y `datos_salud` **ninguna fila** (contrato RPC, prueba 6; FR-089, FR-105)
-- [ ] T106 [P] [US9] Saúl · `src/lib/inscripciones/casos-de-uso/inscribir-menor.test.ts`: DNI/NIE, tutor menor de 18, el código se genera y solo su HMAC llega a la RPC, sin datos de salud no se manda `salud`, misma `claveEnvio` → `reutilizado` sin sustitución (FR-036, FR-045)
-- [ ] T107 [P] [US9] Saúl · Plantilla C2 en `correo/plantillas.ts` con su test en `plantillas.test.ts`: código y enlace de reanudación, menciona los 30 minutos, el código nunca en el asunto ni en la vista previa (contracts/correos.md, diseno.md pieza 10)
+- [ ] T106 [P] [US9] Saúl · pgTAP `supabase/tests/16_inscribir_menor.test.sql`: no comprueba el cupo; el menor no cuenta; sustitución en el mismo equipo y en otro (una sola fila pendiente, token y código anteriores → `enlace_no_valido`, sin tutor, salud, verificación ni correo sin enviar del primero, token anterior en `verificacion_cerrada` como `sustituido`, sin `autorizacion_pendiente` del primero); con el menor ya inscrito → `jugador_duplicado`; dos envíos simultáneos dejan una fila; tras el envío, `autorizacion_pendiente` tiene las siete casillas (también las no marcadas) y `datos_salud` **ninguna fila** (contrato RPC, prueba 6; FR-089, FR-105)
+- [ ] T107 [P] [US9] Saúl · `src/lib/inscripciones/casos-de-uso/inscribir-menor.test.ts`: DNI/NIE, tutor menor de 18, el código se genera y solo su HMAC llega a la RPC, sin datos de salud no se manda `salud`, misma `claveEnvio` → `reutilizado` sin sustitución (FR-036, FR-045)
+- [ ] T108 [P] [US9] Saúl · Plantilla C2 en `correo/plantillas.ts` con su test en `plantillas.test.ts`: código y enlace de reanudación, menciona los 30 minutos, el código nunca en el asunto ni en la vista previa (contracts/correos.md, diseno.md pieza 10)
 
 ### Implementación de US9
 
-- [ ] T108 [US9] Saúl · RPC `inscribir_menor` en `…_rpc_publicas.sql`: equipo por token, código o `token_reanudacion` vivo (resuelto **antes** del borrado); `pg_advisory_xact_lock` sobre torneo + `identidad_norm`; abiertas, categoría y jugador único solo contra inscritos y pagados; borra el pendiente del mismo menor con todo lo suyo y anota `sustituido`; inserta `pendiente_verificacion`, tutor, `verificacion` y `autorizacion_pendiente` (casillas con texto, versión de la política y salud si la hay), **nada en `datos_salud`**; encola C2; devuelve `{ token_reanudacion, caduca_codigo, caduca_inscripcion, sustituida }` (contrato RPC, FR-103)
-- [ ] T109 [US9] Saúl · `src/lib/inscripciones/casos-de-uso/inscribir-menor.ts` y ruta `POST /api/inscripciones/menor` en `netlify/functions/api-publica.mts`; C2 se despacha al momento y **no se reintenta** (contracts/api-publica.md, research R7)
-- [ ] T110 [P] [US9] Saúl · Claves de S5, tramos 1 a 3 (aviso para el tutor, índice, DNI, relación, segundo contacto, errores) en `textos-inscripciones.ts` (diseno.md S5)
-- [ ] T111 [P] [US9] Pablo · `src/components/inscripciones/DesplegableOpcional.astro` («Afegir…» con `aria-expanded`, contador de campos y «Llevar/Esborrar» que vacía) y `src/components/inscripciones/FormularioTutor.astro` con el aviso, el índice y los tramos 1 (tutor), 2 (menor) y 3 (contactos de emergencia, con el segundo contacto plegado) (diseno.md S5, FR-035 a FR-037)
-- [ ] T112 [US9] Saúl · En `src/scripts/inscripciones-cliente.ts`: DNI en mayúsculas y validado al salir del campo, tutor menor de 18, envío de S5 y paso a S6 con el correo escrito (diseno.md S5)
-- [ ] T113 [US9] Saúl · E2E `pruebas/e2e/e5-menor.test.ts` (parte del formulario): `pendiente_verificacion` que no cuenta, C2 al tutor y sustitución (plan §4, E5)
+- [ ] T109 [US9] Saúl · RPC `inscribir_menor` en `…_rpc_publicas.sql`: equipo por token, código o `token_reanudacion` vivo (resuelto **antes** del borrado); `pg_advisory_xact_lock` sobre torneo + `identidad_norm`; abiertas, categoría y jugador único solo contra inscritos y pagados; borra el pendiente del mismo menor con todo lo suyo y anota `sustituido`; inserta `pendiente_verificacion`, tutor, `verificacion` y `autorizacion_pendiente` (casillas con texto, versión de la política y salud si la hay), **nada en `datos_salud`**; encola C2; devuelve `{ token_reanudacion, caduca_codigo, caduca_inscripcion, sustituida }` (contrato RPC, FR-103)
+- [ ] T110 [US9] Saúl · `src/lib/inscripciones/casos-de-uso/inscribir-menor.ts` y ruta `POST /api/inscripciones/menor` en `netlify/functions/api-publica.mts`; C2 se despacha al momento y **no se reintenta** (contracts/api-publica.md, research R7)
+- [ ] T111 [P] [US9] Saúl · Claves de S5, tramos 1 a 3 (aviso para el tutor, índice, DNI, relación, segundo contacto, errores) en `textos-inscripciones.ts` (diseno.md S5)
+- [ ] T112 [P] [US9] Pablo · `src/components/inscripciones/DesplegableOpcional.astro` («Afegir…» con `aria-expanded`, contador de campos y «Llevar/Esborrar» que vacía) y `src/components/inscripciones/FormularioTutor.astro` con el aviso, el índice y los tramos 1 (tutor), 2 (menor) y 3 (contactos de emergencia, con el segundo contacto plegado) (diseno.md S5, FR-035 a FR-037)
+- [ ] T113 [US9] Saúl · En `src/scripts/inscripciones-cliente.ts`: DNI en mayúsculas y validado al salir del campo, tutor menor de 18, envío de S5 y paso a S6 con el correo escrito (diseno.md S5)
+- [ ] T114 [US9] Saúl · E2E `pruebas/e2e/e5-menor.test.ts` (parte del formulario): `pendiente_verificacion` que no cuenta, C2 al tutor y sustitución (plan §4, E5)
 
 ---
 
@@ -304,16 +304,16 @@ description: "Tareas de la spec 002: inscripciones del Torneo de Navidad"
 
 ### Tests de US10
 
-- [ ] T114 [P] [US10] Saúl · En `casos-de-uso/inscribir-menor.test.ts`, matriz de salud: sin campos → sin `salud` y sin exigir A4; con un campo y sin A4 → `salud_sin_consentimiento`; solo espacios cuenta como vacío; A1, A2, A3 y A5 obligatorias; A6 y A7 opcionales (FR-039, FR-040, SC-008)
-- [ ] T115 [P] [US10] Saúl · pgTAP `supabase/tests/17_salud.test.sql`: la RPC rechaza salud sin A4; el `CHECK` de `autorizacion_pendiente` impide salud sin A4; el disparador impide insertar `datos_salud` sin un registro con A4 aunque se salte la RPC; y una inscripción pendiente no tiene ninguna fila en `datos_salud` (data-model §4, FR-089)
+- [ ] T115 [P] [US10] Saúl · En `casos-de-uso/inscribir-menor.test.ts`, matriz de salud: sin campos → sin `salud` y sin exigir A4; con un campo y sin A4 → `salud_sin_consentimiento`; solo espacios cuenta como vacío; A1, A2, A3 y A5 obligatorias; A6 y A7 opcionales (FR-039, FR-040, SC-008)
+- [ ] T116 [P] [US10] Saúl · pgTAP `supabase/tests/17_salud.test.sql`: la RPC rechaza salud sin A4; el `CHECK` de `autorizacion_pendiente` impide salud sin A4; el disparador impide insertar `datos_salud` sin un registro con A4 aunque se salte la RPC; y una inscripción pendiente no tiene ninguna fila en `datos_salud` (data-model §4, FR-089)
 
 ### Implementación de US10
 
-- [ ] T116 [US10] Saúl · En `…_rpc_publicas.sql` (`inscribir_menor`) y `casos-de-uso/inscribir-menor.ts`: comprobación de A4 con salud en los dos sitios; la Function renderiza las siete casillas (marcadas o no) con su SHA-256 y la RPC las guarda con la salud en `autorizacion_pendiente` (FR-040, FR-105)
-- [ ] T117 [P] [US10] Saúl · Claves de los tramos 4 y 5 (salud, aviso de A4 en `role="status"`, error de A4 con las dos salidas) en `textos-inscripciones.ts` (diseno.md S5)
-- [ ] T118 [P] [US10] Pablo · En `FormularioTutor.astro`: tramo 4 (cinco áreas de texto plegadas con `DesplegableOpcional` y «Esborrar la informació de salut») y tramo 5 (A1 a A7 con `CasillaLegal` en el orden del Anexo A, A4 en su sitio entre A3 y A5) y la capa `inscripcion-infantil-cadet` entera (diseno.md S5, FR-039, FR-043)
-- [ ] T119 [US10] Saúl · En `src/scripts/inscripciones-cliente.ts`: A4 aparece con el primer dato de salud, se quita y se **desmarca** al vaciarlos, y plegar el tramo no borra (diseno.md S5)
-- [ ] T120 [US10] Saúl · En `pruebas/e2e/e5-menor.test.ts`: matriz de salud y A4 y petición manipulada con salud sin A4 (plan §4, E5)
+- [ ] T117 [US10] Saúl · En `…_rpc_publicas.sql` (`inscribir_menor`) y `casos-de-uso/inscribir-menor.ts`: comprobación de A4 con salud en los dos sitios; la Function renderiza las siete casillas (marcadas o no) con su SHA-256 y la RPC las guarda con la salud en `autorizacion_pendiente` (FR-040, FR-105)
+- [ ] T118 [P] [US10] Saúl · Claves de los tramos 4 y 5 (salud, aviso de A4 en `role="status"`, error de A4 con las dos salidas) en `textos-inscripciones.ts` (diseno.md S5)
+- [ ] T119 [P] [US10] Pablo · En `FormularioTutor.astro`: tramo 4 (cinco áreas de texto plegadas con `DesplegableOpcional` y «Esborrar la informació de salut») y tramo 5 (A1 a A7 con `CasillaLegal` en el orden del Anexo A, A4 en su sitio entre A3 y A5) y la capa `inscripcion-infantil-cadet` entera (diseno.md S5, FR-039, FR-043)
+- [ ] T120 [US10] Saúl · En `src/scripts/inscripciones-cliente.ts`: A4 aparece con el primer dato de salud, se quita y se **desmarca** al vaciarlos, y plegar el tramo no borra (diseno.md S5)
+- [ ] T121 [US10] Saúl · En `pruebas/e2e/e5-menor.test.ts`: matriz de salud y A4 y petición manipulada con salud sin A4 (plan §4, E5)
 
 ---
 
@@ -325,23 +325,23 @@ description: "Tareas de la spec 002: inscripciones del Torneo de Navidad"
 
 ### Tests de US11
 
-- [ ] T121 [P] [US11] Saúl · pgTAP `supabase/tests/18_verificacion.test.sql`: orden de comprobaciones de `verificar_inscripcion` (pasos 0 a 6), el fallo de código se confirma y no se deshace, anulación a los 5, caducidad a los 30 min, ≥ 48 h → `inscripcion_caducada` y `caducado`, equipo completo → borra al menor sin rastro (tampoco su `autorizacion_pendiente`), tras verificar hay `datos_salud` si dio salud y no queda `autorizacion_pendiente`, verifica con las inscripciones cerradas, `renovar_codigo` (1 por minuto, intentos a 0, +30 min), `estado_verificacion` en sus cuatro estados y `enlace_no_valido` (contrato RPC, prueba 7), y ningún código vale después de 48 h aunque no haya corrido el *cron* (FR-044 a FR-052, FR-104)
-- [ ] T122 [P] [US11] Saúl · `src/lib/inscripciones/casos-de-uso/verificar.test.ts`, `reenviar.test.ts` y `estado-verificacion.test.ts`: traducción de errores y HTTP (`410` para `inscripcion_caducada`, `429` para `reenvio_demasiado_pronto` y `limite_intentos`), límite de 10 por 10 min con la acción `estado_verificacion`
-- [ ] T123 [P] [US11] Saúl · Plantilla C3 en `correo/plantillas.ts` y su test: enlace de reanudación, fecha y hora del borrado y aviso de las 48 h (FR-049)
+- [ ] T122 [P] [US11] Saúl · pgTAP `supabase/tests/18_verificacion.test.sql`: orden de comprobaciones de `verificar_inscripcion` (pasos 0 a 5), el fallo de código se confirma y no se deshace, anulación a los 5, caducidad a los 30 min, ≥ 48 h → `inscripcion_caducada` y `caducado`, equipo completo → borra al menor sin rastro (tampoco su `autorizacion_pendiente`), tras verificar hay `datos_salud` si dio salud y no queda `autorizacion_pendiente`, verifica con las inscripciones cerradas, `renovar_codigo` (1 por minuto, intentos a 0, +30 min), `estado_verificacion` en sus cuatro estados y `enlace_no_valido` (contrato RPC, prueba 7), y ningún código vale después de 48 h aunque no haya corrido el *cron* (FR-044 a FR-052, FR-104)
+- [ ] T123 [P] [US11] Saúl · `src/lib/inscripciones/casos-de-uso/verificar.test.ts`, `reenviar.test.ts` y `estado-verificacion.test.ts`: traducción de errores y HTTP (`410` para `inscripcion_caducada`, `429` para `reenvio_demasiado_pronto` y `limite_intentos`), límite de 10 por 10 min con la acción `estado_verificacion`
+- [ ] T124 [P] [US11] Saúl · Plantilla C3 en `correo/plantillas.ts` y su test: enlace de reanudación, fecha y hora del borrado y aviso de las 48 h (FR-049)
 
 ### Implementación de US11
 
-- [ ] T124 [US11] Saúl · RPC `verificar_inscripcion` en `…_rpc_publicas.sql` con el orden del contrato: bloquea equipo y verificación; en el éxito, en este orden y en una transacción: inserta `registro_autorizacion` (tutor, menor, equipo y los tres datos de la verificación, con las casillas y la versión copiadas de `autorizacion_pendiente`), crea `datos_salud` si hay salud, pasa a `inscrito_pendiente_pago`, crea las filas de D si A6/A7, borra `verificacion` y `autorizacion_pendiente`, anota `verificado` y encola C5. **No mira si las inscripciones están abiertas** (P-18) (contrato RPC, FR-044, FR-051 a FR-053)
-- [ ] T125 [US11] Saúl · RPC `renovar_codigo`, `estado_verificacion` (solo lectura, solo `estado` y `equipo`) y rama `token_reanudacion` de `resolver_acceso` (solo pendiente y < 48 h, siempre `formulario: "tutor"`) en `…_rpc_publicas.sql`; salvaguarda de las 48 h en toda RPC que toque un pendiente (contrato RPC, research R5)
-- [ ] T126 [US11] Saúl · `purgar_caducados` (pendientes ≥ 48 h con su token como `caducado`, correos enviados de más de 7 días y `verificacion_cerrada` de más de 7 días) y `encolar_recordatorios` (≥ 24 h, sin recordatorio: pone `recordatorio_enviado_en` y encola C3 en una sentencia) en `…_rpc_tareas.sql`, y `cron.schedule` de `purgar_caducados` cada 5 min en `…_programacion_cron.sql` (FR-049, FR-050, FR-102)
-- [ ] T127 [US11] Saúl · En `netlify/functions/tareas-programadas.mts`: `encolar_recordatorios` antes de los reintentos (research R5)
-- [ ] T128 [US11] Saúl · `src/lib/inscripciones/casos-de-uso/verificar.ts`, `reenviar.ts` y `estado-verificacion.ts`, y rutas `POST /api/inscripciones/menor/verificar`, `/reenviar` y `/estado` en `netlify/functions/api-publica.mts`; `/acceso` acepta `tokenReanudacion` sin límite por IP (contracts/api-publica.md)
-- [ ] T129 [P] [US11] Saúl · Claves de S6 (todos los estados de su tabla, «S'ha equivocat de correu?» en los dos idiomas) en `textos-inscripciones.ts` (diseno.md S6)
-- [ ] T130 [P] [US11] Pablo · `src/components/inscripciones/PantallaVerificacion.astro` (S6): campo `one-time-code`, «Verificar», «No li ha arribat?», «S'ha equivocat de correu?» con enlace normal y aviso «Pot tornar més tard»; las horas solo si vienen de S5 (diseno.md S6)
-- [ ] T131 [US11] Compartido · Páginas `src/pages/inscripcio/verificar.astro` y `src/pages/es/inscripcio/verificar.astro` (research R10)
-- [ ] T132 [US11] Saúl · En `src/scripts/inscripciones-cliente.ts`: S6 pide `/estado` al cargar y muestra la pantalla que toque; verificar, reenviar con freno de 1 minuto anunciado una vez, cambio de teja con código anulado o caducado, enlace a `/inscripcio/equip/#r=<token>`; y en la página de unirse, entrada con `#r=` que envía con `tokenReanudacion` (diseno.md S5 y S6, FR-048, FR-104)
-- [ ] T133 [US11] Saúl · En `pruebas/concurrencia/ultima-plaza.test.ts`: 2 `verificar_inscripcion` de dos menores para la última plaza → 1 inscrito y el otro `equipo_completo` con sus datos borrados (SC-003)
-- [ ] T134 [US11] Saúl · En `pruebas/e2e/e5-menor.test.ts` (verificación, sustitución y estado) y `pruebas/e2e/e6-plazos.test.ts` (a las 25 h **un** C3 aunque la tarea corra dos veces; a las 49 h `purgar_caducados` lo borra todo y el código no vale ni antes del *cron*) (plan §4, E5 y E6)
+- [ ] T125 [US11] Saúl · RPC `verificar_inscripcion` en `…_rpc_publicas.sql` con el orden del contrato: bloquea equipo y verificación; en el éxito, en este orden y en una transacción: inserta `registro_autorizacion` (tutor, menor, equipo y los tres datos de la verificación, con las casillas y la versión copiadas de `autorizacion_pendiente`), crea `datos_salud` si hay salud, pasa a `inscrito_pendiente_pago`, crea las filas de D si A6/A7, borra `verificacion` y `autorizacion_pendiente`, anota `verificado` y encola C5. **No mira si las inscripciones están abiertas** (P-18) (contrato RPC, FR-044, FR-051 a FR-053)
+- [ ] T126 [US11] Saúl · RPC `renovar_codigo`, `estado_verificacion` (solo lectura, solo `estado` y `equipo`) y rama `token_reanudacion` de `resolver_acceso` (solo pendiente y < 48 h, siempre `formulario: "tutor"`) en `…_rpc_publicas.sql`; salvaguarda de las 48 h en toda RPC que toque un pendiente (contrato RPC, research R5)
+- [ ] T127 [US11] Saúl · `purgar_caducados` (pendientes ≥ 48 h con su token como `caducado`, correos enviados de más de 7 días y `verificacion_cerrada` de más de 7 días) y `encolar_recordatorios` (≥ 24 h, sin recordatorio: pone `recordatorio_enviado_en` y encola C3 en una sentencia) en `…_rpc_tareas.sql`, y `cron.schedule` de `purgar_caducados` cada 5 min en `…_programacion_cron.sql` (FR-049, FR-050, FR-102)
+- [ ] T128 [US11] Saúl · En `netlify/functions/tareas-programadas.mts`: `encolar_recordatorios` antes de los reintentos (research R5)
+- [ ] T129 [US11] Saúl · `src/lib/inscripciones/casos-de-uso/verificar.ts`, `reenviar.ts` y `estado-verificacion.ts`, y rutas `POST /api/inscripciones/menor/verificar`, `/reenviar` y `/estado` en `netlify/functions/api-publica.mts`; `/acceso` acepta `tokenReanudacion` sin límite por IP (contracts/api-publica.md)
+- [ ] T130 [P] [US11] Saúl · Claves de S6 (todos los estados de su tabla, «S'ha equivocat de correu?» en los dos idiomas) en `textos-inscripciones.ts` (diseno.md S6)
+- [ ] T131 [P] [US11] Pablo · `src/components/inscripciones/PantallaVerificacion.astro` (S6): campo `one-time-code`, «Verificar», «No li ha arribat?», «S'ha equivocat de correu?» con enlace normal y aviso «Pot tornar més tard»; las horas solo si vienen de S5 (diseno.md S6)
+- [ ] T132 [US11] Compartido · Páginas `src/pages/inscripcio/verificar.astro` y `src/pages/es/inscripcio/verificar.astro` (research R10)
+- [ ] T133 [US11] Saúl · En `src/scripts/inscripciones-cliente.ts`: S6 pide `/estado` al cargar y muestra la pantalla que toque; verificar, reenviar con freno de 1 minuto anunciado una vez, cambio de teja con código anulado o caducado, enlace a `/inscripcio/equip/#r=<token>`; y en la página de unirse, entrada con `#r=` que envía con `tokenReanudacion` (diseno.md S5 y S6, FR-048, FR-104)
+- [ ] T134 [US11] Saúl · En `pruebas/concurrencia/ultima-plaza.test.ts`: 2 `verificar_inscripcion` de dos menores para la última plaza → 1 inscrito y el otro `equipo_completo` con sus datos borrados (SC-003)
+- [ ] T135 [US11] Saúl · En `pruebas/e2e/e5-menor.test.ts` (verificación, sustitución y estado) y `pruebas/e2e/e6-plazos.test.ts` (a las 25 h **un** C3 aunque la tarea corra dos veces; a las 49 h `purgar_caducados` lo borra todo y el código no vale ni antes del *cron*) (plan §4, E5 y E6)
 
 ---
 
@@ -351,9 +351,9 @@ description: "Tareas de la spec 002: inscripciones del Torneo de Navidad"
 
 **Independent Test**: completar una inscripción de menor y comprobar el registro con los 8 elementos de HU-10, que no se puede modificar ni borrar ni con `service_role` y que `anon` no lo lee.
 
-- [ ] T135 [P] [US12] Saúl · pgTAP `supabase/tests/19_registro_autorizacion.test.sql`: tras verificar, el registro tiene tutor, correo verificado, `autorizado_en` con zona, menor, equipo, categoría, `version_privacidad`, las 7 casillas (también las no marcadas, con texto y `sha256`, idénticas a las que se guardaron al enviar) y los tres datos de la verificación; `UPDATE` y `DELETE` fallan con `service_role`; `anon` no lo lee; `consentimiento_imagen` y `lista_futuras_actividades` solo si A6/A7 (FR-053 a FR-055, SC-005)
-- [ ] T136 [P] [US12] Saúl · pgTAP en el mismo archivo: ningún camino pasa un menor a `inscrito_pendiente_pago` sin registro (UPDATE directo, `inscribir_jugador_adulto` con datos de menor, `admin_marcar_pago` sobre pendiente cuando exista) (data-model §2, SC-005)
-- [ ] T137 [US12] Saúl · En `pruebas/e2e/e5-menor.test.ts`: tras cambiar un texto en el JSON generado de prueba, el registro antiguo conserva su texto y su versión (FR-054, US12 crit. 2)
+- [ ] T136 [P] [US12] Saúl · pgTAP `supabase/tests/19_registro_autorizacion.test.sql`: tras verificar, el registro tiene tutor, correo verificado, `autorizado_en` con zona, menor, equipo, categoría, `version_privacidad`, las 7 casillas (también las no marcadas, con texto y `sha256`, idénticas a las que se guardaron al enviar) y los tres datos de la verificación; `UPDATE` y `DELETE` fallan con `service_role`; `anon` no lo lee; `consentimiento_imagen` y `lista_futuras_actividades` solo si A6/A7 (FR-053 a FR-055, SC-005)
+- [ ] T137 [P] [US12] Saúl · pgTAP en el mismo archivo: ningún camino pasa un menor a `inscrito_pendiente_pago` sin registro (UPDATE directo, `inscribir_jugador_adulto` con datos de menor, `admin_marcar_pago` sobre pendiente cuando exista) (data-model §2, SC-005)
+- [ ] T138 [US12] Saúl · En `pruebas/e2e/e5-menor.test.ts`: tras cambiar un texto en el JSON generado de prueba, el registro antiguo conserva su texto y su versión (FR-054, US12 crit. 2)
 
 ---
 
@@ -363,10 +363,10 @@ description: "Tareas de la spec 002: inscripciones del Torneo de Navidad"
 
 **Independent Test**: completar una inscripción de cada tipo y comprobar C4 y C5 con importe, método, IBAN, concepto «Los Rayos - Marta García» y aviso de validez, sin fecha límite; sin `IBAN_ASOCIACION` no sale ningún correo de pago.
 
-- [ ] T138 [P] [US13] Saúl · En `correo/plantillas.test.ts`: C4 y C5 con importe de `torneo.importe_centimos`, transferencia, IBAN de `IBAN_ASOCIACION`, **concepto exacto** «Nombre equipo - Nombre jugador» (C5 con el nombre del menor) y aviso de validez; **ninguna** plantilla ni diccionario contiene una fecha límite de pago (FR-057 a FR-059)
-- [ ] T139 [US13] Saúl · Plantillas C4 y C5 en `correo/plantillas.ts` y sus textos en `correo/textos-correos.ts` (diseno.md pieza 10)
-- [ ] T140 [US13] Saúl · Despachar C4 en `casos-de-uso/crear-equipo.ts` (adulto) y `inscribir-adulto.ts`, y C5 en `verificar.ts`; construirlos también en el reintento de `tareas-programadas.mts`, que **no** envía C4 ni C5 sin IBAN (los deja pendientes). Defensa: sin `IBAN_ASOCIACION`, `crear-equipo`, `inscribir-adulto`, `inscribir-menor` y `verificar` responden `503 no_disponible` **antes** de llamar a la RPC, sin guardar nada, con su test en cada `*.test.ts` (FR-060, research R11, contracts/api-publica.md)
-- [ ] T141 [US13] Saúl · En `pruebas/e2e/e1-e2-crear-equipo.test.ts`, `e4-adulto.test.ts` y `e5-menor.test.ts`: C4 y C5 con el concepto exacto, C5 nunca antes de verificar (plan §4, E1, E4 y E5)
+- [ ] T139 [P] [US13] Saúl · En `correo/plantillas.test.ts`: C4 y C5 con importe de `torneo.importe_centimos`, transferencia, IBAN de `IBAN_ASOCIACION`, **concepto exacto** «Nombre equipo - Nombre jugador» (C5 con el nombre del menor) y aviso de validez; **ninguna** plantilla ni diccionario contiene una fecha límite de pago (FR-057 a FR-059)
+- [ ] T140 [US13] Saúl · Plantillas C4 y C5 en `correo/plantillas.ts` y sus textos en `correo/textos-correos.ts` (diseno.md pieza 10)
+- [ ] T141 [US13] Saúl · Despachar C4 en `casos-de-uso/crear-equipo.ts` (adulto) y `inscribir-adulto.ts`, y C5 en `verificar.ts`; construirlos también en el reintento de `tareas-programadas.mts`, que **no** envía C4 ni C5 sin IBAN (los deja pendientes). Defensa: sin `IBAN_ASOCIACION`, `crear-equipo`, `inscribir-adulto`, `inscribir-menor` y `verificar` responden `503 no_disponible` **antes** de llamar a la RPC, sin guardar nada, con su test en cada `*.test.ts` (FR-060, research R11, contracts/api-publica.md)
+- [ ] T142 [US13] Saúl · En `pruebas/e2e/e1-e2-crear-equipo.test.ts`, `e4-adulto.test.ts` y `e5-menor.test.ts`: C4 y C5 con el concepto exacto, C5 nunca antes de verificar (plan §4, E1, E4 y E5)
 
 ---
 
@@ -378,22 +378,22 @@ description: "Tareas de la spec 002: inscripciones del Torneo de Navidad"
 
 ### Tests de US14
 
-- [ ] T142 [P] [US14] Saúl · pgTAP `supabase/tests/21_administracion.test.sql`: cada RPC de administración rechaza a quien no está en `webmaster` (`no_autorizado`); marcar y desmarcar con `pago_historial`; `jugador_no_verificado`; `enviar_confirmacion: true` solo la primera vez; renombrar con las reglas de crear; sacar jugador baja el estado; borrar equipo libera la plaza y anula código y enlaces; contacto solo con el filtro `inscrito_pendiente_pago`; DNI y salud solo en el detalle; cada acción en `registro_administracion` (contrato RPC, prueba 2)
-- [ ] T143 [P] [US14] Saúl · `src/lib/inscripciones/sesion-admin.test.ts`: cookies `HttpOnly; Secure; SameSite=Strict; Path=/api/admin`, falta de `X-Montca-Panel` → 400, sin sesión → 401, fuera de la tabla → 403, renovación con el token de refresco, mensaje único `credenciales` (research R9)
+- [ ] T143 [P] [US14] Saúl · pgTAP `supabase/tests/21_administracion.test.sql`: cada RPC de administración rechaza a quien no está en `webmaster` (`no_autorizado`); marcar y desmarcar con `pago_historial`; `jugador_no_verificado`; `enviar_confirmacion: true` solo la primera vez; renombrar con las reglas de crear; sacar jugador baja el estado; borrar equipo libera la plaza y anula código y enlaces; contacto solo con el filtro `inscrito_pendiente_pago`; DNI y salud solo en el detalle; cada acción en `registro_administracion` (contrato RPC, prueba 2)
+- [ ] T144 [P] [US14] Saúl · `src/lib/inscripciones/sesion-admin.test.ts`: cookies `HttpOnly; Secure; SameSite=Strict; Path=/api/admin`, falta de `X-Montca-Panel` → 400, sin sesión → 401, fuera de la tabla → 403, renovación con el token de refresco, mensaje único `credenciales` (research R9)
 
 ### Implementación de US14
 
-- [ ] T144 [US14] Saúl · RPC `admin_panel`, `admin_detalle_jugador`, `admin_marcar_pago` (encola C6 o C7 la primera vez), `admin_renombrar_equipo`, `admin_sacar_jugador`, `admin_borrar_equipo` y `admin_correos_fallidos` (listar y reenviar; C2 no) en `supabase/migrations/…_rpc_administracion.sql`; todas empiezan comprobando `webmaster` e insertan en `registro_administracion` con `detalle` sin nombres (contrato RPC, FR-065 a FR-072)
-- [ ] T145 [US14] Saúl · `src/lib/inscripciones/sesion-admin.ts`: acceso por contraseña de Supabase Auth con la clave pública, cookies técnicas, validación del token en cada petición y comprobación de `webmaster` (research R9)
-- [ ] T146 [US14] Saúl · `src/lib/inscripciones/casos-de-uso/admin-*.ts` y rutas de `netlify/functions/api-admin.mts`: `POST`/`DELETE /api/admin/sesion`, `/panel`, `/jugador`, `/pago`, `/equipo/renombrar`, `/jugador/sacar`, `/equipo/borrar`, `/correos`. El webmaster sale siempre de la sesión; las escrituras devuelven el elemento actualizado (contracts/api-admin.md)
-- [ ] T147 [P] [US14] Saúl · Claves del panel con frases neutras (entrar, errores de sesión, filtros, búsqueda, confirmaciones en línea, correos fallidos, estados de la tabla de S8) en `textos-inscripciones.ts` (diseno.md S8, FR-094)
-- [ ] T148 [P] [US14] Pablo · Variante de `BaseLayout` o *layout* propio del panel sin la navegación pública, con `noindex` (punto abierto O6 de diseno.md: lo decide Pablo) en `src/layouts/`
-- [ ] T149 [P] [US14] Pablo · `src/components/inscripciones/panel/BarraPanel.astro`, `FiltroEquipos.astro`, `FilaEquipo.astro` (destacado de los `creado` con las inscripciones cerradas, FR-069), `FilaJugador.astro` (casilla de pago de 44 px; sin casilla en `pendent de verificació`), `ConfirmacionEnLinea.astro` y `DialogoJugador.astro` (`<dialog>` con foco, Escape y «Tancar»; salud en bloque aparte) (diseno.md S8)
-- [ ] T150 [US14] Compartido · Páginas `src/pages/admin/index.astro` y `src/pages/es/admin/index.astro`, sin enlaces desde ninguna página (research R10)
-- [ ] T151 [US14] Saúl · `src/scripts/admin-cliente.ts`: entrar y salir, carga, filtros, búsqueda por concepto que despliega solo los equipos con coincidencias, marcar pago con confirmación la primera vez (O5 de diseno.md), renombrar, sacar, borrar equipo, ver detalle, contacto con `tel:` y `mailto:` solo con el filtro de pago pendiente y reenviar correos (diseno.md S8)
-- [ ] T152 [US14] Saúl · Webmaster local en `supabase/seed.sql` y E2E `pruebas/e2e/e8-webmaster.test.ts` (plan §4, E8; quickstart §5)
+- [ ] T145 [US14] Saúl · RPC `admin_panel`, `admin_detalle_jugador`, `admin_marcar_pago` (encola C6 o C7 la primera vez), `admin_renombrar_equipo`, `admin_sacar_jugador`, `admin_borrar_equipo` y `admin_correos_fallidos` (listar y reenviar; C2 no) en `supabase/migrations/…_rpc_administracion.sql`; todas empiezan comprobando `webmaster` e insertan en `registro_administracion` con `detalle` sin nombres (contrato RPC, FR-065 a FR-072)
+- [ ] T146 [US14] Saúl · `src/lib/inscripciones/sesion-admin.ts`: acceso por contraseña de Supabase Auth con la clave pública, cookies técnicas, validación del token en cada petición y comprobación de `webmaster` (research R9)
+- [ ] T147 [US14] Saúl · `src/lib/inscripciones/casos-de-uso/admin-*.ts` y rutas de `netlify/functions/api-admin.mts`: `POST`/`DELETE /api/admin/sesion`, `/panel`, `/jugador`, `/pago`, `/equipo/renombrar`, `/jugador/sacar`, `/equipo/borrar`, `/correos`. El webmaster sale siempre de la sesión; las escrituras devuelven el elemento actualizado (contracts/api-admin.md)
+- [ ] T148 [P] [US14] Saúl · Claves del panel con frases neutras (entrar, errores de sesión, filtros, búsqueda, confirmaciones en línea, correos fallidos, estados de la tabla de S8) en `textos-inscripciones.ts` (diseno.md S8, FR-094)
+- [ ] T149 [P] [US14] Pablo · Variante de `BaseLayout` o *layout* propio del panel sin la navegación pública, con `noindex` (punto abierto O6 de diseno.md: lo decide Pablo) en `src/layouts/`
+- [ ] T150 [P] [US14] Pablo · `src/components/inscripciones/panel/BarraPanel.astro`, `FiltroEquipos.astro`, `FilaEquipo.astro` (destacado de los `creado` con las inscripciones cerradas, FR-069), `FilaJugador.astro` (casilla de pago de 44 px; sin casilla en `pendent de verificació`), `ConfirmacionEnLinea.astro` y `DialogoJugador.astro` (`<dialog>` con foco, Escape y «Tancar»; salud en bloque aparte) (diseno.md S8)
+- [ ] T151 [US14] Compartido · Páginas `src/pages/admin/index.astro` y `src/pages/es/admin/index.astro`, sin enlaces desde ninguna página (research R10)
+- [ ] T152 [US14] Saúl · `src/scripts/admin-cliente.ts`: entrar y salir, carga, filtros, búsqueda por concepto que despliega solo los equipos con coincidencias, marcar pago con confirmación la primera vez (O5 de diseno.md), renombrar, sacar, borrar equipo, ver detalle, contacto con `tel:` y `mailto:` solo con el filtro de pago pendiente y reenviar correos (diseno.md S8)
+- [ ] T153 [US14] Saúl · Webmaster local en `supabase/seed.sql` y E2E `pruebas/e2e/e8-webmaster.test.ts` (plan §4, E8; quickstart §5)
 
-**Checkpoint**: todas las historias P1 funcionan. Con la apertura de US17 (T159 a T163) es el MVP.
+**Checkpoint**: todas las historias P1 funcionan. Con US17 (abrir y cerrar) y US18 (plazas y la 001) es el MVP.
 
 ---
 
@@ -403,9 +403,9 @@ description: "Tareas de la spec 002: inscripciones del Torneo de Navidad"
 
 **Independent Test**: marcar como pagado a un menor y comprobar un solo C6 con cada autorización «Acceptada» o «No acceptada» y su texto completo; desmarcar y volver a marcar no reenvía.
 
-- [ ] T153 [P] [US15] Saúl · En `correo/plantillas.test.ts`: C6 con menor, equipo, fecha y hora con zona, correo verificado, cada autorización con su estado en palabra y su texto del registro, y versión de la política (FR-061)
-- [ ] T154 [US15] Saúl · Plantilla C6 en `correo/plantillas.ts` (textos de las casillas desde `registro_autorizacion`, no del diccionario), datos de C6 en `reclamar_correos` (`…_rpc_tareas.sql`) y despacho en `casos-de-uso/admin-pago.ts` (contracts/correos.md)
-- [ ] T155 [US15] Saúl · En `pruebas/e2e/e8-webmaster.test.ts`: un solo C6 tras marcar, desmarcar y marcar (FR-063)
+- [ ] T154 [P] [US15] Saúl · En `correo/plantillas.test.ts`: C6 con menor, equipo, fecha y hora con zona, correo verificado, cada autorización con su estado en palabra y su texto del registro, y versión de la política (FR-061)
+- [ ] T155 [US15] Saúl · Plantilla C6 en `correo/plantillas.ts` (textos de las casillas desde `registro_autorizacion`, no del diccionario), datos de C6 en `reclamar_correos` (`…_rpc_tareas.sql`) y despacho en `casos-de-uso/admin-pago.ts` (contracts/correos.md)
+- [ ] T156 [US15] Saúl · En `pruebas/e2e/e8-webmaster.test.ts`: un solo C6 tras marcar, desmarcar y marcar (FR-063)
 
 ---
 
@@ -415,13 +415,13 @@ description: "Tareas de la spec 002: inscripciones del Torneo de Navidad"
 
 **Independent Test**: marcar como pagado a un adulto y comprobar un solo C7 con equipo, categoría, datos del torneo y resumen de lo aceptado.
 
-- [ ] T156 [P] [US16] Saúl · En `correo/plantillas.test.ts`: C7 con equipo, categoría, fechas y lugar y resumen de lo aceptado (normas, aptitud, protección de datos y las opcionales marcadas) (FR-062)
-- [ ] T157 [US16] Saúl · Plantilla C7 en `correo/plantillas.ts`, datos en `reclamar_correos` y despacho en `casos-de-uso/admin-pago.ts`
-- [ ] T158 [US16] Saúl · En `pruebas/e2e/e8-webmaster.test.ts`: un solo C7 tras marcar, desmarcar y marcar (FR-063)
+- [ ] T157 [P] [US16] Saúl · En `correo/plantillas.test.ts`: C7 con equipo, categoría, fechas y lugar y resumen de lo aceptado (normas, aptitud, protección de datos y las opcionales marcadas) (FR-062)
+- [ ] T158 [US16] Saúl · Plantilla C7 en `correo/plantillas.ts`, datos en `reclamar_correos` y despacho en `casos-de-uso/admin-pago.ts`
+- [ ] T159 [US16] Saúl · En `pruebas/e2e/e8-webmaster.test.ts`: un solo C7 tras marcar, desmarcar y marcar (FR-063)
 
 ---
 
-## Phase 19: User Story 17 · Abrir y cerrar las inscripciones (P2, **necesaria para el MVP**)
+## Phase 19: User Story 17 · Abrir y cerrar las inscripciones (P2, **en el MVP**)
 
 **Goal**: cierre automático el 20/12 a las 23:59 (calculado) y apertura y cierre a mano por un webmaster (HU-16).
 
@@ -429,15 +429,15 @@ description: "Tareas de la spec 002: inscripciones del Torneo de Navidad"
 
 **Por qué está en el MVP**: la base nace con `cerrada_a_mano = true` (research R3). Sin este botón, las inscripciones solo se pueden abrir a mano en SQL.
 
-- [ ] T159 [P] [US17] Saúl · pgTAP `supabase/tests/22_abrir_cerrar.test.sql`: `cerrar` inmediato; `abrir` reabre; si ya pasó el cierre exige fecha futura (`cierre_en_el_pasado`); con `cierre_efectivo` en el pasado la vista da `false` sin ejecutar nada; queda en `registro_administracion` (FR-070, FR-071, FR-102). Y en `src/lib/inscripciones/casos-de-uso/admin-inscripciones.test.ts`: sin `IBAN_ASOCIACION`, `abrir` → `409 iban_no_configurado` sin llamar a la RPC, y `cerrar` funciona (FR-060)
-- [ ] T160 [US17] Saúl · RPC `admin_cambiar_inscripciones` en `…_rpc_administracion.sql`, caso de uso `casos-de-uso/admin-inscripciones.ts` (comprueba el IBAN antes de abrir) y ruta `POST /api/admin/inscripciones` en `netlify/functions/api-admin.mts`; `ibanConfigurado` en la respuesta de `/api/admin/panel` (contracts/api-admin.md, FR-060)
-- [ ] T161 [P] [US17] Saúl · Claves de abrir y cerrar (confirmación, «a mà», fecha nueva, «La data de tancament ha de ser posterior a ara», falta el IBAN) en `textos-inscripciones.ts` (diseno.md S8)
-- [ ] T162 [US17] Pablo · En el panel, línea de estado con el botón «Tancar/Obrir les inscripcions», confirmación en línea, campos de fecha y hora de Madrid con `CampoFecha` y, sin IBAN, «Obrir» desactivado con el aviso que explica por qué, en `src/components/inscripciones/panel/EstadoInscripciones.astro`; lógica en `src/scripts/admin-cliente.ts` (Saúl) (diseno.md S8, FR-060)
-- [ ] T163 [US17] Saúl · E2E `pruebas/e2e/e9-cierre.test.ts`: abrir, cerrar a mano y por fecha; con las inscripciones cerradas se rechaza crear y unirse, se siguen marcando pagos y un pendiente verifica dentro de las 48 h (plan §4, cobertura cruzada; FR-052, FR-071)
+- [ ] T160 [P] [US17] Saúl · pgTAP `supabase/tests/22_abrir_cerrar.test.sql`: `cerrar` inmediato; `abrir` reabre; si ya pasó el cierre exige fecha futura (`cierre_en_el_pasado`); con `cierre_efectivo` en el pasado la vista da `false` sin ejecutar nada; queda en `registro_administracion` (FR-070, FR-071, FR-102). Y en `src/lib/inscripciones/casos-de-uso/admin-inscripciones.test.ts`: sin `IBAN_ASOCIACION`, `abrir` → `409 iban_no_configurado` sin llamar a la RPC, y `cerrar` funciona (FR-060)
+- [ ] T161 [US17] Saúl · RPC `admin_cambiar_inscripciones` en `…_rpc_administracion.sql`, caso de uso `casos-de-uso/admin-inscripciones.ts` (comprueba el IBAN antes de abrir) y ruta `POST /api/admin/inscripciones` en `netlify/functions/api-admin.mts`; `ibanConfigurado` en la respuesta de `/api/admin/panel` (contracts/api-admin.md, FR-060)
+- [ ] T162 [P] [US17] Saúl · Claves de abrir y cerrar (confirmación, «a mà», fecha nueva, «La data de tancament ha de ser posterior a ara», falta el IBAN) en `textos-inscripciones.ts` (diseno.md S8)
+- [ ] T163 [US17] Pablo · En el panel, línea de estado con el botón «Tancar/Obrir les inscripcions», confirmación en línea, campos de fecha y hora de Madrid con `CampoFecha` y, sin IBAN, «Obrir» desactivado con el aviso que explica por qué, en `src/components/inscripciones/panel/EstadoInscripciones.astro`; lógica en `src/scripts/admin-cliente.ts` (Saúl) (diseno.md S8, FR-060)
+- [ ] T164 [US17] Saúl · E2E `pruebas/e2e/e9-cierre.test.ts`: abrir, cerrar a mano y por fecha; con las inscripciones cerradas se rechaza crear y unirse, se siguen marcando pagos y un pendiente verifica dentro de las 48 h (plan §4, cobertura cruzada; FR-052, FR-071)
 
 ---
 
-## Phase 20: User Story 18 · Plazas libres por categoría y ampliación de la 001 (P2)
+## Phase 20: User Story 18 · Plazas libres por categoría y ampliación de la 001 (P2, **en el MVP**)
 
 **Goal**: la página del torneo lee el recuento, el estado y la fecha de cierre de la vista sin volver a publicar, y cada categoría tiene su botón de crear equipo, que desaparece al completarse (HU-19, FR-076 a FR-080).
 
@@ -445,20 +445,20 @@ description: "Tareas de la spec 002: inscripciones del Torneo de Navidad"
 
 ### Tests de US18
 
-- [ ] T164 [P] [US18] Saúl · pgTAP `supabase/tests/23_plazas_publicas.test.sql`: los 10 casos de `specs/001-eventos-torneo/contracts/vista-publica.md` y los casos 11 a 14 de contracts/plazas-publica.md (la base nace cerrada, exactamente 5 columnas, `anon` no lee tablas ni RPC) (FR-076, FR-077)
-- [ ] T165 [P] [US18] Pablo · Ampliar `src/lib/eventos/fuente-plazas.test.ts`, `fuente-supabase.test.ts`, `datos-prueba.test.ts` y `estado.test.ts`: las dos columnas nuevas (booleano, fecha válida, iguales en todas las filas; si no, `error`), la fuente `prueba` con `{ plazas, estado }` y `calcularEstado` con estado remoto en cada rama (`proximament` → `tancades` → `completes` → `obertes`). **Los tests actuales siguen sin tocarse** (contracts/plazas-publica.md §3, plan §1)
+- [ ] T165 [P] [US18] Saúl · pgTAP `supabase/tests/23_plazas_publicas.test.sql`: los 10 casos de `specs/001-eventos-torneo/contracts/vista-publica.md` y los casos 11 a 14 de contracts/plazas-publica.md (la base nace cerrada, exactamente 5 columnas, `anon` no lee tablas ni RPC) (FR-076, FR-077)
+- [ ] T166 [P] [US18] Pablo · Ampliar `src/lib/eventos/fuente-plazas.test.ts`, `fuente-supabase.test.ts`, `datos-prueba.test.ts` y `estado.test.ts`: las dos columnas nuevas (booleano, fecha válida, iguales en todas las filas; si no, `error`), la fuente `prueba` con `{ plazas, estado }` y `calcularEstado` con estado remoto en cada rama (`proximament` → `tancades` → `completes` → `obertes`). **Los tests actuales siguen sin tocarse** (contracts/plazas-publica.md §3, plan §1)
 
 ### Implementación de US18 (código de la 001, zona de Pablo)
 
-- [ ] T166 [US18] Pablo · `src/lib/eventos/fuente-plazas.ts`: `ResultadoPlazas` `ok` con `estado: { inscripcionesAbiertas, cierreEfectivo }` y `fuenteIncrustada` con `{ plazas, estado }` (contracts/plazas-publica.md §3)
-- [ ] T167 [US18] Pablo · `src/lib/eventos/fuente-supabase.ts`: `select=categoria,equipos_actuales,inscripciones_abiertas,cierre_efectivo` y su validación; sigue sin lanzar y con 8 s de máximo
-- [ ] T168 [P] [US18] Pablo · `src/lib/eventos/datos-prueba.ts`: exporta `estadoPrueba` (abierta, con el cierre del YAML)
-- [ ] T169 [US18] Pablo · `src/lib/eventos/estado.ts`: `calcularEstado(evento, ahora, equiposPorCategoria?, estadoRemoto?)` con el orden del contrato; sin `estadoRemoto`, igual que ahora
-- [ ] T170 [US18] Pablo · `src/components/eventos/EstatInscripcio.astro`: deja `data-plantilla-obertes` con `{fecha}` en el HTML (constitución II)
-- [ ] T171 [US18] Pablo · `src/scripts/eventos-cliente.ts`: guarda `estado` con el recuento, lo pasa a `calcularEstado` en cada repintado y pinta la fecha de `cierreEfectivo` con `diaMes` de `fechas.ts`; con `sin-fuente` o `error`, como hoy
-- [ ] T172 [US18] Pablo · Botón «Crear un equip» por categoría en `src/components/eventos/PlazasPorCategoria.astro` (secundario verde, nombre accesible con la categoría, enlace a `crear-equip/?categoria=<id>`; no sale con «Completa», `proximament`, `tancades` ni sin dirección de inscripción; sale con error de carga) y uso del mismo bloque en `PortalInscripcion.astro` en lugar del botón único de T055 (diseno.md pieza 9 y P, D2, FR-078)
-- [ ] T173 [P] [US18] Saúl · Claves del botón por categoría y de los estados del portal (las dos completas, cerradas, error de plazas) en `textos-inscripciones.ts` (diseno.md P)
-- [ ] T174 [US18] Compartido · Comprobación manual: con `PUBLIC_FUENTE_PLAZAS=supabase` contra la base local, el contador cambia al recargar tras crear y borrar un equipo (menos de 1 minuto), «Completa» sin botón, cerrar a mano cambia la página del torneo a «tancades» sin publicar, y el estado se entiende sin color (US18, SC-009, quickstart M10)
+- [ ] T167 [US18] Pablo · `src/lib/eventos/fuente-plazas.ts`: `ResultadoPlazas` `ok` con `estado: { inscripcionesAbiertas, cierreEfectivo }` y `fuenteIncrustada` con `{ plazas, estado }` (contracts/plazas-publica.md §3)
+- [ ] T168 [US18] Pablo · `src/lib/eventos/fuente-supabase.ts`: `select=categoria,equipos_actuales,inscripciones_abiertas,cierre_efectivo` y su validación; sigue sin lanzar y con 8 s de máximo
+- [ ] T169 [P] [US18] Pablo · `src/lib/eventos/datos-prueba.ts`: exporta `estadoPrueba` (abierta, con el cierre del YAML)
+- [ ] T170 [US18] Pablo · `src/lib/eventos/estado.ts`: `calcularEstado(evento, ahora, equiposPorCategoria?, estadoRemoto?)` con el orden del contrato; sin `estadoRemoto`, igual que ahora
+- [ ] T171 [US18] Pablo · `src/components/eventos/EstatInscripcio.astro`: deja `data-plantilla-obertes` con `{fecha}` en el HTML (constitución II)
+- [ ] T172 [US18] Pablo · `src/scripts/eventos-cliente.ts`: guarda `estado` con el recuento, lo pasa a `calcularEstado` en cada repintado y pinta la fecha de `cierreEfectivo` con `diaMes` de `fechas.ts`; con `sin-fuente` o `error`, como hoy
+- [ ] T173 [US18] Pablo · Botón «Crear un equip» por categoría en `src/components/eventos/PlazasPorCategoria.astro` (secundario verde, nombre accesible con la categoría, enlace a `crear-equip/?categoria=<id>`; no sale con «Completa», `proximament`, `tancades` ni sin dirección de inscripción; sale con error de carga) y uso del mismo bloque en `PortalInscripcion.astro` en lugar del botón único de T056 (diseno.md pieza 9 y P, D2, FR-078)
+- [ ] T174 [P] [US18] Saúl · Claves del botón por categoría y de los estados del portal (las dos completas, cerradas, error de plazas) en `textos-inscripciones.ts` (diseno.md P)
+- [ ] T175 [US18] Compartido · Comprobación manual: con `PUBLIC_FUENTE_PLAZAS=supabase` contra la base local, el contador cambia al recargar tras crear y borrar un equipo (menos de 1 minuto), «Completa» sin botón, cerrar a mano cambia la página del torneo a «tancades» sin publicar, y el estado se entiende sin color (US18, SC-009, quickstart M10)
 
 ---
 
@@ -468,13 +468,13 @@ description: "Tareas de la spec 002: inscripciones del Torneo de Navidad"
 
 **Independent Test**: moviendo `ultimo_dia`, el panel avisa, el botón se activa, el borrado del 03/04/2027 deja los registros de autorización, la imagen vigente y futuras actividades, y el del 03/01/2028 deja solo su propia anotación.
 
-- [ ] T175 [P] [US19] Saúl · pgTAP `supabase/tests/24_borrados.test.sql`: antes de su fecha → `plazo_no_cumplido` con `disponibleDesde`; `confirmacion_incorrecta`; lo que sobrevive al 03/04/2027 (C y D, también equipos sin jugadores borrados); el del 03/01/2028 borra C y deja su anotación; `avisos_borrado_vencidos` devuelve cada aviso hasta que `marcar_aviso_borrado` lo anota, y después ya no (contrato RPC, prueba 4; FR-081 a FR-086, SC-013)
-- [ ] T176 [US19] Saúl · RPC `admin_borrar_datos_inscripcion` y `admin_borrar_registros_autorizacion` (interruptor de inmutabilidad dentro de su transacción y anotación propia) en `…_rpc_administracion.sql`, y `avisos_borrado_vencidos` (único sitio que lee `auth.users`; no marca nada) y `marcar_aviso_borrado` en `…_rpc_tareas.sql` (contrato RPC)
-- [ ] T177 [US19] Saúl · Plantilla del aviso de borrado en `correo/plantillas.ts` (qué botón, desde cuándo y borrar también las exportaciones fuera de la web) con su test, y envío directo, sin cola, en `netlify/functions/tareas-programadas.mts`: `avisos_borrado_vencidos` → enviar a cada webmaster → `marcar_aviso_borrado` solo si salió (FR-081, FR-085, contracts/correos.md)
-- [ ] T178 [US19] Saúl · `casos-de-uso/admin-borrado.ts` y ruta `POST /api/admin/borrado` en `netlify/functions/api-admin.mts`; `avisosBorrado` en la respuesta del panel (contracts/api-admin.md)
-- [ ] T179 [P] [US19] Saúl · Claves de las filas de borrado y de la confirmación por nombre en `textos-inscripciones.ts` (diseno.md S8)
-- [ ] T180 [P] [US19] Pablo · `src/components/inscripciones/panel/FilaBorrado.astro` (desactivado con su motivo antes de la fecha; arriba como aviso Pedra cuando llega) y `ConfirmacionPorNombre.astro` (lista de lo que se borra y lo que se conserva; «Esborrar definitivament» activo solo si el nombre coincide exacto); lógica en `src/scripts/admin-cliente.ts` (Saúl) (diseno.md S8)
-- [ ] T181 [US19] Saúl · Comprobaciones de quickstart §6 (borrado de inscripciones, de registros y antes de la fecha) contra la base local, anotando el resultado en el PR
+- [ ] T176 [P] [US19] Saúl · pgTAP `supabase/tests/24_borrados.test.sql`: antes de su fecha → `plazo_no_cumplido` con `disponibleDesde`; `confirmacion_incorrecta`; lo que sobrevive al 03/04/2027 (C y D, también equipos sin jugadores borrados); el del 03/01/2028 borra C y deja su anotación; `avisos_borrado_vencidos` devuelve cada aviso hasta que `marcar_aviso_borrado` lo anota, y después ya no (contrato RPC, prueba 4; FR-081 a FR-086, SC-013)
+- [ ] T177 [US19] Saúl · RPC `admin_borrar_datos_inscripcion` y `admin_borrar_registros_autorizacion` (interruptor de inmutabilidad dentro de su transacción y anotación propia) en `…_rpc_administracion.sql`, y `avisos_borrado_vencidos` (único sitio que lee `auth.users`; no marca nada) y `marcar_aviso_borrado` en `…_rpc_tareas.sql` (contrato RPC)
+- [ ] T178 [US19] Saúl · Plantilla del aviso de borrado en `correo/plantillas.ts` (qué botón, desde cuándo y borrar también las exportaciones fuera de la web) con su test, y envío directo, sin cola, en `netlify/functions/tareas-programadas.mts`: `avisos_borrado_vencidos` → enviar a cada webmaster → `marcar_aviso_borrado` solo si salió (FR-081, FR-085, contracts/correos.md)
+- [ ] T179 [US19] Saúl · `casos-de-uso/admin-borrado.ts` y ruta `POST /api/admin/borrado` en `netlify/functions/api-admin.mts`; `avisosBorrado` en la respuesta del panel (contracts/api-admin.md)
+- [ ] T180 [P] [US19] Saúl · Claves de las filas de borrado y de la confirmación por nombre en `textos-inscripciones.ts` (diseno.md S8)
+- [ ] T181 [P] [US19] Pablo · `src/components/inscripciones/panel/FilaBorrado.astro` (desactivado con su motivo antes de la fecha; arriba como aviso Pedra cuando llega) y `ConfirmacionPorNombre.astro` (lista de lo que se borra y lo que se conserva; «Esborrar definitivament» activo solo si el nombre coincide exacto); lógica en `src/scripts/admin-cliente.ts` (Saúl) (diseno.md S8)
+- [ ] T182 [US19] Saúl · Comprobaciones de quickstart §6 (borrado de inscripciones, de registros y antes de la fecha) contra la base local, anotando el resultado en el PR
 
 ---
 
@@ -484,14 +484,14 @@ description: "Tareas de la spec 002: inscripciones del Torneo de Navidad"
 
 **Independent Test**: abrir el enlace de gestión de un equipo con jugadores en los tres estados y comprobar nombres y estados sin correos, teléfonos, fechas, DNI ni salud; recuperar el enlace solo al correo con el que se creó.
 
-- [ ] T182 [P] [US20] Saúl · pgTAP `supabase/tests/25_panel_capitan.test.sql`: `panel_capitan` solo devuelve nombres, estados, estado del equipo, mínimo, máximo, faltan y quedan; `recuperar_gestion` responde siempre igual y solo encola C8 si coinciden (FR-073 a FR-075)
-- [ ] T183 [P] [US20] Saúl · `casos-de-uso/panel-capitan.test.ts` y `recuperar-gestion.test.ts`: respuesta sin campos de contacto, siempre `200 { ok: true }` al recuperar, límite de 5 por 10 min (acción `recuperar_gestion`); y plantilla C8 en `correo/plantillas.test.ts`
-- [ ] T184 [US20] Saúl · RPC `panel_capitan` y `recuperar_gestion` en `…_rpc_publicas.sql`, plantilla C8, casos de uso y rutas `POST /api/gestion/panel` y `/api/gestion/recuperar` en `netlify/functions/api-publica.mts` (contracts/api-publica.md)
-- [ ] T185 [P] [US20] Saúl · Claves de S7 y de «He perdut l'enllaç del panell» (frases neutras en S7; usted en el formulario de recuperar) en `textos-inscripciones.ts` (diseno.md S7 y P)
-- [ ] T186 [P] [US20] Pablo · `src/components/inscripciones/MarcadorPlazasEquipo.astro` (decorativo, `aria-hidden`) y `PanelCapitan.astro` (S7: estado primero, lista con `EtiquetaEstado`, `BloqueCompartir`, aviso de enlace privado, contacto por WhatsApp; sin botón de compartir el panel), y la sección desplegable de recuperar en `PortalInscripcion.astro` (diseno.md S7 y P, D3)
-- [ ] T187 [US20] Compartido · Páginas `src/pages/inscripcio/gestio.astro` y `src/pages/es/inscripcio/gestio.astro` (research R10)
-- [ ] T188 [US20] Saúl · En `src/scripts/inscripciones-cliente.ts`: leer `#g=`, cargar el panel y sus estados (cerradas, completo, enlace no válido con el formulario de recuperar) y enviar la recuperación (diseno.md S7)
-- [ ] T189 [US20] Compartido · Comprobación manual M8 del quickstart: solo nombres y estados, y el enlace de invitación no lleva al panel (FR-074, SC-015)
+- [ ] T183 [P] [US20] Saúl · pgTAP `supabase/tests/25_panel_capitan.test.sql`: `panel_capitan` solo devuelve nombres, estados, estado del equipo, mínimo, máximo, faltan y quedan; `recuperar_gestion` responde siempre igual y solo encola C8 si coinciden (FR-073 a FR-075)
+- [ ] T184 [P] [US20] Saúl · `casos-de-uso/panel-capitan.test.ts` y `recuperar-gestion.test.ts`: respuesta sin campos de contacto, siempre `200 { ok: true }` al recuperar, límite de 5 por 10 min (acción `recuperar_gestion`); y plantilla C8 en `correo/plantillas.test.ts`
+- [ ] T185 [US20] Saúl · RPC `panel_capitan` y `recuperar_gestion` en `…_rpc_publicas.sql`, plantilla C8, casos de uso y rutas `POST /api/gestion/panel` y `/api/gestion/recuperar` en `netlify/functions/api-publica.mts` (contracts/api-publica.md)
+- [ ] T186 [P] [US20] Saúl · Claves de S7 y de «He perdut l'enllaç del panell» (frases neutras en S7; usted en el formulario de recuperar) en `textos-inscripciones.ts` (diseno.md S7 y P)
+- [ ] T187 [P] [US20] Pablo · `src/components/inscripciones/MarcadorPlazasEquipo.astro` (decorativo, `aria-hidden`) y `PanelCapitan.astro` (S7: estado primero, lista con `EtiquetaEstado`, `BloqueCompartir`, aviso de enlace privado, contacto por WhatsApp; sin botón de compartir el panel), y la sección desplegable de recuperar en `PortalInscripcion.astro` (diseno.md S7 y P, D3)
+- [ ] T188 [US20] Compartido · Páginas `src/pages/inscripcio/gestio.astro` y `src/pages/es/inscripcio/gestio.astro` (research R10)
+- [ ] T189 [US20] Saúl · En `src/scripts/inscripciones-cliente.ts`: leer `#g=`, cargar el panel y sus estados (cerradas, completo, enlace no válido con el formulario de recuperar) y enviar la recuperación (diseno.md S7)
+- [ ] T190 [US20] Compartido · Comprobación manual M8 del quickstart: solo nombres y estados, y el enlace de invitación no lleva al panel (FR-074, SC-015)
 
 ---
 
@@ -499,18 +499,18 @@ description: "Tareas de la spec 002: inscripciones del Torneo de Navidad"
 
 **Purpose**: las comprobaciones del quickstart y la revisión de diseño, sobre todas las pantallas.
 
-- [ ] T190 Compartido · Quickstart §1 y §2 completos: `supabase db reset` sobre base vacía, `npm test`, `npm run test:db` y `npm run test:e2e` en verde; la tabla de concurrencia con **exactamente 1** éxito en cada escenario (si sale 2 es un fallo de bloqueo, no un test que ajustar) (SC-003)
-- [ ] T191 [P] Compartido · Quickstart §3: `npm run generar:legal` normal y con `CONTEXT=production`; los dos pasan, porque `docs/legal/` no tiene ninguna marca `BORRADOR` (valenciano aprobado por Saúl el 28/11/2026). Con `BORRADOR` añadido a mano a un texto en una copia local, el de producción falla y dice cuál (FR-098, FR-099)
-- [ ] T192 [P] Compartido · A 360 px y 375 px y en escritorio, todas las pantallas (P, S1 a S8, panel) sin desplazamiento horizontal, también con zoom al 200 % (FR-095, SC-010, diseno.md §5)
-- [ ] T193 [P] Compartido · Recorrido completo **solo con teclado** de cada formulario y del panel, en el orden visual, con el foco al título o al resumen al cambiar de estado (FR-095, quickstart M11)
-- [ ] T194 [P] Compartido · Recorrido con **lector de pantalla** (TalkBack o VoiceOver en el móvil y NVDA en escritorio): etiquetas, errores asociados, anuncios `role="status"` y estados entendidos por el texto y sin color (FR-096, SC-010)
-- [ ] T195 [P] Compartido · **Sin datos personales en las páginas públicas**: tras `npm run build`, buscar en `dist/` nombres de equipo, correos, teléfonos y fechas de los datos de prueba; revisar el código fuente y la pestaña de red de la página del torneo, el portal y las páginas con enlace (sin sesión, solo recuentos por categoría) (FR-088, SC-004, quickstart M12)
-- [ ] T196 [P] Compartido · Consola del navegador sin errores, pestaña de red sin peticiones fallidas y doble clic en cada «Enviar» con un solo resultado y un solo correo (quickstart M9 y M12, FR-018)
-- [ ] T197 Pablo · `/impeccable audit` de todas las pantallas nuevas, con los puntos O4 (errores sin color propio) y O5 (confirmar el primer pago sin pasar de 30 s, SC-014) de diseno.md
-- [ ] T198 Compartido · Prueba con personas: al menos 10 intentos de tutor (menos de 5 min, SC-001) y de capitán y adulto (menos de 3 min, SC-002) desde el móvil, anotando el resultado en el PR
-- [ ] T199 Compartido · Ruta real de las normas en lugar de `/ruta-de-las-normas` en `docs/legal/consentimientos.md` (punto abierto O7 de diseno.md; la casilla no se publica con un enlace roto)
-- [ ] T200 Pablo · `/impeccable document` para añadir a `DESIGN.md` los componentes de formulario, las etiquetas de estado, el panel y la plantilla de correo (diseno.md §6)
-- [ ] T201 Compartido · Repasar los mensajes de spec.md contra `specs/002-inscripciones-torneo/checklists/requirements.md` y actualizar el estado de C-05 y C-06 en `docs/tareas.md`
+- [ ] T191 Compartido · Quickstart §1 y §2 completos: `supabase db reset` sobre base vacía, `npm test`, `npm run test:db` y `npm run test:e2e` en verde; la tabla de concurrencia con **exactamente 1** éxito en cada escenario (si sale 2 es un fallo de bloqueo, no un test que ajustar) (SC-003)
+- [ ] T192 [P] Compartido · Quickstart §3: `npm run generar:legal` normal y con `CONTEXT=production`; los dos pasan, porque `docs/legal/` no tiene ninguna marca `BORRADOR` (valenciano aprobado por Saúl el 28/11/2026). Con `BORRADOR` añadido a mano a un texto en una copia local, el de producción falla y dice cuál (FR-098, FR-099)
+- [ ] T193 [P] Compartido · A 360 px y 375 px y en escritorio, todas las pantallas (P, S1 a S8, panel) sin desplazamiento horizontal, también con zoom al 200 % (FR-095, SC-010, diseno.md §5)
+- [ ] T194 [P] Compartido · Recorrido completo **solo con teclado** de cada formulario y del panel, en el orden visual, con el foco al título o al resumen al cambiar de estado (FR-095, quickstart M11)
+- [ ] T195 [P] Compartido · Recorrido con **lector de pantalla** (TalkBack o VoiceOver en el móvil y NVDA en escritorio): etiquetas, errores asociados, anuncios `role="status"` y estados entendidos por el texto y sin color (FR-096, SC-010)
+- [ ] T196 [P] Compartido · **Sin datos personales en las páginas públicas**: tras `npm run build`, buscar en `dist/` nombres de equipo, correos, teléfonos y fechas de los datos de prueba; revisar el código fuente y la pestaña de red de la página del torneo, el portal y las páginas con enlace (sin sesión, solo recuentos por categoría) (FR-088, SC-004, quickstart M12)
+- [ ] T197 [P] Compartido · Consola del navegador sin errores, pestaña de red sin peticiones fallidas y doble clic en cada «Enviar» con un solo resultado y un solo correo (quickstart M9 y M12, FR-018)
+- [ ] T198 Pablo · `/impeccable audit` de todas las pantallas nuevas, con los puntos O4 (errores sin color propio) y O5 (confirmar el primer pago sin pasar de 30 s, SC-014) de diseno.md
+- [ ] T199 Compartido · Prueba con personas: al menos 10 intentos de tutor (menos de 5 min, SC-001) y de capitán y adulto (menos de 3 min, SC-002) desde el móvil, anotando el resultado en el PR
+- [ ] T200 Compartido · Ruta real de las normas en lugar de `/ruta-de-las-normas` en `docs/legal/consentimientos.md` (punto abierto O7 de diseno.md; la casilla no se publica con un enlace roto)
+- [ ] T201 Pablo · `/impeccable document` para añadir a `DESIGN.md` los componentes de formulario, las etiquetas de estado, el panel y la plantilla de correo (diseno.md §6)
+- [ ] T202 Compartido · Repasar los mensajes de spec.md contra `specs/002-inscripciones-torneo/checklists/requirements.md` y actualizar el estado de C-05 y C-06 en `docs/tareas.md`
 
 ---
 
@@ -520,19 +520,19 @@ description: "Tareas de la spec 002: inscripciones del Torneo de Navidad"
 
 ### Referencias (no se duplican)
 
-- [ ] T202 Referencia · **A-32** en `docs/tareas.md`: sitio de Netlify en la cuenta de Montca (antes de configurar Supabase, el correo y el dominio en producción)
-- [ ] T203 Referencia · **A-14** en `docs/tareas.md`: proyecto Supabase de Montca en la UE
-- [ ] T204 Referencia · **A-33** en `docs/tareas.md`: cuenta de Brevo de Montca, DPA, verificación del dominio (SPF, DKIM y DMARC empezando en `p=none`) antes de probar los correos, y clave de API solo en Netlify
-- [ ] T205 Referencia · **A-12** en `docs/tareas.md`: conectar `montcactiu.com` a Netlify y publicar con el dominio, sin tocar los registros de Brevo
-- [ ] T206 Referencia · Decisiones de Montca pendientes, anotadas en `docs/decisiones.md` antes de abrir: copias de seguridad y pausa por inactividad de Supabase gratuito (punto abierto O7 del research), valor del **IBAN** (O8), lista de términos ofensivos (O1) y criterio de duplicado por correo en juvenil/sénior (O4)
+- [ ] T203 Referencia · **A-32** en `docs/tareas.md`: sitio de Netlify en la cuenta de Montca (antes de configurar Supabase, el correo y el dominio en producción)
+- [ ] T204 Referencia · **A-14** en `docs/tareas.md`: proyecto Supabase de Montca en la UE
+- [ ] T205 Referencia · **A-33** en `docs/tareas.md`: cuenta de Brevo de Montca, DPA, verificación del dominio (SPF, DKIM y DMARC empezando en `p=none`) antes de probar los correos, y clave de API solo en Netlify
+- [ ] T206 Referencia · **A-12** en `docs/tareas.md`: conectar `montcactiu.com` a Netlify y publicar con el dominio, sin tocar los registros de Brevo
+- [ ] T207 Referencia · Decisiones de Montca pendientes, anotadas en `docs/decisiones.md` antes de abrir: copias de seguridad y pausa por inactividad de Supabase gratuito (punto abierto O7 del research), valor del **IBAN** (O8), lista de términos ofensivos (O1) y criterio de duplicado por correo en juvenil/sénior (O4)
 
 ### Tareas propias de la spec (no están en `docs/tareas.md`)
 
-- [ ] T207 Saúl · Aplicar las migraciones al Supabase de Montca (tras A-14) y sembrar el torneo con `scripts/sembrar-torneo.ts`; registro público de Auth desactivado y cuentas de webmaster creadas a mano y añadidas a `webmaster`, con doble factor recomendado (research R9, quickstart §7)
-- [ ] T208 Saúl · Variables de Netlify solo en el contexto `production` y solo para Functions (las de research R11, con `CORREO_PROVEEDOR=brevo`); *deploy previews* sin claves de la base; `PUBLIC_FUENTE_PLAZAS=supabase` en producción (research R11)
-- [ ] T209 Saúl · En el PR que abre las inscripciones, añadir a `scripts/legal/textos-publicados.json` el SHA-256 de cada texto que sale a producción (contracts/textos-legales.md, regla 2)
-- [ ] T210 Saúl · Comprobar en producción la función programada (frecuencia admitida, O6, y «Run now» de Netlify) y que un correo de cada tipo llega a una bandeja real y no a spam, con las cabeceras en verde y sin enlaces reescritos (plan §6, quickstart §7)
-- [ ] T211 Compartido · Abrir las inscripciones con el botón del panel y comprobar en la página del torneo que cambia a «obertes» sin volver a publicar (quickstart §7)
+- [ ] T208 Saúl · Aplicar las migraciones al Supabase de Montca (tras A-14) y sembrar el torneo con `scripts/sembrar-torneo.ts`; registro público de Auth desactivado y cuentas de webmaster creadas a mano y añadidas a `webmaster`, con doble factor recomendado (research R9, quickstart §7)
+- [ ] T209 Saúl · Variables de Netlify solo en el contexto `production` y solo para Functions (las de research R11, con `CORREO_PROVEEDOR=brevo`); *deploy previews* sin claves de la base; `PUBLIC_FUENTE_PLAZAS=supabase` en producción (research R11)
+- [ ] T210 Saúl · En el PR que abre las inscripciones, añadir a `scripts/legal/textos-publicados.json` el SHA-256 de cada texto que sale a producción (contracts/textos-legales.md, regla 2)
+- [ ] T211 Saúl · Comprobar en producción la función programada (frecuencia admitida, O6, y «Run now» de Netlify) y que un correo de cada tipo llega a una bandeja real y no a spam, con las cabeceras en verde y sin enlaces reescritos (plan §6, quickstart §7)
+- [ ] T212 Compartido · Abrir las inscripciones con el botón del panel y comprobar en la página del torneo que cambia a «obertes» sin volver a publicar (quickstart §7)
 
 ---
 
@@ -543,7 +543,7 @@ description: "Tareas de la spec 002: inscripciones del Torneo de Navidad"
 - **Preparación (1)** → **Base común (2)** → historias. La base común bloquea todo.
 - **P1 en orden**: US1 → US3 (C1 y S2 sobre el alta) · US2 en paralelo con US3 · US4 en paralelo con todo lo de después (solo tests) · US5 → US6 (añade la rama del código) · US7 antes de US8 y US9 (sus comprobaciones) · US8 · US9 → US10 → US11 → US12 · US13 (C4 y C5 sobre US1, US8 y US11) · US14.
 - **US5 y US6 no necesitan US1** para probarse: usan los equipos de ejemplo de `seed.sql` (T012).
-- **P2**: US17 justo después de US14 (MVP); US15 y US16 tras US14; US18 en cuanto esté la vista (T011), independiente de las demás P2; US19 tras US14.
+- **P2**: US17 justo después de US14 y US18 en cuanto esté la vista (T011), independiente de las demás P2; las dos están en el MVP. US15 y US16 tras US14; US19 tras US14.
 - **P3**: US20 tras US3 (necesita C1 con el enlace de gestión).
 - **Acabado (23)** tras las historias que entren; **lanzamiento (24)** al final.
 
@@ -557,25 +557,24 @@ Tests (fallando) → RPC → caso de uso y ruta → diccionario y componente (en
 
 ## Parallel Examples
 
-**Base común**, a la vez: Saúl con T007 a T011 (migraciones, en orden); otra sesión con T019 a T023 (reglas puras), y Pablo con T039 a T042 (componentes contra el modo `prueba` de T038).
+**Base común**, a la vez: Saúl con T007 a T011 (migraciones, en orden); otra sesión con T020 a T024 (reglas puras), y Pablo con T040 a T043 (componentes contra el modo `prueba` de T039).
 
-**US1**, a la vez: T045, T046 y T047 (tests); después T051 (claves, Saúl), T052 y T055 (componentes, Pablo).
+**US1**, a la vez: T046, T047 y T048 (tests); después T052 (claves, Saúl), T053 y T056 (componentes, Pablo).
 
-**US9 y US10**: Pablo hace T111 y T118 (`FormularioTutor`) mientras Saúl hace T108 y T116 (RPC) contra el mismo contrato de api-publica.md.
+**US9 y US10**: Pablo hace T112 y T119 (`FormularioTutor`) mientras Saúl hace T109 y T117 (RPC) contra el mismo contrato de api-publica.md.
 
-**US18**: Pablo hace T165 a T172 (código de la 001) en paralelo con cualquier historia de Saúl; solo necesita la vista de T011.
+**US18**: Pablo hace T166 a T173 (código de la 001) en paralelo con cualquier historia de Saúl; solo necesita la vista de T011.
 
 ## Implementation Strategy
 
 ### MVP mínimo para abrir inscripciones
 
-**Fases 1 y 2 + todas las historias P1 (US1 a US14) + US17 (abrir y cerrar).** Es lo mínimo porque:
+**Fases 1 y 2 + todas las historias P1 (US1 a US14) + US17 (abrir y cerrar) + US18 (plazas y ampliación de la 001).** Decidido el 29/11/2026. Es lo mínimo porque:
 
 - Las historias P1 son las que la spec marca como imprescindibles: crear equipo, entrar, inscribir adultos y menores con verificación, prueba de la autorización, correo de pago y marcado de pagos.
-- **US17 entra en el MVP aunque es P2**: la base nace cerrada a mano (research R3) y solo el botón de HU-16 la abre (ver nota N10).
+- **US17 entra en el MVP aunque es P2**: la base nace cerrada a mano (research R3) y solo el botón de HU-16 la abre, y además comprueba que haya IBAN (FR-060).
+- **US18 entra en el MVP aunque es P2**: sin ella, la página del torneo sigue con `PUBLIC_FUENTE_PLAZAS=ninguna` y el estado del YAML, así que un cierre desde el panel no se vería, y no habría botón por categoría ni contador.
 - El borrado de las 48 h y el recordatorio de las 24 h (US11) son legales y van dentro del MVP.
-
-**Muy recomendable antes de anunciar**: US18. Sin ella, la página del torneo sigue con `PUBLIC_FUENTE_PLAZAS=ninguna` y el estado del YAML: un cierre manual desde el panel no se vería en la página.
 
 **Puede llegar después de abrir**: US15 y US16 (C6 y C7: los webmasters ya marcan pagos), US19 (no antes del 03/04/2027) y US20 (P3).
 
@@ -585,28 +584,27 @@ Tests (fallando) → RPC → caso de uso y ruta → diccionario y componente (en
 2. US1 a US4 → se crean equipos (demo interna).
 3. US5 a US8 → los adultos se apuntan.
 4. US9 a US13 → los menores, con verificación y correo de pago.
-5. US14 + US17 → **MVP**: se puede abrir.
-6. US18 → la página del torneo refleja el estado real.
-7. US15, US16, US20 y, antes de abril de 2027, US19.
+5. US14 + US17 + US18 → **MVP**: se puede abrir y la página del torneo refleja el estado real.
+6. US15, US16, US20 y, antes de abril de 2027, US19.
 
 ### Modelo para `/speckit-implement`
 
-Sonnet con esfuerzo medium para las tareas de este archivo, que ya están detalladas. Opus con esfuerzo high para las RPC con bloqueos (T048, T098, T108, T124) si la prueba de concurrencia falla tras dos intentos.
+Sonnet con esfuerzo medium para las tareas de este archivo, que ya están detalladas. Opus con esfuerzo high para las RPC con bloqueos (T049, T099, T109, T125) si la prueba de concurrencia falla tras dos intentos.
 
 ---
 
-## Notas: cosas de la spec y el plan que no cuadran
+## Notas: lo que no cuadraba en la spec y el plan
 
-Son decisiones pequeñas que hay que cerrar antes de la tarea que las cita. Ninguna reabre la spec.
+Todas están resueltas desde el 29/11/2026 y aplicadas en spec, plan, data-model, contratos, diseno.md y este archivo. Solo queda pendiente la aprobación de Pablo de `yaml` como `devDependency` (T001).
 
 - **N1 · Casillas del menor mientras está pendiente** — ✅ Decidido (29/11/2026): se guardan, marcadas o no y con su texto exacto y la versión de la política, en `autorizacion_pendiente`; pasan al registro en `verificar_inscripcion` y se borran con la inscripción si caduca o se sustituye (FR-105, data-model §4).
 - **N2 · Salud del menor pendiente** — ✅ Decidido (29/11/2026): también va en `autorizacion_pendiente`; `verificar_inscripcion` crea en la misma transacción el registro (con A4) y después `datos_salud`, así que el disparador no cambia. No hay datos de salud de nadie sin verificar (FR-089).
 - **N3 · Rutas y cabeceras** — ✅ Decidido (29/11/2026): las cabeceras `noindex` cubren `/inscripcio/*`, `/esdeveniments/*/inscripcio/*` y `/admin/*`, con y sin `/es/` (research R10, T005). R10 ya lista también `#c=`.
-- **N4 · Semilla desde el YAML** — ✅ Decidido (29/11/2026): el YAML ya lleva el precio confirmado («10 € per jugador», `importeCentimos: 1000`) y los años de cada categoría como números (commit `fix(eventos)`). Los scripts lo leen con `yaml` como `devDependency`, **pendiente de la aprobación de Pablo** (T001, research R12). El esquema de la 001 los admitirá en TNEW1. `torneo.nombre` es `nombre.ca` («Torneig de Nadal»).
-- **N5 · Versión de la política** — ✅ Aplicado (29/11/2026): se guarda el identificador `privacidad-v1` de la cabecera de `privacidad.md`; research R8 y O3, data-model y contracts/textos-legales.md corregidos (T017).
-- **N6 · Dónde se normaliza** — ✅ Aplicado (29/11/2026): en la Function con `normalizar.ts`; la RPC recibe `nombre_norm`, `identidad_norm` y `correo_norm` ya calculados (research R13, contrato RPC, T020).
-- **N7 · Sin IBAN** — ✅ Decidido (29/11/2026): sin IBAN no se pueden abrir las inscripciones (el botón lo comprueba y lo explica, T159 a T162); como defensa, la API responde 503 sin guardar nada (T140). Un fallo del proveedor de correo sigue siendo `200` con `avisoCorreo` (FR-060, research R11, contratos de API).
-- **N8 · Aviso de borrado sin cola** — ✅ Aplicado (29/11/2026): `aviso_borrado` sale de `tipo_correo`; la función programada envía el aviso directamente y lo marca con `marcar_aviso_borrado` solo cuando sale, así que se reintenta en cada pasada (data-model §7, contrato RPC, correos.md, T176 y T177).
-- **N9 · Ya no hay `BORRADOR` en `docs/legal/`** — ✅ Correcto (29/11/2026): el valenciano lo revisó y aprobó Saúl el 28/11/2026 (`docs/decisiones.md`), así que el build de producción pasa. La comprobación de `BORRADOR` se mantiene para los textos futuros (FR-098, T018, T191).
-- **N10 · Apertura y prioridad**. La base nace cerrada (R3) y la apertura es HU-16, que es P2: por eso US17 entra en el MVP.
-- **Erratas menores** que no cambian las tareas: FR-077 se cita a sí mismo («aparte de lo que dice FR-077 y FR-080»; debería ser FR-076) y FR-076 tiene un paréntesis de estados fuera de sitio. En contracts/rpc-base-de-datos.md, los pasos de `verificar_inscripcion` van 0, 1, 2, 3, 4, 5, 7, 6. US18 crit. 2 dice «Completo» y la 001, «Completa». research R6 y quickstart §0 y §7 siguen citando A-15 como la cuenta de Brevo (ahora es A-33) y A-11 como pendiente (ya está hecha; lo pendiente es A-12). El árbol del plan no lista `correo/consola.ts`, que el contrato sí pide. research O3 y O5, y las anotaciones de `docs/decisiones.md` sobre Brevo y `pg_cron`, ya están hechas (PR #133).
+- **N4 · Semilla desde el YAML** — ✅ Decidido (29/11/2026): el YAML ya lleva el precio confirmado («10 € per jugador», `importeCentimos: 1000`) y los años de cada categoría como números (commit `fix(eventos)`). Los scripts lo leen con `yaml` como `devDependency`, **pendiente de la aprobación de Pablo** (T001, research R12). El esquema de la 001 los admitirá en T016. `torneo.nombre` es `nombre.ca` («Torneig de Nadal»).
+- **N5 · Versión de la política** — ✅ Aplicado (29/11/2026): se guarda el identificador `privacidad-v1` de la cabecera de `privacidad.md`; research R8 y O3, data-model y contracts/textos-legales.md corregidos (T018).
+- **N6 · Dónde se normaliza** — ✅ Aplicado (29/11/2026): en la Function con `normalizar.ts`; la RPC recibe `nombre_norm`, `identidad_norm` y `correo_norm` ya calculados (research R13, contrato RPC, T021).
+- **N7 · Sin IBAN** — ✅ Decidido (29/11/2026): sin IBAN no se pueden abrir las inscripciones (el botón lo comprueba y lo explica, T160 a T163); como defensa, la API responde 503 sin guardar nada (T141). Un fallo del proveedor de correo sigue siendo `200` con `avisoCorreo` (FR-060, research R11, contratos de API).
+- **N8 · Aviso de borrado sin cola** — ✅ Aplicado (29/11/2026): `aviso_borrado` sale de `tipo_correo`; la función programada envía el aviso directamente y lo marca con `marcar_aviso_borrado` solo cuando sale, así que se reintenta en cada pasada (data-model §7, contrato RPC, correos.md, T177 y T178).
+- **N9 · Ya no hay `BORRADOR` en `docs/legal/`** — ✅ Correcto (29/11/2026): el valenciano lo revisó y aprobó Saúl el 28/11/2026 (`docs/decisiones.md`), así que el build de producción pasa. La comprobación de `BORRADOR` se mantiene para los textos futuros (FR-098, T019, T192).
+- **N10 · Apertura y prioridad** — ✅ Decidido (29/11/2026): el MVP son las fases 1 y 2, las historias P1, US17 y US18.
+- **Erratas y documentos desfasados** — ✅ Corregidos (29/11/2026): FR-077 cita a FR-076 y el paréntesis de FR-076 está en su sitio; los pasos de `verificar_inscripcion` van de 0 a 5; US18 crit. 2 dice «Completa», como la 001; la cuenta de Brevo es A-33 y A-11 está hecha; el árbol del plan lista `correo/consola.ts`; research O3 y O5 y las anotaciones de Brevo y `pg_cron` constan como hechas (PR #133).
