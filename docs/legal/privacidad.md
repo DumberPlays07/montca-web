@@ -5,7 +5,7 @@ Texto de A-17 en castellano, **aprobado por Montca el 29/11/2026**. Traducción 
 Notas para quien mantenga estos textos (no forman parte del texto publicado):
 
 - Los plazos están escritos de forma relativa ("después de la última jornada del evento") para que la política sirva para todos los eventos sin cambiarla.
-- El proveedor de correo es **Brevo** (A-15). Cuando Montca cree su cuenta y acepte sus términos (el contrato de encargo forma parte de ellos), hay que comprobar que su lista de subencargados sigue siendo la de [tratamientos.md](tratamientos.md), sección 4.
+- El proveedor de correo es **Brevo** (A-33). Cuando Montca cree su cuenta y acepte sus términos (el contrato de encargo forma parte de ellos), hay que comprobar que su lista de subencargados sigue siendo la de [tratamientos.md](tratamientos.md), sección 4.
 - **Versión de la política.** El identificador de la cabecera (`privacidad-v1`) es el que guarda el registro de autorizaciones (HU-10). **Cualquier cambio del texto publicado, en cualquiera de los dos idiomas, sube la versión** (`privacidad-v2`…) con su fecha, y las dos versiones llevan siempre el mismo identificador. Los registros antiguos conservan la versión que aceptó cada persona.
 - El domicilio de la asociación no aparece aquí: está en el aviso legal, al que se enlaza.
 - No se escribe el IBAN ni ninguna fecha límite de pago: el repositorio es público y Montca controla los pagos directamente.
@@ -78,7 +78,7 @@ En el formulario de inscripción de un menor, el tutor puede indicarnos, si quie
 - **Base legal:** su consentimiento explícito como tutor (art. 6.1.a y art. 9.2.a del RGPD, por tratarse de datos de salud). Para darlo hay una casilla propia, que solo es obligatoria si usted rellena algún dato de salud.
 - **Quién ve los datos:** solo las personas de Montca Actiu que gestionan el evento, con un acceso más restringido que el del resto de datos. No los ven la aseguradora, el capitán del equipo ni su tutor.
 - **A quién se comunican:** a los servicios de emergencia y a los profesionales sanitarios, solo si hace falta, con la autorización que usted da en una casilla específica.
-- **Conservación:** hasta tres meses después de la última jornada del evento.
+- **Conservación:** hasta tres meses después de la última jornada del evento. Mientras usted no verifica la inscripción del menor, los datos de salud se guardan aparte y solo se incorporan a la inscripción cuando verifica su correo; si no la verifica, se borran con ella a las 48 horas.
 
 Puede retirar su consentimiento en cualquier momento escribiendo a montcaadventure@gmail.com.
 
@@ -88,6 +88,7 @@ Durante los eventos podemos hacer fotografías y vídeos para publicarlos en est
 
 - **Finalidad:** difundir las actividades de la asociación.
 - **Base legal:** su consentimiento (art. 6.1.a del RGPD), que es opcional y no condiciona la inscripción.
+- **Qué guardamos:** si da su permiso, su nombre (o el del menor) y un correo de contacto (el suyo o, si es menor, el de su tutor), la fecha y la versión del texto que aceptó. Los guardamos aparte para poder atender una retirada del permiso aunque el resto de datos de la inscripción ya se haya borrado.
 - **Conservación:** mientras no retire su consentimiento. Además, guardamos aparte, hasta un año después de la última jornada del evento, la prueba de lo que aceptó el tutor (apartado 2.4).
 
 Para que nadie aparezca sin permiso, las personas de Montca Actiu que se encargan de las redes sociales reciben una lista con el nombre y el equipo de quienes no han dado su permiso. Esa lista se borra tres meses después de la última jornada del evento.
@@ -103,7 +104,7 @@ Si marca la casilla correspondiente al inscribirse, le enviaremos por correo ele
 
 ### 2.8. Seguridad de las inscripciones
 
-Para entrar en un equipo con su código de 6 cifras hay un límite de intentos, de modo que nadie pueda adivinarlo probando. Para aplicarlo guardamos la dirección IP de la conexión, cifrada con una función *hash*, de modo que no se guarda tal cual.
+Para que nadie pueda adivinar códigos ni usar los formularios de forma abusiva, ponemos límites de intentos: al entrar en un equipo con su código de 6 cifras, al crear equipos, al enviar el formulario de un menor, al introducir o pedir el código de verificación, al consultar el estado de una verificación, al recuperar el enlace del panel del equipo y al entrar en la gestión de Montca Actiu. Para aplicarlos guardamos la dirección IP de la conexión, cifrada con una función *hash*, de modo que no se guarda tal cual.
 
 - **Finalidad:** proteger las inscripciones de accesos no autorizados.
 - **Base legal:** nuestro interés legítimo en la seguridad de las inscripciones (art. 6.1.f del RGPD).
@@ -148,7 +149,7 @@ No tomamos decisiones basadas únicamente en el tratamiento automatizado de sus 
 
 ## 9. Seguridad
 
-Aplicamos medidas para proteger sus datos: el acceso está limitado a las personas de Montca Actiu que los necesitan y a quienes mantienen la web, con un compromiso de confidencialidad; los datos de salud tienen un acceso más restringido; las cuentas están protegidas con verificación en dos pasos; los enlaces privados de cada equipo no se pueden adivinar ni aparecen en los buscadores; y la entrada a un equipo con el código de 6 cifras tiene un límite de intentos (apartado 2.8). Los códigos de verificación se guardan cifrados, nunca en texto plano.
+Aplicamos medidas para proteger sus datos: el acceso está limitado a las personas de Montca Actiu que los necesitan y a quienes mantienen la web, con un compromiso de confidencialidad; los datos de salud tienen un acceso más restringido; las cuentas están protegidas con verificación en dos pasos; los enlaces privados de cada equipo no se pueden adivinar ni aparecen en los buscadores; y los códigos y los formularios tienen límites de intentos (apartado 2.8). Los códigos de verificación se guardan cifrados, nunca en texto plano.
 
 Las personas de Montca Actiu que gestionan la web entran con una cuenta creada por nosotros: no hay registro público.
 
@@ -225,7 +226,7 @@ En el formulari d'inscripció d'un menor, el tutor pot indicar-nos, si vol, al·
 - **Base legal:** el seu consentiment explícit com a tutor (art. 6.1.a i art. 9.2.a del RGPD, per tractar-se de dades de salut). Per a donar-lo hi ha una casella pròpia, que només és obligatòria si vosté emplena alguna dada de salut.
 - **Qui veu les dades:** només les persones de Montca Actiu que gestionen l'esdeveniment, amb un accés més restringit que el de la resta de dades. No les veuen l'asseguradora, el capità de l'equip ni el seu tutor.
 - **A qui es comuniquen:** als serveis d'emergència i als professionals sanitaris, només si cal, amb l'autorització que vosté dona en una casella específica.
-- **Conservació:** fins a tres mesos després de l'última jornada de l'esdeveniment.
+- **Conservació:** fins a tres mesos després de l'última jornada de l'esdeveniment. Mentre vosté no verifica la inscripció del menor, les dades de salut es guarden a part i només s'incorporen a la inscripció quan verifica el seu correu; si no la verifica, s'esborren amb ella a les 48 hores.
 
 Pot retirar el seu consentiment en qualsevol moment escrivint a montcaadventure@gmail.com.
 
@@ -235,6 +236,7 @@ Durant els esdeveniments podem fer fotografies i vídeos per a publicar-los en a
 
 - **Finalitat:** difondre les activitats de l'associació.
 - **Base legal:** el seu consentiment (art. 6.1.a del RGPD), que és opcional i no condiciona la inscripció.
+- **Què guardem:** si dona el seu permís, el seu nom (o el del menor) i un correu de contacte (el seu o, si és menor, el del seu tutor), la data i la versió del text que va acceptar. Els guardem a part per a poder atendre una retirada del permís encara que la resta de dades de la inscripció ja s'haja esborrat.
 - **Conservació:** mentre no retire el seu consentiment. A més, guardem a part, fins a un any després de l'última jornada de l'esdeveniment, la prova del que va acceptar el tutor (apartat 2.4).
 
 Perquè ningú aparega sense permís, les persones de Montca Actiu que s'encarreguen de les xarxes socials reben una llista amb el nom i l'equip de qui no ha donat el seu permís. Aquesta llista s'esborra tres mesos després de l'última jornada de l'esdeveniment.
@@ -250,7 +252,7 @@ Si marca la casella corresponent en inscriure's, li enviarem per correu electrò
 
 ### 2.8. Seguretat de les inscripcions
 
-Per a entrar en un equip amb el seu codi de 6 xifres hi ha un límit d'intents, de manera que ningú puga endevinar-lo provant. Per a aplicar-lo guardem l'adreça IP de la connexió, xifrada amb una funció *hash*, de manera que no es guarda tal qual.
+Perquè ningú puga endevinar codis ni usar els formularis de manera abusiva, posem límits d'intents: en entrar en un equip amb el seu codi de 6 xifres, en crear equips, en enviar el formulari d'un menor, en introduir o demanar el codi de verificació, en consultar l'estat d'una verificació, en recuperar l'enllaç del panell de l'equip i en entrar en la gestió de Montca Actiu. Per a aplicar-los guardem l'adreça IP de la connexió, xifrada amb una funció *hash*, de manera que no es guarda tal qual.
 
 - **Finalitat:** protegir les inscripcions d'accessos no autoritzats.
 - **Base legal:** el nostre interés legítim en la seguretat de les inscripcions (art. 6.1.f del RGPD).
@@ -295,7 +297,7 @@ No prenem decisions basades únicament en el tractament automatitzat de les seue
 
 ## 9. Seguretat
 
-Apliquem mesures per a protegir les seues dades: l'accés està limitat a les persones de Montca Actiu que les necessiten i a les persones que mantenen la web, amb un compromís de confidencialitat; les dades de salut tenen un accés més restringit; els comptes estan protegits amb verificació en dos passos; els enllaços privats de cada equip no es poden endevinar ni apareixen en els cercadors; i l'entrada a un equip amb el codi de 6 xifres té un límit d'intents (apartat 2.8). Els codis de verificació es guarden xifrats, mai en text pla.
+Apliquem mesures per a protegir les seues dades: l'accés està limitat a les persones de Montca Actiu que les necessiten i a les persones que mantenen la web, amb un compromís de confidencialitat; les dades de salut tenen un accés més restringit; els comptes estan protegits amb verificació en dos passos; els enllaços privats de cada equip no es poden endevinar ni apareixen en els cercadors; i els codis i els formularis tenen límits d'intents (apartat 2.8). Els codis de verificació es guarden xifrats, mai en text pla.
 
 Les persones de Montca Actiu que gestionen la web entren amb un compte creat per nosaltres: no hi ha registre públic.
 

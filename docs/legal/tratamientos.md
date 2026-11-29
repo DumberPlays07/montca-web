@@ -1,6 +1,6 @@
 # Registro de tratamientos de datos · Web Montca Actiu
 
-Actualizado: 2026-11-28 (adaptado a las [historias de usuario de las inscripciones](../historias-usuario-inscripciones.md) v3.1, que mandan sobre la versión anterior del 2026-11-19; plazos validados por Montca; garantías de Supabase, Netlify y Google comprobadas en A-17). Las decisiones de las que sale están en [decisiones.md](../decisiones.md), sección 3.
+Actualizado: 2026-11-29 (nombre y correo en T5, acciones de administración en T8, salud pendiente en T9 y límites de intentos en la sección 5; antes, 2026-11-28: adaptado a las [historias de usuario de las inscripciones](../historias-usuario-inscripciones.md) v3.1, que mandan sobre la versión anterior del 2026-11-19; plazos validados por Montca; garantías de Supabase, Netlify y Google comprobadas en A-17). Las decisiones de las que sale están en [decisiones.md](../decisiones.md), sección 3.
 
 Para qué sirve este documento:
 
@@ -104,7 +104,7 @@ Las fechas de T2 a T9 son las del torneo de Navidad (última jornada: 03/01/2027
 | Relación con T5  | T4 guarda la prueba de todo lo que aceptó el tutor, incluidas las casillas opcionales, hasta el 03/01/2028. T5 es el registro vigente del permiso de imagen, que dura mientras no se retire. |
 | Base legal       | Art. 6.1.f RGPD: interés legítimo de Montca en poder acreditar la autorización. |
 | Quién lo ve      | Los webmasters de Montca (C-06). |
-| Encargados       | Supabase. |
+| Encargados       | Supabase y Brevo (el correo de confirmación al tutor, C6, lleva el justificante de lo que autorizó). |
 | Conservación     | Hasta el 03/01/2028: un año después del torneo. Por eso se guarda separada de T3, que se borra antes. |
 | Cómo se borra    | Un webmaster usa el botón de borrado del panel (HU-18), que elimina los registros de autorización del evento, incluidos los de verificación del código. |
 
@@ -114,7 +114,7 @@ Las fechas de T2 a T9 son las del torneo de Navidad (última jornada: 03/01/2027
 | ---------------- | --------- |
 | Finalidad        | Publicar fotos y vídeos del evento en la web y en los perfiles oficiales de la asociación solo de quien lo ha permitido, y que los encargados de redes sepan quién no puede salir. |
 | Interesados      | Jugadores juvenil/sénior y menores (en los menores, la casilla la marca el tutor). |
-| Datos            | Si ha marcado la casilla, fecha y versión del texto aceptado. Lista de quien **no** puede salir en fotos y vídeos: nombre y equipo. Las fotos y vídeos en los que aparezca. |
+| Datos            | Si ha marcado la casilla: nombre de la persona (el jugador o el menor) y un correo de contacto (el del jugador o, si es menor, el de su tutor), fecha y versión del texto aceptado. El nombre y el correo se guardan aparte de T2 y T3 para poder atender una retirada del permiso cuando el resto de datos de la inscripción ya se haya borrado. Lista de quien **no** puede salir en fotos y vídeos: nombre y equipo. Las fotos y vídeos en los que aparezca. |
 | Relación con T4  | T5 es el registro vigente del permiso de imagen y dura mientras no se retire. La prueba de lo que aceptó el tutor, incluida esta casilla, se guarda aparte en T4 hasta el 03/01/2028. |
 | Base legal       | Art. 6.1.a RGPD: consentimiento libre, en una casilla separada, sin marcar y opcional (y LO 1/1982 de protección del derecho a la propia imagen). |
 | Quién lo ve      | Los webmasters de Montca. La lista de quien no puede salir, también los encargados de redes de Montca. |
@@ -145,8 +145,8 @@ Las fechas de T2 a T9 son las del torneo de Navidad (última jornada: 03/01/2027
 | ---------------- | --------- |
 | Finalidad        | Dar acceso a la gestión (C-06) solo a las personas autorizadas y saber quién ha hecho cada cambio. |
 | Interesados      | Personas de Montca con acceso a la gestión (A-04). |
-| Datos            | Nombre, correo, credenciales de acceso y registro de accesos y cambios. Registro de las acciones de administración (abrir y cerrar inscripciones, renombrar equipos, borrados): qué hizo, qué webmaster y cuándo, sin guardar los datos borrados. |
-| Acceso           | Los webmasters entran con Supabase Auth, con correo y contraseña. Las cuentas las crea a mano el equipo: no hay registro público. |
+| Datos            | Nombre, correo, credenciales de acceso y registro de accesos y cambios. Registro de las acciones de administración (abrir y cerrar inscripciones, renombrar equipos, sacar jugadores, borrar equipos, reenviar correos y los borrados por plazos): qué hizo, qué webmaster y cuándo, solo con identificadores, sin nombres de personas ni los datos borrados. Los cambios de pago no van aquí: están en el historial de pagos de T2 y T3, que se borra el 03/04/2027. |
+| Acceso           | Los webmasters entran con Supabase Auth, con correo, contraseña y verificación en dos pasos obligatoria (código TOTP de una aplicación de autenticación). Las cuentas las crea a mano el equipo: no hay registro público. |
 | Base legal       | Art. 6.1.f RGPD: interés legítimo en proteger los datos de los inscritos. |
 | Quién lo ve      | Quien administre el proyecto de Supabase de Montca. |
 | Encargados       | Supabase. |
@@ -164,7 +164,7 @@ Las fechas de T2 a T9 son las del torneo de Navidad (última jornada: 03/01/2027
 | Quién lo ve      | Solo los webmasters de Montca, con un acceso más restringido que el resto de datos (tabla separada). No los ven el capitán ni su tutor en el panel del equipo. |
 | Destinatarios    | Los servicios de emergencia y los profesionales sanitarios, solo si hace falta (casilla A5). La aseguradora no los recibe. |
 | Encargados       | Supabase. |
-| Conservación     | Hasta el 03/04/2027, como T3. |
+| Conservación     | Hasta el 03/04/2027, como T3. Mientras la inscripción del menor no está verificada, se guardan aparte con lo pendiente, como máximo 48 horas, y se borran con ella si no se verifica; solo pasan a la tabla de salud cuando el tutor verifica su correo. |
 | Cómo se borra    | Se borran junto con T3. |
 
 ---
@@ -176,7 +176,7 @@ Las fechas de T2 a T9 son las del torneo de Navidad (última jornada: 03/01/2027
 | Supabase | Base de datos de inscripciones y login de la gestión | Región UE (se elige al crear el proyecto, A-14) | Su DPA, con cláusulas contractuales tipo, forma parte de los términos y se acepta al crear la cuenta | ✅ Comprobado (2026-11-19) |
 | Netlify | Alojamiento de la web y Netlify Functions | Web: red de servidores mundial. Functions: EE. UU. (Ohio) por defecto; cambiar a la UE exige plan de pago, así que se queda en EE. UU. | Su DPA forma parte de los términos. Está adherida al Marco de Privacidad de Datos UE-EE. UU., que cubre la transferencia | ✅ Comprobado (2026-11-19) |
 | Google | Apps Script, Sheet-CRM y correo de la cuenta de Montca | EE. UU.; no se puede elegir la región en una cuenta gratuita | Google LLC está adherida al Marco de Privacidad de Datos UE-EE. UU. Con una cuenta gratuita no hay contrato de encargo que aceptar; con Google Workspace sí (A-25) | 🟡 Transferencia cubierta; contrato al pasar a Workspace |
-| Brevo | Correos de inscripción y avisos (C-07) | Servidores en la UE: OVH (Francia) y Google Cloud (Bélgica). Subencargados de apoyo con datos en EE. UU. y la UE, como Cloudflare (red y seguridad) y Zendesk (atención al cliente) | Su DPA es el apéndice 3 de sus términos y se acepta al crear la cuenta de Montca (A-15). Cita cláusulas contractuales tipo y, para EE. UU., el Marco de Privacidad de Datos UE-EE. UU. Fuente: [términos de Brevo](https://www.brevo.com/legal/termsofuse/), versión del 01/10/2025, consultada el 28/11/2026 | ⬜ Pendiente: crear la cuenta de Montca, aceptar el DPA y repasar su lista de subencargados |
+| Brevo | Correos de inscripción y avisos (C-07) | Servidores en la UE: OVH (Francia) y Google Cloud (Bélgica). Subencargados de apoyo con datos en EE. UU. y la UE, como Cloudflare (red y seguridad) y Zendesk (atención al cliente) | Su DPA es el apéndice 3 de sus términos y se acepta al crear la cuenta de Montca (A-33). Cita cláusulas contractuales tipo y, para EE. UU., el Marco de Privacidad de Datos UE-EE. UU. Fuente: [términos de Brevo](https://www.brevo.com/legal/termsofuse/), versión del 01/10/2025, consultada el 28/11/2026 | ⬜ Pendiente: crear la cuenta de Montca, aceptar el DPA y repasar su lista de subencargados |
 | OVH | Dominio | No trata datos de quien usa la web | No hace falta | — |
 | Aseguradora | Alta de los jugadores en el seguro | — | Es destinataria, no encargada: recibe los datos de la inscripción necesarios para dar de alta el seguro de los participantes, sin DNI de jugadores y sin datos de salud | ✅ Definido (28/11/2026) |
 | Servicios de emergencia y profesionales sanitarios | Atender una emergencia del menor durante el torneo | — | Son destinatarios, no encargados: reciben los datos de salud y de contacto solo si hace falta (casilla A5) | ✅ Definido (28/11/2026) |
@@ -191,7 +191,7 @@ Las fechas de T2 a T9 son las del torneo de Navidad (última jornada: 03/01/2027
 - Los datos de salud (T9) están en una tabla separada con acceso solo para los webmasters.
 - La clave de servicio de Supabase solo está en las variables de entorno de Netlify. Nunca en el repositorio ni en el navegador.
 - Los enlaces de equipo (de invitación y de gestión) no se pueden adivinar y sus páginas llevan `noindex`.
-- La entrada a un equipo con el código de 6 cifras tiene un límite de intentos. Para aplicarlo se guarda la IP de la conexión **cifrada con hash** (nunca en claro), como máximo 24 horas. Base legal: art. 6.1.f RGPD, interés legítimo en la seguridad de las inscripciones.
+- Hay límites de intentos por conexión para que no se puedan adivinar códigos ni abusar de los formularios: entrar en un equipo con el código de 6 cifras, crear equipos, enviar el formulario de un menor, introducir o pedir el código de verificación, consultar el estado de una verificación, recuperar el enlace del panel del equipo y entrar en la gestión. Para aplicarlos se guarda la IP de la conexión **cifrada con hash** (nunca en claro), como máximo 24 horas. Base legal: art. 6.1.f RGPD, interés legítimo en la seguridad de las inscripciones.
 - El código de verificación del tutor se guarda cifrado con hash, nunca en texto plano, y caduca a los 30 minutos.
 - Las Functions no escriben datos personales en los logs.
 - Las exportaciones de inscritos se guardan en el Drive de Montca, no en dispositivos personales, y se borran con los mismos plazos que los datos de los que salen.
@@ -211,7 +211,7 @@ Las fechas de T2 a T9 son las del torneo de Navidad (última jornada: 03/01/2027
 
 | Fecha      | Qué se hace                                                                                    | Quién  |
 | ---------- | ---------------------------------------------------------------------------------------------- | ------ |
-| 24 horas   | Control de intentos del código de equipo: la IP cifrada con hash se borra como máximo a las 24 horas | Automático |
+| 24 horas   | Límites de intentos (sección 5): la IP cifrada con hash se borra como máximo a las 24 horas | Automático |
 | 24 y 48 horas desde el envío | Inscripciones de menores sin verificar: recordatorio al tutor a las 24 horas y borrado de la inscripción a las 48 horas | Automático |
 | 03/04/2027 | Borrar equipos (también los que no tienen jugadores), jugadores, tutores, contactos de emergencia, datos de salud (T9), estado de pago y su historial, la lista de quien no puede salir en imágenes (T2, T3, T5, T9) y las exportaciones | Webmaster, con el botón del panel (HU-18) |
 | 03/01/2028 | Borrar los registros de autorización (T4) y el registro de acciones de administración (T8)    | Webmaster, con el botón del panel (HU-18) |
