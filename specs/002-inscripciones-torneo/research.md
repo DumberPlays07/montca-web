@@ -29,7 +29,7 @@ El **panel de webmaster también va por Functions**, no por RPC directa con el J
 - *El panel con el JWT del webmaster y RPC que comprueban `es_webmaster()`*: menos código, pero abre al navegador una superficie con DNI y salud, y duplica el sitio donde se envían correos.
 - *Conexión directa a Postgres desde las Functions (`pg`)*: añadiría una librería y un pool en serverless. `fetch` contra PostgREST es lo que ya usa la 001.
 
-**Consecuencia**: cada petición del usuario es **una sola llamada RPC**, y esa llamada es una transacción. Es lo que permite R2.
+**Consecuencia**: cada cambio de negocio de una petición es **una sola llamada RPC**, y esa llamada es una transacción. Es lo que permite R2. Las llamadas de apoyo van aparte a propósito: `registrar_intento` antes (para que el contador no se deshaga si la RPC falla) y `marcar_correo` después del envío.
 
 ---
 
@@ -46,7 +46,7 @@ El **panel de webmaster también va por Functions**, no por RPC directa con el J
 | **Código de equipo único** (FR-020) | Índice único. La RPC genera un candidato y, ante una violación de unicidad, genera otro (hasta 10 veces). |
 | **Doble envío** (FR-018) | Cada formulario genera un `clave_envio` (UUID) al cargarse. Con la misma clave, la RPC devuelve el resultado ya guardado y marca `reutilizado`, así que no se crea nada ni se envía otro correo. |
 
-**Orden de bloqueo** (evita interbloqueos): *categoría → equipo*. Ninguna RPC toma una fila de categoría estando ya bloqueado un equipo.
+**Orden de bloqueo** (evita interbloqueos): *identidad del menor → categoría → equipo*. `inscribir_menor` y `verificar_inscripcion` toman primero el bloqueo consultivo por identidad del menor (así una sustitución y la verificación del mismo menor no se cruzan) y después, si hace falta, el equipo. Ninguna RPC toma una fila de categoría estando ya bloqueado un equipo.
 
 **Dónde está el estado del equipo**: **no se guarda**. `creado / inscrito / completo` se calcula contando jugadores contables (función `estado_equipo`). Así no puede quedar desfasado (RN-19: *se actualiza solo*; baja solo cuando sale un jugador). Con 14 equipos y unos 150 jugadores, calcularlo es gratis.
 
@@ -66,7 +66,7 @@ El **panel de webmaster también va por Functions**, no por RPC directa con el J
 
 `inscripciones_abiertas` **no incluye** la fecha de apertura: vale `NOT cerrada_a_mano AND ahora < cierre_efectivo`. La apertura de la web sigue siendo la del YAML (`proximament`).
 
-**La base nace con las inscripciones cerradas a mano.** Un webmaster las abre con el botón de HU-16 cuando Montca dé la orden. Así no hay que duplicar la fecha de apertura en la base y el lanzamiento es un acto consciente.
+**La base nace con las inscripciones cerradas a mano.** Un webmaster las abre con el botón de HU-16 cuando Montca dé la orden. Así no hay que duplicar la fecha de apertura en la base y el lanzamiento es un acto consciente. **El campo `inscripcion.cerradaAMano` del YAML deja de usarse** (decisión del 29/11/2026): el cierre manual se hace solo desde el panel y llega a la página por la vista. Se queda en `false` para que las páginas sin fuente remota (`ninguna` o `error`) sigan calculando el estado con las fechas del YAML.
 
 **Aviso de seguridad conocido**: la vista se ejecuta con los permisos de su dueño (necesario, porque `anon` no tiene acceso a las tablas). El asesor de Supabase marca eso como aviso. Es intencionado y está cubierto por los casos de test 6 y 7 del contrato.
 
@@ -97,8 +97,11 @@ El **panel de webmaster también va por Functions**, no por RPC directa con el J
 - Por IP, en ventanas fijas de 10 minutos, 10 intentos. La tabla `intento_acceso` guarda `(ip_hash, accion, ventana, contador)` con un `INSERT ... ON CONFLICT DO UPDATE` atómico.
 - `ip_hash` es **HMAC-SHA-256 de la IP con un secreto del servidor** (`IP_HASH_PEPPER`), no un SHA simple: el espacio de IPv4 es de 2³², así que un SHA sin secreto se invertiría en minutos y no sería, en la práctica, "cifrado". El secreto solo está en Netlify.
 - La IP la da el entorno de Netlify (`context.ip`); la Function calcula el HMAC y **la IP en claro nunca llega a la base ni a los logs**.
-- Se borra con `pg_cron` cada 10 minutos todo lo que tenga más de 1 hora: como máximo viven ~70 minutos, muy por debajo de las 24 h de 8.4.
+- Se borra con `pg_cron` cada 10 minutos todo lo que tenga más de 2 horas (hay ventanas de 1 hora): como máximo viven unas 2 h 10 min, muy por debajo de las 24 h de 8.4.
+- **Solo `/api/acceso` acepta el código de equipo** (decidido el 29/11/2026): lo canjea por el token de invitación, y los formularios de unirse solo aceptan el token. Si no, se podría sondear códigos sin límite enviando formularios con un código cualquiera.
 - Se aplica con la misma tabla a **«Recuperar enlace de gestión»** (5 por 10 minutos), para que esa pantalla no sirva para enviar correos a un tercero ni para averiguar códigos.
+- A **crear equipos** (3 nuevos por hora) y a **enviar el formulario de tutor** (10 por hora), para que nadie llene las 14 plazas con equipos falsos ni use la web para mandar C1 o C2 a direcciones de otros (FR-106). Se consulta antes del alta y se cuenta después, solo si el alta es nueva: un doble clic con la misma `claveEnvio` no gasta el límite. Los equipos falsos que se cuelen los borra un webmaster desde el panel.
+- A **introducir el código de verificación** (20 por 10 minutos) y a **pedir uno nuevo** (10 por hora) (FR-107), y a **entrar en el panel** (5 por 10 minutos, R9).
 - Y a la **consulta del estado de la verificación** (FR-104), con el mismo límite que el código de equipo (10 por 10 minutos) y su propia acción, para que recargar S6 no gaste los intentos del código de equipo. El token es de 128 bits y no se puede adivinar; el límite está para que la consulta no sirva de sondeo masivo. Una recarga normal no llega a 10.
 - **Rastro de verificaciones cerradas** (`verificacion_cerrada`, FR-104): para decir «caducada», «sustituida» o «verificada» cuando la fila de `verificacion` ya no existe, se guarda el token, el equipo, el motivo y la fecha, **sin nada de personas**, durante 7 días (lo que razonablemente tarda alguien en volver a un correo; es una suposición, se puede acortar). *Alternativa descartada*: no guardar nada y responder siempre `enlace_no_valido`, que es lo que pasaba antes y obligaba a escribir el código para enterarse.
 - **El token de reanudación abre el formulario de su equipo** mientras la inscripción está pendiente (FR-104). Quien tenga ese enlace ya podía pedir códigos al correo del tutor; ahora también puede rellenar el formulario de tutor de ese equipo. Si el correo C2 llega a un desconocido por una errata, ese desconocido podría inscribir a otro menor en el equipo, verificándolo con su propio correo (que queda en el registro de autorización). Es el mismo actor y el mismo riesgo aceptado para la sustitución (R13); no se añade otra defensa.
@@ -107,7 +110,8 @@ El **panel de webmaster también va por Functions**, no por RPC directa con el J
 **Código de verificación del tutor** (30 min, 5 intentos):
 - 6 cifras, generado en la Function con `crypto.randomInt` (necesita el valor en claro para el correo C2).
 - Se guarda **solo su HMAC-SHA-256 con otro secreto del servidor** (`CODIGO_HASH_PEPPER`). Con 10⁶ posibilidades, un hash sin secreto se rompería sin esfuerzo si se filtrase la base. Con el secreto fuera de la base, una filtración de la base no permite recuperar códigos. Cumple *«con hash, nunca en texto plano»* (FR-045).
-- La RPC compara el hash recibido con el guardado, cuenta cada fallo (se confirma aunque falle: la RPC **devuelve** el error, no lo lanza, para que el contador no se deshaga con el *rollback*), y a los 5 fallos marca el código como anulado. A los 30 minutos de su envío caduca. «Reenviar» (máximo 1 por minuto) sustituye el hash, pone los intentos a 0 y renueva la caducidad.
+- La RPC compara el hash recibido con el guardado, cuenta cada fallo (se confirma aunque falle: la RPC **devuelve** el error, no lo lanza, para que el contador no se deshaga con el *rollback*), y a los 5 fallos marca el código como anulado. A los 30 minutos de su envío caduca. «Reenviar» (máximo 1 por minuto) sustituye el hash, pone los intentos del código a 0 y renueva la caducidad.
+- **Tope por inscripción** (decidido el 29/11/2026, FR-107): como mucho **5 códigos y 25 intentos en total** por inscripción (`codigos_enviados`, `intentos_totales`). Sin tope, quien tiene el enlace pero no el correo del tutor podía probar unos 5 códigos por minuto durante 48 h (unos 14.400 intentos, cerca de un 1,4 % de acertar). Con el tope, la probabilidad baja a 25 entre un millón. Al superarlo, la inscripción queda bloqueada hasta que caduca o se sustituye; un tutor de verdad que se haya liado vuelve a rellenar el formulario (FR-103).
 
 **Tokens de enlace** (invitación, gestión y reanudación de verificación):
 - 128 bits aleatorios en base64url (22 caracteres). Se guardan **en claro** porque hay que poder reconstruir el enlace en C1, C3 y C8 y mostrarlo en el panel del capitán.
@@ -170,7 +174,7 @@ El **panel de webmaster también va por Functions**, no por RPC directa con el J
 
 ## R7 · Cola de correos (por qué hay una tabla de correos)
 
-**Decisión**: patrón de **buzón de salida transaccional** (*outbox*). Cada RPC que provoca un correo inserta una fila en `correo_pendiente` **en la misma transacción** que el cambio de estado. La Function intenta enviar al instante y marca la fila; la función programada reintenta las que fallaron.
+**Decisión**: patrón de **buzón de salida transaccional** (*outbox*). Cada RPC que provoca un correo inserta una fila en `correo_pendiente` **en la misma transacción** que el cambio de estado. La Function intenta enviar al instante, **con un tiempo máximo de 3 segundos**, y marca la fila; si no lo consigue en ese tiempo, la deja para la función programada, que reintenta las que fallaron. Así la respuesta no se alarga ni se acerca al tiempo máximo de una Function.
 
 **Por qué**: FR-024 y el caso límite *«el equipo se guarda aunque el correo falle»* piden que el fallo quede registrado y se pueda reenviar. Sin cola, un fallo entre guardar y enviar pierde el correo sin dejar rastro.
 
@@ -192,6 +196,7 @@ El **panel de webmaster también va por Functions**, no por RPC directa con el J
 - **El identificador de versión** (`representacion-tutor-v2`…) es el que se guarda. El texto en valenciano lleva el sufijo `-ca` que ya tiene el documento.
 - Los huecos `{evento}`, `{fechas}`, `{lugar}` los rellena una función pura con los datos del YAML del evento, por idioma, igual para la página y para el registro.
 - **Puerta de calidad** (FR-098, FR-099, constitución IV): con `CONTEXT=production`, el build **falla** si alguna casilla o recuadro que use un formulario activo conserva la marca `BORRADOR` en cualquier idioma. Así, **ningún formulario sale sin sus textos legales revisados**. Hoy no queda ninguna marca (el valenciano lo aprobó Saúl el 28/11/2026, `docs/decisiones.md`); la puerta se mantiene para los textos que se añadan o cambien. En vistas previas y en local salen con un aviso visible de «texto provisional».
+- **Página de privacidad publicada** (decidido el 29/11/2026, FR-099): con `CONTEXT=production`, si el build incluye las páginas de inscripción, un script posterior a `astro build` comprueba que `dist/privacitat/index.html` y `dist/es/privacitat/index.html` contienen la política (por ejemplo, su identificador `privacidad-v1` y el texto de un apartado) y no la página provisional; si no, el build falla. Se comprueba el contenido, no el título. Mientras las páginas de inscripción no estén en el build, no se comprueba, para no romper la web actual. La política la publica B-08.
 - Se genera en el *build* y en `npm test` (antes de las pruebas), **no se sube al repositorio** (`.gitignore`). Un test comprueba que cada texto de `docs/legal/` aparece en el JSON y que cada casilla de la spec (A1 a A7 y las cinco de adultos) existe.
 
 **Cómo se guarda el texto exacto (HU-10, FR-053, FR-056)**:
@@ -214,8 +219,8 @@ El **panel de webmaster también va por Functions**, no por RPC directa con el J
 
 - **CSRF**: `SameSite=Strict` más una cabecera propia obligatoria (`X-Montca-Panel: 1`) y `Content-Type: application/json`.
 - **Cuentas**: se crean a mano en Supabase; el registro público de Auth se **desactiva** en la configuración del proyecto, y además la tabla `webmaster` es una lista de permitidos: un usuario de Auth que no esté en ella no entra.
-- **Doble factor**: se **recomienda** activarlo (TOTP de Supabase), como dice la política de privacidad; el plan no lo hace obligatorio porque la spec no lo exige.
-- **Fuerza bruta en el acceso**: lo limita Supabase Auth por su cuenta.
+- **Doble factor obligatorio** (decidido el 29/11/2026, FR-109): la política de privacidad promete que las cuentas están protegidas con verificación en dos pasos. Tras la contraseña, la sesión es de primer paso (`aal1`) y solo sirve para dar de alta el factor TOTP la primera vez o para introducir su código; con el código bueno pasa a `aal2`. Todas las demás rutas de `/api/admin/` exigen `aal2`. TOTP está en el plan gratuito de Supabase según su documentación; el detalle de la API se confirma al implementar.
+- **Fuerza bruta en el acceso**: el límite de Supabase Auth no basta, porque todas las peticiones le llegan desde la IP de Netlify. La Function aplica su propio límite con la IP real del cliente (`context.ip`): **5 intentos cada 10 minutos** en la contraseña y en el código TOTP (acción `sesion_admin`).
 
 ---
 
@@ -225,7 +230,7 @@ El **panel de webmaster también va por Functions**, no por RPC directa con el J
 - Rutas (valenciano; el castellano repite con el prefijo `/es/`, como el resto de la web):
   - `/esdeveniments/torneig-nadal-2026/inscripcio/` — **portal**: crear equipo (un botón por categoría con su contador), «Tengo un código de equipo» y «Recuperar enlace de gestión».
   - `/esdeveniments/torneig-nadal-2026/inscripcio/crear-equip/` — formulario de crear equipo (acepta `?categoria=` como pista).
-  - `/inscripcio/equip/#t=<token>` — unirse (formulario juvenil/sénior o de tutor, según el equipo). Con `#c=<código>`, lo mismo tras escribir el código en el portal (S3 de diseno.md). Con `#r=<token de reanudación>`, el formulario de tutor del equipo de esa inscripción pendiente (la salida de FR-103 desde S6, FR-104).
+  - `/inscripcio/equip/#t=<token>` — unirse (formulario juvenil/sénior o de tutor, según el equipo). Tras escribir el código en el portal (S3 de diseno.md), `/api/acceso` lo canjea y la interfaz va a esta misma ruta con `#t=` (el código no viaja en la dirección). Con `#r=<token de reanudación>`, el formulario de tutor del equipo de esa inscripción pendiente (la salida de FR-103 desde S6, FR-104).
   - `/inscripcio/verificar/#v=<token>` — introducir/pedir el código del tutor.
   - `/inscripcio/gestio/#g=<token>` — panel del capitán.
   - `/admin/` — panel de webmaster (no enlazado desde ninguna página).

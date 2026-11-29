@@ -94,7 +94,7 @@ S1 · Crear equipo  /crear-equip/?categoria=  ◀──────────�
               correos C1 (+ C4 si es juvenil/sénior)                       │
                                                                            │
 Enlace de invitación  /inscripcio/equip/#t=…  ◀── compartido por el capitán│
-   o código válido    /inscripcio/equip/#c=…  ◀────────────────────────────┘
+   o código válido    /inscripcio/equip/#t=…  ◀────────────────────────────┘
    ├─ equipo juvenil/sénior → S4 · Formulario adulto → éxito (C4)
    ├─ equipo infantil/cadete → S5 · Formulario del tutor
    │                             └─ envío → S6 · Verificación (C2)
@@ -228,7 +228,7 @@ Formulario: vosté. Tres partes en una página: explicación, fecha del capitán
 │ [ ] Aptitud … · [ ] Protecció …     │
 │ [ ] Imatge … (Opcional)             │
 │ [ ] Futures activitats (Opcional)   │
-│ ┌ Informació bàsica sobre … ──────┐ │  capa crear-equipo-juvenil-senior
+│ ┌ Informació bàsica sobre … ──────┐ │  capa-crear-equipo-juvenil-senior
 │ └─────────────────────────────────┘ │  (sin casilla propia)
 │ [       Crear l'equip       ]       │  teja
 ```
@@ -248,7 +248,7 @@ Formulario: vosté. Tres partes en una página: explicación, fecha del capitán
 │ Telèfon de contacte    [        ]   │
 │ ▬ L'equip                           │
 │ Nom de l'equip  [              ]    │
-│ ┌ Informació bàsica sobre … ──────┐ │  capa crear-equipo-infantil-cadet
+│ ┌ Informació bàsica sobre … ──────┐ │  capa-crear-equipo-infantil-cadet
 │ └─────────────────────────────────┘ │
 │ [ ] He llegit la política de        │
 │     privacitat.                     │
@@ -267,6 +267,7 @@ Sin casillas de consentimiento: el capitán menor no da ninguno; las da su tutor
 | Capitán ya inscrito (juvenil/sénior) | En el resumen de errores: «Aquest jugador ja està inscrit en un altre equip del torneig» / «Este jugador ya está inscrito en otro equipo del torneo» |
 | Campos vacíos o correo mal escrito | Resumen arriba y error en cada campo |
 | Servicio caído | Aviso encima del botón: «No s'ha pogut crear l'equip. Les seues dades continuen ací. Torne-ho a provar d'ací a uns minuts.» |
+| Límite de equipos por conexión (FR-106) | Aviso encima del botón: «Des d'aquesta connexió ja s'han creat diversos equips en poc de temps. Torne-ho a provar d'ací a 40 minuts.» Los datos se quedan |
 | Éxito | S2 |
 
 Las frases literales de las historias se mantienen en castellano tal cual; las valencianas de esta tabla son propuesta y pasan la revisión de los diccionarios.
@@ -325,7 +326,7 @@ Una pieza que se usa en dos sitios: el portal y la pantalla de «enlace no váli
 | No existe | En el campo: «Codi no vàlid» / «Código no válido» |
 | Límite de intentos | Aviso: «Massa intents seguits. Torne-ho a provar d'ací a 8 minuts.» El botón queda desactivado hasta entonces. No dice si algún código existe |
 | Enviando | «Entrant…» en el botón |
-| Éxito | Va a `/inscripcio/equip/#c=…` (S4 o S5 según el equipo) |
+| Éxito | `/api/acceso` canjea el código por el enlace del equipo y la página va a `/inscripcio/equip/#t=…` (S4 o S5 según el equipo). El código no viaja en la dirección y los formularios no lo aceptan (FR-028) |
 
 **Página de unirse** (`/inscripcio/equip/`), antes del formulario:
 
@@ -349,7 +350,7 @@ Vosté. Misma estructura que la variante juvenil/sénior de S1, sin el nombre de
 │ ▬ Les seues dades                   │  nom, data (3 camps), correu, telèfon
 │ ▬ Contacte d'emergència (opcional)  │
 │ ▬ Condicions                        │  5 casillas
-│ ┌ Informació bàsica … ────────────┐ │  capa inscripcion-juvenil-senior
+│ ┌ Informació bàsica … ────────────┐ │  capa-inscripcion-juvenil-senior
 │ [     Enviar la inscripció    ]     │  teja
 ```
 
@@ -429,7 +430,7 @@ Vosté. Una página, cinco tramos (D1). Es la pantalla más larga y la más deli
 │     mare o el tutor legal …         │
 │     Obligatòria. Sense aquesta …    │  nota literal
 │ … A2, A3, (A4), A5, A6, A7          │
-│ ┌ Informació bàsica … ────────────┐ │  capa inscripcion-infantil-cadet,
+│ ┌ Informació bàsica … ────────────┐ │  capa-inscripcion-infantil-cadet,
 │ │ (completa, abierta)             │ │  entera
 │ └─────────────────────────────────┘ │  (sin casilla propia)
 │ [   Enviar i rebre el codi    ]     │  teja
@@ -457,6 +458,7 @@ Vosté. Una página, cinco tramos (D1). Es la pantalla más larga y la más deli
 | Menor fuera de 2011–2014 | En la fecha del menor: «En aquest equip només es poden inscriure nascuts del 2011 al 2014.» |
 | Menor ya inscrito en otro equipo | Resumen: «Aquest jugador ja està inscrit en un altre equip del torneig». Si solo estaba **pendiente** (en este equipo o en otro), no hay error: el envío lo sustituye y se va a S6 como siempre (FR-103) |
 | Servicio caído o sin red | Aviso encima del botón: «No s'ha pogut enviar. Les seues dades continuen ací.» y el botón vuelve a estar activo |
+| Límite de formularios por conexión (FR-106) | Aviso encima del botón: «Des d'aquesta connexió s'han enviat molts formularis en poc de temps. Torne-ho a provar d'ací a 40 minuts.» Los datos se quedan |
 | Éxito | Va a S6 con el correo que ha escrito |
 
 ### S6 · Verificación del código del tutor (HU-09) · `/inscripcio/verificar/#v=…`
@@ -513,6 +515,8 @@ Vosté. Se llega justo después de enviar S5 o desde el enlace de C2 y C3.
 | Reenvío demasiado pronto | «Espere un moment: podrà demanar un codi nou d'ací a 40 segons.» |
 | Inscripción caducada (48 h), al cargar (`caducado`) o al verificar | Pantalla de estado: «La inscripció ha caducat» · «Han passat més de 48 hores sense verificar i hem esborrat les dades. Per a inscriure el menor, cal emplenar el formulari de nou amb l'enllaç o el codi de l'equip.» Acción: «Tinc un codi d'equip» |
 | Equipo completo al verificar | Pantalla de estado: «L'equip s'ha completat» · «Los Rayos ha arribat al màxim de 10 jugadors abans de la verificació. Hem esborrat les dades del menor.» |
+| Bloqueada (`bloqueado` al cargar, o `inscripcion_bloqueada` al verificar o reenviar, FR-107) | Pantalla de estado: «S'han fet massa intents» · «Per seguretat, aquesta inscripció ja no admet més codis. Si vosté és el tutor, torne a emplenar el formulari amb el seu correu: la inscripció nova substituirà aquesta.» Acción: «Torne a emplenar el formulari» (a S5 con `#r=`, como «S'ha equivocat de correu?»). Sin campo de código ni «Enviar un codi nou» |
+| Límite por conexión al verificar o reenviar (FR-107) | El aviso de S3: «Massa intents seguits. Torne-ho a provar d'ací a 8 minuts.» |
 | Enlace no válido, o sustituida por un envío nuevo (`sustituido` al cargar) | Pantalla de estado: «Aquest enllaç ja no funciona» · «Pot ser que la inscripció haja caducat o que s'haja tornat a emplenar el formulari del menor. Si ha rebut un codi més nou, use l'enllaç d'aquell correu.» y la pieza S3 debajo |
 | Verificando | «Verificant…» en el botón |
 | Éxito | Pantalla de estado: «✓ Inscripció completada» · «El menor ja està inscrit a Los Rayos.» Etiqueta «inscrit, pendent de pagament» · «Li hem enviat un correu amb com pagar els 10 €. La plaça és vàlida quan Montca confirma el pagament.» Con las inscripciones ya cerradas se completa igual y no se dice nada distinto (FR-052) |
@@ -586,7 +590,7 @@ Frases neutras. Solo lectura.
 
 Frases neutras. Móvil primero también: se usa con la app del banco al lado. Sin cabecera ni barra inferior de la web pública (no es una página del público); con su propia barra superior y `noindex`.
 
-**Entrar:** correo, contraseña y «Entrar» (teja). Error único: «El correu o la contrasenya no són correctes». Sesión caducada (401): vuelve a esta pantalla con «La sessió ha caducat. Cal tornar a entrar.» Usuario sin permiso (403): «Aquest usuari no té accés al panell.»
+**Entrar** (verificación en dos pasos obligatoria, FR-109): primero correo, contraseña y «Entrar» (teja); después, en la misma pantalla, el código de 6 cifras de la aplicación de autenticación (`CampoCodigo` con `one-time-code`) y «Verificar». **La primera vez** sale antes el alta: «Cal activar la verificació en dos passos», el código QR, la clave para escribirla a mano y el campo del primer código. Código malo: «El codi no és correcte». Límite (5 en 10 min): «Massa intents seguits. Cal esperar 8 minuts.» Sin el segundo paso no se ve nada del panel. Error único: «El correu o la contrasenya no són correctes». Sesión caducada (401): vuelve a esta pantalla con «La sessió ha caducat. Cal tornar a entrar.» Usuario sin permiso (403): «Aquest usuari no té accés al panell.»
 
 ```
 ┌─────────────────────────────────────┐
@@ -662,6 +666,8 @@ Frases neutras. Móvil primero también: se usa con la app del banco al lado. Si
 - «Tancar les inscripcions» pide confirmar: «Ningú no podrà crear equips ni inscriure's. Els pagaments es poden continuar marcant. [Tancar] [Cancel·lar]».
 - **Sin IBAN configurado** (`ibanConfigurado: false`, FR-060): «Obrir les inscripcions» sale desactivado y, debajo, en un aviso Pedra: «No es poden obrir les inscripcions: falta el compte bancari (IBAN) per als correus de pagament. Cal configurar-lo a Netlify.» Si se llega a pulsar igual (`iban_no_configurado`), la misma frase en la fila. Cerrar sigue disponible.
 - Con las inscripciones cerradas, la línea dice «Inscripcions tancades» (y «a mà» si `cerradaAMano`) y el botón es «Obrir les inscripcions». Si ya pasó el cierre, abrir pide fecha y hora nuevas (tres campos de fecha y uno de hora, hora de Madrid); con una fecha pasada: «La data de tancament ha de ser posterior a ara».
+
+**Sin permiso de imagen (FR-108):** al final del panel, antes del borrado, un bloque «Sense permís d'imatge» con un recuento («4 jugadors») y «Veure la llista», que despliega una lista de dos columnas, **nombre y equipo**, ordenada por equipo, y nada más (ni categoría, ni contacto, ni estado). Una línea explica para qué es: «Per a passar-la a qui porta les xarxes socials.» Sin jugadores: «Tots els jugadors inscrits han donat permís d'imatge.»
 
 **Correos fallidos (FR-072):** «Revisar» despliega la lista (tipo de correo y cuándo falló) con «Reenviar» en cada uno. Los C2 no tienen botón: «El tutor ha de demanar un codi nou des de la pàgina de verificació.»
 

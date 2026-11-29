@@ -69,7 +69,7 @@ type ResultadoPlazas =
 3. Todas las categorías completas → `completes`.
 4. Si no, `obertes`.
 
-Sin `estadoRemoto`, el comportamiento actual (con `cerradaAMano` y `cierre` del YAML) no cambia.
+Sin `estadoRemoto`, el comportamiento actual (con `cerradaAMano` y `cierre` del YAML) no cambia. **`inscripcion.cerradaAMano` del YAML deja de usarse para cerrar a mano** (29/11/2026): el cierre manual se hace solo desde el panel (HU-16) y llega por `estadoRemoto`. Se queda en `false`; solo cuenta cuando no hay fuente remota (`ninguna` o `error`), y entonces la página sigue las fechas del YAML.
 
 ### `eventos-cliente.ts`
 Al llegar el resultado `ok`, guarda `estado` junto al recuento y lo pasa a `calcularEstado` en cada repintado (cada minuto). La fecha de cierre que se muestra («Inscripcions obertes fins al {fecha}») sale de `cierreEfectivo` formateada con `diaMes` de `fechas.ts`. Con `sin-fuente` o `error`, el estado sigue calculándose con el YAML, como hoy.

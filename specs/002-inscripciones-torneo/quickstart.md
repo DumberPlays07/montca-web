@@ -59,7 +59,7 @@ Con `netlify dev` (o `astro dev` apuntando a las Functions locales), correo `mem
 
 ## 5. Panel de webmaster
 
-1. Crear a mano un usuario en la pila local y añadirlo a `webmaster`; comprobar que **no hay registro público**.
+1. Crear a mano un usuario en la pila local y añadirlo a `webmaster`; comprobar que **no hay registro público**. Al entrar por primera vez, dar de alta el segundo factor TOTP con una aplicación de autenticación; comprobar que sin el código no se ve nada (`403 mfa_requerida`) y que el 6.º intento de contraseña en 10 minutos da `429` (FR-109).
 2. Entrar en `/admin/`: abrir las inscripciones; marcar un pago de un adulto y de un menor; probar los filtros y la búsqueda; renombrar y sacar a un jugador; reenviar un correo fallido.
 3. Entrar con un usuario de Auth que **no** está en `webmaster`.
 
@@ -80,9 +80,10 @@ Sin esperar días reales: **se mueven las fechas de los datos** (no el reloj).
 
 ## 7. Antes de abrir en producción (checklist de lanzamiento)
 
+- [ ] **B-08**: la política de privacidad, el aviso legal y la de cookies publicados en `/privacitat`, `/avis-legal` y `/cookies` (y `/es/…`); el build de producción falla si `/privacitat` sigue siendo la página provisional (FR-099).
 - [ ] A-32: el sitio de Netlify está en la cuenta de Montca. A-14: Supabase de Montca, región UE. A-33: Brevo a nombre de Montca, DPA aceptado y dominio verificado. A-12: dominio conectado a Netlify.
 - [ ] SPF, DKIM y DMARC correctos: un correo de prueba llega a una bandeja real **y no a spam**, con las cabeceras en verde, y los enlaces no pasan por el proveedor (sin seguimiento de clics).
-- [ ] En Supabase Auth: **registro público desactivado**; cuentas de webmaster creadas a mano; doble factor recomendado.
+- [ ] En Supabase Auth: **registro público desactivado**; cuentas de webmaster creadas a mano; **verificación en dos pasos (TOTP) obligatoria y dada de alta por cada webmaster** (FR-109).
 - [ ] Variables de Netlify solo para el contexto `production` y para Functions; las *deploy previews* **sin** claves de la base.
 - [ ] `IBAN_ASOCIACION` con el IBAN real de Montca (y revisado por ellos).
 - [ ] Los textos de `docs/legal/` sin `BORRADOR` (castellano aprobado por Montca y valenciano por Saúl, 28/11/2026) y el build de producción pasa; `privacidad.md` con `Versión: privacidad-v1` y Brevo, y `tratamientos.md` con Brevo (hecho en el PR #133); falta anotar el DPA de Brevo con su fecha (A-33).

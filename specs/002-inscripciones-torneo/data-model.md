@@ -18,7 +18,7 @@ El requisito más importante del modelo es que **borrar un grupo no se lleve por
 | **B · Datos de inscripción** (T2, T3, T9) | `equipo`, `jugador`, `tutor`, `datos_salud`, `verificacion`, `autorizacion_pendiente`, `jugador_consentimiento`, `pago_historial`, `correo_pendiente` | **A las 48 h** (los menores sin verificar). **Desde el 03/04/2027** (todo lo demás), con el botón «Borrar datos de inscripción» | `DELETE FROM equipo` / `jugador` con `ON DELETE CASCADE` |
 | **C · Registros conservados hasta 2028** (T4, T8) | `registro_autorizacion`, `registro_administracion` | **Desde el 03/01/2028**, con el botón «Borrar registros de autorización» | RPC de borrado que levanta la protección de inmutabilidad dentro de su transacción |
 | **D · Listas con otra vida** (T5, T6) | `consentimiento_imagen`, `lista_futuras_actividades` | **No** con el torneo: mientras la persona no retire el consentimiento o no se dé de baja | A mano (fuera de esta feature, ver research R13) |
-| *Técnicas* | `intento_acceso`, `aviso_borrado`, `verificacion_cerrada` | `intento_acceso`: a la hora (hash de IP, máximo 24 h). `aviso_borrado`: con el registro de administración. `verificacion_cerrada`: a los 7 días, y antes si se borra el equipo | `pg_cron` / botón / cascada |
+| *Técnicas* | `intento_acceso`, `aviso_borrado`, `verificacion_cerrada` | `intento_acceso`: a las 2 horas (hash de IP, máximo 24 h). `aviso_borrado`: con el registro de administración. `verificacion_cerrada`: a los 7 días, y antes si se borra el equipo | `pg_cron` / botón / cascada |
 
 > **Lo que sobrevive al botón de 03/04/2027** (FR-082): los registros de autorización (C), los consentimientos de imagen vigentes y la lista de futuras actividades (D) y el registro de administración (C). Lo prueba un test de base de datos.
 > **Lo que se borra el 03/04/2027 y es fácil olvidar**: los **equipos sin jugadores**, la lista de quién no puede salir en fotos (que no es una tabla: son los jugadores con `imagen_aceptada = false`, así que se borra con ellos), los datos de salud y el historial de pagos.
@@ -35,7 +35,7 @@ Las fechas **no están escritas en el código**: se calculan desde `torneo.ultim
 | `estado_equipo` (**no se guarda**: lo devuelve la función `estado_equipo()`) | `creado`, `inscrito`, `completo` |
 | `tipo_correo` | `C1`, `C2`, `C3`, `C4`, `C5`, `C6`, `C7`, `C8` (el aviso de borrado no pasa por la cola: ver `aviso_borrado`) |
 | `estado_correo` | `pendiente`, `enviado`, `fallido` |
-| `accion_admin` | `abrir_inscripciones`, `cerrar_inscripciones`, `renombrar_equipo`, `marcar_pago`, `desmarcar_pago`, `sacar_jugador`, `borrar_equipo`, `reenviar_correo`, `borrar_datos_inscripcion`, `borrar_registros_autorizacion` |
+| `accion_admin` (las marcas de pago **no** van aquí: solo en `pago_historial`, FR-071) | `abrir_inscripciones`, `cerrar_inscripciones`, `renombrar_equipo`, `sacar_jugador`, `borrar_equipo`, `reenviar_correo`, `borrar_datos_inscripcion`, `borrar_registros_autorizacion` |
 | `idioma` | `ca`, `es` |
 
 El **estado de un jugador** solo cambia por estas vías (no hay otra): alta juvenil/sénior → `inscrito_pendiente_pago`; alta de tutor → `pendiente_verificacion`; verificación correcta → `inscrito_pendiente_pago`; webmaster → `pagado` ↔ `inscrito_pendiente_pago`. **Ninguna RPC puede pasar un menor a inscrito sin una verificación correcta** (constitución IV, SC-005); un test lo intenta por todos los caminos.
@@ -103,7 +103,7 @@ Restricciones: **único `(torneo, nombre_norm)`**; único `(codigo)`; `CHECK` de
 | `contacto_emergencia_nombre`, `contacto_emergencia_telefono` | text | Opcionales. En infantil/cadete, el teléfono del tutor es el contacto por defecto y el segundo contacto va en `tutor` |
 | `es_capitan` | boolean | Solo el capitán juvenil/sénior. El capitán infantil/cadete no tiene fila hasta que su tutor lo inscribe, y entonces no se marca |
 | `estado` | `estado_jugador` | |
-| `imagen_aceptada` | boolean | De la casilla de imagen. **Es la «lista de quién no puede salir»** (T5): los `false` |
+| `imagen_aceptada` | boolean | De la casilla de imagen (en los menores se pone al verificar, desde `autorizacion_pendiente`). **Es la «lista de quién no puede salir»** (T5, FR-108): los `false` de jugadores inscritos o pagados |
 | `confirmacion_enviada_en` | timestamptz | Marca el envío único de C6/C7 (FR-063) |
 | `idioma`, `clave_envio` | | Idem equipo |
 | `creado_en`, `pagado_en`, `pagado_por` | | `pagado_por` → webmaster (uuid, sin FK, para poder borrar al usuario) |
@@ -130,9 +130,12 @@ Restricciones e índices:
 | `jugador_id` | PK/FK `ON DELETE CASCADE` (una verificación viva por menor) |
 | `token_reanudacion` | Único. Para volver desde el correo (FR-048) |
 | `codigo_hash` | HMAC-SHA-256 del código (research R4). **Nunca el código** |
-| `enviado_en`, `caduca_en` | `caduca_en = enviado_en + 30 min` |
-| `intentos` | Se anula al llegar a 5 (`anulado_en`) |
-| `ultimo_envio_en` | Para el límite de 1 por minuto |
+| `enviado_en`, `caduca_en` | `enviado_en` = **primer** envío de código (no cambia al reenviar); `caduca_en` = `ultimo_envio_en + 30 min`. Las 24 h y las 48 h **no** cuentan desde aquí, sino desde `jugador.creado_en` (envío del formulario, FR-049, FR-050) |
+| `intentos` | Intentos del código vivo. Se anula al llegar a 5 (`anulado_en`) |
+| `codigos_enviados` | Códigos enviados a esta inscripción, del 1 al 5 (`CHECK`). El sexto envío se rechaza (FR-107) |
+| `intentos_totales` | Intentos de todos los códigos, del 0 al 25 (`CHECK`). No se pone a 0 al reenviar |
+| `bloqueada_en` | Se pone al superar 5 envíos o 25 intentos: desde entonces no se admiten más códigos ni intentos hasta que la inscripción caduca o se sustituye (FR-107) |
+| `ultimo_envio_en` | **Último** envío de código: para el límite de 1 por minuto y la caducidad de 30 min |
 | `recordatorio_enviado_en` | Envío único de C3 |
 
 Al verificar con éxito, **estos hechos se copian al registro de autorización** (enviado, verificado, intentos) y la fila se borra.
@@ -169,7 +172,7 @@ Una fila por casilla de un adulto: `jugador_id` FK `ON DELETE CASCADE`, `codigo`
 |---|---|
 | `id`, `torneo` | `torneo` es texto sin FK |
 | `jugador_id` | uuid **sin FK** (el jugador se borra el 03/04/2027 y el registro sigue). Solo sirve para que los disparadores de `jugador` y `datos_salud` encuentren el registro de su menor en la misma transacción; no es un dato personal |
-| `tutor_nombre`, `tutor_correo_verificado`, `tutor_dni` | Copiados |
+| `tutor_nombre`, `tutor_correo_verificado` | Copiados. **Sin el DNI**: solo está en `tutor` (T3) y se borra el 03/04/2027 |
 | `menor_nombre`, `menor_fecha_nacimiento`, `equipo_nombre`, `categoria` | **Copiados** (no hay FK: el equipo se borra el 03/04/2027) |
 | `autorizado_en` | timestamptz (con zona) |
 | `version_privacidad` | Identificador de versión de `docs/legal/privacidad.md` (`privacidad-v1`), copiado de `autorizacion_pendiente` |
@@ -180,7 +183,7 @@ Una fila por casilla de un adulto: `jugador_id` FK `ON DELETE CASCADE`, `codigo`
 Inmutabilidad: un disparador `BEFORE UPDATE OR DELETE` lanza una excepción **salvo** que la transacción haya activado el interruptor local de borrado, que solo activa la RPC `admin_borrar_registros_autorizacion` tras comprobar fecha y webmaster. Los disparadores se aplican también a `service_role`, así que **ni siquiera la clave del servidor puede editar o borrar un registro por otra vía** (FR-054; lo prueba pgTAP).
 
 ### `registro_administracion` (T8)
-`id`, `torneo`, `accion`, `webmaster_id`, `en`, `detalle` (JSON mínimo: ids, nunca nombres ni datos borrados). Mismo disparador de inmutabilidad. El borrado del 03/01/2028 lo vacía **y a continuación inserta su propia anotación**.
+`id`, `torneo`, `accion`, `webmaster_id`, `en`, `detalle` (JSON mínimo: solo identificadores, nunca nombres de personas ni datos borrados; las marcas de pago no se anotan aquí). Mismo disparador de inmutabilidad. El borrado del 03/01/2028 lo vacía **y a continuación inserta su propia anotación**.
 
 ---
 
@@ -190,14 +193,14 @@ Inmutabilidad: un disparador `BEFORE UPDATE OR DELETE` lanza una excepción **sa
 `id`, `torneo`, `persona_nombre`, `contacto_correo` (el del jugador adulto o el del tutor), `es_menor`, `id_texto`, `aceptado_en`. Una fila **solo si la casilla se marcó**. Es lo mínimo para poder atender una retirada. Sin FK al jugador, así sobrevive al botón de 03/04/2027 (FR-082).
 
 ### `lista_futuras_actividades` (T6)
-`id`, `nombre`, `correo`, `idioma`, `id_texto`, `aceptado_en`, `token_baja` (único). Una fila solo si se marcó la casilla; sin FK. El envío de esa información **no** es de esta spec.
+`id`, `nombre` (el del jugador adulto o, si es menor, el de su tutor, que es quien marca la casilla), `correo` (el del jugador o el del tutor), `idioma`, `id_texto`, `aceptado_en`, `token_baja` (único). Una fila solo si se marcó la casilla; sin FK. El envío de esa información **no** es de esta spec.
 
 ---
 
 ## 7. Tablas técnicas
 
-- **`intento_acceso`**: `ip_hash`, `accion` (`codigo_equipo`, `recuperar_gestion`, `estado_verificacion`), `ventana` (inicio de la ventana de 10 min), `contador`; PK `(ip_hash, accion, ventana)`. `pg_cron` cada 10 min borra lo de más de 1 h.
-- **`aviso_borrado`**: `torneo`, `tipo` (`inscripciones`, `registros`), `enviado_en`; PK `(torneo, tipo)`. Marca que el aviso del día de la fecha ya salió (se envía una vez, FR-081). La escribe `marcar_aviso_borrado` **después** de enviar el correo, así que un envío fallido se repite en la siguiente pasada de la función programada sin pasar por `correo_pendiente`. Se borra con el registro de administración.
+- **`intento_acceso`**: `ip_hash`, `accion` y su límite: `codigo_equipo` (10 / 10 min), `estado_verificacion` (10 / 10 min), `recuperar_gestion` (5 / 10 min), `crear_equipo` (3 / 1 h), `formulario_tutor` (10 / 1 h), `verificar_codigo` (20 / 10 min), `reenviar_codigo` (10 / 1 h) y `sesion_admin` (5 / 10 min); `ventana` (inicio de la ventana de la acción: 10 min o 1 h), `contador`; PK `(ip_hash, accion, ventana)`. `pg_cron` cada 10 min borra lo de más de 2 h (como máximo 24 h, FR-028).
+- **`aviso_borrado`**: `torneo`, `tipo` (`inscripciones`, `registros`), `enviado_en`; PK `(torneo, tipo)`. Marca que el aviso del día de la fecha ya salió (se envía una vez, FR-081). La escribe `marcar_aviso_borrado` **después** de enviar el correo, así que un envío fallido se repite en la siguiente pasada de la función programada sin pasar por `correo_pendiente`. La borra `admin_borrar_registros_autorizacion` junto con el registro de administración.
 - **`verificacion_cerrada`** (FR-104): rastro mínimo de un enlace de verificación que ya no está vivo, para que S6 diga qué pasó en vez de «enlace no válido». `token_reanudacion` (PK), `equipo_id` FK → `equipo` `ON DELETE CASCADE` (para dar nombre y categoría), `motivo` (`caducado`, `sustituido`, `verificado`), `cerrado_en`. **Ninguna columna de personas**: ni el menor, ni el tutor, ni su correo, ni `jugador_id`. La escriben `purgar_caducados` y `verificar_inscripcion` (`caducado`), `inscribir_menor` (`sustituido`) y `verificar_inscripcion` (`verificado`); el borrado por equipo completo (FR-051) no la escribe. `purgar_caducados` borra las filas de más de 7 días.
 
 ---
@@ -212,7 +215,7 @@ Inmutabilidad: un disparador `BEFORE UPDATE OR DELETE` lanza una excepción **sa
 - **Internas** (nadie las llama de fuera): `estado_equipo`, `inscripciones_abiertas`, `ahora_madrid`, `purgar_caducados` (la que ejecuta `pg_cron`), los disparadores.
 
 Principios:
-1. **Una petición, una RPC, una transacción** (research R1, R2).
+1. **Un cambio de negocio, una RPC, una transacción** (research R1, R2). Las llamadas de apoyo van aparte a propósito: `registrar_intento` (para que el contador no se deshaga si la RPC falla) y `marcar_correo`.
 2. **Las RPC devuelven un `jsonb` `{ok: true, ...}` o `{ok: false, error: '<codigo>'}`**; solo lanzan ante un error inesperado. Es necesario para que un intento de código fallido se *confirme* (si lanzase, se desharía el contador).
 3. Todas hacen `SET search_path = ''` y nombran los objetos completos; todas son `SECURITY DEFINER` con propietario sin privilegios extra, `EXECUTE` solo a `service_role`.
 4. **Todo el tiempo se lee de `ahora_madrid()`**, que es `now()`. Los tests no falsean el reloj: mueven fechas de los datos (por ejemplo, `creado_en` 25 horas atrás o `cierre_efectivo` en el pasado).

@@ -287,7 +287,7 @@ El webmaster marca la casilla de pagado de cada jugador cuando recibe su transfe
 
 **Acceptance Scenarios**:
 
-1. **Dado** que no he iniciado sesión como webmaster, **cuando** intento entrar al panel, **entonces** no puedo ver ni modificar inscripciones.
+1. **Dado** que no he iniciado sesión como webmaster, o no he hecho el segundo paso de la verificación, **cuando** intento entrar al panel, **entonces** no puedo ver ni modificar inscripciones (FR-109).
 2. **Dado** que soy webmaster, **cuando** entro al panel, **entonces** veo los equipos de cada categoría con las plazas usadas (por ejemplo «5/8 equipos»), el estado de cada equipo y, en cada uno, sus jugadores con su estado y el número de jugadores frente al mínimo y el máximo, y puedo filtrar los equipos por estado.
 3. **Dado** un jugador `inscrito, pendiente de pago`, **cuando** marco la casilla de pagado, **entonces** pasa a `pagado` y se guarda qué webmaster lo marcó y cuándo.
 4. **Dado** que me he equivocado de jugador, **cuando** desmarco la casilla, **entonces** vuelve a `inscrito, pendiente de pago` y queda registrado el cambio.
@@ -295,6 +295,7 @@ El webmaster marca la casilla de pagado de cada jugador cuando recibe su transfe
 6. **Dado** que busco una transferencia por su concepto, **cuando** escribo el nombre del jugador o del equipo, **entonces** el panel lo filtra.
 7. **Dado** que quiero avisar a quien no ha pagado, **cuando** filtro por `inscrito, pendiente de pago`, **entonces** veo el teléfono y el correo de contacto de cada uno (del jugador en juvenil/sénior; del tutor en infantil/cadete).
 8. **Dado** que un nombre de equipo resulta ofensivo, **cuando** lo edito desde el panel, **entonces** se cambia y se guarda quién lo cambió.
+9. **Dado** que hay que pasar a redes sociales quién no puede salir en fotos, **cuando** abro la lista «Sin permiso de imagen», **entonces** veo solo el nombre y el equipo de cada jugador inscrito sin ese permiso (FR-108).
 
 ---
 
@@ -430,7 +431,9 @@ El capitán (o su tutor) abre un enlace de gestión privado, distinto del de inv
 - **Volver desde el enlace de un correo antiguo**: si la inscripción fue sustituida por un envío nuevo o ya se verificó, la página lo dice al abrirse (FR-104). Pasados 7 días, o si se borró porque el equipo se completó, el enlace se trata como no válido.
 - **Verificación justo en el límite de las 48 h**: gana el instante en que se ejecuta el borrado; después, el código ya no vale aunque fuera correcto.
 - **Código de equipo con ceros iniciales** («004217»): se acepta y se compara como texto.
-- **Fuerza bruta sobre el código de equipo**: tras el límite de intentos se frena al origen sin revelar si algún código existe.
+- **Fuerza bruta sobre el código de equipo**: tras el límite de intentos se frena al origen sin revelar si algún código existe. Los formularios de unirse no aceptan el código, así que no sirven para saltarse el límite (FR-028).
+- **Fuerza bruta sobre el código del tutor**: con el enlace de verificación pero sin el correo del tutor, nadie puede probar más de 25 códigos por inscripción ni más de 20 cada 10 minutos desde una conexión; después la inscripción queda bloqueada hasta que caduca o se sustituye (FR-107).
+- **Relleno de plazas o envío de correos a terceros**: una misma conexión no puede crear más de 3 equipos por hora ni enviar más de 10 formularios de tutor por hora (FR-106).
 
 **Estados del equipo y de las plazas**
 
@@ -506,13 +509,14 @@ El capitán (o su tutor) abre un enlace de gestión privado, distinto del de inv
 - **FR-025**: Abrir el enlace de invitación MUST llevar al formulario de la categoría del equipo, con el nombre del equipo visible; con un enlace inválido o de un equipo que no existe MUST mostrar un mensaje claro y la opción de introducir un código (HU-04).
 - **FR-026**: Con las inscripciones cerradas o el equipo `completo`, el enlace y el código MUST mostrar el motivo y MUST NOT dar acceso al formulario (HU-04 crit. 4 y 5).
 - **FR-027**: La página de inscripción del torneo MUST ofrecer «Tengo un código de equipo» con un campo que solo acepta números (teclado numérico en móvil), que acepta espacios intermedios («123 456»), indica que el código tiene 6 números si no los tiene, y muestra «Código no válido» si no existe. Con un código válido MUST llegar al mismo destino y con las mismas comprobaciones que el enlace (HU-05 crit. 1 a 5).
-- **FR-028**: La entrada por código MUST tener un límite de intentos (por ejemplo, 10 en 10 minutos) que frene temporalmente a quien lo supere. Para aplicarlo MUST guardarse la dirección de conexión solo cifrada con *hash*, nunca en claro, y como máximo 24 horas (HU-05 crit. 6, 8.4).
+- **FR-028**: La entrada por código MUST tener un límite de intentos (por ejemplo, 10 en 10 minutos) que frene temporalmente a quien lo supere. Para aplicarlo MUST guardarse la dirección de conexión solo cifrada con *hash*, nunca en claro, y como máximo 24 horas (HU-05 crit. 6, 8.4). Los formularios de unirse (FR-032, FR-035) MUST aceptar solo el enlace del equipo: el código se canjea por el enlace en la entrada por código, que es la única que lo admite y la que lleva el límite.
+- **FR-106**: Crear equipos y enviar el formulario de tutor MUST tener un límite por dirección de conexión (3 equipos nuevos por hora y 10 formularios de tutor por hora), con el mismo tratamiento de la dirección que FR-028, para que nadie ocupe las plazas con equipos falsos ni use la web para enviar correos a terceros. Un envío repetido con la misma clave de envío (FR-018) no cuenta. Los equipos falsos que se cuelen los borra un webmaster desde el panel (FR-069).
 
 **Comprobaciones en el servidor (HU-05b)**
 
 - **FR-029**: Un menor MUST rechazarse con explicación de los años admitidos si no nació entre 2011 y 2014 en un equipo infantil/cadete; un jugador de 2011 o posterior en un equipo juvenil/sénior MUST rechazarse indicando su categoría (o que no tiene categoría si es de 2015 o posterior) (HU-05b crit. 1 y 2).
 - **FR-030**: Todas las comprobaciones de categoría, límites y jugador único MUST repetirse en el servidor para toda petición, aunque el formulario ya las haya hecho; una petición manipulada MUST rechazarse igual (HU-05b crit. 4, constitución IV).
-- **FR-031**: Los límites de equipos por categoría, jugadores por equipo y jugador único MUST comprobarse de forma atómica, de modo que dos personas a la vez no puedan superarlos (8.3).
+- **FR-031**: Los límites de equipos por categoría, jugadores por equipo y jugador único MUST comprobarse de forma atómica, de modo que dos personas a la vez no puedan superarlos (8.3). Generaliza FR-019 a todos los límites.
 
 **Inscripción juvenil/sénior (HU-06)**
 
@@ -537,14 +541,15 @@ El capitán (o su tutor) abre un enlace de gestión privado, distinto del de inv
 - **FR-044**: Un menor MUST quedar inscrito (`inscrito, pendiente de pago`) solo cuando su tutor verifica su correo con el código enviado; sin código correcto no hay inscripción (RN-08).
 - **FR-045**: Al enviar el formulario de tutor MUST enviarse el código C2 al correo del tutor y mostrarse la pantalla para introducirlo; el código MUST guardarse solo cifrado con *hash*, nunca en texto plano (HU-09 crit. 1, nota).
 - **FR-046**: Un código incorrecto MUST mostrar un error sin inscribir al menor y permitir reintentar; a los 5 fallos MUST anularse el código y exigir uno nuevo; pasados 30 minutos MUST rechazarse por caducado y permitir pedir otro (HU-09 crit. 3 a 5).
+- **FR-107**: Cada inscripción pendiente MUST admitir como máximo 5 envíos de código (el primero y 4 reenvíos) y 25 intentos de código en total. Al superar cualquiera de los dos, la inscripción MUST quedar bloqueada: no admite más códigos ni intentos hasta que caduca (48 h) o se sustituye con un envío nuevo (FR-103), y la pantalla del código lo explica. Introducir el código y pedir uno nuevo MUST tener además un límite por dirección de conexión (20 intentos de código cada 10 minutos y 10 reenvíos por hora), con el tratamiento de la dirección de FR-028. Así quien tiene el enlace pero no el correo del tutor no puede adivinar el código (RN-08, constitución IV).
 - **FR-047**: «Reenviar código» MUST poder usarse como mucho una vez por minuto y MUST invalidar el código anterior (HU-09 crit. 6).
 - **FR-048**: El tutor que cierra la página sin verificar MUST poder volver desde el enlace del correo, pedir un código nuevo e introducirlo sin rellenar de nuevo el formulario (HU-09 crit. 7).
-- **FR-049**: A las 24 horas sin verificar MUST enviarse al tutor un único correo recordatorio (C3) con un enlace para completar la verificación y el aviso de que la inscripción se borrará a las 48 horas (HU-09 crit. 8, P-09).
-- **FR-050**: A las 48 horas sin verificar, la inscripción MUST borrarse junto con todos sus datos; no se conservan datos de menores sin autorización. Este borrado MUST ejecutarse sin intervención de nadie (HU-09 crit. 9, 8.4).
+- **FR-049**: A las 24 horas sin verificar, contadas desde el envío del formulario (no desde el último código), MUST enviarse al tutor un único correo recordatorio (C3) con un enlace para completar la verificación y el aviso de que la inscripción se borrará a las 48 horas (HU-09 crit. 8, P-09).
+- **FR-050**: A las 48 horas sin verificar, contadas también desde el envío del formulario, la inscripción MUST borrarse junto con todos sus datos; no se conservan datos de menores sin autorización. Este borrado MUST ejecutarse sin intervención de nadie (HU-09 crit. 9, 8.4).
 - **FR-051**: Si el equipo ha llegado a 10 jugadores antes de verificar, la verificación correcta MUST NOT inscribir al menor, MUST explicar que el equipo está completo y MUST borrar sus datos (HU-09 crit. 10).
 - **FR-052**: Una verificación correcta dentro de las 48 horas MUST completar la inscripción aunque las inscripciones hayan cerrado entretanto, si el equipo no está completo (HU-09 crit. 11, P-18).
 - **FR-103**: Una inscripción en `pendiente de verificación` MUST NOT contar para la regla de jugador único (FR-004) ni para los límites (FR-006). Si llega un envío nuevo del formulario de tutor con el mismo nombre y apellidos normalizados y la misma fecha de nacimiento que una inscripción pendiente del mismo torneo, en el mismo equipo o en otro, el envío nuevo MUST sustituir al anterior: MUST borrarse en la misma operación todo lo del pendiente (tutor, datos de salud, verificación y correos sin enviar) y su código y su enlace MUST dejar de valer. En ningún momento MUST haber más de una inscripción pendiente del mismo menor en el torneo. La pantalla del código MUST explicar esta salida para quien se ha equivocado de correo (HU-09 crit. 12).
-- **FR-104**: La pantalla del código MUST saber al abrirse si la inscripción de su enlace está pendiente, caducada, sustituida (FR-103) o verificada, y mostrar lo que corresponde sin que haga falta escribir el código. Esa consulta MUST devolver solo el estado y el nombre y la categoría del equipo, nunca datos del menor ni del tutor, y MUST tener el mismo límite de intentos por dirección de conexión que la entrada por código (FR-028). El rastro que lo permite cuando la inscripción ya no existe MUST NOT contener datos de personas y MUST borrarse a los 7 días. Mientras la inscripción está pendiente, la salida de FR-103 MUST llevar directamente al formulario de tutor del mismo equipo, también desde el enlace del correo.
+- **FR-104**: La pantalla del código MUST saber al abrirse si la inscripción de su enlace está pendiente, bloqueada (FR-107), caducada, sustituida (FR-103) o verificada, y mostrar lo que corresponde sin que haga falta escribir el código. Esa consulta MUST devolver solo el estado y el nombre y la categoría del equipo, nunca datos del menor ni del tutor, y MUST tener el mismo límite de intentos por dirección de conexión que la entrada por código (FR-028). El rastro que lo permite cuando la inscripción ya no existe MUST NOT contener datos de personas y MUST borrarse a los 7 días. Mientras la inscripción está pendiente, la salida de FR-103 MUST llevar directamente al formulario de tutor del mismo equipo, también desde el enlace del correo.
 
 **Prueba de la autorización (HU-10, RN-11, T4)**
 
@@ -566,14 +571,16 @@ El capitán (o su tutor) abre un enlace de gestión privado, distinto del de inv
 **Administración (HU-12, HU-16, HU-17)**
 
 - **FR-064**: Solo los webmasters con sesión iniciada MUST poder ver o modificar inscripciones; las cuentas de webmaster MUST crearlas a mano el equipo, sin registro público (HU-12 crit. 1, P-15, 8.3).
-- **FR-065**: El panel de webmaster MUST mostrar los equipos por categoría con las plazas usadas, el estado de cada equipo, sus jugadores con su estado y el recuento frente al mínimo y el máximo, con filtro por estado y búsqueda por nombre de jugador o de equipo; con el filtro `inscrito, pendiente de pago` MUST mostrar teléfono y correo de contacto (del jugador, o del tutor en infantil/cadete) (HU-12 crit. 2, 6 y 7).
+- **FR-109**: El acceso al panel MUST exigir verificación en dos pasos (un código TOTP de una aplicación de autenticación) a todos los webmasters, como promete la política de privacidad: sin el segundo paso no se ve ni se cambia nada. La primera vez, el panel MUST guiar el alta del segundo factor. El inicio de sesión y el segundo paso MUST tener un límite de 5 intentos cada 10 minutos por dirección de conexión real del cliente, con el tratamiento de la dirección de FR-028 (decisión del 29/11/2026).
+- **FR-065**: El panel de webmaster MUST mostrar los equipos por categoría con las plazas usadas, el estado de cada equipo, sus jugadores con su estado y el recuento frente al mínimo y el máximo, con un solo filtro (todos, `creado`, `inscrito`, `completo` o pendientes de pago) y búsqueda por nombre de jugador o de equipo; con el filtro de pendientes de pago MUST mostrar teléfono y correo de contacto (del jugador, o del tutor en infantil/cadete) (HU-12 crit. 2, 6 y 7).
+- **FR-108**: El panel MUST ofrecer la lista «Sin permiso de imagen» con el nombre y el equipo de cada jugador inscrito o pagado que no dio el permiso de imagen, y nada más, para pasarla a quienes llevan las redes sociales (constitución IV, `docs/legal/tratamientos.md` T5, política de privacidad 2.6). Los menores pendientes de verificación no aparecen.
 - **FR-066**: Marcar o desmarcar el pago MUST cambiar el estado del jugador entre `inscrito, pendiente de pago` y `pagado`, guardar qué webmaster lo hizo y cuándo, y conservar el historial de cambios; MUST NOT permitirse sobre un jugador `pendiente de verificación` (HU-12 crit. 3 a 5, RN-10).
-- **FR-067**: Un webmaster MUST poder renombrar un equipo, y se MUST guardar quién lo cambió (HU-12 crit. 8).
+- **FR-067**: Un webmaster MUST poder renombrar un equipo, y se MUST guardar quién lo cambió (HU-12 crit. 8). Las reglas del nombre son las de FR-010.
 - **FR-068**: Un webmaster MUST poder sacar a un jugador de un equipo, con la consecuente bajada de estado del equipo (HU-17 crit. 6).
 - **FR-069**: Con las inscripciones cerradas, el panel MUST destacar los equipos que siguen en `creado` y MUST permitir borrarlos; qué hacer con ellos lo decide Montca a mano (HU-17 crit. 7).
 - **FR-070**: Las inscripciones MUST cerrarse solas a las 23:59 del 20/12/2026 (hora de Madrid) y un webmaster MUST poder cerrarlas y abrirlas a mano en cualquier momento, con la reapertura vigente hasta que se cierren de nuevo o hasta la fecha de cierre que se indique (RN-16, HU-16 crit. 1 a 3).
-- **FR-071**: Cada apertura, cierre, renombrado y marca de pago MUST quedar en el registro de administración con el webmaster y la hora; con las inscripciones cerradas los webmasters MUST poder seguir marcando pagos (HU-16 crit. 4 y 5, 8.1).
-- **FR-072**: Un webmaster MUST poder reenviar los correos que fallaron al enviarse (HU-03 crit. 8).
+- **FR-071**: Cada apertura, cierre, renombrado, salida de un jugador, borrado de equipo, reenvío de correo y borrado por plazos MUST quedar en el registro de administración con el webmaster y la hora, solo con identificadores y sin nombres de personas. Las marcas de pago quedan solo en el historial de pagos (FR-066), que se borra con los datos de inscripción. Con las inscripciones cerradas los webmasters MUST poder seguir marcando pagos (HU-16 crit. 4 y 5, 8.1, `docs/legal/tratamientos.md` T8).
+- **FR-072**: Un webmaster MUST poder reenviar los correos que fallaron al enviarse (HU-03 crit. 8). Es la parte de administración de FR-024.
 
 **Panel del capitán (HU-15, C8)**
 
@@ -603,7 +610,7 @@ El capitán (o su tutor) abre un enlace de gestión privado, distinto del de inv
 - **FR-087**: Los datos que se piden MUST limitarse a los listados en las historias y en `docs/legal/tratamientos.md`; no se piden DNI de jugadores, dorsales ni más datos de contacto de los previstos (8.3 minimización, D-1, D-3).
 - **FR-088**: Ninguna página pública, enlace de invitación, respuesta del navegador ni código fuente de las páginas públicas MUST contener datos personales ni nombres de equipo; lo único que sale hacia fuera de Montca son los recuentos por categoría y el contenido que ya ve el propio interesado (HU-19 crit. 5, T7 suprimido, D-4).
 - **FR-089**: Los datos de salud MUST guardarse separados del resto, solo existir si se rellenaron y con el consentimiento A4, MUST ser visibles solo para los webmasters y MUST NOT llegar a la aseguradora ni al panel del capitán (T9, 8.3). Mientras la inscripción del menor está `pendiente de verificación`, MUST guardarse solo con lo pendiente y MUST NOT pasar a los datos de salud del jugador hasta que el tutor verifica, en la misma operación que crea el registro de autorización; si la inscripción caduca o se sustituye, MUST borrarse con ella.
-- **FR-090**: El DNI del tutor y los datos de salud MUST ser visibles solo para webmasters; el público MUST poder únicamente enviar inscripciones a través de operaciones controladas, nunca leerlas (8.3).
+- **FR-090**: El DNI del tutor y los datos de salud (FR-089) MUST ser visibles solo para webmasters; el público MUST poder únicamente enviar inscripciones a través de operaciones controladas, nunca leerlas (8.3).
 - **FR-091**: La web MUST NOT escribir datos personales en sus registros técnicos (`docs/legal/tratamientos.md` §5).
 - **FR-092**: Las casillas de imagen y de futuras actividades MUST ser siempre opcionales, MUST aparecer desmarcadas y MUST NOT condicionar la inscripción; quien no da su imagen no sale en fotos ni vídeos (RN-12, constitución IV).
 
@@ -615,7 +622,7 @@ El capitán (o su tutor) abre un enlace de gestión privado, distinto del de inv
 - **FR-096**: Los estados de jugador, de equipo y de inscripciones, y los errores, MUST entenderse por el texto y no solo por el color (HU-19 crit. 8, constitución V).
 - **FR-097**: Las zonas pulsables MUST medir al menos 44 px de alto y el recorrido típico hasta llegar al formulario de crear equipo MUST completarse en tres toques como máximo (constitución I y V).
 - **FR-098**: Los textos legales de las casillas MUST mostrarse tal como están en `docs/legal/consentimientos.md`, en castellano y en valenciano. La traducción al valenciano vigente la revisó y aprobó Saúl el 28/11/2026 (`docs/decisiones.md`). Todo texto legal nuevo o cambiado MUST llevar la marca `BORRADOR` hasta que se revise, y con ella no se publica (FR-099, constitución IV).
-- **FR-099**: Un formulario MUST NOT publicarse sin sus textos legales (constitución IV).
+- **FR-099**: Un formulario MUST NOT publicarse sin sus textos legales (constitución IV). Eso incluye la política de privacidad a la que enlazan: si el build de producción incluye las páginas de inscripción y `/privacitat` o `/es/privacitat` no contienen la política publicada (se comprueba el contenido, no el título), el build MUST fallar.
 
 **Errores, concurrencia y correo (8.3)**
 
@@ -632,7 +639,7 @@ El capitán (o su tutor) abre un enlace de gestión privado, distinto del de inv
 - **Datos de salud**: datos opcionales del menor (alergias, lesiones, enfermedad o circunstancia relevante, medicación de emergencia, observaciones), guardados aparte, con acceso muy restringido y solo si se dio la casilla A4. Mientras la inscripción está pendiente, esperan con ella y solo pasan a su sitio al verificar.
 - **Autorización pendiente**: lo que el tutor ha enviado y todavía no vale: las casillas A1 a A7 con su texto exacto, la versión de la política y, si los hay, los datos de salud. Se convierte en registro de autorización (y en datos de salud) al verificar, y se borra con la inscripción si caduca o se sustituye.
 - **Consentimiento**: una casilla de un formulario. Persona o menor al que se refiere, tipo, si fue aceptada o no, texto exacto, identificador de versión del texto, versión de la política de privacidad y fecha y hora.
-- **Verificación**: la comprobación del correo del tutor. Huella del código (no el código), cuándo se envió, cuándo caduca, número de intentos, cuándo se envió el recordatorio y cuándo se verificó. Forma parte de la prueba de la autorización.
+- **Verificación**: la comprobación del correo del tutor. Huella del código (no el código), cuándo se envió, cuándo caduca, número de intentos, cuántos códigos se han enviado e intentos en total (FR-107), cuándo se envió el recordatorio y cuándo se verificó. Forma parte de la prueba de la autorización.
 - **Pago**: si un jugador ha pagado, qué webmaster lo marcó y cuándo, y el historial de cambios. La web no cobra: refleja lo que el webmaster comprueba en la transferencia.
 - **Registro de administración**: acciones de webmasters (abrir y cerrar inscripciones, renombrar equipo, marcar pago y borrados) con quién y cuándo, sin guardar los datos borrados.
 - **Registro de autorización**: la prueba inmutable de lo que autorizó el tutor (HU-10). Se conserva aparte de los datos de inscripción para no borrarse con ellos.

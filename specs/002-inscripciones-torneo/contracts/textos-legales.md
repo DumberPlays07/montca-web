@@ -30,8 +30,8 @@ Salida: `src/content/legal/textos-legales.generated.json`
     }
   },
   "capas": {
-    "crear-juvenil": { "ca": { "plantilla": "…", "borrador": true }, "es": { … } },
-    "crear-infantil": {}, "unirse-juvenil": {}, "unirse-infantil": {}
+    "capa-crear-equipo-juvenil-senior": { "ca": { "plantilla": "…", "borrador": false }, "es": { … } },
+    "capa-crear-equipo-infantil-cadet": {}, "capa-inscripcion-juvenil-senior": {}, "capa-inscripcion-infantil-cadet": {}   // los identificadores de capas-formularios.md
   }
 }
 ```
