@@ -8,6 +8,7 @@
  * de interfaz irán a los diccionarios `{ ca, es }` y los legales saldrán del JSON generado de
  * `docs/legal/`. Hay que quitar esta página antes de publicar las inscripciones.
  */
+import { getEntry } from 'astro:content';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import Icono from '../components/Icono.astro';
 import { IMAGEN_COMPARTIR_POR_DEFECTO } from '../components/imagen-compartir';
@@ -18,8 +19,10 @@ import CampoFecha from '../components/inscripciones/CampoFecha.astro';
 import CampoTexto from '../components/inscripciones/CampoTexto.astro';
 import CasillaLegal from '../components/inscripciones/CasillaLegal.astro';
 import EtiquetaEstado from '../components/inscripciones/EtiquetaEstado.astro';
+import FormularioCrearEquipo from '../components/inscripciones/FormularioCrearEquipo.astro';
 import GrupoOpciones from '../components/inscripciones/GrupoOpciones.astro';
 import PantallaEstado from '../components/inscripciones/PantallaEstado.astro';
+import PortalInscripcion from '../components/inscripciones/PortalInscripcion.astro';
 import RecuadroInformativo from '../components/inscripciones/RecuadroInformativo.astro';
 import ResumenErrores from '../components/inscripciones/ResumenErrores.astro';
 import TramoFormulario from '../components/inscripciones/TramoFormulario.astro';
@@ -65,6 +68,81 @@ const estados = [
 ] as const;
 
 const etiquetasFecha = { dia: 'Dia', mes: 'Mes', anyo: 'Any' };
+
+// Datos del evento para T055 y T058: las categorías y las fechas salen de src/content/eventos/.
+const entradaEvento = await getEntry('eventos', 'torneig-nadal-2026');
+if (entradaEvento === undefined) {
+	throw new Error('muestra-formularios: falta src/content/eventos/torneig-nadal-2026.yaml');
+}
+const evento = entradaEvento.data;
+
+// Textos de ejemplo de T055 y T058 (los definitivos saldrán del diccionario de T054).
+const casillaEjemplo = (titulo: string, texto: string, obligatoria: boolean) => ({
+	titulo,
+	texto,
+	nota: obligatoria ? notaObligatoria : notaOpcional,
+});
+const casillasJuvenil = {
+	normas: casillaEjemplo('Normes i condicions', textoNormas, true),
+	aptitud: casillaEjemplo(
+		"Declaració d'aptitud",
+		'Declare que estic en condicions de participar en el Torneig de Nadal i que les dades que facilite són correctes.',
+		true,
+	),
+	proteccionDatos: casillaEjemplo('Protecció de dades', textoPrivacidad, true),
+	imagen: casillaEjemplo("Drets d'imatge", 'Autorize que Montca Actiu use imatges en les quals aparega en les seues xarxes i web.', false),
+	infoActividades: casillaEjemplo(
+		'Informació sobre futures activitats',
+		'Vull rebre per correu informació sobre futures activitats de Montca Actiu.',
+		false,
+	),
+};
+const textosCrearEquipo = {
+	tituloFecha: 'Data de naixement del capità',
+	etiquetaFecha: 'Data de naixement',
+	ayudaFecha: undefined,
+	etiquetasFecha: etiquetasFecha,
+	continuar: 'Continuar',
+	resumenFecha: 'Data de naixement',
+	resumenCategoria: 'Categoria',
+	cambiar: 'Canviar',
+	sinCategoria: 'Per a aquesta edat no hi ha categoria en el torneig. Hi poden participar els nascuts el 2014 o abans.',
+	avisoPista: "Per l'any de naixement, l'equip serà juvenil/sènior, no infantil/cadet.",
+	comprobandoPlazas: 'Comprovant les places…',
+	tituloDatosCapitan: 'Les seues dades',
+	nombreCapitan: 'Nom i cognoms',
+	correoCapitan: 'Correu electrònic',
+	telefonoCapitan: 'Telèfon',
+	tituloContactoEmergencia: "Contacte d'emergència (opcional)",
+	nombreEmergencia: 'Nom (opcional)',
+	telefonoEmergencia: 'Telèfon (opcional)',
+	tituloCondiciones: 'Condicions',
+	tituloAvisoMenor: "El capità és menor d'edat",
+	avisoMenor:
+		"Cal el correu del seu tutor legal i un telèfon de contacte. El tutor rebrà l'enllaç i el codi, i haurà d'inscriure el capità com la resta de l'equip.",
+	tituloTutor: 'Contacte del tutor legal',
+	correoTutor: 'Correu del tutor legal',
+	ayudaCorreoTutor: "Ací rebrà l'enllaç i el codi",
+	telefonoTutor: 'Telèfon de contacte',
+	tituloEquipo: "L'equip",
+	nombreEquipo: "Nom de l'equip",
+	crearEquipo: "Crear l'equip",
+	creandoEquipo: 'Creant…',
+	nuevaPestana: nuevaPestana,
+	cerradasTitulo: 'Les inscripcions estan tancades',
+	cerradasFrase: 'Les inscripcions van tancar el 20/12.',
+	volverTorneo: 'Tornar al torneig',
+	categoriaCompletaTitulo: "Ja no queden places d'equip en {categoria}",
+	categoriaCompletaFrase: "Si té el codi d'un equip, pot entrar-hi des de la inscripció.",
+	tengoCodigo: "Tinc un codi d'equip",
+};
+const textosPortal = {
+	titulo: 'Inscripció',
+	crearTitulo: 'Crear un equip',
+	crearIntro: "Qui crea l'equip n'és el capità.",
+	crearEquipo: 'Crear un equip',
+};
+
 const opcionesRelacion = [
 	{ valor: 'pare', etiqueta: 'Pare' },
 	{ valor: 'mare', etiqueta: 'Mare' },
@@ -311,8 +389,217 @@ const opcionesRelacion = [
 				</PantallaEstado>
 			</div>
 		</section>
+
+		<section class="bloque" aria-labelledby="b-crear">
+			<h2 id="b-crear">T055 · Formulari de crear equip</h2>
+			<p class="nota-demo">
+				En la web real, el script de T057 decideix què es mostra. Ací els botons de demostració ho simulen.
+			</p>
+			<div class="demo" role="group" aria-label="Estats de demostració (només en esta pàgina)">
+				<button type="button" data-demo="fecha">Pas de la data</button>
+				<button type="button" data-demo="sin-categoria">Sense categoria</button>
+				<button type="button" data-demo="juvenil-senior">Juvenil/sènior</button>
+				<button type="button" data-demo="infantil-cadet">Infantil/cadet</button>
+				<button type="button" data-demo="errores">Amb errors</button>
+				<button type="button" data-demo="ocupado">Ocupat</button>
+				<button type="button" data-demo="pista">Pista que no quadra</button>
+				<button type="button" data-demo="cerradas">Pantalla: tancades</button>
+				<button type="button" data-demo="completa">Pantalla: categoria completa</button>
+			</div>
+			<FormularioCrearEquipo
+				lang="ca"
+				evento={evento}
+				textos={textosCrearEquipo}
+				casillas={casillasJuvenil}
+				capaJuvenilSenior={{ texto: capaEjemplo }}
+				capaInfantilCadet={{ texto: capaEjemplo, borrador: true }}
+				privacidadLeida={{ titulo: 'Política de privacitat', texto: 'He llegit la [política de privacitat](/privacidad).', nota: notaObligatoria }}
+				urlTorneo="#b-crear"
+				urlPortal="#b-portal"
+			/>
+		</section>
+
+		<section class="bloque" aria-labelledby="b-portal">
+			<h2 id="b-portal">T058 · Portal d'inscripció</h2>
+			<PortalInscripcion
+				lang="ca"
+				evento={evento}
+				textos={textosPortal}
+				urlTorneo="#b-portal"
+				urlCrearEquipo="#b-crear"
+			/>
+		</section>
 	</main>
 </BaseLayout>
+
+<script>
+	// Solo para esta página de muestra: simula lo que hará `inscripciones-cliente.ts` (T057) para poder
+	// ver cada paso, variante y estado de `FormularioCrearEquipo` sin él. No se copia a ningún otro sitio.
+	const raiz = document.querySelector<HTMLElement>('[data-crear-equipo]');
+	const VARIANTES = ['juvenil-senior', 'infantil-cadet'];
+
+	function mostrar(elemento: Element | null | undefined, visible: boolean): void {
+		if (elemento instanceof HTMLElement) {
+			elemento.hidden = !visible;
+		}
+	}
+
+	function formulario(id: string): HTMLFormElement | null {
+		return raiz?.querySelector<HTMLFormElement>(`form[data-formulario="${id}"]`) ?? null;
+	}
+
+	/** Deja todo como en la carga de la página: solo el paso de la fecha. */
+	function reiniciar(): void {
+		if (raiz === null) {
+			return;
+		}
+		mostrar(formulario('fecha'), true);
+		mostrar(raiz.querySelector('#crear-fecha-tramo'), true);
+		VARIANTES.forEach((id) => mostrar(formulario(id), false));
+		['[data-resumen-fecha]', '[data-aviso-sin-categoria]', '[data-aviso-pista]', '[data-aviso-envio]'].forEach(
+			(selector) => raiz.querySelectorAll(selector).forEach((elemento) => mostrar(elemento, false)),
+		);
+		['#crear-pantalla-cerradas', '#crear-pantalla-categoria-completa'].forEach((selector) =>
+			mostrar(raiz.querySelector(selector), false),
+		);
+		raiz.querySelectorAll<HTMLElement>('[aria-invalid]').forEach((campo) => campo.removeAttribute('aria-invalid'));
+		raiz.querySelectorAll<HTMLElement>('[data-error]').forEach((error) => {
+			error.hidden = true;
+			const texto = error.querySelector('[data-texto-error]');
+			if (texto !== null) {
+				texto.textContent = '';
+			}
+		});
+		raiz.querySelectorAll<HTMLElement>('[data-resumen-errores]').forEach((resumen) => {
+			resumen.hidden = true;
+			resumen.querySelector('[data-lista-errores]')?.replaceChildren();
+		});
+		raiz.querySelectorAll<HTMLButtonElement>('[data-boton-enviar]').forEach((boton) => {
+			boton.disabled = false;
+			boton.removeAttribute('aria-busy');
+			const texto = boton.querySelector('[data-texto-boton]');
+			if (texto !== null) {
+				texto.textContent = boton.dataset.texto ?? '';
+			}
+		});
+	}
+
+	/** Oculta los campos de la fecha y enseña su resumen y la variante pedida. */
+	function mostrarVariante(id: string): void {
+		const form = formulario(id);
+		if (raiz === null || form === null) {
+			return;
+		}
+		reiniciar();
+		mostrar(raiz.querySelector('#crear-fecha-tramo'), false);
+		mostrar(raiz.querySelector('[data-resumen-fecha]'), true);
+		const valorFecha = raiz.querySelector('[data-valor-fecha]');
+		const valorCategoria = raiz.querySelector('[data-valor-categoria]');
+		if (valorFecha !== null && valorCategoria !== null) {
+			valorFecha.textContent = id === 'juvenil-senior' ? '12/03/2009' : '12/03/2012';
+			valorCategoria.textContent = form.dataset.nombreCategoria ?? '';
+		}
+		mostrar(form, true);
+	}
+
+	function formularioVisible(): HTMLFormElement | null {
+		const visible = VARIANTES.map(formulario).find((form) => form !== null && !form.hidden);
+		return visible ?? null;
+	}
+
+	function mostrarErrores(): void {
+		let form = formularioVisible();
+		if (form === null) {
+			mostrarVariante('juvenil-senior');
+			form = formularioVisible();
+		}
+		if (form === null) {
+			return;
+		}
+		const campos = Array.from(form.querySelectorAll<HTMLInputElement>('.campo-entrada')).slice(0, 2);
+		const textos = ['Cal escriure aquest camp', 'El correu no té un format vàlid'];
+		const resumen = form.querySelector<HTMLElement>('[data-resumen-errores]');
+		const lista = resumen?.querySelector('[data-lista-errores]');
+		campos.forEach((campo, indice) => {
+			campo.setAttribute('aria-invalid', 'true');
+			const error = campo.closest('[data-campo]')?.querySelector<HTMLElement>('[data-error]');
+			if (error !== null && error !== undefined) {
+				error.hidden = false;
+				const texto = error.querySelector('[data-texto-error]');
+				if (texto !== null) {
+					texto.textContent = textos[indice];
+				}
+			}
+			const item = document.createElement('li');
+			const enlace = document.createElement('a');
+			enlace.href = `#${campo.id}`;
+			enlace.textContent = textos[indice];
+			item.append(enlace);
+			lista?.append(item);
+		});
+		if (resumen !== null && resumen !== undefined) {
+			const titulo = resumen.querySelector('[data-titulo-resumen]');
+			if (titulo !== null) {
+				titulo.textContent = 'Hi ha 2 coses per corregir';
+			}
+			resumen.hidden = false;
+		}
+		const aviso = form.querySelector<HTMLElement>('[data-aviso-envio]');
+		mostrar(aviso, true);
+		const textoAviso = aviso?.querySelector('[data-texto-aviso]');
+		if (textoAviso !== null && textoAviso !== undefined) {
+			textoAviso.textContent =
+				"No s'ha pogut crear l'equip. Les seues dades continuen ací. Torne-ho a provar d'ací a uns minuts.";
+		}
+	}
+
+	function mostrarOcupado(): void {
+		const form = formularioVisible() ?? formulario('fecha');
+		const boton = form?.querySelector<HTMLButtonElement>('[data-boton-enviar]');
+		if (boton === null || boton === undefined) {
+			return;
+		}
+		boton.disabled = true;
+		boton.setAttribute('aria-busy', 'true');
+		const texto = boton.querySelector('[data-texto-boton]');
+		if (texto !== null) {
+			texto.textContent = boton.dataset.textoOcupado ?? '';
+		}
+	}
+
+	function mostrarPantalla(selector: string): void {
+		if (raiz === null) {
+			return;
+		}
+		reiniciar();
+		mostrar(formulario('fecha'), false);
+		mostrar(raiz.querySelector(selector), true);
+	}
+
+	const acciones: Record<string, () => void> = {
+		fecha: reiniciar,
+		'sin-categoria': () => {
+			reiniciar();
+			mostrar(raiz?.querySelector('[data-aviso-sin-categoria]'), true);
+		},
+		'juvenil-senior': () => mostrarVariante('juvenil-senior'),
+		'infantil-cadet': () => mostrarVariante('infantil-cadet'),
+		errores: mostrarErrores,
+		ocupado: mostrarOcupado,
+		pista: () => {
+			mostrarVariante('juvenil-senior');
+			mostrar(raiz?.querySelector('[data-aviso-pista]'), true);
+		},
+		cerradas: () => mostrarPantalla('#crear-pantalla-cerradas'),
+		completa: () => mostrarPantalla('#crear-pantalla-categoria-completa'),
+	};
+
+	document.querySelectorAll<HTMLElement>('[data-demo]').forEach((boton) => {
+		boton.addEventListener('click', () => acciones[boton.dataset.demo ?? '']?.());
+	});
+	// Los formularios de la muestra no envían nada: evita recargar la página con Enter.
+	raiz?.querySelectorAll('form').forEach((form) => form.addEventListener('submit', (evento) => evento.preventDefault()));
+</script>
 
 <style>
 	.muestra {
@@ -385,5 +672,27 @@ const opcionesRelacion = [
 		align-items: center;
 		gap: var(--espacio-2);
 		font-size: 1rem;
+	}
+	.nota-demo {
+		margin: 0;
+	}
+
+	.demo {
+		display: flex;
+		flex-wrap: wrap;
+		gap: var(--espacio-2);
+	}
+
+	.demo button {
+		min-height: var(--zona-tactil);
+		padding: 0 var(--espacio-3);
+		background: var(--color-herba-clara);
+		color: var(--color-verd-bosc);
+		font: inherit;
+		font-size: 1rem;
+		font-weight: 600;
+		border: 0;
+		border-radius: var(--radio-senal);
+		cursor: pointer;
 	}
 </style>

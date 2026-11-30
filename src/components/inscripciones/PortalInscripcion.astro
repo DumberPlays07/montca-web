@@ -1,0 +1,126 @@
+---
+/**
+ * Portal de inscripción (T058, diseno.md P): la página que abre «Inscriure's». Frases neutras.
+ *
+ * Por ahora lleva el estado de las inscripciones (`EstatInscripcio` de la 001) y «Crear un equip»,
+ * un botón secundario (verde) que va a `crear-equip/` **sin pista de categoría**: el botón por
+ * categoría con contador llega en la US18 (T176), que sustituirá este bloque por `PlazasPorCategoria`.
+ * Quedan los huecos, vacíos y comentados, de «Tinc un codi d'equip» (US6) y «He perdut l'enllaç
+ * del panell» (US20); se rellenan en sus tareas, sin tocar lo de arriba.
+ *
+ * Ningún texto está escrito aquí: llegan en `textos` (diccionario, T054). El estado y la fecha de
+ * cierre salen de los datos del evento (`src/content/eventos/`).
+ *
+ * ── Lo que usa el script ──
+ * El portal reutiliza el de la 001 (`eventos-cliente.ts`), sin cambios:
+ *   - La raíz lleva `data-evento` con `data-apertura`, `data-cierre` y `data-cerrada-a-mano`, y el
+ *     script recalcula el estado con la hora del navegador (FR-012).
+ *   - `[data-estat]` (la línea de estado) lo repinta el script.
+ *   - `[data-boto-inscripcio]` envuelve «Crear un equip» y su título: con las inscripciones
+ *     cerradas, completas o por abrir, el script lo oculta (diseno.md P, tabla de estados).
+ * El bloque de crear equipo ocupa el sitio de las dos vías (`#portal-crear`); el del código será
+ * `#portal-codigo` y el de recuperar el panel `#portal-recuperar`.
+ */
+import EnlaceVolver from '../EnlaceVolver.astro';
+import { type Idioma } from '../textos-navegacion';
+import EstatInscripcio from '../eventos/EstatInscripcio.astro';
+import type { DatosEvento } from '../eventos/tipos';
+import { calcularEstado } from '../../lib/eventos/estado';
+import type { TextosPortalInscripcion } from './tipos-inscripciones';
+
+interface Props {
+	lang: Idioma;
+	evento: DatosEvento;
+	textos: TextosPortalInscripcion;
+	/** Página del torneo: a donde vuelve la flecha de arriba. */
+	urlTorneo: string;
+	/** `crear-equip/` del idioma de la página, sin pista de categoría. */
+	urlCrearEquipo: string;
+}
+
+const { lang, evento, textos, urlTorneo, urlCrearEquipo } = Astro.props;
+const { inscripcion } = evento;
+
+// Como en la página del torneo: sin fuente de plazas el estado solo depende de las fechas y del cierre a mano.
+const estado = calcularEstado(evento, new Date());
+---
+
+<div
+	class="portal"
+	data-evento
+	data-apertura={inscripcion.apertura}
+	data-cierre={inscripcion.cierre}
+	data-cerrada-a-mano={String(inscripcion.cerradaAMano)}
+>
+	<EnlaceVolver lang={lang} href={urlTorneo} />
+
+	<h1>{textos.titulo}</h1>
+	<EstatInscripcio lang={lang} estado={estado} apertura={inscripcion.apertura} cierre={inscripcion.cierre} />
+
+	<section class="vias" id="portal-crear" aria-labelledby="portal-crear-titulo" data-boto-inscripcio hidden={estado !== 'obertes'}>
+		<h2 id="portal-crear-titulo">{textos.crearTitulo}</h2>
+		<p>{textos.crearIntro}</p>
+		<a class="boton-secundario" href={urlCrearEquipo}>{textos.crearEquipo}</a>
+	</section>
+
+	{/* US6 · «Tinc un codi d'equip» (S3): `#portal-codigo`, con `CampoCodigo` y «Entrar» (teja). Se oculta con las inscripciones cerradas. */}
+	{/* US20 · «He perdut l'enllaç del panell»: `#portal-recuperar`, desplegable con código, correo y «Enviar l'enllaç». Visible también con las inscripciones cerradas. */}
+</div>
+
+<style>
+	.portal {
+		display: flex;
+		flex-direction: column;
+		align-items: flex-start;
+		gap: var(--espacio-4);
+	}
+
+	.portal h1 {
+		margin: 0;
+		font-size: clamp(2rem, 1.5rem + 2vw, 3rem);
+	}
+
+	.vias {
+		display: flex;
+		flex-direction: column;
+		align-items: flex-start;
+		gap: var(--espacio-3);
+		margin-top: var(--espacio-4);
+	}
+
+	.vias[hidden] {
+		display: none;
+	}
+
+	.vias h2,
+	.vias p {
+		margin: 0;
+	}
+
+	.vias p {
+		max-width: 60ch;
+	}
+
+	/* Botón secundario (verde) de DESIGN.md: la acción principal de la página es «Inscriure's», que ya llegó aquí. */
+	.boton-secundario {
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+		min-height: var(--zona-tactil);
+		padding: var(--espacio-2) var(--espacio-6);
+		background: var(--color-verd-bosc);
+		color: var(--color-boira);
+		font-size: 1rem;
+		font-weight: 600;
+		text-decoration: none;
+		border-radius: var(--radio-boton);
+		transition: background-color var(--transicion);
+	}
+
+	.boton-secundario:hover,
+	.boton-secundario:active {
+		background: var(--color-tinta);
+		text-decoration: underline;
+		text-decoration-thickness: 2px;
+	}
+</style>

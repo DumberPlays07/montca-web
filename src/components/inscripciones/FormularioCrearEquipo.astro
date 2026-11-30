@@ -1,0 +1,428 @@
+---
+/**
+ * Formulario de crear un equipo (T055, diseno.md S1, FR-012 a FR-014 y FR-043).
+ *
+ * Tres partes en el HTML, cada una con su `<form>` y su teja (una sola teja visible por paso):
+ *
+ *   1. Paso de la fecha del capitán (`Continuar`). Al continuar con una fecha válida, el script
+ *      oculta los campos de la fecha, enseña el resumen con «Canviar» y la variante que toca.
+ *   2. Variante juvenil/sénior: datos, equipo, contacto de emergencia (opcional), cinco casillas,
+ *      capa `capa-crear-equipo-juvenil-senior` y «Crear l'equip».
+ *   3. Variante infantil/cadete: aviso del capitán menor, correo y teléfono del tutor, equipo,
+ *      capa `capa-crear-equipo-infantil-cadet`, casilla «He llegit la política de privacitat» y
+ *      «Crear l'equip».
+ *
+ * Las dos variantes van siempre en el HTML, con `hidden`. Cuál se muestra lo decide el script
+ * (`inscripciones-cliente.ts`, T057) con la fecha. Ningún texto está escrito aquí: los de interfaz
+ * llegan en `textos` (diccionario T054), los legales en `casillas`, `capaJuvenilSenior`,
+ * `capaInfantilCadet` y `privacidadLeida` (JSON generado de `docs/legal/`). Los nombres de las
+ * categorías salen de los datos del evento (`src/content/eventos/`), no del diccionario.
+ *
+ * ── Lo que usa el script (ids y atributos `data-*`) ──
+ *
+ * Raíz: `[data-crear-equipo]` con `data-idioma="ca|es"` (el que va en `idioma` de la petición).
+ *
+ * Paso de la fecha
+ *   - `form#crear-fecha-formulario[data-formulario="fecha"]`: se envía con Enter o con «Continuar».
+ *   - Campos de la fecha: `#crear-fecha-dia`, `#crear-fecha-mes`, `#crear-fecha-anyo`
+ *     (nombres `fecha-dia`, `fecha-mes`, `fecha-anyo`); error: `#crear-fecha-error`.
+ *   - `#crear-fecha-tramo`: el `fieldset` de la fecha (con el botón «Continuar»); se oculta al continuar.
+ *   - `[data-aviso-sin-categoria]` (oculto): aviso de 2015 o después; su texto va en `[data-texto-aviso]`.
+ *   - `[data-resumen-fecha]` (oculto): resumen con `[data-valor-fecha]`, `[data-valor-categoria]` y el
+ *     botón `[data-cambiar]` («Canviar»). El script escribe el valor de la fecha y el nombre de la categoría.
+ *   - `[data-anuncio-categoria]`: `role="status"` vacío; el script escribe aquí la categoría anunciada.
+ *   - `[data-aviso-pista]` (oculto): pista `?categoria=` que no cuadra; texto en `[data-texto-aviso]`.
+ *   - `[data-comprobando-plazas]` (oculto): «Comprovant les places…» mientras llega el estado.
+ *
+ * Variantes: `form[data-formulario="juvenil-senior"]` y `form[data-formulario="infantil-cadet"]`
+ * (ids `#crear-juvenil-senior` y `#crear-infantil-cadet`), con `hidden`. Cada una lleva
+ * `data-categoria` (el `id` de la categoría del evento) y `data-nombre-categoria` (su nombre en el
+ * idioma de la página, para el resumen y el anuncio). Dentro de cada una:
+ *   - `#<id>-errores`: `ResumenErrores` (`role="alert"`, `tabindex="-1"`, `[data-titulo-resumen]`,
+ *     `[data-lista-errores]`); el script escribe el título («Hi ha 3 coses per corregir») y los enlaces.
+ *   - `[data-titulo-tramo][tabindex="-1"]`: el primer título de la variante recibe el foco al cambiar.
+ *   - `#<id>-aviso[data-aviso="error"]` (oculto): error de envío («No s'ha pogut crear l'equip…»);
+ *     texto en `[data-texto-aviso]`. Va encima del botón.
+ *   - `#<id>-enviar[data-boton-enviar]`: botón de envío con `data-texto` y `data-texto-ocupado`.
+ *   - Cada campo tiene su error en `#<id-campo>-error` y `aria-describedby`/`aria-invalid` ya puestos.
+ *
+ * Campos (el `name` sale del contrato `POST /api/equipos`, contracts/api-publica.md). Los dos
+ * formularios comparten `equipo`, que el script copia de una variante a otra al cambiar de categoría:
+ *
+ *   | name                 | variante   | va en la petición como                      |
+ *   | -------------------- | ---------- | ------------------------------------------- |
+ *   | `nombre`             | juvenil    | `capitan.nombre`                            |
+ *   | `correo`             | las dos    | `capitan.correo` (juvenil) o `contacto.correo` (tutor, infantil) |
+ *   | `telefono`           | las dos    | `capitan.telefono` o `contacto.telefono`    |
+ *   | `equipo`             | las dos    | `equipo.nombre`                             |
+ *   | `emergenciaNombre`   | juvenil    | `capitan.contactoEmergencia.nombre`         |
+ *   | `emergenciaTelefono` | juvenil    | `capitan.contactoEmergencia.telefono`       |
+ *   | `normas`, `aptitud`, `proteccionDatos`, `imagen`, `infoActividades` | juvenil | `casillas.<name>` (checkbox) |
+ *   | `privacidadLeida`    | infantil   | `privacidadLeida` (checkbox)                |
+ *
+ * La fecha (`fecha-dia`, `fecha-mes`, `fecha-anyo`) va como `capitan.fechaNacimiento` (juvenil) o
+ * `fechaNacimientoCapitan` (infantil, no se reenvía a la base: FR-014). El `claveEnvio` y la
+ * `categoria` los pone el script.
+ *
+ * Pantallas de estado (ocultas; el script las muestra en lugar del formulario y les da el foco):
+ * `#crear-pantalla-cerradas` y `#crear-pantalla-categoria-completa`.
+ */
+import { type Idioma } from '../textos-navegacion';
+import type { DatosEvento } from '../eventos/tipos';
+import AvisoFormulario from './AvisoFormulario.astro';
+import BotonEnviar from './BotonEnviar.astro';
+import CampoFecha from './CampoFecha.astro';
+import CampoTexto from './CampoTexto.astro';
+import CasillaLegal from './CasillaLegal.astro';
+import PantallaEstado from './PantallaEstado.astro';
+import RecuadroInformativo from './RecuadroInformativo.astro';
+import ResumenErrores from './ResumenErrores.astro';
+import TramoFormulario from './TramoFormulario.astro';
+import type {
+	CasillaLegalProp,
+	CasillasJuvenilSenior,
+	TextoLegalProp,
+	TextosFormularioCrearEquipo,
+} from './tipos-inscripciones';
+
+interface Props {
+	lang: Idioma;
+	evento: DatosEvento;
+	textos: TextosFormularioCrearEquipo;
+	/** Las cinco casillas del capitán juvenil/sénior. */
+	casillas: CasillasJuvenilSenior;
+	/** Capa `capa-crear-equipo-juvenil-senior`. */
+	capaJuvenilSenior: TextoLegalProp;
+	/** Capa `capa-crear-equipo-infantil-cadet`. */
+	capaInfantilCadet: TextoLegalProp;
+	/** Casilla «He llegit la política de privacitat» (capas-formularios.md §3). */
+	privacidadLeida: CasillaLegalProp;
+	/** Página del torneo: acción de la pantalla de inscripciones cerradas. */
+	urlTorneo: string;
+	/** Portal de inscripción: acción de la pantalla de categoría completa (entrar con código). */
+	urlPortal: string;
+}
+
+const { lang, evento, textos, casillas, capaJuvenilSenior, capaInfantilCadet, privacidadLeida, urlTorneo, urlPortal } =
+	Astro.props;
+
+/** Nombre de la categoría en el idioma de la página; sin ella el build falla (datos del evento incompletos). */
+function nombreCategoria(id: string): string {
+	const categoria = evento.categorias.find((candidata) => candidata.id === id);
+	if (categoria === undefined) {
+		throw new Error(`FormularioCrearEquipo: el evento no tiene la categoría "${id}" en src/content/eventos/.`);
+	}
+	return categoria.nombre[lang];
+}
+
+const JUVENIL = 'juvenil-senior';
+const INFANTIL = 'infantil-cadet';
+const idJuvenil = 'crear-juvenil-senior';
+const idInfantil = 'crear-infantil-cadet';
+
+// Orden de las casillas del formulario juvenil/sénior (FR-041, consentimientos.md §1).
+const ordenCasillas = ['normas', 'aptitud', 'proteccionDatos', 'imagen', 'infoActividades'] as const;
+---
+
+<div class="crear-equipo" data-crear-equipo data-idioma={lang}>
+	<!-- Paso 1 · fecha de nacimiento del capitán -->
+	<div class="paso">
+		<form id="crear-fecha-formulario" data-formulario="fecha" novalidate>
+			<TramoFormulario id="crear-fecha-tramo" titulo={textos.tituloFecha}>
+				<CampoFecha
+					id="crear-fecha"
+					name="fecha"
+					etiqueta={textos.etiquetaFecha}
+					etiquetas={textos.etiquetasFecha}
+					ayuda={textos.ayudaFecha}
+					autocompletar={false}
+				/>
+				<div data-aviso-sin-categoria hidden>
+					<AvisoFormulario rol="status">
+						<p data-texto-aviso>{textos.sinCategoria}</p>
+					</AvisoFormulario>
+				</div>
+				<BotonEnviar id="crear-continuar" texto={textos.continuar} textoOcupado={textos.continuar} />
+			</TramoFormulario>
+		</form>
+
+		<div class="resumen-fecha" data-resumen-fecha hidden>
+			<p class="resumen-texto">
+				<span class="resumen-dato">{textos.resumenFecha}: <span data-valor-fecha></span></span>
+				<span aria-hidden="true">·</span>
+				<span class="resumen-dato">{textos.resumenCategoria} <span data-valor-categoria></span></span>
+			</p>
+			<button class="boton-senal" type="button" data-cambiar>{textos.cambiar}</button>
+		</div>
+
+		<p class="solo-lector" role="status" data-anuncio-categoria></p>
+
+		<div data-aviso-pista hidden>
+			<AvisoFormulario rol="status">
+				<p data-texto-aviso>{textos.avisoPista}</p>
+			</AvisoFormulario>
+		</div>
+
+		<p class="comprobando" role="status" data-comprobando-plazas hidden>{textos.comprobandoPlazas}</p>
+	</div>
+
+	<!-- Variante juvenil/sénior -->
+	<form
+		class="variante"
+		id={idJuvenil}
+		data-formulario={JUVENIL}
+		data-categoria={JUVENIL}
+		data-nombre-categoria={nombreCategoria(JUVENIL)}
+		novalidate
+		hidden
+	>
+		<ResumenErrores id={`${idJuvenil}-errores`} titulo="" />
+
+		<TramoFormulario id={`${idJuvenil}-datos`} titulo={textos.tituloDatosCapitan} enfocable>
+			<CampoTexto
+				id={`${idJuvenil}-nombre`}
+				name="nombre"
+				etiqueta={textos.nombreCapitan}
+				autocomplete="name"
+			/>
+			<CampoTexto
+				id={`${idJuvenil}-correo`}
+				name="correo"
+				etiqueta={textos.correoCapitan}
+				tipo="email"
+				autocomplete="email"
+				inputmode="email"
+			/>
+			<CampoTexto
+				id={`${idJuvenil}-telefono`}
+				name="telefono"
+				etiqueta={textos.telefonoCapitan}
+				tipo="tel"
+				autocomplete="tel"
+				inputmode="tel"
+				corto
+			/>
+		</TramoFormulario>
+
+		<TramoFormulario id={`${idJuvenil}-equipo`} titulo={textos.tituloEquipo}>
+			<CampoTexto
+				id={`${idJuvenil}-nombre-equipo`}
+				name="equipo"
+				etiqueta={textos.nombreEquipo}
+				autocomplete="off"
+			/>
+		</TramoFormulario>
+
+		<TramoFormulario id={`${idJuvenil}-emergencia`} titulo={textos.tituloContactoEmergencia}>
+			<CampoTexto
+				id={`${idJuvenil}-emergencia-nombre`}
+				name="emergenciaNombre"
+				etiqueta={textos.nombreEmergencia}
+				autocomplete="off"
+			/>
+			<CampoTexto
+				id={`${idJuvenil}-emergencia-telefono`}
+				name="emergenciaTelefono"
+				etiqueta={textos.telefonoEmergencia}
+				tipo="tel"
+				autocomplete="off"
+				inputmode="tel"
+				corto
+			/>
+		</TramoFormulario>
+
+		<TramoFormulario id={`${idJuvenil}-condiciones`} titulo={textos.tituloCondiciones}>
+			{
+				ordenCasillas.map((clave) => (
+					<CasillaLegal
+						id={`${idJuvenil}-${clave}`}
+						name={clave}
+						codigo={clave}
+						titulo={casillas[clave].titulo}
+						texto={casillas[clave].texto}
+						nota={casillas[clave].nota}
+						borrador={casillas[clave].borrador}
+						textoNuevaPestana={textos.nuevaPestana}
+					/>
+				))
+			}
+		</TramoFormulario>
+
+		<RecuadroInformativo
+			id={`${idJuvenil}-capa`}
+			texto={capaJuvenilSenior.texto}
+			borrador={capaJuvenilSenior.borrador}
+			textoNuevaPestana={textos.nuevaPestana}
+		/>
+
+		<div data-aviso-envio hidden id={`${idJuvenil}-aviso`}>
+			<AvisoFormulario tipo="error" rol="status">
+				<p data-texto-aviso></p>
+			</AvisoFormulario>
+		</div>
+
+		<BotonEnviar id={`${idJuvenil}-enviar`} texto={textos.crearEquipo} textoOcupado={textos.creandoEquipo} />
+	</form>
+
+	<!-- Variante infantil/cadete -->
+	<form
+		class="variante"
+		id={idInfantil}
+		data-formulario={INFANTIL}
+		data-categoria={INFANTIL}
+		data-nombre-categoria={nombreCategoria(INFANTIL)}
+		novalidate
+		hidden
+	>
+		<ResumenErrores id={`${idInfantil}-errores`} titulo="" />
+
+		<AvisoFormulario titulo={textos.tituloAvisoMenor}>
+			<p>{textos.avisoMenor}</p>
+		</AvisoFormulario>
+
+		<TramoFormulario id={`${idInfantil}-tutor`} titulo={textos.tituloTutor} enfocable>
+			<CampoTexto
+				id={`${idInfantil}-correo`}
+				name="correo"
+				etiqueta={textos.correoTutor}
+				ayuda={textos.ayudaCorreoTutor}
+				tipo="email"
+				autocomplete="email"
+				inputmode="email"
+			/>
+			<CampoTexto
+				id={`${idInfantil}-telefono`}
+				name="telefono"
+				etiqueta={textos.telefonoTutor}
+				tipo="tel"
+				autocomplete="tel"
+				inputmode="tel"
+				corto
+			/>
+		</TramoFormulario>
+
+		<TramoFormulario id={`${idInfantil}-equipo`} titulo={textos.tituloEquipo}>
+			<CampoTexto
+				id={`${idInfantil}-nombre-equipo`}
+				name="equipo"
+				etiqueta={textos.nombreEquipo}
+				autocomplete="off"
+			/>
+		</TramoFormulario>
+
+		<RecuadroInformativo
+			id={`${idInfantil}-capa`}
+			texto={capaInfantilCadet.texto}
+			borrador={capaInfantilCadet.borrador}
+			textoNuevaPestana={textos.nuevaPestana}
+		/>
+
+		<CasillaLegal
+			id={`${idInfantil}-privacidad-leida`}
+			name="privacidadLeida"
+			codigo="privacidadLeida"
+			titulo={privacidadLeida.titulo}
+			texto={privacidadLeida.texto}
+			nota={privacidadLeida.nota}
+			borrador={privacidadLeida.borrador}
+			textoNuevaPestana={textos.nuevaPestana}
+		/>
+
+		<div data-aviso-envio hidden id={`${idInfantil}-aviso`}>
+			<AvisoFormulario tipo="error" rol="status">
+				<p data-texto-aviso></p>
+			</AvisoFormulario>
+		</div>
+
+		<BotonEnviar id={`${idInfantil}-enviar`} texto={textos.crearEquipo} textoOcupado={textos.creandoEquipo} />
+	</form>
+
+	<!-- Pantallas de estado: sustituyen al formulario (las muestra el script) -->
+	<PantallaEstado id="crear-pantalla-cerradas" titulo={textos.cerradasTitulo} oculta>
+		<p>{textos.cerradasFrase}</p>
+		<a slot="accion" href={urlTorneo}>{textos.volverTorneo}</a>
+	</PantallaEstado>
+	<PantallaEstado id="crear-pantalla-categoria-completa" titulo={textos.categoriaCompletaTitulo} oculta>
+		<p>{textos.categoriaCompletaFrase}</p>
+		<a slot="accion" href={urlPortal}>{textos.tengoCodigo}</a>
+	</PantallaEstado>
+</div>
+
+<style>
+	.crear-equipo {
+		display: flex;
+		flex-direction: column;
+		gap: var(--espacio-6);
+	}
+
+	.paso {
+		display: flex;
+		flex-direction: column;
+		gap: var(--espacio-4);
+	}
+
+	.variante {
+		display: flex;
+		flex-direction: column;
+		gap: var(--espacio-6);
+	}
+
+	.variante[hidden] {
+		display: none;
+	}
+
+	/* Resumen de la fecha: plano Herba clara con «Canviar» como botón señal. */
+	.resumen-fecha {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		justify-content: space-between;
+		gap: var(--espacio-3);
+		padding: var(--espacio-4);
+		background: var(--color-herba-clara);
+		border-radius: var(--radio-boton);
+	}
+
+	.resumen-fecha[hidden] {
+		display: none;
+	}
+
+	.resumen-texto {
+		display: flex;
+		flex-wrap: wrap;
+		gap: var(--espacio-1) var(--espacio-2);
+		margin: 0;
+		font-weight: 600;
+	}
+
+	/* Botón señal de DESIGN.md: boira con texto Verd bosc, 44 px de alto. */
+	.boton-senal {
+		min-height: var(--zona-tactil);
+		padding: 0 var(--espacio-3);
+		background: var(--color-boira);
+		color: var(--color-verd-bosc);
+		font: inherit;
+		font-size: 1rem;
+		font-weight: 600;
+		border: 0;
+		border-radius: var(--radio-senal);
+		cursor: pointer;
+		transition: background-color var(--transicion);
+	}
+
+	.boton-senal:hover,
+	.boton-senal:active {
+		background: var(--color-blanco);
+		text-decoration: underline;
+		text-decoration-thickness: 2px;
+	}
+
+	.comprobando {
+		margin: 0;
+		font-weight: 600;
+	}
+
+	.comprobando[hidden] {
+		display: none;
+	}
+</style>

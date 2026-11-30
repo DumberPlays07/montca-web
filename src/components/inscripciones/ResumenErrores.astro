@@ -80,8 +80,9 @@ const idTitulo = `${id}-titulo`;
 		padding-left: var(--espacio-6);
 	}
 
-	/* Cada enlace mide al menos 44 px de alto: el pulgar acierta. */
-	.resumen-lista a {
+	/* Cada enlace mide al menos 44 px de alto: el pulgar acierta. Es `:global` porque los enlaces los crea
+	   `inscripciones-cliente.ts` y los estilos con ámbito de Astro no llegan a lo que añade un script. */
+	.resumen-lista :global(a) {
 		display: inline-flex;
 		align-items: center;
 		min-height: var(--zona-tactil);
@@ -92,7 +93,7 @@ const idTitulo = `${id}-titulo`;
 		text-underline-offset: 0.2em;
 	}
 
-	.resumen-lista a:hover {
+	.resumen-lista :global(a:hover) {
 		text-decoration-thickness: 2px;
 	}
 </style>
