@@ -93,3 +93,44 @@ export interface TextosPortalInscripcion {
 	crearIntro: string;
 	crearEquipo: string;
 }
+
+/** Textos de interfaz de `BloqueCompartir` (diseno.md S2 y D3). */
+export interface TextosBloqueCompartir {
+	tituloEnlace: string;
+	tituloCodigo: string;
+	copiarEnlace: string;
+	copiarCodigo: string;
+	/** Lo que dice el botón unos segundos tras copiar («Copiat») y lo que anuncia `role="status"`. */
+	copiado: string;
+	/** Botón de la hoja de compartir del móvil («Compartir amb l'equip»). */
+	compartir: string;
+	/** Si el navegador no deja copiar: se selecciona el texto y se dice «Seleccione el text i copie'l». */
+	seleccioneYCopie: string;
+}
+
+/** Textos de interfaz de `ConfirmacionEquipo` (diseno.md S2). Vosté, salvo el mensaje para compartir (D3). */
+export interface TextosConfirmacionEquipo {
+	/** «Equip creat». */
+	titulo: string;
+	/** «Passe l'enllaç o el codi als companys perquè s'hi apunten.» */
+	introCompartir: string;
+	compartir: TextosBloqueCompartir;
+	/** «Què passa ara». */
+	tituloQuePasaAhora: string;
+	/** Juvenil/sénior: «Vosté ja està inscrit com a primer jugador.» */
+	juvenilInscrito: string;
+	/** Juvenil/sénior: «Li hem enviat un correu amb l'enllaç, el codi i com pagar els {importe}.» (puede llevar `{importe}`). */
+	juvenilCorreo: string;
+	/** Infantil/cadete: «El capità encara no està inscrit. Hem enviat al correu del tutor l'enllaç, el codi i un enllaç perquè l'inscriga.» */
+	infantilCapitan: string;
+	/** «Aquesta informació també li arriba per correu.» */
+	tambienPorCorreo: string;
+	/** Aviso de `avisoCorreo: true`: «Ara mateix no hem pogut enviar el correu; ho tornarem a intentar. Guarde l'enllaç i el codi d'aquesta pantalla.» */
+	avisoCorreo: string;
+	/** «Panell de l'equip (privat)». */
+	tituloPanelPrivado: string;
+	/** «Per a veure qui s'ha apuntat. No el passe al grup.» */
+	textoPanelPrivado: string;
+	/** «Obrir el panell». */
+	abrirPanel: string;
+}

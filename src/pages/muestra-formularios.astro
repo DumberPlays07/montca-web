@@ -14,10 +14,12 @@ import Icono from '../components/Icono.astro';
 import { IMAGEN_COMPARTIR_POR_DEFECTO } from '../components/imagen-compartir';
 import AvisoFormulario from '../components/inscripciones/AvisoFormulario.astro';
 import BotonEnviar from '../components/inscripciones/BotonEnviar.astro';
+import BloqueCompartir from '../components/inscripciones/BloqueCompartir.astro';
 import CampoCodigo from '../components/inscripciones/CampoCodigo.astro';
 import CampoFecha from '../components/inscripciones/CampoFecha.astro';
 import CampoTexto from '../components/inscripciones/CampoTexto.astro';
 import CasillaLegal from '../components/inscripciones/CasillaLegal.astro';
+import ConfirmacionEquipo from '../components/inscripciones/ConfirmacionEquipo.astro';
 import EtiquetaEstado from '../components/inscripciones/EtiquetaEstado.astro';
 import FormularioCrearEquipo from '../components/inscripciones/FormularioCrearEquipo.astro';
 import GrupoOpciones from '../components/inscripciones/GrupoOpciones.astro';
@@ -148,6 +150,33 @@ const opcionesRelacion = [
 	{ valor: 'mare', etiqueta: 'Mare' },
 	{ valor: 'tutor', etiqueta: 'Tutor legal' },
 ];
+
+// Textos de ejemplo de T071 y T072 (los definitivos saldrán del diccionario de T054).
+const textosCompartir = {
+	tituloEnlace: "Enllaç d'invitació",
+	tituloCodigo: "Codi de l'equip",
+	copiarEnlace: "Copiar l'enllaç",
+	copiarCodigo: 'Copiar el codi',
+	copiado: 'Copiat',
+	compartir: "Compartir amb l'equip",
+	seleccioneYCopie: "Seleccione el text i copie'l",
+};
+const textosConfirmacion = {
+	titulo: 'Equip creat',
+	introCompartir: "Passe l'enllaç o el codi als companys perquè s'hi apunten.",
+	compartir: textosCompartir,
+	tituloQuePasaAhora: 'Què passa ara',
+	juvenilInscrito: 'Vosté ja està inscrit com a primer jugador.',
+	juvenilCorreo: "Li hem enviat un correu amb l'enllaç, el codi i com pagar els 10 €.",
+	infantilCapitan:
+		"El capità encara no està inscrit. Hem enviat al correu del tutor l'enllaç, el codi i un enllaç perquè l'inscriga.",
+	tambienPorCorreo: 'Aquesta informació també li arriba per correu.',
+	avisoCorreo:
+		"Ara mateix no hem pogut enviar el correu; ho tornarem a intentar. Guarde l'enllaç i el codi d'aquesta pantalla.",
+	tituloPanelPrivado: "Panell de l'equip (privat)",
+	textoPanelPrivado: "Per a veure qui s'ha apuntat. No el passe al grup.",
+	abrirPanel: 'Obrir el panell',
+};
 ---
 
 <BaseLayout
@@ -429,6 +458,24 @@ const opcionesRelacion = [
 				urlCrearEquipo="#b-crear"
 			/>
 		</section>
+
+		<section class="bloque" aria-labelledby="b-confirmacion">
+			<h2 id="b-confirmacion">T071 i T072 · Confirmació de l'equip creat</h2>
+			<p class="nota-demo">
+				Les dades les omple el script de T073; ací les posa un script de demostració. Primer l'equip
+				juvenil/sènior; després l'infantil/cadet, amb l'avís de correu no enviat.
+			</p>
+			<div class="demo" role="group" aria-label="Estat de Web Share (només en esta pàgina)">
+				<button type="button" data-demo-share="sin">Simular navegador sense Web Share</button>
+				<button type="button" data-demo-share="con">Restaurar Web Share</button>
+			</div>
+			<p class="nota-demo" data-estado-share role="status"></p>
+			<BloqueCompartir id="ej-bloque" textos={textosCompartir} />
+			<div class="confirmaciones">
+				<ConfirmacionEquipo id="ej-juvenil" textos={textosConfirmacion} oculta={false} />
+				<ConfirmacionEquipo id="ej-infantil" textos={textosConfirmacion} oculta={false} />
+			</div>
+		</section>
 	</main>
 </BaseLayout>
 
@@ -601,6 +648,94 @@ const opcionesRelacion = [
 	raiz?.querySelectorAll('form').forEach((form) => form.addEventListener('submit', (evento) => evento.preventDefault()));
 </script>
 
+
+<script>
+	// Solo para esta página de muestra: hace lo que hará `inscripciones-cliente.ts` (T073) con la respuesta
+	// de `POST /api/equipos`, para ver `ConfirmacionEquipo` y `BloqueCompartir` con datos.
+	const ejemplos = [
+		{
+			id: 'ej-juvenil',
+			variante: 'juvenil-senior',
+			categoria: 'Juvenil/Sènior',
+			avisoCorreo: false,
+			codigo: '048213',
+		},
+		{
+			id: 'ej-bloque',
+			variante: '',
+			categoria: '',
+			avisoCorreo: false,
+			codigo: '123456',
+		},
+		{
+			id: 'ej-infantil',
+			variante: 'infantil-cadet',
+			categoria: 'Infantil/Cadet',
+			avisoCorreo: true,
+			codigo: '735209',
+		},
+	];
+
+	function escribir(raiz: Element, selector: string, valor: string): void {
+		const elemento = raiz.querySelector(selector);
+		if (elemento !== null) {
+			elemento.textContent = valor;
+		}
+	}
+
+	for (const ejemplo of ejemplos) {
+		const raiz = document.getElementById(ejemplo.id);
+		if (raiz === null) {
+			continue;
+		}
+		const enlace = `https://montcactiu.com/inscripcio/equip/#t=Hk3vQ9rXa2LmN8pTzW4cYb7dEfGhJkLm${ejemplo.codigo}`;
+		escribir(raiz, '[data-equipo-nombre]', 'Los Rayos');
+		escribir(raiz, '[data-equipo-categoria]', ejemplo.categoria);
+		raiz.querySelectorAll<HTMLElement>('[data-que-pasa]').forEach((lista) => {
+			lista.hidden = lista.dataset.quePasa !== ejemplo.variante;
+		});
+		const aviso = raiz.querySelector<HTMLElement>('[data-aviso-correo]');
+		if (aviso !== null) {
+			aviso.hidden = !ejemplo.avisoCorreo;
+		}
+		raiz.querySelector<HTMLAnchorElement>('[data-enlace-gestion]')?.setAttribute('href', '#b-confirmacion');
+		escribir(raiz, '[data-enlace-invitacion]', enlace);
+		escribir(raiz, '[data-codigo-grupo="1"]', ejemplo.codigo.slice(0, 3));
+		escribir(raiz, '[data-codigo-grupo="2"]', ejemplo.codigo.slice(3));
+		const bloque = raiz.matches('[data-bloque-compartir]') ? raiz : raiz.querySelector<HTMLElement>('[data-bloque-compartir]');
+		bloque?.setAttribute(
+			'data-mensaje-compartir',
+			`Apunta't al nostre equip Los Rayos al Torneig de Nadal: ${enlace} · Codi: ${ejemplo.codigo}`,
+		);
+	}
+
+	const estado = document.querySelector('[data-estado-share]');
+	const shareOriginal = Object.getOwnPropertyDescriptor(Navigator.prototype, 'share');
+
+	function pintarEstadoShare(): void {
+		if (estado !== null) {
+			estado.textContent = typeof navigator.share === 'function' ? 'Web Share: disponible' : 'Web Share: no disponible';
+		}
+	}
+
+	/** Cambia `navigator.share` y pide a los bloques que lo vuelvan a comprobar (evento `revisar-compartir`). */
+	function simular(conWebShare: boolean): void {
+		if (conWebShare && shareOriginal !== undefined) {
+			Object.defineProperty(Navigator.prototype, 'share', shareOriginal);
+		} else if (!conWebShare) {
+			Object.defineProperty(Navigator.prototype, 'share', { value: undefined, configurable: true });
+		}
+		document
+			.querySelectorAll('[data-bloque-compartir]')
+			.forEach((bloque) => bloque.dispatchEvent(new Event('revisar-compartir')));
+		pintarEstadoShare();
+	}
+
+	document.querySelectorAll<HTMLElement>('[data-demo-share]').forEach((boton) => {
+		boton.addEventListener('click', () => simular(boton.dataset.demoShare === 'con'));
+	});
+	pintarEstadoShare();
+</script>
 <style>
 	.muestra {
 		display: flex;
@@ -694,5 +829,11 @@ const opcionesRelacion = [
 		border: 0;
 		border-radius: var(--radio-senal);
 		cursor: pointer;
+	}
+
+	.confirmaciones {
+		display: flex;
+		flex-direction: column;
+		gap: var(--espacio-12);
 	}
 </style>
