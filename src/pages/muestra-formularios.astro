@@ -20,7 +20,9 @@ import CampoFecha from '../components/inscripciones/CampoFecha.astro';
 import CampoTexto from '../components/inscripciones/CampoTexto.astro';
 import CasillaLegal from '../components/inscripciones/CasillaLegal.astro';
 import ConfirmacionEquipo from '../components/inscripciones/ConfirmacionEquipo.astro';
+import EntrarConCodigo from '../components/inscripciones/EntrarConCodigo.astro';
 import EtiquetaEstado from '../components/inscripciones/EtiquetaEstado.astro';
+import ExplicacionInscripcion from '../components/inscripciones/ExplicacionInscripcion.astro';
 import FormularioCrearEquipo from '../components/inscripciones/FormularioCrearEquipo.astro';
 import GrupoOpciones from '../components/inscripciones/GrupoOpciones.astro';
 import PantallaEstado from '../components/inscripciones/PantallaEstado.astro';
@@ -476,6 +478,23 @@ const textosConfirmacion = {
 				<ConfirmacionEquipo id="ej-infantil" textos={textosConfirmacion} oculta={false} />
 			</div>
 		</section>
+
+		<section class="bloque" aria-labelledby="b-explicacion">
+			<h2 id="b-explicacion">T063 · Explicació abans de crear l'equip</h2>
+			<p class="nota-demo">Les xifres (equips, jugadors, anys, preu i data de tancament) surten de les dades de l'esdeveniment.</p>
+			<ExplicacionInscripcion lang="ca" evento={evento} id="ej-explicacion" />
+		</section>
+
+		<section class="bloque" aria-labelledby="b-codigo">
+			<h2 id="b-codigo">T091 · Entrar amb el codi</h2>
+			<p class="nota-demo">El del portal (T058) ja el porta dins. Ací, la peça sola.</p>
+			<div class="demo" role="group" aria-label="Estats de demostració (només en esta pàgina)">
+				<button type="button" data-demo-codigo="error">Amb error</button>
+				<button type="button" data-demo-codigo="limite">Límit d'intents</button>
+				<button type="button" data-demo-codigo="normal">Normal</button>
+			</div>
+			<EntrarConCodigo lang="ca" id="ej-codigo" />
+		</section>
 	</main>
 </BaseLayout>
 
@@ -736,6 +755,49 @@ const textosConfirmacion = {
 	});
 	pintarEstadoShare();
 </script>
+<script>
+	// Solo para esta página de muestra: pinta lo que hará `inscripciones-cliente.ts` (T092) con el error de
+	// un código y con el límite de intentos, para ver `EntrarConCodigo` en esos estados.
+	const formulario = document.getElementById('ej-codigo');
+
+	function estado(modo: string): void {
+		if (formulario === null) {
+			return;
+		}
+		const campo = formulario.querySelector<HTMLInputElement>('#ej-codigo-codigo');
+		const error = formulario.querySelector<HTMLElement>('#ej-codigo-codigo-error');
+		const textoError = error?.querySelector('[data-texto-error]');
+		const aviso = formulario.querySelector<HTMLElement>('[data-aviso-limite]');
+		const textoAviso = aviso?.querySelector('[data-texto-aviso]');
+		const boton = formulario.querySelector<HTMLButtonElement>('[data-boton-enviar]');
+		const conError = modo === 'error';
+		const conLimite = modo === 'limite';
+		if (campo !== null) {
+			if (conError) {
+				campo.setAttribute('aria-invalid', 'true');
+			} else {
+				campo.removeAttribute('aria-invalid');
+			}
+		}
+		if (error !== null && error !== undefined && textoError !== null && textoError !== undefined) {
+			error.hidden = !conError;
+			textoError.textContent = conError ? 'El codi té 6 números' : '';
+		}
+		if (aviso !== null && aviso !== undefined && textoAviso !== null && textoAviso !== undefined) {
+			aviso.hidden = !conLimite;
+			textoAviso.textContent = conLimite ? "Massa intents seguits. Torne-ho a provar d'ací a 8 minuts." : '';
+		}
+		if (boton !== null) {
+			boton.disabled = conLimite;
+		}
+	}
+
+	document.querySelectorAll<HTMLElement>('[data-demo-codigo]').forEach((boton) => {
+		boton.addEventListener('click', () => estado(boton.dataset.demoCodigo ?? 'normal'));
+	});
+	formulario?.addEventListener('submit', (evento) => evento.preventDefault());
+</script>
+
 <style>
 	.muestra {
 		display: flex;

@@ -154,7 +154,7 @@ description: "Tareas de la spec 002: inscripciones del Torneo de Navidad"
 **Independent Test**: abrir crear equipo a 360 px y comprobar que la explicación está antes de los campos, cubre todos los puntos de HU-02 y se lee sin zoom ni desplazamiento horizontal.
 
 - [ ] T062 [P] [US2] Saúl · Claves de la explicación en `src/components/inscripciones/textos-inscripciones.ts`, con huecos para las cifras (8 y 6 equipos, 5–10 y 5–12 jugadores, 10 €, 20/12), que salen de los datos del evento y no del diccionario (FR-015, constitución III)
-- [ ] T063 [P] [US2] Pablo · `src/components/inscripciones/ExplicacionInscripcion.astro`: lista numerada de seis puntos con la tabla de categorías de dos columnas en el punto 1, abierta y en plano Herba clara (diseno.md S1)
+- [x] T063 [P] [US2] Pablo · `src/components/inscripciones/ExplicacionInscripcion.astro`: lista numerada de seis puntos con la tabla de categorías de dos columnas en el punto 1, abierta y en plano Herba clara (diseno.md S1)
 - [ ] T064 [US2] Compartido · Poner `ExplicacionInscripcion` antes del paso de la fecha en las dos páginas `crear-equip.astro` de T056 (FR-015)
 - [ ] T065 [US2] Compartido · Comprobación manual M1 del quickstart a 360 px y 375 px: explicación completa antes de los campos, sin zoom ni desplazamiento horizontal (US2, SC-010)
 
@@ -233,7 +233,7 @@ description: "Tareas de la spec 002: inscripciones del Torneo de Navidad"
 
 - [ ] T089 [US6] Saúl · Rama `codigo` de `resolver_acceso` en `…_rpc_publicas.sql`, que devuelve `token_invitacion`, y, en `casos-de-uso/acceso.ts`, `registrar_intento` **antes** de resolver (10 por 10 min, acción `codigo_equipo`) (FR-028)
 - [ ] T090 [P] [US6] Saúl · Claves de S3 («El codi té 6 números», «Codi no vàlid» / «Código no válido», «Massa intents seguits…») en `textos-inscripciones.ts` (diseno.md S3)
-- [ ] T091 [P] [US6] Pablo · `src/components/inscripciones/EntrarConCodigo.astro` (S3): `CampoCodigo` y «Entrar» al lado en escritorio y debajo a 360 px; se usa en `PortalInscripcion.astro` y en `PaginaUnirse.astro` (diseno.md S3)
+- [x] T091 [P] [US6] Pablo · `src/components/inscripciones/EntrarConCodigo.astro` (S3): `CampoCodigo` y «Entrar» al lado en escritorio y debajo a 360 px; se usa en `PortalInscripcion.astro` y en `PaginaUnirse.astro` (diseno.md S3)
 - [ ] T092 [US6] Saúl · En `src/scripts/inscripciones-cliente.ts`: envío del código a `/api/acceso`, navegación a `/inscripcio/equip/#t=<token>` con el token que devuelve (el código no va en la dirección) y botón desactivado durante el freno (diseno.md S3, research R10, FR-028)
 - [ ] T093 [US6] Saúl · En `pruebas/e2e/e3-acceso.test.ts` (parte del código): «123 456», código inexistente y el 11.º intento → `limite_intentos` (plan §4, E3)
 

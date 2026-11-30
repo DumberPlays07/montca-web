@@ -1,0 +1,106 @@
+---
+/**
+ * Entrar con el código del equipo (T091, diseno.md S3, FR-027 y FR-028): un solo campo de 6 cifras
+ * (`CampoCodigo`, que acepta espacios y pega bien) y el botón «Entrar» en teja. Es la pieza que se
+ * usa en el portal (`PortalInscripcion`) y, más adelante, en la página de unirse al equipo
+ * (`PaginaUnirse`, T083), cuando el enlace no vale. Va de vosté: es un formulario.
+ *
+ * Disposición (diseno.md S3): «Entrar» **al lado del campo en escritorio y debajo a 360 px** (no caben los
+ * dos con 44 px de alto y texto legible). Los dos miden lo mismo de alto y se alinean por abajo, así que un
+ * error entre la etiqueta y el campo no desplaza el botón.
+ *
+ * Los textos están en `textos-provisionales.ts` (VAL y CAST) hasta que exista el diccionario de las
+ * inscripciones. Los mensajes de error del servidor y del límite de intentos («El codi té 6 números»,
+ * «Codi no vàlid», «Massa intents seguits…»; T090, Saúl) los escribe el script en los huecos de abajo.
+ *
+ * ── Lo que usa el script de Saúl (T092) ──
+ * `form#<id>[data-entrar-con-codigo]`: se envía con Enter o con «Entrar».
+ *   - `#<id>-codigo` (nombre `codigo`): el campo; lleva `aria-describedby="<id>-codigo-error"` y el script
+ *     pone `aria-invalid="true"` cuando hay error.
+ *   - `#<id>-codigo-error` (`[data-error]`, oculto): el error del campo; texto en `[data-texto-error]`.
+ *     Para «El codi té 6 números» y «Codi no vàlid».
+ *   - `#<id>-boton[data-boton-enviar]`: «Entrar», con `data-texto` y `data-texto-ocupado` («Entrant…»).
+ *     El script lo desactiva durante el freno por límite de intentos.
+ *   - `[data-aviso-limite]` (oculto, dentro de `[data-zona-limite]`): aviso de «Massa intents seguits. Torne-ho a
+ *     provar d'ací a 8 minuts.»; el texto va en `[data-texto-aviso]`. No dice si algún código existe. La región
+ *     `role="status"` es `[data-zona-limite]`, que está siempre en la página y vacía: así el lector de pantalla
+ *     anuncia el aviso cuando el script lo muestra (una región que aparece ya con su texto puede no anunciarse).
+ * El código se envía a `/api/acceso`, que lo canjea por el enlace del equipo: el código no viaja en la
+ * dirección y los formularios de unirse no lo aceptan (FR-028).
+ */
+import { type Idioma } from '../textos-navegacion';
+import AvisoFormulario from './AvisoFormulario.astro';
+import BotonEnviar from './BotonEnviar.astro';
+import CampoCodigo from './CampoCodigo.astro';
+import { t } from './textos-provisionales';
+
+interface Props {
+	lang: Idioma;
+	/** Identificador del formulario; el campo es `{id}-codigo` y el botón `{id}-boton`. */
+	id: string;
+	/** Pone encima el título «Tinc un codi d'equip» (`h2`), como en el portal. */
+	conTitulo?: boolean;
+}
+
+const { lang, id, conTitulo = false } = Astro.props;
+---
+
+<form class="entrar" id={id} data-entrar-con-codigo novalidate>
+	{conTitulo && <h2 id={`${id}-titulo`}>{t(lang, 'tituloCodigo')}</h2>}
+	<div class="fila">
+		<CampoCodigo id={`${id}-codigo`} name="codigo" etiqueta={t(lang, 'etiquetaCodigo')} />
+		<div class="accion">
+			<BotonEnviar id={`${id}-boton`} texto={t(lang, 'entrar')} textoOcupado={t(lang, 'entrando')} />
+		</div>
+	</div>
+	<div role="status" data-zona-limite>
+		<div data-aviso-limite hidden>
+			<AvisoFormulario>
+				<p data-texto-aviso></p>
+			</AvisoFormulario>
+		</div>
+	</div>
+</form>
+
+<style>
+	/* Sin `gap`: la región del aviso está siempre en la página y vacía, y no debe dejar un hueco. */
+	.entrar {
+		display: flex;
+		width: 100%;
+		flex-direction: column;
+	}
+
+	h2 {
+		margin: 0 0 var(--espacio-3);
+	}
+
+	/* A 360 px el botón va debajo del campo y a todo el ancho (48 px de alto, como los demás envíos). */
+	.fila {
+		display: flex;
+		flex-direction: column;
+		gap: var(--espacio-3);
+	}
+
+	/* Desde tableta, al lado del campo y alineado por abajo. El botón no se estira (los 16 rem de
+	   `BotonEnviar` sobran junto a un campo de 6 cifras). */
+	@media (min-width: 48rem) {
+		.fila {
+			flex-direction: row;
+			align-items: flex-end;
+			gap: var(--espacio-4);
+		}
+
+		.accion :global(.boton-enviar) {
+			width: auto;
+			min-width: 8rem;
+		}
+	}
+
+	[data-aviso-limite][hidden] {
+		display: none;
+	}
+
+	[data-aviso-limite]:not([hidden]) {
+		margin-top: var(--espacio-3);
+	}
+</style>
