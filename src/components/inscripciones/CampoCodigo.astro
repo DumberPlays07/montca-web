@@ -1,0 +1,67 @@
+---
+/**
+ * Campo de un código de 6 cifras (T043, diseno.md §2 y S3).
+ *
+ * Un solo campo, no seis casillas: así se puede pegar, lo lee bien el lector de pantalla y
+ * acepta espacios («123 456»). Teclado numérico y cifras tabulares.
+ *
+ * - `variante="codigo"`: código de equipo del portal y de la recuperación (`autocomplete="off"`).
+ * - `variante="one-time-code"`: código de verificación del correo del tutor y del segundo paso
+ *   del panel; el móvil ofrece el código recibido.
+ */
+import ErrorCampo from './ErrorCampo.astro';
+import './formulario.css';
+
+interface Props {
+	id: string;
+	name: string;
+	etiqueta: string;
+	ayuda?: string;
+	error?: string;
+	valor?: string;
+	variante?: 'codigo' | 'one-time-code';
+}
+
+const { id, name, etiqueta, ayuda, error, valor, variante = 'codigo' } = Astro.props;
+
+const idAyuda = `${id}-ayuda`;
+const idError = `${id}-error`;
+const descritoPor = [ayuda ? idAyuda : null, idError].filter(Boolean).join(' ');
+---
+
+<div class="campo campo-codigo" data-campo>
+	<label class="campo-etiqueta" for={id}>{etiqueta}</label>
+	{
+		ayuda && (
+			<p class="campo-ayuda" id={idAyuda}>
+				{ayuda}
+			</p>
+		)
+	}
+	<ErrorCampo id={idError} texto={error} />
+	<input
+		class="campo-entrada"
+		id={id}
+		name={name}
+		type="text"
+		inputmode="numeric"
+		autocomplete={variante === 'one-time-code' ? 'one-time-code' : 'off'}
+		autocapitalize="off"
+		spellcheck="false"
+		maxlength="8"
+		value={valor}
+		aria-invalid={error ? 'true' : undefined}
+		aria-describedby={descritoPor}
+	/>
+</div>
+
+<style>
+	/* Ancho para unos 8 caracteres (6 cifras y un espacio). */
+	.campo-entrada {
+		width: 10rem;
+		max-width: 100%;
+		font-size: 1.125rem;
+		font-variant-numeric: tabular-nums;
+		letter-spacing: 0.12em;
+	}
+</style>

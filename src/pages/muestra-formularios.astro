@@ -1,0 +1,389 @@
+---
+/**
+ * Página de muestra de los componentes comunes de los formularios de inscripción (spec 002,
+ * tareas T042 a T045). Es solo para revisarlos: enseña cada componente en sus estados (normal,
+ * con error, ocupado y borrador). No está enlazada desde ninguna página y lleva `noindex`.
+ *
+ * Los textos de esta página son de ejemplo (solo en valenciano) y no son los definitivos: los
+ * de interfaz irán a los diccionarios `{ ca, es }` y los legales saldrán del JSON generado de
+ * `docs/legal/`. Hay que quitar esta página antes de publicar las inscripciones.
+ */
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Icono from '../components/Icono.astro';
+import { IMAGEN_COMPARTIR_POR_DEFECTO } from '../components/imagen-compartir';
+import AvisoFormulario from '../components/inscripciones/AvisoFormulario.astro';
+import BotonEnviar from '../components/inscripciones/BotonEnviar.astro';
+import CampoCodigo from '../components/inscripciones/CampoCodigo.astro';
+import CampoFecha from '../components/inscripciones/CampoFecha.astro';
+import CampoTexto from '../components/inscripciones/CampoTexto.astro';
+import CasillaLegal from '../components/inscripciones/CasillaLegal.astro';
+import EtiquetaEstado from '../components/inscripciones/EtiquetaEstado.astro';
+import GrupoOpciones from '../components/inscripciones/GrupoOpciones.astro';
+import PantallaEstado from '../components/inscripciones/PantallaEstado.astro';
+import RecuadroInformativo from '../components/inscripciones/RecuadroInformativo.astro';
+import ResumenErrores from '../components/inscripciones/ResumenErrores.astro';
+import TramoFormulario from '../components/inscripciones/TramoFormulario.astro';
+
+// Textos de ejemplo. Los legales son los de docs/legal/ (valenciano) con los huecos ya rellenados.
+const nuevaPestana = "s'obri en una pestanya nova";
+const textoNormas =
+	'Conec i accepte les [normes i condicions de participació del Torneig de Nadal](/ruta-de-las-normas) i les seues mesures de seguretat. El torneig se celebra el 27 i 28 de desembre en Cocentaina.';
+const textoRepresentacion =
+	'Declare que sóc el pare, la mare o el tutor legal del menor les dades del qual facilite i que estic autoritzat/ada per a fer aquesta inscripció. Confirme que les dades proporcionades són correctes.';
+const textoPrivacidad =
+	'He llegit la informació sobre protecció de dades i la [política de privacitat](/privacidad) de Montca Actiu.';
+const capaEjemplo = [
+	'**Informació bàsica sobre protecció de dades**',
+	'**Responsable:** Associació Juvenil i Esportiva Montca Actiu.',
+	"**Finalitat:** crear el seu equip, inscriure'l com a jugador, comprovar la seua categoria pel seu any de naixement i enviar-li els avisos de l'esdeveniment, inclosos l'enllaç i el codi de l'equip.",
+	'**Base legal:** la inscripció que vosté sol·licita.',
+	"**Conservació:** fins a tres mesos després de l'esdeveniment.",
+	'**Drets:** accés, rectificació, supressió i altres drets escrivint a montcaadventure@gmail.com.',
+	'Més informació en la [política de privacitat](/privacidad).',
+].join('\n\n');
+
+const notaObligatoria = "Obligatòria. Sense marcar-la no pot inscriure's.";
+const notaOpcional = "Opcional. Pot inscriure's igualment sense marcar aquesta casella.";
+const errorCasilla = 'Ha de marcar aquesta casella per a continuar';
+
+// Los enlaces del resumen apuntan al primer control de cada campo (ver ResumenErrores).
+const erroresResumen = [
+	{ campo: 'e-nom', texto: 'Nom i cognoms: cal escriure el nom' },
+	{ campo: 'e-data-dia', texto: "Data de naixement: l'any no és vàlid" },
+	{ campo: 'e-relacio-1', texto: 'Relació amb el menor: cal triar una opció' },
+];
+
+const iconos = ['copiar', 'compartir', 'informacion', 'error', 'correcto', 'candado'] as const;
+
+const estados = [
+	{ estado: 'pagado', texto: 'pagat' },
+	{ estado: 'inscrito_pendiente_pago', texto: 'pendent de pagament' },
+	{ estado: 'pendiente_verificacion', texto: 'pendent de verificació' },
+	{ estado: 'equipo_creado', texto: 'creat' },
+	{ estado: 'equipo_inscrito', texto: 'inscrit' },
+	{ estado: 'equipo_completo', texto: 'complet' },
+] as const;
+
+const etiquetasFecha = { dia: 'Dia', mes: 'Mes', anyo: 'Any' };
+const opcionesRelacion = [
+	{ valor: 'pare', etiqueta: 'Pare' },
+	{ valor: 'mare', etiqueta: 'Mare' },
+	{ valor: 'tutor', etiqueta: 'Tutor legal' },
+];
+---
+
+<BaseLayout
+	title="Mostra de components dels formularis · Montca Actiu"
+	description="Pàgina interna per a revisar els components dels formularis d'inscripció."
+	image={IMAGEN_COMPARTIR_POR_DEFECTO.src}
+	imageAlt={IMAGEN_COMPARTIR_POR_DEFECTO.alt}
+>
+	<meta slot="head" name="robots" content="noindex, nofollow" />
+	<main class="muestra">
+		<header class="intro">
+			<p class="aviso-interno">Pàgina interna · només per a revisar · textos d'exemple</p>
+			<h1>Components dels formularis d'inscripció</h1>
+			<p>T042 a T045 de la spec 002. Cada bloc mostra els estats normal, amb error, ocupat o esborrany.</p>
+		</header>
+
+		<section class="bloque" aria-labelledby="b-iconos">
+			<h2 id="b-iconos">T042 · Icones noves</h2>
+			<ul class="iconos">
+				{
+					iconos.map((nombre) => (
+						<li>
+							<Icono nombre={nombre} />
+							<span>{nombre}</span>
+						</li>
+					))
+				}
+			</ul>
+		</section>
+
+		<section class="bloque" aria-labelledby="b-campos">
+			<h2 id="b-campos">T043 · Camps</h2>
+			<form class="formulario" novalidate>
+				<TramoFormulario id="t-normal" numero={1} titulo="Dades del tutor (normal)">
+					<CampoTexto id="n-nom" name="nom" etiqueta="Nom i cognoms" autocomplete="name" />
+					<CampoTexto
+						id="n-dni"
+						name="dni"
+						etiqueta="DNI o NIE"
+						ayuda="8 números i una lletra, o el NIE (X, Y o Z)"
+						autocapitalize="characters"
+						maxlength={12}
+						corto
+					/>
+					<CampoTexto
+						id="n-correu"
+						name="correu"
+						etiqueta="Correu electrònic"
+						ayuda="Ací rebrà el codi de verificació"
+						tipo="email"
+						autocomplete="email"
+						inputmode="email"
+					/>
+					<CampoTexto
+						id="n-telefon"
+						name="telefon"
+						etiqueta="Telèfon (opcional)"
+						tipo="tel"
+						autocomplete="tel"
+						inputmode="tel"
+						corto
+					/>
+					<CampoFecha
+						id="n-data"
+						name="data"
+						etiqueta="Data de naixement"
+						etiquetas={etiquetasFecha}
+						ayuda="Nascuts del 2011 al 2014"
+					/>
+					<GrupoOpciones
+						id="n-relacio"
+						name="relacio"
+						etiqueta="Relació amb el menor"
+						opciones={opcionesRelacion}
+						valor="mare"
+					/>
+					<CampoCodigo
+						id="n-codi"
+						name="codi"
+						etiqueta="Codi de l'equip (6 xifres)"
+						ayuda="Pot escriure'l amb espai: 123 456"
+					/>
+					<CampoCodigo
+						id="n-verificacio"
+						name="verificacio"
+						etiqueta="Codi de verificació"
+						variante="one-time-code"
+					/>
+				</TramoFormulario>
+
+				<TramoFormulario id="t-error" numero={2} titulo="Dades amb error">
+					<ResumenErrores id="resumen-ejemplo" titulo="Hi ha 3 coses per corregir" errores={erroresResumen} />
+					<CampoTexto id="e-nom" name="nom-e" etiqueta="Nom i cognoms" error="Cal escriure el nom" valor="" />
+					<CampoTexto
+						id="e-dni"
+						name="dni-e"
+						etiqueta="DNI o NIE"
+						ayuda="8 números i una lletra, o el NIE (X, Y o Z)"
+						error="La lletra del DNI no és correcta. Revise el número i la lletra."
+						valor="12345678A"
+						corto
+					/>
+					<CampoFecha
+						id="e-data"
+						name="data-e"
+						etiqueta="Data de naixement"
+						etiquetas={etiquetasFecha}
+						error="L'any no és vàlid"
+						valor={{ dia: '12', mes: '03', anyo: '2020' }}
+					/>
+					<GrupoOpciones
+						id="e-relacio"
+						name="relacio-e"
+						etiqueta="Relació amb el menor"
+						opciones={opcionesRelacion}
+						error="Cal triar una opció"
+					/>
+					<CampoCodigo
+						id="e-codi"
+						name="codi-e"
+						etiqueta="Codi de l'equip (6 xifres)"
+						error="El codi té 6 números"
+						valor="12 4"
+					/>
+				</TramoFormulario>
+			</form>
+		</section>
+
+		<section class="bloque" aria-labelledby="b-legal">
+			<h2 id="b-legal">T044 · Casella legal i requadre informatiu</h2>
+			<form class="formulario" novalidate>
+				<TramoFormulario id="t-legal" numero={5} titulo="Autoritzacions">
+					<CasillaLegal
+						id="c-normas"
+						name="normas"
+						codigo="normas"
+						titulo="Normes i condicions"
+						texto={textoNormas}
+						nota={notaObligatoria}
+						textoNuevaPestana={nuevaPestana}
+					/>
+					<CasillaLegal
+						id="c-error"
+						name="representacion"
+						codigo="A1"
+						titulo="Declaració de representació legal"
+						texto={textoRepresentacion}
+						nota="Obligatòria. Sense aquesta declaració el menor no queda inscrit."
+						error={errorCasilla}
+						textoNuevaPestana={nuevaPestana}
+					/>
+					<CasillaLegal
+						id="c-marcada"
+						name="privacidad"
+						codigo="A3"
+						titulo="Protecció de dades"
+						texto={textoPrivacidad}
+						nota={notaObligatoria}
+						marcada
+						textoNuevaPestana={nuevaPestana}
+					/>
+					<CasillaLegal
+						id="c-borrador"
+						name="imagen"
+						codigo="A6"
+						titulo="Drets d'imatge"
+						texto="Text d'exemple en esborrany, encara sense aprovar."
+						nota={notaOpcional}
+						borrador
+						textoNuevaPestana={nuevaPestana}
+					/>
+					<RecuadroInformativo id="r-normal" texto={capaEjemplo} textoNuevaPestana={nuevaPestana} />
+					<RecuadroInformativo id="r-borrador" texto={capaEjemplo} borrador textoNuevaPestana={nuevaPestana} />
+				</TramoFormulario>
+			</form>
+		</section>
+
+		<section class="bloque" aria-labelledby="b-avisos">
+			<h2 id="b-avisos">T045 · Avisos i botó</h2>
+			<div class="pila">
+				<AvisoFormulario titulo="El capità és menor d'edat">
+					<p>
+						Cal el correu del seu tutor legal i un telèfon de contacte. El tutor rebrà l'enllaç i el codi.
+					</p>
+				</AvisoFormulario>
+				<AvisoFormulario tipo="error" rol="status">
+					<p>No s'ha pogut enviar. Les seues dades continuen ací.</p>
+				</AvisoFormulario>
+				<AvisoFormulario tipo="privado" titulo="Panell de l'equip (privat)">
+					<p>Per a veure qui s'ha apuntat. No el passe al grup.</p>
+				</AvisoFormulario>
+				<AvisoFormulario tipo="correcto" titulo="Codi copiat">
+					<p>Ja pot enganxar-lo en el grup.</p>
+				</AvisoFormulario>
+				<BotonEnviar texto="Enviar la inscripció" textoOcupado="Enviant…" />
+				<BotonEnviar texto="Enviar la inscripció" textoOcupado="Enviant…" ocupado />
+				<BotonEnviar texto="Verificar" textoOcupado="Verificant…" principal={false} type="button" />
+			</div>
+		</section>
+
+		<section class="bloque" aria-labelledby="b-etiquetas">
+			<h2 id="b-etiquetas">T045 · Etiquetes d'estat</h2>
+			<ul class="etiquetas">
+				{
+					estados.map((item) => (
+						<li>
+							<EtiquetaEstado estado={item.estado} texto={item.texto} />
+						</li>
+					))
+				}
+			</ul>
+		</section>
+
+		<section class="bloque" aria-labelledby="b-pantallas">
+			<h2 id="b-pantallas">T045 · Pantalles d'estat</h2>
+			<div class="pantallas">
+				<PantallaEstado id="p-cerradas" titulo="Les inscripcions estan tancades">
+					<p>Les inscripcions van tancar el 20/12.</p>
+					<Fragment slot="accion">
+						<a href="#b-pantallas">Tornar al torneig</a>
+					</Fragment>
+				</PantallaEstado>
+				<PantallaEstado id="p-exito" titulo="Inscripció feta" tipo="correcto">
+					<p>Ja forma part de Los Rayos.</p>
+					<p><EtiquetaEstado estado="inscrito_pendiente_pago" texto="inscrit, pendent de pagament" /></p>
+					<p>
+						Li hem enviat un correu amb com pagar els 10 €. La plaça és vàlida quan Montca confirma el
+						pagament.
+					</p>
+				</PantallaEstado>
+				<PantallaEstado id="p-error" titulo="Aquest enllaç no funciona" tipo="error">
+					<p>
+						Pot ser que estiga incomplet o que l'equip ja no existisca. Si té el codi de l'equip, escriga'l
+						ací.
+					</p>
+					<Fragment slot="accion">
+						<button type="button">Tornar a provar</button>
+					</Fragment>
+				</PantallaEstado>
+			</div>
+		</section>
+	</main>
+</BaseLayout>
+
+<style>
+	.muestra {
+		display: flex;
+		flex-direction: column;
+		gap: var(--espacio-12);
+		width: 100%;
+		max-width: 44rem;
+		margin: 0 auto;
+		padding: var(--espacio-8) var(--margen-lateral) var(--espacio-12);
+	}
+
+	.intro {
+		display: flex;
+		flex-direction: column;
+		gap: var(--espacio-3);
+	}
+
+	.intro h1,
+	.intro p {
+		margin: 0;
+	}
+
+	/* Marca de que la página es interna, no del público. */
+	.aviso-interno {
+		align-self: flex-start;
+		padding: var(--espacio-1) var(--espacio-3);
+		background: var(--color-pedra);
+		font-size: 0.875rem;
+		font-weight: 600;
+		border-radius: var(--radio-senal);
+	}
+
+	.bloque {
+		display: flex;
+		flex-direction: column;
+		gap: var(--espacio-4);
+	}
+
+	.bloque > h2 {
+		margin: 0;
+		font-size: 1.5rem;
+	}
+
+	.formulario,
+	.pila {
+		display: flex;
+		flex-direction: column;
+		gap: var(--espacio-6);
+	}
+
+	.pantallas {
+		display: flex;
+		flex-direction: column;
+		gap: var(--espacio-12);
+	}
+
+	.iconos,
+	.etiquetas {
+		display: flex;
+		flex-wrap: wrap;
+		gap: var(--espacio-4);
+		margin: 0;
+		padding: 0;
+		list-style: none;
+	}
+
+	.iconos li {
+		display: flex;
+		align-items: center;
+		gap: var(--espacio-2);
+		font-size: 1rem;
+	}
+</style>

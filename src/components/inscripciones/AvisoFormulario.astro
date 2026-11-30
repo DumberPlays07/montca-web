@@ -1,0 +1,87 @@
+---
+/**
+ * Aviso de un formulario (T045, diseno.md §2 «Avisos»): información que hay que leer antes
+ * de seguir, un error de envío («No s'ha pogut enviar…»), un correo que no ha salido o el
+ * enlace privado del panel.
+ *
+ * Plano Pedra, 6 px de radio, 16 px de relleno, icono a la izquierda y título en peso 600. Sin
+ * franja lateral de color. El icono y el título dicen qué tipo de aviso es: el plano no lleva el
+ * significado (FR-096). El contenido va en el `slot`.
+ *
+ * - `rol="status"`: avisos que aparecen tras una acción (correo no enviado, reenvío).
+ * - `rol="alert"`: solo si interrumpe lo que se está haciendo; el resumen de errores ya usa `alert`.
+ */
+import Icono from '../Icono.astro';
+
+interface Props {
+	tipo?: 'informacion' | 'error' | 'privado' | 'correcto';
+	/** Título corto, ya traducido: «El capità és menor d'edat». */
+	titulo?: string;
+	rol?: 'status' | 'alert';
+	id?: string;
+	oculto?: boolean;
+}
+
+const { tipo = 'informacion', titulo, rol, id, oculto = false } = Astro.props;
+
+const iconos = {
+	informacion: 'informacion',
+	error: 'error',
+	privado: 'candado',
+	correcto: 'correcto',
+} as const;
+---
+
+<div class="aviso" id={id} role={rol} hidden={oculto} data-aviso={tipo}>
+	<Icono nombre={iconos[tipo]} />
+	<div class="aviso-contenido">
+		{titulo && <p class="aviso-titulo">{titulo}</p>}
+		<div class="aviso-texto"><slot /></div>
+	</div>
+</div>
+
+<style>
+	.aviso {
+		display: flex;
+		align-items: flex-start;
+		gap: var(--espacio-3);
+		padding: var(--espacio-4);
+		background: var(--color-pedra);
+		color: var(--color-tinta);
+		border-radius: var(--radio-boton);
+	}
+
+	.aviso[hidden] {
+		display: none;
+	}
+
+	.aviso-contenido {
+		flex: 1;
+		min-width: 0;
+	}
+
+	.aviso-titulo {
+		margin: 0;
+		font-size: 1rem;
+		font-weight: 600;
+		line-height: 1.4;
+	}
+
+	.aviso-texto {
+		font-size: 1rem;
+		line-height: 1.5;
+		overflow-wrap: anywhere;
+	}
+
+	.aviso-titulo + .aviso-texto {
+		margin-top: var(--espacio-1);
+	}
+
+	.aviso-texto :global(p) {
+		margin: 0;
+	}
+
+	.aviso-texto :global(p + p) {
+		margin-top: var(--espacio-2);
+	}
+</style>

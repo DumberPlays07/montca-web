@@ -1,0 +1,95 @@
+---
+/**
+ * Grupo de opciones (radios) en un `fieldset` (T043, diseno.md §2 y §6).
+ *
+ * Cada opción tiene una zona pulsable de 44 px y la etiqueta es clicable. Sin ninguna opción
+ * premarcada salvo que se pase `valor`. Sirve para la relación con el menor (S5) y para el
+ * filtro del panel.
+ *
+ * Los identificadores de los radios son `{id}-1`, `{id}-2`…; el enlace de `ResumenErrores`
+ * a este grupo apunta a `{id}-1`.
+ */
+import ErrorCampo from './ErrorCampo.astro';
+import './formulario.css';
+
+interface Props {
+	id: string;
+	name: string;
+	/** Pregunta del grupo (la `legend`), ya traducida. */
+	etiqueta: string;
+	opciones: { valor: string; etiqueta: string }[];
+	/** Valor de la opción marcada. */
+	valor?: string;
+	ayuda?: string;
+	error?: string;
+	requerido?: boolean;
+}
+
+const { id, name, etiqueta, opciones, valor, ayuda, error, requerido = false } = Astro.props;
+
+const idAyuda = `${id}-ayuda`;
+const idError = `${id}-error`;
+const descritoPor = [ayuda ? idAyuda : null, idError].filter(Boolean).join(' ');
+---
+
+<fieldset
+	class="campo grupo-opciones"
+	id={id}
+	data-campo
+	aria-describedby={descritoPor}
+	aria-required={requerido ? 'true' : undefined}
+>
+	<legend class="campo-etiqueta">{etiqueta}</legend>
+	{
+		ayuda && (
+			<p class="campo-ayuda" id={idAyuda}>
+				{ayuda}
+			</p>
+		)
+	}
+	<ErrorCampo id={idError} texto={error} />
+	<div class="opciones">
+		{
+			opciones.map((opcion, indice) => (
+				<div class="opcion">
+					<input
+						class="control-marca"
+						type="radio"
+						id={`${id}-${indice + 1}`}
+						name={name}
+						value={opcion.valor}
+						checked={opcion.valor === valor}
+						aria-invalid={error ? 'true' : undefined}
+					/>
+					<label class="opcion-etiqueta" for={`${id}-${indice + 1}`}>
+						{opcion.etiqueta}
+					</label>
+				</div>
+			))
+		}
+	</div>
+</fieldset>
+
+<style>
+	/* Las opciones se reparten en fila y se parten a 360 px. */
+	.opciones {
+		display: flex;
+		flex-wrap: wrap;
+		column-gap: var(--espacio-6);
+	}
+
+	.opcion {
+		display: flex;
+		align-items: center;
+	}
+
+	/* Toda la etiqueta es pulsable y la fila mide al menos 44 px. */
+	.opcion-etiqueta {
+		display: flex;
+		align-items: center;
+		min-height: var(--zona-tactil);
+		padding-right: var(--espacio-2);
+		font-size: 1rem;
+		cursor: pointer;
+	}
+</style>

@@ -1,0 +1,100 @@
+---
+/**
+ * Pinta un texto legal ya renderizado (pieza interna de `CasillaLegal` y `RecuadroInformativo`).
+ *
+ * El texto llega tal cual sale de `docs/legal/` (contracts/textos-legales.md): párrafos separados
+ * por una línea en blanco, `**negrita**` para la palabra clave de cada apartado y
+ * `[texto](/ruta)` para los enlaces. No cambia ni una palabra (FR-043).
+ *
+ * Los enlaces se abren en una pestaña nueva (FR-042) con el icono «externo» y un texto oculto que
+ * lo avisa a los lectores de pantalla; pulsarlos dentro de una `<label>` no marca la casilla.
+ * Solo se pintan enlaces a rutas de la propia web o `https://`: cualquier otra cosa sale como texto.
+ */
+import Icono from '../Icono.astro';
+
+interface Props {
+	/** Texto ya renderizado, con los huecos `{evento}`, `{fechas}` y `{lugar}` sustituidos. */
+	texto: string;
+	/** Frase oculta para el lector de pantalla, ya traducida: «s'obri en una pestanya nova». */
+	textoNuevaPestana: string;
+	/** `true`: un `<p>` por párrafo. `false`: todo en línea, para ir dentro de una `<label>`. */
+	enParrafos?: boolean;
+}
+
+type Trozo =
+	| { tipo: 'texto'; texto: string }
+	| { tipo: 'negrita'; texto: string }
+	| { tipo: 'enlace'; texto: string; url: string };
+
+const { texto, textoNuevaPestana, enParrafos = true } = Astro.props;
+
+// Los paréntesis capturan el trozo, así `split` también devuelve las negritas y los enlaces.
+const TROZOS = /(\*\*[^*]+\*\*|\[[^\]]+\]\([^)\s]+\))/;
+const NEGRITA = /^\*\*([^*]+)\*\*$/;
+const ENLACE = /^\[([^\]]+)\]\(([^)\s]+)\)$/;
+// `//host` es una ruta relativa al protocolo y lleva a otra web: solo `/ruta` propia o `https://`.
+const DESTINO_PERMITIDO = /^(\/(?!\/)|https:\/\/)/;
+
+function trocear(parrafo: string): Trozo[] {
+	return parrafo
+		.split(TROZOS)
+		.filter((parte) => parte !== '')
+		.map((parte): Trozo => {
+			const negrita = NEGRITA.exec(parte);
+			if (negrita) {
+				return { tipo: 'negrita', texto: negrita[1] };
+			}
+			const enlace = ENLACE.exec(parte);
+			if (enlace && DESTINO_PERMITIDO.test(enlace[2])) {
+				return { tipo: 'enlace', texto: enlace[1], url: enlace[2] };
+			}
+			return { tipo: 'texto', texto: parte };
+		});
+}
+
+const parrafos = texto
+	.split(/\n{2,}/)
+	.map((parrafo) => parrafo.trim())
+	.filter((parrafo) => parrafo !== '')
+	.map(trocear);
+const Contenedor = enParrafos ? 'p' : 'span';
+---
+
+{
+	parrafos.map((trozos) => (
+		<Contenedor class="texto-legal">
+			{trozos.map((trozo) =>
+				trozo.tipo === 'negrita' ? (
+					<strong>{trozo.texto}</strong>
+				) : trozo.tipo === 'enlace' ? (
+					<a href={trozo.url} target="_blank" rel="noopener">{trozo.texto}<Icono nombre="externo" clase="enlace-icono" /><span class="solo-lector"> ({textoNuevaPestana})</span></a>
+				) : (
+					trozo.texto
+				),
+			)}
+		</Contenedor>
+	))
+}
+
+<style>
+	p.texto-legal {
+		margin: 0;
+	}
+
+	strong {
+		font-weight: 800;
+	}
+
+	a {
+		overflow-wrap: anywhere;
+	}
+
+	/* El icono acompaña a la palabra: del tamaño del texto y pegado a ella. */
+	a :global(.enlace-icono) {
+		display: inline-block;
+		width: 1em;
+		height: 1em;
+		margin-left: 0.2em;
+		vertical-align: -0.125em;
+	}
+</style>

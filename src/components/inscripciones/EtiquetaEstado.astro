@@ -1,0 +1,90 @@
+---
+/**
+ * Etiqueta de estado de un jugador o de un equipo (T045, diseno.md §6, FR-096).
+ *
+ * El estado se dice **siempre con su palabra** («pagat», «pendent de pagament»…): el plano y la
+ * marca ayudan, el texto basta. El texto llega ya traducido; los valores de `estado` son los del
+ * modelo de datos (`estado_jugador` y el estado del equipo), no un texto.
+ *
+ * | Estado                    | Plano                      | Marca                           |
+ * | ------------------------- | -------------------------- | ------------------------------- |
+ * | `pagado`                  | Herba clara                | Rectángulo relleno Verd bosc    |
+ * | `inscrito_pendiente_pago` | Pedra                      | Rectángulo con borde Verd bosc  |
+ * | `pendiente_verificacion`  | Boira con borde `linea`    | Sin marca                       |
+ * | `equipo_creado`           | Boira con borde `linea`    | Sin marca                       |
+ * | `equipo_inscrito`         | Herba clara                | Rectángulo con borde            |
+ * | `equipo_completo`         | Herba clara                | Rectángulo relleno              |
+ *
+ * Texto en Label (0.875rem, 600) y Tinta: el contraste es de más de 10:1 en los tres planos.
+ */
+interface Props {
+	estado:
+		| 'pagado'
+		| 'inscrito_pendiente_pago'
+		| 'pendiente_verificacion'
+		| 'equipo_creado'
+		| 'equipo_inscrito'
+		| 'equipo_completo';
+	/** La palabra del estado, ya traducida: «pagat». */
+	texto: string;
+}
+
+const { estado, texto } = Astro.props;
+
+const marcas = {
+	pagado: 'rellena',
+	inscrito_pendiente_pago: 'borde',
+	pendiente_verificacion: 'ninguna',
+	equipo_creado: 'ninguna',
+	equipo_inscrito: 'borde',
+	equipo_completo: 'rellena',
+} as const;
+const marca = marcas[estado];
+---
+
+<span class="etiqueta" data-estado={estado}>
+	{marca !== 'ninguna' && <span class:list={['marca', marca]} aria-hidden="true" />}
+	<span>{texto}</span>
+</span>
+
+<style>
+	.etiqueta {
+		display: inline-flex;
+		align-items: center;
+		gap: var(--espacio-2);
+		padding: var(--espacio-1) var(--espacio-3);
+		background: var(--color-boira);
+		color: var(--color-tinta);
+		font-size: 0.875rem;
+		font-weight: 600;
+		letter-spacing: 0.02em;
+		line-height: 1.3;
+		border: 1px solid var(--color-linea);
+		border-radius: var(--radio-senal);
+	}
+
+	.etiqueta[data-estado='pagado'],
+	.etiqueta[data-estado='equipo_inscrito'],
+	.etiqueta[data-estado='equipo_completo'] {
+		background: var(--color-herba-clara);
+		border-color: transparent;
+	}
+
+	.etiqueta[data-estado='inscrito_pendiente_pago'] {
+		background: var(--color-pedra);
+		border-color: transparent;
+	}
+
+	/* Marca de pintura (DESIGN.md, Shapes) en Verd bosc: informa, no es una acción. */
+	.marca {
+		flex-shrink: 0;
+		width: 1rem;
+		height: 0.375rem;
+		border: 2px solid var(--color-verd-bosc);
+		box-sizing: border-box;
+	}
+
+	.marca.rellena {
+		background: var(--color-verd-bosc);
+	}
+</style>

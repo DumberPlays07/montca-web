@@ -1,0 +1,146 @@
+/**
+ * Estilos comunes de los campos de los formularios de inscripción (spec 002, diseno.md §2 y §6).
+ *
+ * Son globales (con prefijo `campo-`, `control-` y `aviso-`) porque los comparten varios
+ * componentes de esta carpeta; cada componente importa este archivo. Solo usan los tokens de
+ * `global.css`: no hay colores, radios ni sombras nuevos.
+ *
+ * Los errores no dependen del color (FR-096): borde de 2 px en Tinta, icono y mensaje en peso 600.
+ */
+
+.campo {
+	display: flex;
+	flex-direction: column;
+	gap: var(--espacio-1);
+	min-width: 0;
+	margin: 0;
+	padding: 0;
+	border: 0;
+}
+
+/* La etiqueta va encima del campo. En el `fieldset` de la fecha y de las opciones es la `legend`. */
+.campo-etiqueta {
+	padding: 0;
+	color: var(--color-tinta);
+	font-size: 1rem;
+	font-weight: 600;
+	line-height: 1.4;
+}
+
+.campo-ayuda {
+	max-width: 60ch;
+	margin: 0;
+	font-size: 1rem;
+	line-height: 1.45;
+}
+
+/* Campo de 48 px de alto y texto de 1rem: por debajo de 16 px, iOS amplía la página al enfocar. */
+.campo-entrada {
+	width: 100%;
+	min-height: 3rem;
+	padding: var(--espacio-2) var(--espacio-3);
+	background: var(--color-blanco);
+	color: var(--color-tinta);
+	font: inherit;
+	font-size: 1rem;
+	line-height: 1.4;
+	border: 1px solid var(--color-verd-fulla);
+	border-radius: var(--radio-boton);
+}
+
+/* Los campos cortos (DNI, teléfono) no se estiran en escritorio. */
+.campo-corto .campo-entrada {
+	max-width: 16rem;
+}
+
+/* Con error: borde de 2 px en Tinta (el segundo píxel va por dentro para que nada se mueva). */
+.campo-entrada[aria-invalid='true'] {
+	border-color: var(--color-tinta);
+	box-shadow: inset 0 0 0 1px var(--color-tinta);
+}
+
+/* Mensaje de error: icono + texto, entre la ayuda y el campo. */
+.campo-error {
+	display: flex;
+	align-items: flex-start;
+	gap: var(--espacio-2);
+	margin: 0;
+	color: var(--color-tinta);
+	font-size: 1rem;
+	font-weight: 600;
+	line-height: 1.4;
+}
+
+.campo-error[hidden] {
+	display: none;
+}
+
+.campo-error .icono {
+	width: 1.25rem;
+	height: 1.25rem;
+	margin-top: 0.125rem;
+}
+
+/* Casillas y radios: marca de 24 px dentro de una zona pulsable de 44 px (constitución V). */
+.control-marca {
+	appearance: none;
+	display: grid;
+	flex-shrink: 0;
+	place-items: center;
+	width: var(--zona-tactil);
+	height: var(--zona-tactil);
+	margin: 0;
+	cursor: pointer;
+}
+
+.control-marca::before,
+.control-marca::after {
+	grid-area: 1 / 1;
+	content: '';
+}
+
+.control-marca::before {
+	width: 1.5rem;
+	height: 1.5rem;
+	background: var(--color-blanco);
+	border: 2px solid var(--color-tinta);
+	border-radius: var(--radio-senal);
+	transition: background-color var(--transicion);
+}
+
+.control-marca[type='radio']::before {
+	border-radius: 50%;
+}
+
+.control-marca:checked::before {
+	background: var(--color-verd-bosc);
+	border-color: var(--color-verd-bosc);
+}
+
+/* Lo marcado se distingue por la forma (una marca o un punto), no solo por el color. */
+.control-marca[type='checkbox']:checked::after {
+	width: 0.75rem;
+	height: 0.4rem;
+	margin-top: -0.15rem;
+	border-bottom: 3px solid var(--color-blanco);
+	border-left: 3px solid var(--color-blanco);
+	transform: rotate(-45deg);
+}
+
+.control-marca[type='radio']:checked::after {
+	width: 0.5rem;
+	height: 0.5rem;
+	background: var(--color-blanco);
+	border-radius: 50%;
+}
+
+.control-marca[aria-invalid='true']::before {
+	border-width: 3px;
+}
+
+@media (forced-colors: active) {
+	.control-marca:checked::before {
+		background: Highlight;
+		border-color: Highlight;
+	}
+}

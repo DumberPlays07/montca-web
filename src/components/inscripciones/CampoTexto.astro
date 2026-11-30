@@ -1,0 +1,80 @@
+---
+/**
+ * Campo de texto de los formularios de inscripción (T043, diseno.md §2).
+ *
+ * Etiqueta encima, ayuda debajo de la etiqueta, error entre la ayuda y el campo. Todo se asocia
+ * con `aria-describedby`; con error, el campo lleva `aria-invalid="true"`. Los textos llegan
+ * ya traducidos (diccionarios `{ ca, es }`): este componente no escribe ninguno.
+ *
+ * - Lo opcional se dice en la etiqueta («Telèfon (opcional)»); los obligatorios no llevan asterisco.
+ * - `autocomplete`, `inputmode` y `tipo` se eligen en cada campo (§2).
+ * - El error tiene siempre su hueco (`{id}-error`, oculto si no hay): `inscripciones-cliente.ts`
+ *   lo rellena sin tocar el resto.
+ */
+import ErrorCampo from './ErrorCampo.astro';
+import './formulario.css';
+
+interface Props {
+	/** Identificador del campo; el error es `{id}-error` y la ayuda `{id}-ayuda`. */
+	id: string;
+	name: string;
+	etiqueta: string;
+	ayuda?: string;
+	error?: string;
+	valor?: string;
+	tipo?: 'text' | 'email' | 'tel' | 'search' | 'password';
+	autocomplete?: string;
+	inputmode?: 'text' | 'numeric' | 'tel' | 'email' | 'search';
+	autocapitalize?: 'off' | 'none' | 'words' | 'characters';
+	maxlength?: number;
+	/** Para DNI, teléfono y similares: no se estira en escritorio. */
+	corto?: boolean;
+	requerido?: boolean;
+}
+
+const {
+	id,
+	name,
+	etiqueta,
+	ayuda,
+	error,
+	valor,
+	tipo = 'text',
+	autocomplete,
+	inputmode,
+	autocapitalize,
+	maxlength,
+	corto = false,
+	requerido = false,
+} = Astro.props;
+
+const idAyuda = `${id}-ayuda`;
+const idError = `${id}-error`;
+const descritoPor = [ayuda ? idAyuda : null, idError].filter(Boolean).join(' ');
+---
+
+<div class:list={['campo', { 'campo-corto': corto }]} data-campo>
+	<label class="campo-etiqueta" for={id}>{etiqueta}</label>
+	{
+		ayuda && (
+			<p class="campo-ayuda" id={idAyuda}>
+				{ayuda}
+			</p>
+		)
+	}
+	<ErrorCampo id={idError} texto={error} />
+	<input
+		class="campo-entrada"
+		id={id}
+		name={name}
+		type={tipo}
+		value={valor}
+		autocomplete={autocomplete}
+		inputmode={inputmode}
+		autocapitalize={autocapitalize}
+		maxlength={maxlength}
+		aria-required={requerido ? 'true' : undefined}
+		aria-invalid={error ? 'true' : undefined}
+		aria-describedby={descritoPor}
+	/>
+</div>

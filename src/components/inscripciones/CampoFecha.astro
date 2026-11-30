@@ -1,0 +1,113 @@
+---
+/**
+ * Fecha de nacimiento en tres campos numéricos: día, mes y año (T043, diseno.md §2).
+ *
+ * No usa el selector de fecha del navegador: para llegar a 2012 o a 1980 obliga a pasar los
+ * años uno a uno, y la categoría se decide por el año (RN-01). Los tres campos comparten
+ * un solo error y una sola ayuda: van en un `fieldset` cuya `legend` es la etiqueta.
+ *
+ * - `autocompletar`: solo para la fecha de quien rellena (`bday-day`, `bday-month`, `bday-year`);
+ *   la del menor o la del capitán infantil no se autocompleta.
+ * - Los identificadores de los campos son `{id}-dia`, `{id}-mes` y `{id}-anyo`. El enlace de
+ *   `ResumenErrores` a este campo apunta a `{id}-dia`.
+ */
+import ErrorCampo from './ErrorCampo.astro';
+import './formulario.css';
+
+interface Props {
+	id: string;
+	/** Los nombres de los tres campos son `{name}-dia`, `{name}-mes` y `{name}-anyo`. */
+	name: string;
+	etiqueta: string;
+	/** Etiquetas visibles de cada parte, ya traducidas («Dia», «Mes», «Any»). */
+	etiquetas: { dia: string; mes: string; anyo: string };
+	ayuda?: string;
+	error?: string;
+	valor?: { dia?: string; mes?: string; anyo?: string };
+	autocompletar?: boolean;
+	requerido?: boolean;
+}
+
+const { id, name, etiqueta, etiquetas, ayuda, error, valor, autocompletar = false, requerido = false } = Astro.props;
+
+const idAyuda = `${id}-ayuda`;
+const idError = `${id}-error`;
+const descritoPor = [ayuda ? idAyuda : null, idError].filter(Boolean).join(' ');
+
+// Cada parte: sufijo, longitud máxima y autocompletado.
+const partes = [
+	{ clave: 'dia', sufijo: 'dia', maxlength: 2, autocomplete: 'bday-day' },
+	{ clave: 'mes', sufijo: 'mes', maxlength: 2, autocomplete: 'bday-month' },
+	{ clave: 'anyo', sufijo: 'anyo', maxlength: 4, autocomplete: 'bday-year' },
+] as const;
+---
+
+<fieldset class="campo campo-fecha" id={id} data-campo aria-describedby={descritoPor}>
+	<legend class="campo-etiqueta">{etiqueta}</legend>
+	{
+		ayuda && (
+			<p class="campo-ayuda" id={idAyuda}>
+				{ayuda}
+			</p>
+		)
+	}
+	<ErrorCampo id={idError} texto={error} />
+	<div class="fecha-partes">
+		{
+			partes.map((parte) => (
+				<div class:list={['fecha-parte', `fecha-${parte.clave}`]}>
+					<label class="fecha-etiqueta" for={`${id}-${parte.sufijo}`}>
+						{etiquetas[parte.clave]}
+					</label>
+					<input
+						class="campo-entrada"
+						id={`${id}-${parte.sufijo}`}
+						name={`${name}-${parte.sufijo}`}
+						type="text"
+						inputmode="numeric"
+						autocomplete={autocompletar ? parte.autocomplete : 'off'}
+						maxlength={parte.maxlength}
+						value={valor?.[parte.clave]}
+						aria-required={requerido ? 'true' : undefined}
+						aria-invalid={error ? 'true' : undefined}
+						aria-describedby={descritoPor}
+					/>
+				</div>
+			))
+		}
+	</div>
+</fieldset>
+
+<style>
+	.fecha-partes {
+		display: flex;
+		flex-wrap: wrap;
+		gap: var(--espacio-3);
+	}
+
+	.fecha-parte {
+		display: flex;
+		flex-direction: column;
+		gap: var(--espacio-1);
+	}
+
+	/* Anchos útiles: dos cifras caben en 4.5rem y el año en 6rem, con el texto a 1rem. */
+	.fecha-dia,
+	.fecha-mes {
+		width: 4.5rem;
+	}
+
+	.fecha-anyo {
+		width: 6rem;
+	}
+
+	.fecha-etiqueta {
+		font-size: 1rem;
+		line-height: 1.4;
+	}
+
+	.campo-entrada {
+		text-align: center;
+		font-variant-numeric: tabular-nums;
+	}
+</style>
