@@ -5,8 +5,9 @@
  * Por ahora lleva el estado de las inscripciones (`EstatInscripcio` de la 001) y «Crear un equip»,
  * un botón secundario (verde) que va a `crear-equip/` **sin pista de categoría**: el botón por
  * categoría con contador llega en la US18 (T176), que sustituirá este bloque por `PlazasPorCategoria`.
- * Quedan los huecos, vacíos y comentados, de «Tinc un codi d'equip» (US6) y «He perdut l'enllaç
- * del panell» (US20); se rellenan en sus tareas, sin tocar lo de arriba.
+ * «Tinc un codi d'equip» (US6) usa `EntrarConCodigo` y sale también con las categorías completas (quien ya
+ * tiene un equipo aún puede unirse); solo se quita con las inscripciones cerradas o por abrir. Queda el hueco,
+ * vacío y comentado, de «He perdut l'enllaç del panell» (US20); se rellena en su tarea, sin tocar lo de arriba.
  *
  * Ningún texto está escrito aquí: llegan en `textos` (diccionario, T054). El estado y la fecha de
  * cierre salen de los datos del evento (`src/content/eventos/`).
@@ -18,14 +19,17 @@
  *   - `[data-estat]` (la línea de estado) lo repinta el script.
  *   - `[data-boto-inscripcio]` envuelve «Crear un equip» y su título: con las inscripciones
  *     cerradas, completas o por abrir, el script lo oculta (diseno.md P, tabla de estados).
- * El bloque de crear equipo ocupa el sitio de las dos vías (`#portal-crear`); el del código será
- * `#portal-codigo` y el de recuperar el panel `#portal-recuperar`.
+ * El bloque de crear equipo es `#portal-crear`; el del código, `#portal-codigo` (`[data-seccion-codigo]`, con el
+ * formulario `#portal-codigo-formulario`: ver `EntrarConCodigo`); el de recuperar el panel será `#portal-recuperar`.
+ * El estado del código se calcula al construir; el script de la 001 no lo repinta (solo `[data-boto-inscripcio]`),
+ * así que quien lo necesite en vivo (`tancades` o `proximament`) puede ocultar `[data-seccion-codigo]`.
  */
 import EnlaceVolver from '../EnlaceVolver.astro';
 import { type Idioma } from '../textos-navegacion';
 import EstatInscripcio from '../eventos/EstatInscripcio.astro';
 import type { DatosEvento } from '../eventos/tipos';
 import { calcularEstado } from '../../lib/eventos/estado';
+import EntrarConCodigo from './EntrarConCodigo.astro';
 import type { TextosPortalInscripcion } from './tipos-inscripciones';
 
 interface Props {
@@ -43,6 +47,8 @@ const { inscripcion } = evento;
 
 // Como en la página del torneo: sin fuente de plazas el estado solo depende de las fechas y del cierre a mano.
 const estado = calcularEstado(evento, new Date());
+// Entrar con código sigue con las categorías completas; solo se quita cerrado o antes de abrir.
+const sinCodigo = estado === 'tancades' || estado === 'proximament';
 ---
 
 <div
@@ -63,7 +69,10 @@ const estado = calcularEstado(evento, new Date());
 		<a class="boton-secundario" href={urlCrearEquipo}>{textos.crearEquipo}</a>
 	</section>
 
-	{/* US6 · «Tinc un codi d'equip» (S3): `#portal-codigo`, con `CampoCodigo` y «Entrar» (teja). Se oculta con las inscripciones cerradas. */}
+	<section class="vias" id="portal-codigo" aria-labelledby="portal-codigo-formulario-titulo" data-seccion-codigo hidden={sinCodigo}>
+		<EntrarConCodigo lang={lang} id="portal-codigo-formulario" conTitulo />
+	</section>
+
 	{/* US20 · «He perdut l'enllaç del panell»: `#portal-recuperar`, desplegable con código, correo y «Enviar l'enllaç». Visible también con las inscripciones cerradas. */}
 </div>
 

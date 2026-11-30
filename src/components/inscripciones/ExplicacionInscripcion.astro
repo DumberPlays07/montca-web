@@ -1,0 +1,151 @@
+---
+/**
+ * Explicación de cómo funciona la inscripción, antes de los campos de crear equipo (T063, diseno.md S1,
+ * FR-015, HU-02). Siempre visible y abierta, sin desplegable, en plano Herba clara. Una lista numerada de
+ * seis puntos que cubre todo lo de HU-02:
+ *
+ *   1. Quién crea el equipo, la categoría por el año de nacimiento, y la tabla de las dos categorías con
+ *      sus años, el máximo de equipos y los jugadores por equipo.
+ *   2. El capitán infantil/cadete: correo del tutor legal, teléfono, y el tutor lo inscribe después.
+ *   3. El enlace y el código de 6 cifras que se reciben por correo.
+ *   4. Cada jugador (o su tutor) rellena su propio formulario.
+ *   5. El precio por jugador y que la plaza solo vale cuando Montca confirma el pago.
+ *   6. El cierre de las inscripciones.
+ *
+ * **Las cifras no están escritas aquí**: salen de los datos del evento (`src/content/eventos/`), igual que en
+ * la página del torneo: nombre, años (`nacidos`), equipos y jugadores de cada categoría, el precio
+ * (`precio.texto`, o «preu final pendent» si Montca aún no lo ha confirmado) y la fecha de cierre
+ * (`inscripcion.cierre`). Los textos están en `textos-provisionales.ts`, con huecos para esas cifras.
+ *
+ * Se lee a 360 px sin desplazamiento horizontal: la tabla es de dos columnas y parte el texto.
+ *
+ * ── Para quien la use ──
+ * `T064` la pone antes del paso de la fecha en las dos páginas `crear-equip.astro`. No lleva script ni
+ * atributos `data-*`: es solo lectura.
+ */
+import { diaMes } from '../../lib/eventos/fechas';
+import { rellenar, t as tEvento } from '../textos-eventos';
+import { type Idioma } from '../textos-navegacion';
+import type { DatosEvento } from '../eventos/tipos';
+import { t } from './textos-provisionales';
+
+interface Props {
+	lang: Idioma;
+	evento: DatosEvento;
+	/** Identificador del bloque; el título es `{id}-titulo`. */
+	id?: string;
+}
+
+const { lang, evento, id = 'explicacion' } = Astro.props;
+
+// Sin precio confirmado por Montca no se afirma ninguna cifra (constitución III).
+const precio = evento.precio.confirmado ? evento.precio.texto[lang] : tEvento(lang, 'precioPendiente');
+const fechaCierre = diaMes(evento.inscripcion.cierre);
+---
+
+<section class="explicacion" id={id} aria-labelledby={`${id}-titulo`}>
+	<h2 id={`${id}-titulo`}>{t(lang, 'tituloExplicacion')}</h2>
+	<ol>
+		<li>
+			<p>{t(lang, 'punto1')}</p>
+			<table>
+				<caption class="solo-lector">{t(lang, 'tablaCategorias')}</caption>
+				<tbody>
+					{
+						evento.categorias.map((categoria) => (
+							<tr>
+								<th scope="row">{categoria.nombre[lang]}</th>
+								<td>
+									<span>{rellenar(t(lang, 'nacidos'), { nacidos: categoria.nacidos[lang] })}</span>
+									{' '}
+									<span>{rellenar(t(lang, 'equiposMaximo'), { max: categoria.maxEquipos })}</span>
+									{' '}
+									<span>
+										{rellenar(t(lang, 'jugadoresRango'), {
+											min: categoria.minJugadores,
+											max: categoria.maxJugadores,
+										})}
+									</span>
+								</td>
+							</tr>
+						))
+					}
+				</tbody>
+			</table>
+		</li>
+		<li><p>{t(lang, 'punto2')}</p></li>
+		<li><p>{t(lang, 'punto3')}</p></li>
+		<li><p>{t(lang, 'punto4')}</p></li>
+		<li><p>{rellenar(t(lang, 'punto5'), { precio })}</p></li>
+		<li><p>{rellenar(t(lang, 'punto6'), { fecha: fechaCierre })}</p></li>
+	</ol>
+</section>
+
+<style>
+	/* Plano Herba clara, 6 px de radio y 16 px de relleno (diseno.md §2): informa, no es una acción. */
+	.explicacion {
+		display: flex;
+		flex-direction: column;
+		gap: var(--espacio-3);
+		padding: var(--espacio-4);
+		background: var(--color-herba-clara);
+		color: var(--color-tinta);
+		border-radius: var(--radio-boton);
+	}
+
+	h2 {
+		margin: 0;
+		font-size: 1.25rem;
+	}
+
+	ol {
+		display: flex;
+		flex-direction: column;
+		gap: var(--espacio-3);
+		margin: 0;
+		padding-left: var(--espacio-6);
+	}
+
+	li {
+		padding-left: var(--espacio-1);
+		font-size: 1rem;
+		line-height: 1.55;
+	}
+
+	li::marker {
+		color: var(--color-verd-bosc);
+		font-weight: 800;
+	}
+
+	li p {
+		max-width: 60ch;
+		margin: 0;
+	}
+
+	/* Tabla de dos columnas: la categoría y sus cifras, una línea por dato para que quepa a 360 px. */
+	table {
+		width: 100%;
+		margin-top: var(--espacio-2);
+		border-collapse: collapse;
+	}
+
+	th,
+	td {
+		padding: var(--espacio-2) 0;
+		text-align: left;
+		vertical-align: top;
+		border-top: 1px solid var(--color-linea);
+	}
+
+	th {
+		width: 38%;
+		padding-right: var(--espacio-3);
+		color: var(--color-verd-bosc);
+		font-weight: 800;
+		overflow-wrap: anywhere;
+	}
+
+	td span {
+		display: block;
+	}
+</style>
