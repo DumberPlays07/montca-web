@@ -28,6 +28,9 @@
  *     (nombres `fecha-dia`, `fecha-mes`, `fecha-anyo`); error: `#crear-fecha-error`.
  *   - `#crear-fecha-tramo`: el `fieldset` de la fecha (con el botón «Continuar»); se oculta al continuar.
  *   - `[data-aviso-sin-categoria]` (oculto): aviso de 2015 o después; su texto va en `[data-texto-aviso]`.
+ *     Como `[data-aviso-pista]`, `[data-aviso-envio]` y `[data-comprobando-plazas]`, vive dentro de una región
+ *     `role="status"` fija y vacía desde la carga (`[data-zona-aviso]` o `[data-zona-estado-paso]`): el script solo
+ *     quita `hidden` al aviso, nunca a la región, y el lector de pantalla anuncia lo que aparece dentro.
  *   - `[data-resumen-fecha]` (oculto): resumen con `[data-valor-fecha]`, `[data-valor-categoria]` y el
  *     botón `[data-cambiar]` («Canviar»). El script escribe el valor de la fecha y el nombre de la categoría.
  *   - `[data-anuncio-categoria]`: `role="status"` vacío; el script escribe aquí la categoría anunciada.
@@ -138,12 +141,16 @@ const ordenCasillas = ['normas', 'aptitud', 'proteccionDatos', 'imagen', 'infoAc
 					ayuda={textos.ayudaFecha}
 					autocompletar={false}
 				/>
-				<div data-aviso-sin-categoria hidden>
-					<AvisoFormulario rol="status">
-						<p data-texto-aviso>{textos.sinCategoria}</p>
-					</AvisoFormulario>
+				<div class="envio">
+					<div role="status" data-zona-aviso>
+						<div data-aviso-sin-categoria hidden>
+							<AvisoFormulario>
+								<p data-texto-aviso>{textos.sinCategoria}</p>
+							</AvisoFormulario>
+						</div>
+					</div>
+					<BotonEnviar id="crear-continuar" texto={textos.continuar} textoOcupado={textos.continuar} />
 				</div>
-				<BotonEnviar id="crear-continuar" texto={textos.continuar} textoOcupado={textos.continuar} />
 			</TramoFormulario>
 		</form>
 
@@ -159,13 +166,14 @@ const ordenCasillas = ['normas', 'aptitud', 'proteccionDatos', 'imagen', 'infoAc
 
 		<p class="solo-lector" role="status" data-anuncio-categoria></p>
 
-		<div data-aviso-pista hidden>
-			<AvisoFormulario rol="status">
-				<p data-texto-aviso>{textos.avisoPista}</p>
-			</AvisoFormulario>
+		<div class="zona-estado" role="status" data-zona-estado-paso>
+			<div data-aviso-pista hidden>
+				<AvisoFormulario>
+					<p data-texto-aviso>{textos.avisoPista}</p>
+				</AvisoFormulario>
+			</div>
+			<p class="comprobando" data-comprobando-plazas hidden>{textos.comprobandoPlazas}</p>
 		</div>
-
-		<p class="comprobando" role="status" data-comprobando-plazas hidden>{textos.comprobandoPlazas}</p>
 	</div>
 
 	<!-- Variante juvenil/sénior -->
@@ -257,13 +265,16 @@ const ordenCasillas = ['normas', 'aptitud', 'proteccionDatos', 'imagen', 'infoAc
 			textoNuevaPestana={textos.nuevaPestana}
 		/>
 
-		<div data-aviso-envio hidden id={`${idJuvenil}-aviso`}>
-			<AvisoFormulario tipo="error" rol="status">
-				<p data-texto-aviso></p>
-			</AvisoFormulario>
+		<div class="envio">
+			<div role="status" data-zona-aviso>
+				<div data-aviso-envio hidden id={`${idJuvenil}-aviso`}>
+					<AvisoFormulario tipo="error">
+						<p data-texto-aviso></p>
+					</AvisoFormulario>
+				</div>
+			</div>
+			<BotonEnviar id={`${idJuvenil}-enviar`} texto={textos.crearEquipo} textoOcupado={textos.creandoEquipo} />
 		</div>
-
-		<BotonEnviar id={`${idJuvenil}-enviar`} texto={textos.crearEquipo} textoOcupado={textos.creandoEquipo} />
 	</form>
 
 	<!-- Variante infantil/cadete -->
@@ -330,13 +341,16 @@ const ordenCasillas = ['normas', 'aptitud', 'proteccionDatos', 'imagen', 'infoAc
 			textoNuevaPestana={textos.nuevaPestana}
 		/>
 
-		<div data-aviso-envio hidden id={`${idInfantil}-aviso`}>
-			<AvisoFormulario tipo="error" rol="status">
-				<p data-texto-aviso></p>
-			</AvisoFormulario>
+		<div class="envio">
+			<div role="status" data-zona-aviso>
+				<div data-aviso-envio hidden id={`${idInfantil}-aviso`}>
+					<AvisoFormulario tipo="error">
+						<p data-texto-aviso></p>
+					</AvisoFormulario>
+				</div>
+			</div>
+			<BotonEnviar id={`${idInfantil}-enviar`} texto={textos.crearEquipo} textoOcupado={textos.creandoEquipo} />
 		</div>
-
-		<BotonEnviar id={`${idInfantil}-enviar`} texto={textos.crearEquipo} textoOcupado={textos.creandoEquipo} />
 	</form>
 
 	<!-- Pantallas de estado: sustituyen al formulario (las muestra el script) -->
@@ -357,10 +371,31 @@ const ordenCasillas = ['normas', 'aptitud', 'proteccionDatos', 'imagen', 'infoAc
 		gap: var(--espacio-6);
 	}
 
+	/* Las regiones `role="status"` están siempre en la página y vacías (así el lector de pantalla anuncia lo que
+	   aparece dentro). Por eso aquí no hay `gap`: una región vacía lo dejaría como hueco; el espacio lo da el propio
+	   aviso cuando se ve. */
 	.paso {
 		display: flex;
 		flex-direction: column;
-		gap: var(--espacio-4);
+	}
+
+	.zona-estado > :not([hidden]) {
+		margin-top: var(--espacio-4);
+	}
+
+	/* Región de aviso y botón de envío, juntos: sin hueco con el aviso oculto, y 24 px (16 px en el paso de la
+	   fecha) entre el aviso y el botón cuando se ve. */
+	.envio {
+		display: flex;
+		flex-direction: column;
+	}
+
+	.envio [data-aviso-sin-categoria]:not([hidden]) {
+		margin-bottom: var(--espacio-4);
+	}
+
+	.envio [data-aviso-envio]:not([hidden]) {
+		margin-bottom: var(--espacio-6);
 	}
 
 	.variante {

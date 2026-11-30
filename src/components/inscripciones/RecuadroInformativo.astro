@@ -43,6 +43,10 @@ const idTitulo = `${id}-titulo`;
 <style>
 	/* Plano Herba clara, 6 px de radio y 16 px de relleno (diseno.md §2). */
 	.recuadro {
+		/* DESIGN.md (Body): 65 a 70 caracteres por línea. `ch` es el ancho del «0», casi 1,45 veces el de un carácter
+		   medio de Overpass, así que 47ch dan unos 65 a 70 caracteres por línea (65ch darían unos 94). El plano se ajusta
+		   al texto y no se estira en escritorio. A 360 y 375 px el ancho disponible es menor, así que no cambia nada. */
+		max-width: calc(47ch + 2 * var(--espacio-4));
 		display: flex;
 		flex-direction: column;
 		gap: var(--espacio-3);
