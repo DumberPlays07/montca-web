@@ -11,9 +11,11 @@
 -- DEFINER implícito): es intencionado. Sin eso, anon necesitaría acceso a `equipo`.
 -- Está cubierto por los tests de permisos (supabase/tests/01_permisos.test.sql).
 --
--- `inscripciones_abiertas` repite la regla de inscripciones.inscripciones_abiertas()
--- escrita a mano: las funciones que llama una vista se ejecutan con los permisos de
--- quien consulta la vista (no del dueño) y anon no puede ejecutar ninguna.
+-- OJO: `inscripciones_abiertas` repite la regla de inscripciones.inscripciones_abiertas()
+-- (migración 4) escrita a mano; si se cambia una, hay que cambiar la otra. Lo comprueba
+-- supabase/tests/04_coherencia_vista.test.sql. Se repite porque las funciones que llama
+-- una vista se ejecutan con los permisos de quien consulta la vista (no del dueño) y
+-- anon no puede ejecutar ninguna.
 create view public.plazas_por_categoria as
 select
   c.torneo                                         as evento,

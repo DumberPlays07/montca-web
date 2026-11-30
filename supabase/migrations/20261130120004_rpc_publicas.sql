@@ -26,6 +26,9 @@ as $$
 $$;
 
 -- Es lo único que decide si se acepta una inscripción; ningún proceso «cierra».
+-- OJO: la vista public.plazas_por_categoria (migración 7) repite esta regla escrita a
+-- mano. Si se cambia aquí, hay que cambiarla allí; lo comprueba
+-- supabase/tests/04_coherencia_vista.test.sql.
 create function inscripciones.inscripciones_abiertas(p_torneo text)
 returns boolean
 language sql
