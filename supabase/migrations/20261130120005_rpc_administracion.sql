@@ -1,0 +1,2 @@
+-- Migración 5: RPC del panel de webmaster y de los dos borrados.
+-- Spec 002 (inscripciones del torneo), data-model.md §9.

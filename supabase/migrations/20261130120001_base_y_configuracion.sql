@@ -1,0 +1,2 @@
+-- Migración 1: Esquema, tipos y grupo A (configuración). Privilegios cerrados.
+-- Spec 002 (inscripciones del torneo), data-model.md §9.

@@ -1,0 +1,2 @@
+-- Migración 7: Vista public.plazas_por_categoria y comprobación final de privilegios.
+-- Spec 002 (inscripciones del torneo), data-model.md §9.

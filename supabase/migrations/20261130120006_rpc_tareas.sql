@@ -1,0 +1,2 @@
+-- Migración 6: RPC de las tareas programadas y purgas.
+-- Spec 002 (inscripciones del torneo), data-model.md §9.

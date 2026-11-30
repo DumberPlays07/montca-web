@@ -1,0 +1,2 @@
+-- Migración 2: Grupo B: datos de inscripción (se borran el 03/04/2027).
+-- Spec 002 (inscripciones del torneo), data-model.md §9.

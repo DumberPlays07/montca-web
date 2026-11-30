@@ -1,0 +1,2 @@
+-- Migración 3: Grupos C y D y tablas técnicas.
+-- Spec 002 (inscripciones del torneo), data-model.md §9.

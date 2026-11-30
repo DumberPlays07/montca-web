@@ -1,0 +1,2 @@
+-- Migración 4: Funciones internas y RPC públicas (las llama una Function con la clave del servidor).
+-- Spec 002 (inscripciones del torneo), data-model.md §9.
