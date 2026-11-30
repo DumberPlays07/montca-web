@@ -1,0 +1,107 @@
+---
+/**
+ * Casilla de consentimiento o de declaración (T044, diseno.md §2 «Casillas legales», FR-039 a FR-043).
+ *
+ * Cada casilla va en su fila: marca de 24 px con zona pulsable de 44 px; **todo el texto literal
+ * es la etiqueta** y se lee completo, en Body (1rem, 1.55), sin truncar ni «Leer más» (FR-098).
+ * Encima, el título corto; debajo, la nota literal («Obligatòria. Sense marcar-la…»). El error de
+ * la casilla sale encima del texto, dentro de su fila. Nunca viene premarcada y no hay «aceptar todo».
+ *
+ * No escribe ningún texto legal: los recibe ya renderizados (`renderizarTexto`, contracts/textos-legales.md),
+ * y no importa el JSON generado. Pendiente con Saúl: el JSON del contrato trae `plantilla` y `borrador`,
+ * pero no el título corto ni la nota literal de `consentimientos.md`; hasta que el generador los
+ * incluya, llegan por sus propias props.
+ *
+ * Los enlaces del texto (`[texto](/ruta)`) se abren en pestaña nueva con el icono «externo» y no
+ * marcan la casilla. Con `borrador: true` sale el aviso «TEXT PROVISIONAL / TEXTO PROVISIONAL».
+ */
+import ErrorCampo from './ErrorCampo.astro';
+import MarcaProvisional from './MarcaProvisional.astro';
+import TextoLegal from './TextoLegal.astro';
+import './formulario.css';
+
+interface Props {
+	id: string;
+	name: string;
+	/** Código de la casilla (`A1`…`A7`, `normas`, `imagen`…): solo para los atributos `data-`. */
+	codigo: string;
+	/** Nombre corto de la casilla: «Declaració de representació legal». */
+	titulo: string;
+	/** Texto literal ya renderizado. */
+	texto: string;
+	/** Nota literal: «Obligatòria. Sense marcar-la no pot inscriure's.» */
+	nota: string;
+	/** `borrador` del texto en el idioma de la página. */
+	borrador?: boolean;
+	error?: string;
+	marcada?: boolean;
+	/** «s'obri en una pestanya nova», para los enlaces del texto. */
+	textoNuevaPestana: string;
+}
+
+const { id, name, codigo, titulo, texto, nota, borrador = false, error, marcada = false, textoNuevaPestana } = Astro.props;
+
+const idError = `${id}-error`;
+const idNota = `${id}-nota`;
+---
+
+<div class="casilla" data-casilla={codigo} data-campo>
+	<p class="casilla-titulo">{titulo}</p>
+	{borrador && <MarcaProvisional />}
+	<ErrorCampo id={idError} texto={error} />
+	<div class="casilla-fila">
+		<input
+			class="control-marca"
+			type="checkbox"
+			id={id}
+			name={name}
+			checked={marcada}
+			aria-invalid={error ? 'true' : undefined}
+			aria-describedby={`${idNota} ${idError}`}
+		/>
+		<label class="casilla-texto" for={id}>
+			<TextoLegal texto={texto} textoNuevaPestana={textoNuevaPestana} enParrafos={false} />
+		</label>
+	</div>
+	<p class="casilla-nota" id={idNota}>{nota}</p>
+</div>
+
+<style>
+	.casilla {
+		display: flex;
+		flex-direction: column;
+		gap: var(--espacio-2);
+	}
+
+	/* Título corto de la casilla: Label (0.875rem, 600) en Verd bosc. */
+	.casilla-titulo {
+		margin: 0;
+		color: var(--color-verd-bosc);
+		font-size: 0.875rem;
+		font-weight: 600;
+		line-height: 1.4;
+	}
+
+	.casilla-fila {
+		display: flex;
+		align-items: flex-start;
+	}
+
+	/* Body: el texto legal es para leerlo, no es letra pequeña (Floor Rule). */
+	.casilla-texto {
+		flex: 1;
+		min-width: 0;
+		padding-top: 0.6875rem;
+		font-size: 1rem;
+		line-height: 1.55;
+		cursor: pointer;
+	}
+
+	/* La nota queda alineada con el texto, no con la marca. */
+	.casilla-nota {
+		margin: 0;
+		padding-left: var(--zona-tactil);
+		font-size: 1rem;
+		line-height: 1.45;
+	}
+</style>

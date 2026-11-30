@@ -1,0 +1,64 @@
+---
+/**
+ * Recuadro de información básica sobre protección de datos: la «capa» de `docs/legal/capas-formularios.md`
+ * (T044, diseno.md §2 «Recuadro informativo», FR-043).
+ *
+ * Va justo encima del botón de enviar, entero y abierto (sin desplegable), en Body (1rem). Es solo
+ * informativo: no lleva casilla propia (la constancia la da la casilla de protección de datos; el
+ * formulario de crear equipo infantil/cadete añade debajo su casilla «He llegit la política de
+ * privacitat» con `CasillaLegal`).
+ *
+ * Recibe el texto ya renderizado. Si el primer párrafo es solo una negrita
+ * («**Informació bàsica sobre protecció de dades**»), se pinta como título del recuadro; el resto,
+ * un párrafo por apartado, con la palabra clave en negrita. Con `borrador: true` sale el aviso
+ * «TEXT PROVISIONAL / TEXTO PROVISIONAL».
+ */
+import MarcaProvisional from './MarcaProvisional.astro';
+import TextoLegal from './TextoLegal.astro';
+
+interface Props {
+	id: string;
+	/** Texto de la capa ya renderizado (la `plantilla` del idioma de la página). */
+	texto: string;
+	borrador?: boolean;
+	/** «s'obri en una pestanya nova», para el enlace a la política de privacidad. */
+	textoNuevaPestana: string;
+}
+
+const { id, texto, borrador = false, textoNuevaPestana } = Astro.props;
+
+// El título es el primer párrafo si es una negrita sola; si no, el recuadro no tiene título.
+const [primero, ...resto] = texto.trim().split(/\n{2,}/);
+const titulo = /^\*\*([^*]+)\*\*$/.exec(primero.trim())?.[1];
+const cuerpo = titulo !== undefined ? resto.join('\n\n') : texto;
+const idTitulo = `${id}-titulo`;
+---
+
+<section class="recuadro" id={id} aria-labelledby={titulo !== undefined ? idTitulo : undefined} data-recuadro>
+	{borrador && <MarcaProvisional />}
+	{titulo !== undefined && <p class="recuadro-titulo" id={idTitulo}>{titulo}</p>}
+	<TextoLegal texto={cuerpo} textoNuevaPestana={textoNuevaPestana} />
+</section>
+
+<style>
+	/* Plano Herba clara, 6 px de radio y 16 px de relleno (diseno.md §2). */
+	.recuadro {
+		display: flex;
+		flex-direction: column;
+		gap: var(--espacio-3);
+		padding: var(--espacio-4);
+		background: var(--color-herba-clara);
+		color: var(--color-tinta);
+		font-size: 1rem;
+		line-height: 1.55;
+		border-radius: var(--radio-boton);
+	}
+
+	.recuadro-titulo {
+		margin: 0;
+		color: var(--color-verd-bosc);
+		font-size: 1.125rem;
+		font-weight: 800;
+		line-height: 1.25;
+	}
+</style>

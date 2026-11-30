@@ -1,0 +1,121 @@
+---
+/**
+ * Pantalla de estado (T045, diseno.md §2 «Estados de pantalla»): cuando no se puede seguir
+ * (plazo cerrado, equipo completo, enlace roto, inscripción caducada) o cuando algo ha ido bien,
+ * el formulario se sustituye por un bloque con icono, `h1` que dice qué pasa, una frase que dice
+ * qué hacer y una acción.
+ *
+ * El `h1` recibe el foco (`tabindex="-1"`) cuando aparece la pantalla: lo hace
+ * `inscripciones-cliente.ts`. La acción es normalmente secundaria (verde): lo que se pasa en el
+ * `slot="accion"` (un `<a>` o un `<button>`) toma ese estilo. Nunca más de una teja por pantalla.
+ *
+ * Slots: el principal lleva la frase y, si hace falta, otras piezas (una `EtiquetaEstado`, un
+ * aviso); `accion` lleva el enlace o botón.
+ */
+import Icono from '../Icono.astro';
+
+interface Props {
+	id: string;
+	/** Título que dice qué pasa, ya traducido: «Les inscripcions estan tancades». */
+	titulo: string;
+	tipo?: 'informacion' | 'error' | 'correcto' | 'privado';
+	oculta?: boolean;
+}
+
+const { id, titulo, tipo = 'informacion', oculta = false } = Astro.props;
+
+const iconos = {
+	informacion: 'informacion',
+	error: 'error',
+	correcto: 'correcto',
+	privado: 'candado',
+} as const;
+const hayAccion = Astro.slots.has('accion');
+---
+
+<section class="pantalla" id={id} hidden={oculta} aria-labelledby={`${id}-titulo`} data-pantalla-estado={tipo}>
+	<span class="pantalla-icono"><Icono nombre={iconos[tipo]} /></span>
+	<h1 class="pantalla-titulo" id={`${id}-titulo`} tabindex="-1">{titulo}</h1>
+	<div class="pantalla-texto"><slot /></div>
+	{
+		hayAccion && (
+			<div class="pantalla-accion">
+				<slot name="accion" />
+			</div>
+		)
+	}
+</section>
+
+<style>
+	.pantalla {
+		display: flex;
+		flex-direction: column;
+		align-items: flex-start;
+		gap: var(--espacio-3);
+	}
+
+	.pantalla[hidden] {
+		display: none;
+	}
+
+	/* Icono de 24 px en un cuadrado de 44 px con esquinas suaves (nada de círculos en los controles). */
+	.pantalla-icono {
+		display: grid;
+		place-items: center;
+		width: var(--zona-tactil);
+		height: var(--zona-tactil);
+		background: var(--color-herba-clara);
+		color: var(--color-verd-bosc);
+		border-radius: var(--radio-boton);
+	}
+
+	.pantalla-titulo {
+		margin: 0;
+		font-size: 1.75rem;
+		line-height: 1.15;
+	}
+
+	.pantalla-texto {
+		max-width: 60ch;
+		font-size: 1rem;
+		line-height: 1.55;
+	}
+
+	.pantalla-texto :global(p) {
+		margin: 0;
+	}
+
+	.pantalla-texto :global(p + p),
+	.pantalla-texto :global(p + *) {
+		margin-top: var(--espacio-3);
+	}
+
+	/* Botón secundario (verde) de DESIGN.md para la acción que se pase en el slot. */
+	.pantalla-accion :global(a),
+	.pantalla-accion :global(button) {
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+		min-height: var(--zona-tactil);
+		padding: var(--espacio-2) var(--espacio-6);
+		background: var(--color-verd-bosc);
+		color: var(--color-boira);
+		font: inherit;
+		font-size: 1rem;
+		font-weight: 600;
+		text-decoration: none;
+		border: 0;
+		border-radius: var(--radio-boton);
+		cursor: pointer;
+		transition: background-color var(--transicion);
+	}
+
+	.pantalla-accion :global(a:hover),
+	.pantalla-accion :global(button:hover),
+	.pantalla-accion :global(a:active),
+	.pantalla-accion :global(button:active) {
+		background: var(--color-tinta);
+		text-decoration: underline;
+		text-decoration-thickness: 2px;
+	}
+</style>

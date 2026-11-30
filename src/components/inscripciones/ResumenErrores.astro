@@ -1,0 +1,98 @@
+---
+/**
+ * Resumen de errores de un formulario (T045, diseno.md §2 «Al enviar con errores», FR-100).
+ *
+ * Va arriba del formulario con `role="alert"` y recibe el foco (`tabindex="-1"`) cuando el
+ * envío falla: dice cuántas cosas hay que corregir y enlaza a cada campo. Cada campo repite su
+ * error; los datos rellenados no se borran nunca.
+ *
+ * Es el único sitio con `role="alert"` de los formularios (los demás anuncios son `status`).
+ * Siempre está en la página y, sin errores, oculto: `inscripciones-cliente.ts` lo rellena,
+ * lo muestra y le da el foco. Icono + texto + borde de 2 px: no depende del color (FR-096).
+ *
+ * El `campo` de cada error es el `id` del primer control: `{id}` en `CampoTexto` y `CampoCodigo`,
+ * `{id}-dia` en `CampoFecha` y `{id}-1` en `GrupoOpciones`.
+ */
+import Icono from '../Icono.astro';
+
+interface Props {
+	id: string;
+	/** Frase con el número de cosas por corregir, ya traducida: «Hi ha 3 coses per corregir». */
+	titulo: string;
+	errores?: { campo: string; texto: string }[];
+}
+
+const { id, titulo, errores = [] } = Astro.props;
+const idTitulo = `${id}-titulo`;
+---
+
+<section
+	class="resumen"
+	id={id}
+	role="alert"
+	tabindex="-1"
+	aria-labelledby={idTitulo}
+	hidden={errores.length === 0}
+	data-resumen-errores
+>
+	<p class="resumen-titulo" id={idTitulo}>
+		<Icono nombre="error" />
+		<span data-titulo-resumen>{titulo}</span>
+	</p>
+	<ul class="resumen-lista" data-lista-errores>
+		{
+			errores.map((error) => (
+				<li>
+					<a href={`#${error.campo}`}>{error.texto}</a>
+				</li>
+			))
+		}
+	</ul>
+</section>
+
+<style>
+	.resumen {
+		padding: var(--espacio-4);
+		background: var(--color-blanco);
+		color: var(--color-tinta);
+		border: 2px solid var(--color-tinta);
+		border-radius: var(--radio-boton);
+	}
+
+	.resumen[hidden] {
+		display: none;
+	}
+
+	.resumen-titulo {
+		display: flex;
+		align-items: center;
+		gap: var(--espacio-2);
+		margin: 0;
+		font-size: 1.125rem;
+		font-weight: 800;
+		line-height: 1.25;
+	}
+
+	.resumen-lista {
+		display: flex;
+		flex-direction: column;
+		margin: var(--espacio-2) 0 0;
+		padding-left: var(--espacio-6);
+	}
+
+	/* Cada enlace mide al menos 44 px de alto: el pulgar acierta. */
+	.resumen-lista a {
+		display: inline-flex;
+		align-items: center;
+		min-height: var(--zona-tactil);
+		color: var(--color-tinta);
+		font-size: 1rem;
+		font-weight: 600;
+		text-decoration: underline;
+		text-underline-offset: 0.2em;
+	}
+
+	.resumen-lista a:hover {
+		text-decoration-thickness: 2px;
+	}
+</style>

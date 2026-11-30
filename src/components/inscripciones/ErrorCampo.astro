@@ -1,0 +1,24 @@
+---
+/**
+ * Mensaje de error de un campo (pieza interna de los componentes de esta carpeta).
+ *
+ * Siempre está en la página, vacío y con `hidden`, para que `inscripciones-cliente.ts` solo
+ * tenga que escribir el texto y quitar `hidden`. El campo lo enlaza con `aria-describedby`.
+ * Icono + texto + borde del campo: el error no depende del color (FR-096).
+ */
+import Icono from '../Icono.astro';
+import './formulario.css';
+
+interface Props {
+	id: string;
+	/** Texto ya traducido. Sin texto, el mensaje queda oculto. */
+	texto?: string;
+}
+
+const { id, texto } = Astro.props;
+---
+
+<p class="campo-error" id={id} hidden={!texto} data-error>
+	<Icono nombre="error" />
+	<span data-texto-error>{texto}</span>
+</p>

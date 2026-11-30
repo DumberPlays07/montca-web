@@ -1,0 +1,34 @@
+---
+/**
+ * Aviso «TEXT PROVISIONAL / TEXTO PROVISIONAL» de un texto legal con `borrador: true`
+ * (FR-039, contracts/textos-legales.md). Lo usan `CasillaLegal` y `RecuadroInformativo`.
+ *
+ * Va siempre en los dos idiomas y no sale de los diccionarios: es una marca de desarrollo, no
+ * un texto de interfaz, y la puerta de producción (`CONTEXT=production`) hace fallar el build
+ * antes de que un borrador llegue a la web pública (FR-098, FR-099). Constitución III: los
+ * textos de prueba se marcan de forma visible.
+ */
+import Icono from '../Icono.astro';
+---
+
+<p class="provisional" data-provisional>
+	<Icono nombre="informacion" />
+	<span>TEXT PROVISIONAL / TEXTO PROVISIONAL</span>
+</p>
+
+<style>
+	/* Plano Pedra como los avisos: el texto basta, el color solo ayuda. */
+	.provisional {
+		display: flex;
+		align-items: center;
+		gap: var(--espacio-2);
+		margin: 0;
+		padding: var(--espacio-2) var(--espacio-3);
+		background: var(--color-pedra);
+		color: var(--color-tinta);
+		font-size: 0.875rem;
+		font-weight: 800;
+		letter-spacing: 0.04em;
+		border-radius: var(--radio-boton);
+	}
+</style>
