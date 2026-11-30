@@ -7,22 +7,27 @@
  *
  * El `id` permite que el índice del formulario enlace al tramo. El contenido (campos, avisos,
  * casillas) va en el `slot`.
+ *
+ * - Sin `numero`, el título sale solo con la marca (S1: crear equipo no numera sus tramos).
+ * - `enfocable`: el título admite el foco por script (`tabindex="-1"`, `data-titulo-tramo`), para llevar
+ *   el foco al primer título cuando cambia la variante del formulario.
  */
 interface Props {
 	id: string;
-	numero: number;
+	numero?: number;
+	enfocable?: boolean;
 	/** Título del tramo, ya traducido. */
 	titulo: string;
 }
 
-const { id, numero, titulo } = Astro.props;
+const { id, numero, titulo, enfocable = false } = Astro.props;
 ---
 
 <fieldset class="tramo" id={id}>
 	<legend class="tramo-leyenda">
-		<span class="tramo-titulo">
+		<span class="tramo-titulo" tabindex={enfocable ? -1 : undefined} data-titulo-tramo={enfocable ? "" : undefined}>
 			<span class="tramo-marca" aria-hidden="true"></span>
-			<span>{numero} · {titulo}</span>
+			<span>{numero !== undefined ? `${numero} · ${titulo}` : titulo}</span>
 		</span>
 	</legend>
 	<div class="tramo-contenido">
