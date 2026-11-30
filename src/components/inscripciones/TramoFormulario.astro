@@ -1,7 +1,7 @@
 ---
 /**
  * Tramo numerado de un formulario largo (T043, diseno.md D1 y S5): un `fieldset` con su
- * `legend` («1 · Dades del tutor») y la marca de tramo, un rectángulo Verd bosc de 20 × 6 px
+ * `legend` («1», un punto y «Dades del tutor») y la marca de tramo, un rectángulo Verd bosc de 20 × 6 px
  * con la forma de la marca de pintura. Es verde y no teja porque informa, no es una acción
  * (Paint Mark Rule de DESIGN.md).
  *
@@ -12,6 +12,8 @@
  * - `enfocable`: el título admite el foco por script (`tabindex="-1"`, `data-titulo-tramo`), para llevar
  *   el foco al primer título cuando cambia la variante del formulario.
  */
+import './formulario.css';
+
 interface Props {
 	id: string;
 	numero?: number;
@@ -27,7 +29,16 @@ const { id, numero, titulo, enfocable = false } = Astro.props;
 	<legend class="tramo-leyenda">
 		<span class="tramo-titulo" tabindex={enfocable ? -1 : undefined} data-titulo-tramo={enfocable ? "" : undefined}>
 			<span class="tramo-marca" aria-hidden="true"></span>
-			<span>{numero !== undefined ? `${numero} · ${titulo}` : titulo}</span>
+			{
+				numero !== undefined && (
+					<>
+						<span>{numero}</span>
+						<span class="punto-dato" aria-hidden="true" />
+						{" "}
+					</>
+				)
+			}
+			<span>{titulo}</span>
 		</span>
 	</legend>
 	<div class="tramo-contenido">

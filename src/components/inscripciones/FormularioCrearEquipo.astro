@@ -74,6 +74,7 @@ import BotonEnviar from './BotonEnviar.astro';
 import CampoFecha from './CampoFecha.astro';
 import CampoTexto from './CampoTexto.astro';
 import CasillaLegal from './CasillaLegal.astro';
+import './formulario.css';
 import PantallaEstado from './PantallaEstado.astro';
 import RecuadroInformativo from './RecuadroInformativo.astro';
 import ResumenErrores from './ResumenErrores.astro';
@@ -149,7 +150,8 @@ const ordenCasillas = ['normas', 'aptitud', 'proteccionDatos', 'imagen', 'infoAc
 		<div class="resumen-fecha" data-resumen-fecha hidden>
 			<p class="resumen-texto">
 				<span class="resumen-dato">{textos.resumenFecha}: <span data-valor-fecha></span></span>
-				<span aria-hidden="true">·</span>
+				<span class="punto-dato" aria-hidden="true"></span>
+				{" "}
 				<span class="resumen-dato">{textos.resumenCategoria} <span data-valor-categoria></span></span>
 			</p>
 			<button class="boton-senal" type="button" data-cambiar>{textos.cambiar}</button>

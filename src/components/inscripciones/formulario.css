@@ -144,3 +144,13 @@
 		border-color: Highlight;
 	}
 }
+
+/* Punto que separa dos datos (Floating Dot Rule de DESIGN.md): el "·" de Overpass se dibuja con un espaciado raro,
+   así que se dibuja con CSS, un cuadrado de 0.14em en `currentColor`. Va con `aria-hidden="true"`; el espacio entre
+   los datos lo da el `gap` del contenedor flex, no el propio punto. */
+.punto-dato {
+	flex-shrink: 0;
+	width: 0.14em;
+	height: 0.14em;
+	background: currentColor;
+}
