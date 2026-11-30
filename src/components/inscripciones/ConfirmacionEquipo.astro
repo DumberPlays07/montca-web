@@ -25,6 +25,7 @@
 import Icono from '../Icono.astro';
 import AvisoFormulario from './AvisoFormulario.astro';
 import BloqueCompartir from './BloqueCompartir.astro';
+import './formulario.css';
 import PantallaEstado from './PantallaEstado.astro';
 import type { TextosConfirmacionEquipo } from './tipos-inscripciones';
 
@@ -49,7 +50,8 @@ const { id, textos, oculta = true } = Astro.props;
 
 		<p class="equipo">
 			<span class="nombre" data-equipo-nombre></span>
-			<span class="punto" aria-hidden="true"></span>
+			<span class="punto-dato" aria-hidden="true"></span>
+			{" "}
 			<span data-equipo-categoria></span>
 		</p>
 
@@ -96,7 +98,7 @@ const { id, textos, oculta = true } = Astro.props;
 		display: none;
 	}
 
-	/* Nombre del equipo y categoría: el punto que los separa se dibuja con CSS (Floating Dot Rule de DESIGN.md). */
+	/* Nombre del equipo y categoría: el punto que los separa se dibuja con CSS (`.punto-dato` de `formulario.css`, Floating Dot Rule de DESIGN.md). */
 	.equipo {
 		font-size: 1.25rem;
 		display: flex;
@@ -108,13 +110,6 @@ const { id, textos, oculta = true } = Astro.props;
 	.nombre {
 		font-weight: 800;
 		overflow-wrap: anywhere;
-	}
-
-	.punto {
-		flex-shrink: 0;
-		width: 0.14em;
-		height: 0.14em;
-		background: currentColor;
 	}
 
 	.que-pasa {
