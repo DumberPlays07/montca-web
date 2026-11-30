@@ -1,0 +1,351 @@
+---
+/**
+ * Bloque para pasar el equipo a los compañeros (T071, diseno.md S2 y D3): el enlace de invitación y
+ * el código de equipo, cada uno con su botón «Copiar», y «Compartir» con la hoja nativa del móvil
+ * (Web Share). Lo usan la confirmación de crear equipo (S2) y el panel del capitán (S7).
+ *
+ * **Nunca muestra ni recibe el enlace de gestión** (D3): es privado, no se comparte.
+ *
+ * Los textos llegan en `textos`; los datos los rellena `inscripciones-cliente.ts` (T073) con la
+ * respuesta del servidor. El comportamiento (copiar, «Copiat», Web Share) va en el `<script>` de este
+ * componente: es interfaz propia, no envío ni errores. Así `inscripciones-cliente.ts` solo rellena datos.
+ *
+ * ── Lo que rellena el script de Saúl ──
+ * Raíz: `[data-bloque-compartir]` con el `id` de la prop.
+ *   - `[data-enlace-invitacion]`: el enlace de invitación, como texto (`textContent`). Se parte, no se corta.
+ *   - `[data-codigo-grupo="1"]` y `[data-codigo-grupo="2"]`: las tres primeras y las tres últimas cifras
+ *     del código («048» y «213»). Se ven en dos grupos; al copiar se juntan sin espacio («048213»), y un
+ *     texto oculto (`[data-codigo-lector]`, lo mantiene el script de este componente) lo hace leer cifra a cifra.
+ *   - Atributo `data-mensaje-compartir` de la raíz: el mensaje ya escrito en el idioma de la página, con el
+ *     enlace y el código dentro (diseno.md D3: «Apunta't al nostre equip Los Rayos al Torneig de Nadal:
+ *     [enllaç] · Codi: 123456»). Es lo que se envía con «Compartir». Con tú, permitido en D3.
+ *
+ * ── Lo que hace el script de este componente ──
+ *   - Con Web Share (`navigator.share`): sale «Compartir» (teja) y «Copiar l'enllaç» es un botón señal.
+ *     Sin Web Share: «Compartir» queda oculto y «Copiar l'enllaç» pasa a ser la teja. Una sola teja.
+ *   - «Copiar»: copia al portapapeles (el código sin espacio), el botón dice `textos.copiado` unos segundos
+ *     y `[data-anuncio-copiado]` (`role="status"`) lo anuncia. Si el navegador no deja copiar, selecciona
+ *     el texto y dice `textos.seleccioneYCopie`.
+ *   - Escucha el evento `revisar-compartir` en la raíz: vuelve a comprobar si hay Web Share (la página de
+ *     muestra lo usa para simular un navegador sin él).
+ */
+import Icono from '../Icono.astro';
+import type { TextosBloqueCompartir } from './tipos-inscripciones';
+
+interface Props {
+	id: string;
+	textos: TextosBloqueCompartir;
+}
+
+const { id, textos } = Astro.props;
+---
+
+<div class="raiz" id={id} data-bloque-compartir data-texto-copiado={textos.copiado} data-texto-seleccione={textos.seleccioneYCopie} data-mensaje-compartir="">
+	<div class="plano">
+		<div class="fila" role="group" aria-labelledby={`${id}-enlace-titulo`}>
+			<p class="etiqueta" id={`${id}-enlace-titulo`}>{textos.tituloEnlace}</p>
+			<p class="enlace" data-enlace-invitacion></p>
+			<button class="boton" type="button" data-copiar="enlace" data-texto={textos.copiarEnlace}>
+				<Icono nombre="copiar" />
+				<span data-texto-boton>{textos.copiarEnlace}</span>
+			</button>
+		</div>
+		<div class="fila" role="group" aria-labelledby={`${id}-codigo-titulo`}>
+			<p class="etiqueta" id={`${id}-codigo-titulo`}>{textos.tituloCodigo}</p>
+			<p class="codigo" data-codigo-grupos>
+				<span class="grupos" aria-hidden="true">
+					<span data-codigo-grupo="1"></span>
+					<span data-codigo-grupo="2"></span>
+				</span>
+				<span class="solo-lector" data-codigo-lector></span>
+			</p>
+			<button class="boton" type="button" data-copiar="codigo" data-texto={textos.copiarCodigo}>
+				<Icono nombre="copiar" />
+				<span data-texto-boton>{textos.copiarCodigo}</span>
+			</button>
+		</div>
+	</div>
+
+	<button class="boton teja" type="button" data-compartir hidden>
+		<Icono nombre="compartir" />
+		<span>{textos.compartir}</span>
+	</button>
+
+	<p class="anuncio" role="status" data-anuncio-copiado></p>
+</div>
+
+<script>
+	/** Segundos que el botón dice «Copiat» y que se mantiene el anuncio. */
+	const MS_COPIADO = 3000;
+
+	const temporizadores = new WeakMap<Element, number>();
+
+	function texto(elemento: Element | null): string {
+		return elemento?.textContent?.trim() ?? '';
+	}
+
+	/** El código sin espacios: las dos mitades juntas. */
+	function codigoBruto(bloque: HTMLElement): string {
+		const grupos = Array.from(bloque.querySelectorAll('[data-codigo-grupo]'));
+		return grupos.map(texto).join('').replace(/\s+/g, '');
+	}
+
+	/** Texto oculto para que el lector de pantalla diga el código cifra a cifra: «0 4 8 2 1 3». */
+	function actualizarLector(bloque: HTMLElement): void {
+		const lector = bloque.querySelector('[data-codigo-lector]');
+		const cifras = codigoBruto(bloque).split('').join(' ');
+		// Solo si cambia: escribir lo mismo también cuenta como mutación.
+		if (lector !== null && lector.textContent !== cifras) {
+			lector.textContent = cifras;
+		}
+	}
+
+	/** Con Web Share sale «Compartir» (teja); sin él, «Copiar l'enllaç» pasa a ser la teja. */
+	function ajustarCompartir(bloque: HTMLElement): void {
+		const hayWebShare = typeof navigator.share === 'function';
+		const compartir = bloque.querySelector<HTMLElement>('[data-compartir]');
+		const copiarEnlace = bloque.querySelector<HTMLElement>('[data-copiar="enlace"]');
+		if (compartir !== null) {
+			compartir.hidden = !hayWebShare;
+		}
+		copiarEnlace?.classList.toggle('teja', !hayWebShare);
+	}
+
+	function anunciar(bloque: HTMLElement, mensaje: string): void {
+		const anuncio = bloque.querySelector('[data-anuncio-copiado]');
+		if (anuncio === null) {
+			return;
+		}
+		// Vaciar antes de escribir para que un segundo aviso igual vuelva a anunciarse.
+		anuncio.textContent = '';
+		window.setTimeout(() => {
+			anuncio.textContent = mensaje;
+		}, 50);
+		const anterior = temporizadores.get(anuncio);
+		if (anterior !== undefined) {
+			window.clearTimeout(anterior);
+		}
+		temporizadores.set(
+			anuncio,
+			window.setTimeout(() => {
+				anuncio.textContent = '';
+			}, MS_COPIADO),
+		);
+	}
+
+	function mostrarCopiado(bloque: HTMLElement, boton: HTMLElement): void {
+		const etiqueta = boton.querySelector('[data-texto-boton]');
+		if (etiqueta !== null) {
+			etiqueta.textContent = bloque.dataset.textoCopiado ?? '';
+			const anterior = temporizadores.get(boton);
+			if (anterior !== undefined) {
+				window.clearTimeout(anterior);
+			}
+			temporizadores.set(
+				boton,
+				window.setTimeout(() => {
+					etiqueta.textContent = boton.dataset.texto ?? '';
+				}, MS_COPIADO),
+			);
+		}
+		anunciar(bloque, bloque.dataset.textoCopiado ?? '');
+	}
+
+	/** El navegador no deja copiar: se selecciona el texto para que la persona lo copie a mano. */
+	function seleccionar(bloque: HTMLElement, origen: Element | null): void {
+		if (origen !== null) {
+			window.getSelection()?.selectAllChildren(origen);
+		}
+		anunciar(bloque, bloque.dataset.textoSeleccione ?? '');
+	}
+
+	async function copiar(bloque: HTMLElement, boton: HTMLElement): Promise<void> {
+		const esEnlace = boton.dataset.copiar === 'enlace';
+		const origen = bloque.querySelector(esEnlace ? '[data-enlace-invitacion]' : '[data-codigo-grupos] .grupos');
+		const valor = esEnlace ? texto(origen) : codigoBruto(bloque);
+		if (valor === '') {
+			return;
+		}
+		try {
+			await navigator.clipboard.writeText(valor);
+			mostrarCopiado(bloque, boton);
+		} catch {
+			// Sin permiso o sin `navigator.clipboard` (página no segura): se pasa a la selección a mano.
+			seleccionar(bloque, origen);
+		}
+	}
+
+	async function compartir(bloque: HTMLElement): Promise<void> {
+		const mensaje = bloque.dataset.mensajeCompartir ?? '';
+		if (mensaje === '') {
+			return;
+		}
+		try {
+			await navigator.share({ text: mensaje });
+		} catch (error) {
+			// Cerrar la hoja sin elegir nada no es un error. Cualquier otro fallo: se ofrece copiar el enlace.
+			if (error instanceof DOMException && error.name === 'AbortError') {
+				return;
+			}
+			const copiarEnlace = bloque.querySelector<HTMLElement>('[data-copiar="enlace"]');
+			if (copiarEnlace !== null) {
+				await copiar(bloque, copiarEnlace);
+			}
+		}
+	}
+
+	function iniciarBloque(bloque: HTMLElement): void {
+		ajustarCompartir(bloque);
+		actualizarLector(bloque);
+
+		bloque.addEventListener('click', (evento) => {
+			const objetivo = evento.target instanceof Element ? evento.target : null;
+			const boton = objetivo?.closest<HTMLElement>('[data-copiar], [data-compartir]') ?? null;
+			if (boton === null) {
+				return;
+			}
+			if (boton.hasAttribute('data-compartir')) {
+				void compartir(bloque);
+			} else {
+				void copiar(bloque, boton);
+			}
+		});
+
+		bloque.addEventListener('revisar-compartir', () => ajustarCompartir(bloque));
+
+		// Copiar y compartir leen el enlace, las cifras y el mensaje en el momento de pulsar: no necesitan esto.
+		// El observador existe solo para el texto oculto del lector de pantalla (`[data-codigo-lector]`, cifra a cifra),
+		// que tiene que estar ya en la página cuando el lector pasa por el código, no al pulsar nada. El script de
+		// Saúl escribe las cifras después de cargar, así que hay que reaccionar a ese cambio.
+		// Se observan solo los dos grupos, no el contenedor: el lector está dentro de él y escribirlo en bucle lo congelaría.
+		const observador = new MutationObserver(() => actualizarLector(bloque));
+		bloque.querySelectorAll('[data-codigo-grupo]').forEach((grupo) => {
+			observador.observe(grupo, { childList: true, characterData: true, subtree: true });
+		});
+	}
+
+	document.querySelectorAll<HTMLElement>('[data-bloque-compartir]').forEach(iniciarBloque);
+</script>
+
+<style>
+	.raiz {
+		display: flex;
+		flex-direction: column;
+		gap: var(--espacio-4);
+	}
+
+	/* Plano Herba clara (diseno.md S2): informa, no es una acción. */
+	.plano {
+		display: flex;
+		flex-direction: column;
+		padding: var(--espacio-4);
+		background: var(--color-herba-clara);
+		border-radius: var(--radio-boton);
+	}
+
+	.fila {
+		display: flex;
+		flex-direction: column;
+		align-items: flex-start;
+		gap: var(--espacio-2);
+	}
+
+	.fila + .fila {
+		margin-top: var(--espacio-4);
+		padding-top: var(--espacio-4);
+		border-top: 1px solid var(--color-linea);
+	}
+
+	.etiqueta {
+		margin: 0;
+		color: var(--color-verd-bosc);
+		font-size: 0.875rem;
+		font-weight: 600;
+		letter-spacing: 0.02em;
+		line-height: 1.4;
+	}
+
+	/* El enlace es largo: se parte, no se corta ni obliga a desplazar la página. */
+	.enlace {
+		max-width: 100%;
+		margin: 0;
+		font-size: 1rem;
+		line-height: 1.45;
+		overflow-wrap: anywhere;
+	}
+
+	/* Numeral: cifras tabulares en dos grupos de tres para leerlas y dictarlas. */
+	.codigo {
+		margin: 0;
+		font-size: 2rem;
+		font-weight: 800;
+		font-variant-numeric: tabular-nums;
+		letter-spacing: 0.08em;
+		line-height: 1.1;
+	}
+
+	.grupos {
+		display: inline-flex;
+		gap: 0.6em;
+	}
+
+	/* Botón señal de DESIGN.md: boira con texto Verd bosc, 44 px de alto. */
+	.boton {
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+		gap: var(--espacio-2);
+		min-height: var(--zona-tactil);
+		padding: 0 var(--espacio-3);
+		background: var(--color-boira);
+		color: var(--color-verd-bosc);
+		font: inherit;
+		font-size: 1rem;
+		font-weight: 600;
+		border: 0;
+		border-radius: var(--radio-senal);
+		cursor: pointer;
+		transition: background-color var(--transicion);
+	}
+
+	.boton[hidden] {
+		display: none;
+	}
+
+	.boton:hover,
+	.boton:active {
+		background: var(--color-blanco);
+		text-decoration: underline;
+		text-decoration-thickness: 2px;
+	}
+
+	/* La única teja del bloque: «Compartir», o «Copiar l'enllaç» si no hay Web Share. A todo el ancho y de 48 px. */
+	.boton.teja {
+		width: 100%;
+		min-height: 3rem;
+		padding: var(--espacio-2) var(--espacio-6);
+		background: var(--color-teula);
+		color: var(--color-blanco);
+		font-size: 1.125rem;
+		border-radius: var(--radio-boton);
+	}
+
+	.boton.teja:hover,
+	.boton.teja:active {
+		background: var(--color-teula-fosca);
+	}
+
+	/* Dentro del plano, el botón de copiar enlace no se estira más allá de su fila. */
+	.plano .boton.teja {
+		width: auto;
+	}
+
+	.anuncio {
+		margin: 0;
+		font-weight: 600;
+	}
+
+	.anuncio:empty {
+		display: none;
+	}
+</style>

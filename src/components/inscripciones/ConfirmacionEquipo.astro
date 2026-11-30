@@ -1,0 +1,153 @@
+---
+/**
+ * Confirmación de equipo creado (T072, diseno.md S2, FR-022 a FR-024). Es el estado de éxito de S1, en la
+ * misma página: los datos vienen en la respuesta de `POST /api/equipos` y se muestran también por correo
+ * (FR-023). Vosté. Es una `PantallaEstado` (icono «correcto» y `h1` que recibe el foco) con el nombre del
+ * equipo, `BloqueCompartir`, «Què passa ara» según la categoría y el aviso del panel privado.
+ *
+ * Aparece oculta. La muestra `inscripciones-cliente.ts` (T073) al recibir la respuesta, y le da el foco
+ * al `h1` (`#<id>-titulo`). Ningún texto está escrito aquí: llegan en `textos`.
+ *
+ * ── Lo que rellena el script de Saúl (T073) con la respuesta ──
+ * Raíz: `#<id>` (`data-pantalla-estado="correcto"`), con `hidden` hasta el éxito.
+ *   - `[data-equipo-nombre]`: `equipo.nombre` (como texto: `textContent`, nunca HTML).
+ *   - `[data-equipo-categoria]`: el nombre de la categoría en el idioma de la página. Sale de
+ *     `data-nombre-categoria` del formulario de la categoría de la respuesta (`equipo.categoria`).
+ *   - `[data-que-pasa="juvenil-senior"]` y `[data-que-pasa="infantil-cadet"]`: las dos variantes de
+ *     «Què passa ara», ambas con `hidden`; se quita `hidden` a la de la categoría. Los textos pueden llevar
+ *     el hueco `{importe}` (10 €), que rellena el script.
+ *   - `[data-aviso-correo]` (con `hidden`): se muestra si la respuesta trae `avisoCorreo: true` (FR-024).
+ *   - `[data-enlace-gestion]`: el `href` del enlace «Obrir el panell» es `enlaceGestion` de la respuesta.
+ *     Es un enlace para abrir, nunca se muestra su dirección ni va a «Compartir».
+ *   - `BloqueCompartir` (`#<id>-compartir`): enlace de invitación, grupos del código y
+ *     `data-mensaje-compartir`; ver el comentario de ese componente.
+ */
+import Icono from '../Icono.astro';
+import AvisoFormulario from './AvisoFormulario.astro';
+import BloqueCompartir from './BloqueCompartir.astro';
+import PantallaEstado from './PantallaEstado.astro';
+import type { TextosConfirmacionEquipo } from './tipos-inscripciones';
+
+interface Props {
+	/** Identificador de la pantalla; el título es `{id}-titulo` y el bloque de compartir `{id}-compartir`. */
+	id: string;
+	textos: TextosConfirmacionEquipo;
+	/** `false` para dejarla a la vista (la página de muestra); en la web real la muestra el script. */
+	oculta?: boolean;
+}
+
+const { id, textos, oculta = true } = Astro.props;
+---
+
+<PantallaEstado id={id} titulo={textos.titulo} tipo="correcto" oculta={oculta}>
+	<div class="contenido">
+		<div data-aviso-correo hidden>
+			<AvisoFormulario rol="status">
+				<p>{textos.avisoCorreo}</p>
+			</AvisoFormulario>
+		</div>
+
+		<p class="equipo">
+			<span class="nombre" data-equipo-nombre></span>
+			<span class="punto" aria-hidden="true"></span>
+			<span data-equipo-categoria></span>
+		</p>
+
+		<p>{textos.introCompartir}</p>
+
+		<BloqueCompartir id={`${id}-compartir`} textos={textos.compartir} />
+
+		<section class="que-pasa" aria-labelledby={`${id}-que-pasa`}>
+			<h2 id={`${id}-que-pasa`}>{textos.tituloQuePasaAhora}</h2>
+			<ul data-que-pasa="juvenil-senior" hidden>
+				<li>{textos.juvenilInscrito}</li>
+				<li>{textos.juvenilCorreo}</li>
+			</ul>
+			<ul data-que-pasa="infantil-cadet" hidden>
+				<li>{textos.infantilCapitan}</li>
+			</ul>
+			<p>{textos.tambienPorCorreo}</p>
+		</section>
+
+		<AvisoFormulario tipo="privado" titulo={textos.tituloPanelPrivado}>
+			<p>{textos.textoPanelPrivado}</p>
+			<p>
+				<a class="enlace-panel" href="#" data-enlace-gestion>
+					<span>{textos.abrirPanel}</span>
+					<Icono nombre="seguir" />
+				</a>
+			</p>
+		</AvisoFormulario>
+	</div>
+</PantallaEstado>
+
+<style>
+	.contenido {
+		display: flex;
+		flex-direction: column;
+		gap: var(--espacio-4);
+	}
+
+	.contenido :global(p) {
+		margin: 0;
+	}
+
+	.contenido > div[hidden] {
+		display: none;
+	}
+
+	/* Nombre del equipo y categoría: el punto que los separa se dibuja con CSS (Floating Dot Rule de DESIGN.md). */
+	.equipo {
+		font-size: 1.25rem;
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: var(--espacio-1) var(--espacio-2);
+	}
+
+	.nombre {
+		font-weight: 800;
+		overflow-wrap: anywhere;
+	}
+
+	.punto {
+		flex-shrink: 0;
+		width: 0.14em;
+		height: 0.14em;
+		background: currentColor;
+	}
+
+	.que-pasa {
+		display: flex;
+		flex-direction: column;
+		gap: var(--espacio-2);
+	}
+
+	.que-pasa h2 {
+		margin: 0;
+		font-size: 1.25rem;
+	}
+
+	.que-pasa ul {
+		margin: 0;
+		padding-left: var(--espacio-6);
+	}
+
+	.que-pasa ul[hidden] {
+		display: none;
+	}
+
+	.que-pasa li + li {
+		margin-top: var(--espacio-2);
+	}
+
+	/* Enlace con flecha, de 44 px de alto. */
+	.enlace-panel {
+		display: inline-flex;
+		align-items: center;
+		gap: var(--espacio-2);
+		min-height: var(--zona-tactil);
+		color: var(--color-tinta);
+		font-weight: 600;
+	}
+</style>

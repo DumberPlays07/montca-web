@@ -111,6 +111,7 @@ description: "Tareas de la spec 002: inscripciones del Torneo de Navidad"
 
 - [ ] T046 Saúl · `pruebas/utilidades.ts`: reinicio de la base local, creación de `Request` para los *handlers*, proveedor de correo `memoria`, ayudas para mover fechas de los datos (nunca el reloj) y lanzar N llamadas simultáneas; `pruebas/concurrencia/ultima-plaza.test.ts` vacío con la estructura de la tabla de concurrencia del plan (plan §3 y §4, research R12)
 - [ ] T047 Saúl · Comprobar el punto de partida: `supabase db reset` sin errores sobre base vacía, `npm test` (incluidos los tests actuales de la 001) y `npm run test:db` en verde antes de empezar las historias (quickstart §1 y §2, CLAUDE.md §2)
+- [ ] T218 Pablo · Dibujar con CSS el punto que separa datos, según la Floating Dot Rule de `DESIGN.md` («·» como carácter prohibido), en `TramoFormulario.astro` (#137, «{numero} · {titulo}») y en el resumen de la fecha de `FormularioCrearEquipo.astro` (#138). **PR aparte, cuando #137 y #138 estén en `main`**
 
 **Checkpoint**: la base se crea desde cero, los permisos están cerrados, los textos legales se generan y el cliente tiene modo `prueba`.
 
@@ -175,8 +176,8 @@ description: "Tareas de la spec 002: inscripciones del Torneo de Navidad"
 - [ ] T068 [US3] Saúl · RPC `reclamar_correos` en `supabase/migrations/…_rpc_tareas.sql`: devuelve hasta N filas vencidas con lo necesario para construir el correo (destinatario, enlaces, concepto) y las reserva unos minutos (contrato RPC)
 - [ ] T069 [US3] Saúl · Plantilla C1 (las dos variantes) en `src/lib/inscripciones/correo/plantillas.ts` y sus textos en `correo/textos-correos.ts` (diseno.md pieza 10, tabla de correos)
 - [ ] T070 [US3] Saúl · En `netlify/functions/tareas-programadas.mts`, reintentos: `reclamar_correos` → construir → enviar → `marcar_correo`. C2 no se reintenta (research R7)
-- [ ] T071 [P] [US3] Pablo · `src/components/inscripciones/BloqueCompartir.astro`: enlace de invitación (se parte, no se corta) y código en dos grupos de tres, «Copiar» con «Copiat» y `role="status"`, «Compartir» con Web Share (si no existe, «Copiar l'enllaç» pasa a ser la teja). Nunca el enlace de gestión (diseno.md S2, D3)
-- [ ] T072 [P] [US3] Pablo · `src/components/inscripciones/ConfirmacionEquipo.astro` (S2): «Equip creat», `BloqueCompartir`, «Què passa ara» en sus dos variantes, aviso del panel privado y aviso de `avisoCorreo` (diseno.md S2, FR-023)
+- [x] T071 [P] [US3] Pablo · `src/components/inscripciones/BloqueCompartir.astro`: enlace de invitación (se parte, no se corta) y código en dos grupos de tres, «Copiar» con «Copiat» y `role="status"`, «Compartir» con Web Share (si no existe, «Copiar l'enllaç» pasa a ser la teja). Nunca el enlace de gestión (diseno.md S2, D3)
+- [x] T072 [P] [US3] Pablo · `src/components/inscripciones/ConfirmacionEquipo.astro` (S2): «Equip creat», `BloqueCompartir`, «Què passa ara» en sus dos variantes, aviso del panel privado y aviso de `avisoCorreo` (diseno.md S2, FR-023)
 - [ ] T073 [US3] Saúl · En `src/scripts/inscripciones-cliente.ts`, S2 tras el éxito de S1: datos de la respuesta, mensaje para compartir desde el diccionario (con tú, permitido: diseno.md D3) y código copiado sin espacio (FR-023)
 - [ ] T074 [US3] Saúl · En `pruebas/e2e/e1-e2-crear-equipo.test.ts`: contenido de C1 en las dos categorías y, con el proveedor fallando, equipo creado, `200` con `avisoCorreo` y la fila de C1 pendiente de reintento (US3 crit. 8, FR-024)
 
