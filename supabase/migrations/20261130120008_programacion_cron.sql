@@ -1,0 +1,2 @@
+-- Migración 8: Programación de pg_cron.
+-- Spec 002 (inscripciones del torneo), data-model.md §9.

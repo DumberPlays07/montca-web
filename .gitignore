@@ -32,3 +32,6 @@ __pycache__/
 
 # motor de Impeccable: lo descarga el lanzador en ~/.impeccable, no se sube
 .claude/skills/impeccable/scripts/bin/
+
+# textos legales generados desde docs/legal/ (se regeneran en cada build)
+src/content/legal/*.generated.json
