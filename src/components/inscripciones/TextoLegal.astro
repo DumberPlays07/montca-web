@@ -32,7 +32,8 @@ const { texto, textoNuevaPestana, enParrafos = true } = Astro.props;
 const TROZOS = /(\*\*[^*]+\*\*|\[[^\]]+\]\([^)\s]+\))/;
 const NEGRITA = /^\*\*([^*]+)\*\*$/;
 const ENLACE = /^\[([^\]]+)\]\(([^)\s]+)\)$/;
-const DESTINO_PERMITIDO = /^(\/|https:\/\/)/;
+// `//host` es una ruta relativa al protocolo y lleva a otra web: solo `/ruta` propia o `https://`.
+const DESTINO_PERMITIDO = /^(\/(?!\/)|https:\/\/)/;
 
 function trocear(parrafo: string): Trozo[] {
 	return parrafo
