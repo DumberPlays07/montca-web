@@ -245,10 +245,10 @@ description: "Tareas de la spec 002: inscripciones del Torneo de Navidad"
 
 **Independent Test**: el capitán adulto ya inscrito (US1) y las inserciones directas por SQL se rechazan; los formularios de US8 y US9 usan estas mismas piezas, y sus E2E (E4 y E5) prueban la petición manipulada.
 
-- [ ] T094 [P] [US7] Saúl · `src/lib/inscripciones/casos-de-uso/comprobaciones.ts` y su test: categoría del jugador frente a la del equipo (`fuera_de_categoria` con `categoriaCorrecta`, `sin_categoria` con 2015 o después) y traducción de la violación de los índices únicos de `jugador` a `jugador_duplicado`. La usan `crear-equipo`, `inscribir-adulto` e `inscribir-menor` (FR-003, FR-029, FR-030)
-- [ ] T095 [P] [US7] Saúl · pgTAP `supabase/tests/14_jugador_unico.test.sql`: mismo nombre normalizado y fecha en otro equipo → rechazo; en juvenil/sénior, mismo correo → rechazo (punto abierto O4 del research); un `pendiente_verificacion` no bloquea (FR-004, FR-103)
-- [ ] T096 [P] [US7] Saúl · Claves de los mensajes de categoría de S4 y S5 y de «Este jugador ya está inscrito en otro equipo del torneo» en `textos-inscripciones.ts` (diseno.md S4 y S5)
-- [ ] T097 [US7] Saúl · En `pruebas/concurrencia/ultima-plaza.test.ts`: 20 altas del **mismo** jugador en equipos distintos → 1 éxito y 19 `jugador_duplicado` (se completa cuando exista la RPC de T100) (SC-003)
+- [x] T094 [P] [US7] Saúl · `src/lib/inscripciones/casos-de-uso/comprobaciones.ts` y su test: categoría del jugador frente a la del equipo (`fuera_de_categoria` con `categoriaCorrecta`, `sin_categoria` con 2015 o después) y traducción de la violación de los índices únicos de `jugador` a `jugador_duplicado`. La usan `crear-equipo`, `inscribir-adulto` e `inscribir-menor` (FR-003, FR-029, FR-030)
+- [x] T095 [P] [US7] Saúl · pgTAP `supabase/tests/14_jugador_unico.test.sql`: mismo nombre normalizado y fecha en otro equipo → rechazo; en juvenil/sénior, mismo correo → rechazo (punto abierto O4 del research); un `pendiente_verificacion` no bloquea (FR-004, FR-103)
+- [x] T096 [P] [US7] Saúl · Claves de los mensajes de categoría de S4 y S5 y de «Este jugador ya está inscrito en otro equipo del torneo» en `textos-inscripciones.ts` (diseno.md S4 y S5)
+- [x] T097 [US7] Saúl · En `pruebas/concurrencia/ultima-plaza.test.ts`: 20 altas del **mismo** jugador en equipos distintos → 1 éxito y 19 `jugador_duplicado` (se completa cuando exista la RPC de T100) (SC-003)
 
 ---
 
@@ -260,17 +260,17 @@ description: "Tareas de la spec 002: inscripciones del Torneo de Navidad"
 
 ### Tests de US8
 
-- [ ] T098 [P] [US8] Saúl · pgTAP `supabase/tests/15_inscribir_adulto.test.sql`: cupo con bloqueo del equipo, cerradas, categoría, jugador único, `clave_envio`, C4 encolado y que el equipo solo se resuelve por token (FR-028, FR-032 a FR-034)
-- [ ] T099 [P] [US8] Saúl · `src/lib/inscripciones/casos-de-uso/inscribir-adulto.test.ts`: casillas obligatorias, opcionales sin marcar guardadas como no aceptadas, una petición con `codigo` → `400`, textos resueltos en el servidor y traducción de errores (FR-033, SC-007)
+- [x] T098 [P] [US8] Saúl · pgTAP `supabase/tests/15_inscribir_adulto.test.sql`: cupo con bloqueo del equipo, cerradas, categoría, jugador único, `clave_envio`, C4 encolado y que el equipo solo se resuelve por token (FR-028, FR-032 a FR-034)
+- [x] T099 [P] [US8] Saúl · `src/lib/inscripciones/casos-de-uso/inscribir-adulto.test.ts`: casillas obligatorias, opcionales sin marcar guardadas como no aceptadas, una petición con `codigo` → `400`, textos resueltos en el servidor y traducción de errores (FR-033, SC-007)
 
 ### Implementación de US8
 
-- [ ] T100 [US8] Saúl · RPC `inscribir_jugador_adulto` en `…_rpc_publicas.sql`: equipo **solo por token** (FR-028), bloquea el equipo `FOR UPDATE`, comprueba abiertas, cupo, categoría por año y jugador único; inserta `inscrito_pendiente_pago`, sus consentimientos y las filas de D solo si se marcaron; encola C4 (contrato RPC)
-- [ ] T101 [US8] Saúl · `src/lib/inscripciones/casos-de-uso/inscribir-adulto.ts` y ruta `POST /api/jugadores/adulto` en `netlify/functions/api-publica.mts` (contracts/api-publica.md)
-- [ ] T102 [P] [US8] Saúl · Claves de S4 (campos, «L'equip s'ha completat mentre emplenava el formulari», éxito sin fecha límite de pago) en `textos-inscripciones.ts` (diseno.md S4, FR-059)
+- [x] T100 [US8] Saúl · RPC `inscribir_jugador_adulto` en `…_rpc_publicas.sql`: equipo **solo por token** (FR-028), bloquea el equipo `FOR UPDATE`, comprueba abiertas, cupo, categoría por año y jugador único; inserta `inscrito_pendiente_pago`, sus consentimientos y las filas de D solo si se marcaron; encola C4 (contrato RPC)
+- [x] T101 [US8] Saúl · `src/lib/inscripciones/casos-de-uso/inscribir-adulto.ts` y ruta `POST /api/jugadores/adulto` en `netlify/functions/api-publica.mts` (contracts/api-publica.md)
+- [x] T102 [P] [US8] Saúl · Claves de S4 (campos, «L'equip s'ha completat mentre emplenava el formulari», éxito sin fecha límite de pago) en `textos-inscripciones.ts` (diseno.md S4, FR-059)
 - [ ] T103 [P] [US8] Pablo · `src/components/inscripciones/FormularioAdulto.astro` (S4): nombre del equipo arriba, datos, contacto de emergencia opcional, 5 casillas y capa `inscripcion-juvenil-senior` (diseno.md S4, FR-032, FR-041)
 - [ ] T104 [US8] Saúl · En `src/scripts/inscripciones-cliente.ts`: envío de S4, año fuera de categoría al salir del campo, equipo lleno → pantalla de estado y pantalla de éxito (diseno.md S4)
-- [ ] T105 [US8] Saúl · En `pruebas/concurrencia/ultima-plaza.test.ts`: 20 `inscribir_jugador_adulto` con 1 plaza → 1 éxito y 19 `equipo_completo` (SC-003)
+- [x] T105 [US8] Saúl · En `pruebas/concurrencia/ultima-plaza.test.ts`: 20 `inscribir_jugador_adulto` con 1 plaza → 1 éxito y 19 `equipo_completo` (SC-003)
 - [ ] T106 [US8] Saúl · E2E `pruebas/e2e/e4-adulto.test.ts`, incluidas peticiones manipuladas (año de otra categoría, jugador ya inscrito, `codigo` en lugar de token) y un jugador de 16 y otro de 17 años que se inscriben sin tutor (plan §4, E4; US7 crit. 4; FR-011, FR-028)
 
 ---

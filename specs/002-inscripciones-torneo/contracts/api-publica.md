@@ -75,6 +75,7 @@ Con `token` o `tokenReanudacion` no se devuelve ningún token: la interfaz ya lo
 Petición: `{ idioma, claveEnvio, token, jugador: { nombre, fechaNacimiento, correo, telefono, contactoEmergencia?: { nombre, telefono } }, casillas: { normas, aptitud, proteccionDatos, imagen, infoActividades } }`
 Respuesta `200`: `{ ok: true, jugador: { estado: "inscrito_pendiente_pago" }, equipo: { nombre } }`. Efecto: C4.
 Solo acepta el `token` de invitación (FR-028): un `codigo` en la petición da `400`. Errores: `enlace_no_valido`, `inscripciones_cerradas`, `equipo_completo`, `jugador_duplicado`, `fuera_de_categoria`, `sin_categoria`, `casilla_obligatoria`.
+El token de un equipo infantil/cadete se rechaza con `fuera_de_categoria`: este endpoint es solo juvenil/sénior, y un menor se inscribe por el formulario del tutor. La base lo comprueba sola (con `categoriaCorrecta`, que la Function saca de la fecha).
 
 ### `POST /api/inscripciones/menor` · formulario del tutor (US9, US10, FR-035 a FR-040, FR-045)
 
