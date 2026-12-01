@@ -25,7 +25,9 @@ import EtiquetaEstado from '../components/inscripciones/EtiquetaEstado.astro';
 import ExplicacionInscripcion from '../components/inscripciones/ExplicacionInscripcion.astro';
 import FormularioCrearEquipo from '../components/inscripciones/FormularioCrearEquipo.astro';
 import GrupoOpciones from '../components/inscripciones/GrupoOpciones.astro';
+import PaginaUnirse from '../components/inscripciones/PaginaUnirse.astro';
 import PantallaEstado from '../components/inscripciones/PantallaEstado.astro';
+import { t as textoInscripciones } from '../components/inscripciones/textos-inscripciones';
 import PortalInscripcion from '../components/inscripciones/PortalInscripcion.astro';
 import RecuadroInformativo from '../components/inscripciones/RecuadroInformativo.astro';
 import ResumenErrores from '../components/inscripciones/ResumenErrores.astro';
@@ -178,6 +180,25 @@ const textosConfirmacion = {
 	tituloPanelPrivado: "Panell de l'equip (privat)",
 	textoPanelPrivado: "Per a veure qui s'ha apuntat. No el passe al grup.",
 	abrirPanel: 'Obrir el panell',
+};
+
+// T083: las claves que ya existen en textos-inscripciones.ts salen de allí; el resto son provisionales
+// (a la espera de T082, de Saúl), tomadas de diseno.md o inventadas donde diseno.md no escribe la frase.
+const textosUnirse = {
+	etiquetaCabecera: "Inscripció a l'equip",
+	cargando: textoInscripciones('ca', 'comun_cargando_equipo'),
+	enlaceNoValidoTitulo: 'Aquest enllaç no funciona',
+	enlaceNoValidoFrase:
+		"Pot ser que estiga incomplet o que l'equip ja no existisca. Si té el codi de l'equip, escriga'l ací.",
+	cerradasTitulo: 'Les inscripcions estan tancades',
+	cerradasFrase: 'Ja no es poden apuntar més jugadors al torneig.',
+	volverTorneo: 'Tornar al torneig',
+	completoTitulo: '{equipo} ja està complet',
+	completoFrase: 'Té el màxim de {max} jugadors.',
+	volverInscripcion: 'Tornar a la inscripció',
+	servicioCaidoTitulo: textoInscripciones('ca', 'comun_servicio_caido_titulo'),
+	servicioCaidoFrase: "No hem pogut carregar l'equip. Torne-ho a provar d'ací a uns minuts.",
+	reintentar: textoInscripciones('ca', 'comun_volver_a_probar'),
 };
 ---
 
@@ -483,6 +504,25 @@ const textosConfirmacion = {
 			<h2 id="b-explicacion">T063 · Explicació abans de crear l'equip</h2>
 			<p class="nota-demo">Les xifres (equips, jugadors, anys, preu i data de tancament) surten de les dades de l'esdeveniment.</p>
 			<ExplicacionInscripcion lang="ca" evento={evento} id="ej-explicacion" />
+		</section>
+
+		<section class="bloque" aria-labelledby="b-unirse">
+			<h2 id="b-unirse">T083 · Pàgina d'unir-se a un equip</h2>
+			<p class="nota-demo">
+				En la web real, el script de T085 decideix què es mostra i escriu el nom de l'equip (no està al HTML: FR-088).
+				Ací els botons ho simulen.
+			</p>
+			<div class="demo" role="group" aria-label="Estats de demostració (només en esta pàgina)">
+				<button type="button" data-demo-unirse="carga">Càrrega</button>
+				<button type="button" data-demo-unirse="formulario">Nom de l'equip i formulari</button>
+				<button type="button" data-demo-unirse="enlace-no-valido">Enllaç no vàlid</button>
+				<button type="button" data-demo-unirse="cerradas">Tancades</button>
+				<button type="button" data-demo-unirse="completo">Equip complet</button>
+				<button type="button" data-demo-unirse="servicio-caido">Servei caigut</button>
+			</div>
+			<PaginaUnirse lang="ca" textos={textosUnirse} urlTorneo="#b-unirse" urlPortal="#b-portal">
+				<p class="nota-demo">Ací anirà el formulari (S4 o S5), que posa la pàgina d'unir-se (T084).</p>
+			</PaginaUnirse>
 		</section>
 
 		<section class="bloque" aria-labelledby="b-codigo">
@@ -796,6 +836,57 @@ const textosConfirmacion = {
 		boton.addEventListener('click', () => estado(boton.dataset.demoCodigo ?? 'normal'));
 	});
 	formulario?.addEventListener('submit', (evento) => evento.preventDefault());
+</script>
+
+<script>
+	// Solo para esta página de muestra: simula lo que hará `inscripciones-cliente.ts` (T085) con la respuesta
+	// de `POST /api/acceso`, para ver cada estado de `PaginaUnirse`. El nombre del equipo se escribe aquí
+	// porque en la web real tampoco está en el HTML (FR-088).
+	const raiz = document.getElementById('unirse');
+	const PANTALLAS = ['unirse-enlace-no-valido', 'unirse-cerradas', 'unirse-completo', 'unirse-servicio-caido'];
+	const htmlCarga = raiz?.querySelector('[data-equipo-nombre]')?.innerHTML ?? '';
+
+	function ver(elemento: Element | null | undefined, visible: boolean): void {
+		if (elemento instanceof HTMLElement) {
+			elemento.hidden = !visible;
+		}
+	}
+
+	function estadoUnirse(modo: string): void {
+		if (raiz === null) {
+			return;
+		}
+		const pantalla = `unirse-${modo}`;
+		const hayPantalla = PANTALLAS.includes(pantalla);
+		const nombre = raiz.querySelector<HTMLElement>('[data-equipo-nombre]');
+		ver(raiz.querySelector('[data-cabecera-equipo]'), !hayPantalla);
+		ver(raiz.querySelector('[data-estado-carga]'), modo === 'carga');
+		ver(raiz.querySelector('[data-hueco-formulario]'), modo === 'formulario');
+		PANTALLAS.forEach((id) => ver(document.getElementById(id), id === pantalla));
+		// Como hará el script real: con el nombre, `textContent` sustituye el esqueleto; sin él, se vuelve al HTML de la carga.
+		if (nombre !== null) {
+			if (modo === 'formulario') {
+				nombre.textContent = 'Los Rayos';
+			} else {
+				nombre.innerHTML = htmlCarga;
+			}
+		}
+		const titulo = raiz.querySelector<HTMLElement>('#unirse-completo-titulo');
+		if (titulo !== null) {
+			titulo.textContent = 'Los Rayos ja està complet';
+		}
+		const frase = raiz.querySelector<HTMLElement>('[data-frase-completo]');
+		if (frase !== null) {
+			frase.textContent = 'Té el màxim de 12 jugadors.';
+		}
+	}
+
+	document.querySelectorAll<HTMLElement>('[data-demo-unirse]').forEach((boton) => {
+		boton.addEventListener('click', () => estadoUnirse(boton.dataset.demoUnirse ?? 'carga'));
+	});
+	raiz?.querySelectorAll('form').forEach((form) => form.addEventListener('submit', (evento) => evento.preventDefault()));
+	// Al abrir, la muestra enseña el estado de carga, como la web real.
+	estadoUnirse('carga');
 </script>
 
 <style>

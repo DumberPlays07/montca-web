@@ -1,0 +1,186 @@
+---
+/**
+ * Página de unirse a un equipo (T083, diseno.md S3 «Página de unirse», US5, FR-025 y FR-026). Es el marco de
+ * `/inscripcio/equip/`: la cabecera con el nombre del equipo, el hueco reservado mientras carga y las pantallas
+ * de estado. El formulario (S4 o S5) va en el slot por defecto, oculto hasta que el script lo muestre.
+ * Vosté (es parte de un formulario). Ningún texto está escrito aquí: llegan en `textos`.
+ *
+ * El nombre del equipo NO está en el HTML publicado (FR-088): lo escribe el script con la respuesta de
+ * `POST /api/acceso`. Este componente solo deja los huecos y no llama a ninguna API.
+ *
+ * ── Lo que usa el script de Saúl (T085) ──
+ * Raíz: `#unirse[data-pagina-unirse]`. Solo una de estas partes se ve a la vez; el script quita `hidden` a
+ * la que toca y se lo pone a las demás:
+ *
+ *   1. Carga (visible al abrir): `[data-cabecera-equipo]` + `[data-estado-carga]` (`role="status"`, con el
+ *      texto «Carregant l'equip…»). Reserva el alto del formulario (`min-height`), así no hay saltos cuando
+ *      llega la respuesta. `h1[data-equipo-nombre]` es el único `h1` de la carga: lleva un esqueleto y el texto
+ *      de carga solo para lectores. Con la respuesta basta `textContent` = nombre (nunca HTML): sustituye los dos.
+ *      La cabecera reserva dos líneas para el nombre, así que un nombre largo no mueve nada.
+ *   2. Formulario: `[data-hueco-formulario]` (`hidden`) con el slot. Al mostrarlo se oculta `[data-estado-carga]`.
+ *      Los formularios S4 y S5 no forman parte de este componente: los pone la página (T084).
+ *   3. Pantallas de estado (`PantallaEstado`, ocultas; el `h1` de cada una recibe el foco). Con una pantalla a la
+ *      vista se oculta `[data-cabecera-equipo]` entero: la pantalla ya lleva su propio `h1` y solo debe haber uno.
+ *        - `#unirse-enlace-no-valido`: motivo `enlace_no_valido`. Lleva dentro `EntrarConCodigo` con
+ *          `id="unirse-codigo"` (campo `#unirse-codigo-codigo`; ver ese componente para sus huecos).
+ *        - `#unirse-cerradas`: `motivo: "inscripciones_cerradas"`.
+ *        - `#unirse-completo`: `motivo: "equipo_completo"`. El título lleva `{equipo}` y la frase `{max}`:
+ *          `[data-titulo-completo]` es el título y `[data-frase-completo]` la frase; el script sustituye los huecos
+ *          (`rellenar`) y escribe el resultado con `textContent`. El `{max}` sale de la categoría del equipo
+ *          (datos del evento), no de la respuesta de la API.
+ *        - `#unirse-servicio-caido`: error de red o 5xx. «Tornar a provar» es `button[data-reintentar]`.
+ *   Las pantallas de «cerradas» y «completo» llevan un enlace con `href` ya puesto (`urlTorneo` y `urlPortal`).
+ */
+import { type Idioma } from '../textos-navegacion';
+import EntrarConCodigo from './EntrarConCodigo.astro';
+import './formulario.css';
+import PantallaEstado from './PantallaEstado.astro';
+import type { TextosPaginaUnirse } from './tipos-inscripciones';
+
+interface Props {
+	lang: Idioma;
+	textos: TextosPaginaUnirse;
+	/** Página del torneo: acción de la pantalla de inscripciones cerradas. */
+	urlTorneo: string;
+	/** Portal de inscripción: acción de la pantalla de equipo completo. */
+	urlPortal: string;
+}
+
+const { lang, textos, urlTorneo, urlPortal } = Astro.props;
+---
+
+<div class="unirse" id="unirse" data-pagina-unirse data-idioma={lang}>
+	<header class="cabecera" data-cabecera-equipo>
+		<p class="etiqueta">{textos.etiquetaCabecera}</p>
+		<div class="zona-nombre">
+			<h1 class="nombre" data-equipo-nombre tabindex="-1">
+				<span class="esqueleto" aria-hidden="true"></span>
+				<span class="solo-lectores">{textos.cargando}</span>
+			</h1>
+		</div>
+	</header>
+
+	<!-- `role="status"` siempre en la página: así el lector anuncia el texto de carga. -->
+	<div class="carga" data-estado-carga role="status">
+		<p>{textos.cargando}</p>
+	</div>
+
+	<div class="hueco-formulario" data-hueco-formulario hidden>
+		<slot />
+	</div>
+
+	<PantallaEstado id="unirse-enlace-no-valido" titulo={textos.enlaceNoValidoTitulo} tipo="error" oculta>
+		<p>{textos.enlaceNoValidoFrase}</p>
+		<div class="pieza-codigo">
+			<EntrarConCodigo lang={lang} id="unirse-codigo" />
+		</div>
+	</PantallaEstado>
+
+	<PantallaEstado id="unirse-cerradas" titulo={textos.cerradasTitulo} oculta>
+		<p>{textos.cerradasFrase}</p>
+		<Fragment slot="accion">
+			<a href={urlTorneo}>{textos.volverTorneo}</a>
+		</Fragment>
+	</PantallaEstado>
+
+	<PantallaEstado id="unirse-completo" titulo={textos.completoTitulo} oculta>
+		<p data-frase-completo>{textos.completoFrase}</p>
+		<Fragment slot="accion">
+			<a href={urlPortal}>{textos.volverInscripcion}</a>
+		</Fragment>
+	</PantallaEstado>
+
+	<PantallaEstado id="unirse-servicio-caido" titulo={textos.servicioCaidoTitulo} tipo="error" oculta>
+		<p>{textos.servicioCaidoFrase}</p>
+		<Fragment slot="accion">
+			<button type="button" data-reintentar>{textos.reintentar}</button>
+		</Fragment>
+	</PantallaEstado>
+</div>
+
+<style>
+	.unirse {
+		display: flex;
+		flex-direction: column;
+		gap: var(--espacio-6);
+	}
+
+	/* Etiqueta sobre el nombre, en Verd bosc (diseno.md S4). */
+	.cabecera {
+		display: flex;
+		flex-direction: column;
+		gap: var(--espacio-1);
+	}
+
+	.cabecera[hidden] {
+		display: none;
+	}
+
+	.etiqueta {
+		margin: 0;
+		color: var(--color-verd-bosc);
+		font-size: 1rem;
+		font-weight: 600;
+	}
+
+	/* Reserva dos líneas del cuerpo del nombre: un nombre largo (unos 40 caracteres) parte en dos y no empuja
+	   lo que hay debajo al llegar. Con un nombre corto sobra una línea de aire; se prefiere eso a un salto. */
+	.zona-nombre {
+		--cuerpo-nombre: clamp(2rem, 1.5rem + 2vw, 3rem);
+		min-height: calc(var(--cuerpo-nombre) * 1.15 * 2);
+	}
+
+	.nombre,
+	.esqueleto {
+		font-size: var(--cuerpo-nombre);
+		line-height: 1.15;
+	}
+
+	.nombre {
+		margin: 0;
+		overflow-wrap: anywhere;
+	}
+
+	/* Texto solo para lectores de pantalla (el proyecto no tiene una clase global). */
+	.solo-lectores {
+		position: absolute;
+		width: 1px;
+		height: 1px;
+		overflow: hidden;
+		clip-path: inset(50%);
+		white-space: nowrap;
+	}
+
+	/* Barra fija en lugar del nombre, sin animación (diseno.md §2 «Carga»). */
+	.esqueleto {
+		display: block;
+		width: min(16rem, 70%);
+		height: 1.15em;
+		background: var(--color-herba-clara);
+		border-radius: var(--radio-senal);
+	}
+
+	/* Reserva el alto del formulario mientras llega la respuesta. */
+	.carga {
+		min-height: 24rem;
+	}
+
+	.carga[hidden] {
+		display: none;
+	}
+
+	.carga p {
+		margin: 0;
+		font-size: 1rem;
+	}
+
+	.hueco-formulario[hidden] {
+		display: none;
+	}
+
+	.pieza-codigo {
+		width: 100%;
+		max-width: 32rem;
+		margin-top: var(--espacio-4);
+	}
+</style>
