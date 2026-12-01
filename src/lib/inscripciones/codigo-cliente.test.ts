@@ -5,7 +5,7 @@
  */
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { leerCodigoEscrito, resultadoDeEntrarConCodigo, urlDeUnirse, type RespuestaApi } from '../../scripts/inscripciones-cliente.ts';
+import { leerCodigoEscrito, limpiarEntradaConCodigo, resultadoDeEntrarConCodigo, urlDeUnirse, type RespuestaApi } from '../../scripts/inscripciones-cliente.ts';
 
 const TOKEN = 'AbCdEfGhIjKlMnOpQrStUv';
 
@@ -95,5 +95,62 @@ describe('resultadoDeEntrarConCodigo · qué hace la pantalla con la respuesta',
 			const respuesta: RespuestaApi = { ok: true, admite: true, token };
 			assert.equal(resultadoDeEntrarConCodigo('ca', respuesta).tipo, 'aviso', String(token));
 		}
+	});
+});
+
+describe('limpiarEntradaConCodigo · al cambiar el #t= sin recargar', () => {
+	/** Un elemento mínimo con lo que usan `pintarErrorCampo` y la limpieza: sin DOM real. */
+	function elemento(extra: Record<string, unknown> = {}) {
+		const atributos = new Map<string, string>();
+		return {
+			hidden: false,
+			disabled: false,
+			value: '',
+			textContent: '',
+			id: '',
+			setAttribute: (nombre: string, valor: string) => void atributos.set(nombre, valor),
+			removeAttribute: (nombre: string) => void atributos.delete(nombre),
+			getAttribute: (nombre: string) => atributos.get(nombre) ?? null,
+			replaceChildren(...hijos: string[]) {
+				this.textContent = hijos.join('');
+			},
+			...extra,
+		};
+	}
+
+	function formularioConEstadoViejo() {
+		const campo = elemento({ id: 'unirse-codigo-codigo', value: '000000' });
+		campo.setAttribute('aria-invalid', 'true');
+		const textoError = elemento({ textContent: 'Codi no vàlid' });
+		const error = elemento({ hidden: false, querySelector: () => textoError });
+		const boton = elemento({ disabled: true });
+		boton.setAttribute('aria-busy', 'true');
+		const textoAviso = elemento({ textContent: 'Massa intents seguits. Torne-ho a provar d\'ací a 10 minuts.' });
+		const aviso = elemento({ hidden: false, querySelector: () => textoAviso });
+		const hijos: Record<string, unknown> = {
+			'input[name="codigo"]': campo,
+			'[data-boton-enviar]': boton,
+			'[data-aviso-limite]': aviso,
+			'#unirse-codigo-codigo': campo,
+			'#unirse-codigo-codigo-error': error,
+		};
+		return { formulario: { querySelector: (selector: string) => hijos[selector] ?? null }, campo, error, textoError, boton, aviso, textoAviso };
+	}
+
+	it('quita el aviso del límite, reactiva el botón, borra el error del campo y lo que estaba escrito', () => {
+		const { formulario, campo, error, textoError, boton, aviso, textoAviso } = formularioConEstadoViejo();
+		limpiarEntradaConCodigo(formulario as never);
+		assert.equal(aviso.hidden, true);
+		assert.equal(textoAviso.textContent, '');
+		assert.equal(boton.disabled, false);
+		assert.equal(boton.getAttribute('aria-busy'), null);
+		assert.equal(error.hidden, true);
+		assert.equal(textoError.textContent, '');
+		assert.equal(campo.getAttribute('aria-invalid'), null);
+		assert.equal(campo.value, '', 'el código de antes no se queda en el campo');
+	});
+
+	it('un formulario sin alguna de las piezas no falla', () => {
+		assert.doesNotThrow(() => limpiarEntradaConCodigo({ querySelector: () => null } as never));
 	});
 });

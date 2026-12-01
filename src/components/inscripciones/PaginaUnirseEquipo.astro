@@ -80,9 +80,16 @@ const titulo = t(lang, 'unirse_etiqueta_cabecera');
 		void clienteDelEntorno(import.meta.env.PUBLIC_INSCRIPCIONES_MODO).then((cliente) => {
 			iniciarUnirse(pagina, { cliente });
 			// «Enlace no válido» ofrece escribir el código (S3): el mismo formulario que el portal.
-			for (const formulario of pagina.querySelectorAll<HTMLFormElement>('form[data-entrar-con-codigo]')) {
-				iniciarEntrarConCodigo(formulario, { cliente, lang });
-			}
+			const entradas = [...pagina.querySelectorAll<HTMLFormElement>('form[data-entrar-con-codigo]')].map((formulario) =>
+				iniciarEntrarConCodigo(formulario, { cliente, lang }),
+			);
+			// Con otro `#t=` sin recargar la página no arrastra el aviso de límite ni el botón desactivado de antes
+			// (`iniciarUnirse` ya vuelve a la carga y esconde las pantallas de estado).
+			window.addEventListener('hashchange', () => {
+				for (const entrada of entradas) {
+					entrada.reiniciar();
+				}
+			});
 		});
 	}
 </script>

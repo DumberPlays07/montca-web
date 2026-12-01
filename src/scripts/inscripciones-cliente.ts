@@ -1278,6 +1278,28 @@ export function resultadoDeEntrarConCodigo(lang: Idioma, respuesta: RespuestaApi
 	return { tipo: 'aviso', texto: textoDeError(lang, respuesta) };
 }
 
+/**
+ * Deja el formulario del código como recién cargado: sin aviso de límite, con «Entrar» activo, sin error en el
+ * campo y sin el código de antes. Solo toca lo que ya existe y no usa `HTMLElement`, para probarla sin DOM.
+ */
+export function limpiarEntradaConCodigo(formulario: ParentNode): void {
+	const campo = formulario.querySelector<HTMLInputElement>('input[name="codigo"]');
+	const boton = formulario.querySelector<HTMLButtonElement>('[data-boton-enviar]');
+	const aviso = formulario.querySelector<HTMLElement>('[data-aviso-limite]');
+	if (campo !== null) {
+		campo.value = '';
+		pintarErrorCampo(formulario, campo.id, null, `${campo.id}-error`);
+	}
+	if (boton !== null) {
+		boton.disabled = false;
+		boton.removeAttribute('aria-busy');
+	}
+	if (aviso !== null) {
+		aviso.querySelector('[data-texto-aviso]')?.replaceChildren('');
+		aviso.hidden = true;
+	}
+}
+
 export interface OpcionesEntrarConCodigo {
 	cliente: ClienteApi;
 	lang: Idioma;
@@ -1289,15 +1311,17 @@ export interface OpcionesEntrarConCodigo {
  * `EntrarConCodigo` (`form[data-entrar-con-codigo]`, S3): valida las 6 cifras, llama a `/api/acceso`, y con el
  * token que devuelve navega a `/inscripcio/equip/#t=<token>`. Tras un freno por límite de intentos, el aviso
  * dice cuánto esperar y «Entrar» queda desactivado hasta entonces (sin decir si algún código existe).
+ * Devuelve `reiniciar`: la página lo llama al cambiar el `#t=` sin recargar, para no arrastrar el aviso, el
+ * botón desactivado ni el error de la entrada anterior.
  */
-export function iniciarEntrarConCodigo(formulario: HTMLFormElement, opciones: OpcionesEntrarConCodigo): void {
+export function iniciarEntrarConCodigo(formulario: HTMLFormElement, opciones: OpcionesEntrarConCodigo): { reiniciar: () => void } {
 	const { lang } = opciones;
 	const navegar = opciones.navegar ?? ((url: string) => window.location.assign(url));
 	const campo = formulario.querySelector<HTMLInputElement>('input[name="codigo"]');
 	const boton = formulario.querySelector<HTMLElement>('[data-boton-enviar]');
 	const aviso = formulario.querySelector<HTMLElement>('[data-aviso-limite]');
 	if (campo === null || boton === null) {
-		return;
+		return { reiniciar: () => undefined };
 	}
 	const idError = `${campo.id}-error`;
 	let temporizador: ReturnType<typeof setTimeout> | undefined;
@@ -1357,4 +1381,11 @@ export function iniciarEntrarConCodigo(formulario: HTMLFormElement, opciones: Op
 			}
 		});
 	});
+
+	return {
+		reiniciar() {
+			clearTimeout(temporizador);
+			limpiarEntradaConCodigo(formulario);
+		},
+	};
 }
