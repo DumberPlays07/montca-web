@@ -226,7 +226,7 @@ description: "Tareas de la spec 002: inscripciones del Torneo de Navidad"
 
 ### Tests de US6
 
-- [ ] T087 [P] [US6] Saúl · pgTAP `supabase/tests/13_acceso_codigo.test.sql`: la rama `codigo` de `resolver_acceso` compara como texto («004217») y devuelve `token_invitacion` (el canje), y con `token` no devuelve ninguno (research R4, FR-028)
+- [x] T087 [P] [US6] Saúl · pgTAP `supabase/tests/13_acceso_codigo.test.sql`: la rama `codigo` de `resolver_acceso` compara como texto («004217») y devuelve `token_invitacion` (el canje), y con `token` no devuelve ninguno (research R4, FR-028)
 - [ ] T088 [P] [US6] Saúl · En `src/lib/inscripciones/casos-de-uso/acceso.test.ts`: «123 456» vale, menos de 6 cifras → error de campo, inexistente → `codigo_no_valido`, 11.º intento → `limite_intentos` con `reintentarEnSegundos`, la IP en claro no llega al repositorio
 
 ### Implementación de US6
