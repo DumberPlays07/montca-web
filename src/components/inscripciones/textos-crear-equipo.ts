@@ -182,18 +182,12 @@ export function textosLegalesCrearEquipo(textos: TextosLegales, torneo: string, 
 }
 
 /**
- * Mensaje que el capitán envía a sus amigos con «Compartir» (diseno.md D3). No es un formulario, un texto
- * legal ni un correo de la web: el tuteo está permitido (constitución II), por eso no vive en el diccionario
- * de los formularios, que prohíbe el tuteo. La versión castellana traduce el ejemplo valenciano de D3.
+ * Mensaje que el capitán envía a sus amigos con «Compartir» (diseno.md D3). El texto vive en el diccionario
+ * (`crear_mensaje_compartir`); la versión castellana traduce el ejemplo valenciano de D3.
  */
-const MENSAJES_COMPARTIR: Record<Idioma, string> = {
-	ca: "Apunta't al nostre equip {equipo} al {torneo}: {enlace} · Codi: {codigo}",
-	es: 'Apúntate a nuestro equipo {equipo} en el {torneo}: {enlace} · Código: {codigo}',
-};
-
 export function mensajeCompartir(
 	lang: Idioma,
 	datos: { equipo: string; torneo: string; enlace: string; codigo: string },
 ): string {
-	return rellenar(MENSAJES_COMPARTIR[lang], datos);
+	return rellenar(t(lang, 'crear_mensaje_compartir'), datos);
 }

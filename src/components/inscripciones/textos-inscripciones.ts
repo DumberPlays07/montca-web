@@ -125,6 +125,8 @@ export const textosInscripciones = {
 		crear_completa_titulo: "Ja no queden places d'equip en {categoria}",
 		crear_completa_frase: "Si un equip ja creat li ha passat el codi o l'enllaç, encara pot unir-s'hi.",
 		crear_tengo_codigo: "Tinc un codi d'equip",
+		// Mensaje que el capitán envía a sus amigos (diseno.md D3). Es la única frase de este diccionario con tuteo: no es un formulario, un texto legal ni un correo de la web.
+		crear_mensaje_compartir: "Apunta't al nostre equip {equipo} al {torneo}: {enlace} · Codi: {codigo}",
 		// Título corto de cada casilla del capitán juvenil/sénior: el nombre de la tabla de consentimientos.md (el valenciano no está en los documentos).
 		casilla_titulo_normas: 'Normes i condicions',
 		casilla_titulo_aptitud: "Declaració d'aptitud",
@@ -260,6 +262,7 @@ export const textosInscripciones = {
 		crear_completa_titulo: 'Ya no quedan plazas de equipo en {categoria}',
 		crear_completa_frase: 'Si un equipo ya creado le ha pasado el código o el enlace, todavía puede unirse a él.',
 		crear_tengo_codigo: 'Tengo un código de equipo',
+		crear_mensaje_compartir: 'Apúntate a nuestro equipo {equipo} en el {torneo}: {enlace} · Código: {codigo}',
 		casilla_titulo_normas: 'Normas y condiciones',
 		casilla_titulo_aptitud: 'Declaración de aptitud',
 		casilla_titulo_proteccion_datos: 'Protección de datos',
