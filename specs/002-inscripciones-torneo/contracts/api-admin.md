@@ -46,6 +46,7 @@ Petición: `{}`. Respuesta: `{ ok: true, jugadores: [{ nombre, equipo }] }`, ord
 | `POST /api/admin/borrado` | `{ tipo: "inscripciones" \| "registros", confirmacion }` | Borra el grupo B o el C (data-model §1). `confirmacion` debe ser exactamente el nombre del torneo. Errores: `plazo_no_cumplido` (409, con `disponibleDesde`) si no ha llegado la fecha, `confirmacion_incorrecta`. Anota la acción **sin guardar los datos borrados** (FR-082 a FR-084) |
 
 ## Reglas
+- Los códigos `cuerpo_demasiado_grande` (400), `peticion_no_valida` (400), `no_encontrado` (404), `metodo_no_permitido` (405) y el temporal `no_implementado` (501) son los de [api-publica.md](api-publica.md#códigos-que-solo-salen-del-servidor-sin-texto-en-la-interfaz).
 - El botón de borrado del panel está deshabilitado antes de su fecha, **y el servidor lo vuelve a comprobar** (FR-081).
 - Ninguna acción acepta datos del navegador sobre quién es el webmaster: sale de la sesión.
 - Las acciones de escritura devuelven el elemento ya actualizado para que el panel no tenga que volver a pedir todo.
