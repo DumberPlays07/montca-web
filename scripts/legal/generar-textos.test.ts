@@ -281,6 +281,22 @@ describe('los recuadros informativos (capas-formularios.md, apartados 2 a 5)', (
 		}
 	});
 
+	it('la casilla propia lleva su nota aprobada en los dos idiomas, y solo ella', () => {
+		assert.deepEqual(json.capas['capa-crear-equipo-infantil-cadet'].notaCasilla, {
+			es: 'Obligatoria. Sin marcarla no se puede crear el equipo.',
+			ca: "Obligatòria. Sense marcar-la no es pot crear l'equip.",
+		});
+		for (const id of CAPAS_ESPERADAS.filter((id) => id !== 'capa-crear-equipo-infantil-cadet')) {
+			assert.equal(json.capas[id].notaCasilla, undefined, id);
+		}
+	});
+
+	it('falla si a la casilla propia le falta su nota', () => {
+		const sinNota = CAPAS.replace(/\r?\n> Obligatoria\. Sin marcarla no se puede crear el equipo\./, '');
+		assert.notEqual(sinNota, CAPAS);
+		assert.throws(() => generarTextosLegales(entrada({ capas: sinNota })), /capa-crear-equipo-infantil-cadet.*nota/);
+	});
+
 	it('falla si falta el valenciano de un recuadro', () => {
 		const sinValenciano = CAPAS.replace(/\*\*Versió en valencià · `capa-inscripcion-juvenil-senior-ca`\*\*/, '**Otra cosa**');
 		assert.notEqual(sinValenciano, CAPAS);

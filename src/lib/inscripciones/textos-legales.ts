@@ -66,6 +66,8 @@ export interface Capa {
 	 * y no se guarda en el registro.
 	 */
 	casilla?: Record<Idioma, string>;
+	/** Nota visible bajo esa casilla («Obligatoria. Sin marcarla no se puede crear el equipo.»). Va con `casilla`. */
+	notaCasilla?: Record<Idioma, string>;
 }
 
 export interface TextosLegales {
@@ -240,6 +242,14 @@ function leerCapa(clave: string, valor: unknown): Capa {
 		idiomas.casilla = {
 			ca: textoNoVacio(casilla.ca, `${ruta}.casilla.ca`),
 			es: textoNoVacio(casilla.es, `${ruta}.casilla.es`),
+		};
+		const nota = valor.notaCasilla;
+		if (!esObjeto(nota)) {
+			fallo(`${ruta}.notaCasilla`, 'la casilla propia necesita su nota en los dos idiomas');
+		}
+		idiomas.notaCasilla = {
+			ca: textoNoVacio(nota.ca, `${ruta}.notaCasilla.ca`),
+			es: textoNoVacio(nota.es, `${ruta}.notaCasilla.es`),
 		};
 	}
 	return idiomas;

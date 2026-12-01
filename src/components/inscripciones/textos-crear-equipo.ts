@@ -175,9 +175,7 @@ export function textosLegalesCrearEquipo(textos: TextosLegales, torneo: string, 
 		privacidadLeida: {
 			titulo: t(lang, 'casilla_titulo_privacidad_leida'),
 			texto: infantil.casilla[lang],
-			// La nota de esta casilla no está en los documentos: es la de la casilla de protección de datos
-			// del adulto, que también es obligatoria y dice lo mismo («Sin marcarla no puede inscribirse»).
-			nota: casillaDe('proteccion_datos')[lang].nota ?? '',
+			nota: infantil.notaCasilla?.[lang] ?? '',
 			borrador: infantil[lang].borrador,
 		},
 	};
