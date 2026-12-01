@@ -10,7 +10,7 @@
  *   `inscripciones-prueba.ts`. El build de producción lo rechaza (T035).
  * - `claveEnvio` (`crearClaveEnvio`): un UUID por formulario cargado; reenviarlo no crea nada dos
  *   veces (FR-018).
- * - Token del enlace (`leerFragmento`): sale del fragmento `#t=`, `#c=`, `#r=`, `#v=` o `#g=`, que el
+ * - Token del enlace (`leerFragmento`): sale del fragmento `#t=`, `#r=`, `#v=` o `#g=`, que el
  *   navegador no envía al servidor (research R4).
  * - Errores (`textoDeError`, `tituloResumenErrores`): el servidor devuelve un código, nunca un texto;
  *   aquí se traduce con el diccionario `textos-inscripciones.ts` (FR-093, FR-094).
@@ -144,11 +144,11 @@ export function crearClaveEnvio(generador: () => string = () => crypto.randomUUI
 
 /**
  * Los fragmentos de los enlaces: `t` invitación, `r` reanudación, `v` verificación y `g` gestión
- * (research R10). `c` se lee pero ningún documento le da todavía un uso (T041 lo nombra).
+ * (research R10). El código de equipo no tiene fragmento: se escribe en un formulario (FR-028).
  */
-export type FragmentoEnlace = Partial<Record<'t' | 'c' | 'r' | 'v' | 'g', string>>;
+export type FragmentoEnlace = Partial<Record<'t' | 'r' | 'v' | 'g', string>>;
 
-const CLAVES_DE_FRAGMENTO = ['t', 'c', 'r', 'v', 'g'];
+const CLAVES_DE_FRAGMENTO = ['t', 'r', 'v', 'g'];
 
 /** Un token de la base: 16 bytes en base64url sin relleno (22 caracteres). */
 const TOKEN = /^[A-Za-z0-9_-]{22}$/;

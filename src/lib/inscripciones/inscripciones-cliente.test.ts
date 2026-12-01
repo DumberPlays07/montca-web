@@ -88,8 +88,8 @@ function comoDom<T>(falso: Falso): T {
 // --- Fragmento y clave de envío ------------------------------------------------------------------------
 
 describe('leerFragmento', () => {
-	it('lee cada tipo de token del fragmento: t, c, r, v y g', () => {
-		for (const clave of ['t', 'c', 'r', 'v', 'g'] as const) {
+	it('lee cada tipo de token del fragmento: t, r, v y g', () => {
+		for (const clave of ['t', 'r', 'v', 'g'] as const) {
 			assert.deepEqual(leerFragmento(`#${clave}=${TOKEN}`), { [clave]: TOKEN });
 		}
 	});
@@ -113,6 +113,10 @@ describe('leerFragmento', () => {
 		for (const malo of ['corto', `${TOKEN}x`, 'Hk3pQ9xLmN2vB7cD4eF5g!', 'Hk3pQ9xLmN2vB7cD4e F5g', '<script>alert(1)</scr>']) {
 			assert.deepEqual(leerFragmento(`#t=${malo}`), {}, malo);
 		}
+	});
+
+	it('no existe #c=: unirse con código va por formulario y no por la dirección (FR-028)', () => {
+		assert.deepEqual(leerFragmento(`#c=${TOKEN}`), {});
 	});
 
 	it('ignora los prefijos que no existen y no admite el código de equipo (FR-028)', () => {
