@@ -558,3 +558,206 @@ $$;
 
 revoke all on function public.resolver_acceso(text, text, text) from public, anon, authenticated;
 grant execute on function public.resolver_acceso(text, text, text) to service_role;
+
+-- ---------------------------------------------------------------------------
+-- inscribir_jugador_adulto (T100, US8, contracts/rpc-base-de-datos.md, FR-028, FR-032 a FR-034, SC-003)
+-- ---------------------------------------------------------------------------
+-- Un jugador juvenil/sénior se une a su equipo. Una llamada = una transacción. El equipo se resuelve SOLO por
+-- su token de invitación (FR-028): ni el código ni el token de gestión valen, y un token que no existe es
+-- `enlace_no_valido`. Lo primero es bloquear la fila del equipo (`FOR UPDATE`): dos altas del mismo equipo hacen
+-- cola, así que el cupo se cuenta sin que nadie lo cambie por debajo (FR-034, research R2). Esta RPC no toma la
+-- fila de la categoría: el orden de bloqueo es categoría → equipo y aquí solo hay equipo.
+--
+-- Entra (todo ya validado y normalizado por la Function; la base repite lo que protege un máximo o un dato):
+--   p_token         el token de invitación del enlace
+--   p_categoria     la categoría a la que sirve este endpoint (`juvenil-senior`): un equipo de otra categoría no
+--                   se inscribe por aquí, porque sin tutor un menor no puede quedar inscrito (FR-011)
+--   p_idioma        el idioma de la petición
+--   p_clave_envio   el mismo valor devuelve lo ya guardado (FR-018), también con las inscripciones cerradas
+--   p_jugador       {nombre, fecha_nacimiento, identidad_norm, correo, correo_norm, telefono, emergencia_nombre,
+--                   emergencia_telefono, casillas: [...]} con las cinco casillas y su texto renderizado
+-- Comprueba, por este orden: abiertas, casillas obligatorias, cupo, categoría por año y jugador único. La
+-- violación de un índice único de `jugador` (dos altas del mismo jugador en equipos distintos pasan las dos la
+-- comprobación y solo las separa el índice) también es `jugador_duplicado`.
+-- Sale {ok: true, jugador: {estado}, equipo: {nombre}, reutilizado, correos: [{id, tipo}]} o {ok: false, error}.
+-- `correos` van vacíos si el envío ya existía, para que un doble clic no mande dos correos.
+create function public.inscribir_jugador_adulto(
+  p_token text,
+  p_categoria text,
+  p_idioma text,
+  p_clave_envio uuid,
+  p_jugador jsonb
+)
+returns jsonb
+language plpgsql
+volatile
+security definer
+set search_path = ''
+as $$
+declare
+  v_equipo      inscripciones.equipo%rowtype;
+  v_categoria   inscripciones.categoria_torneo%rowtype;
+  v_existente   inscripciones.jugador%rowtype;
+  v_jugador     uuid;
+  v_fecha       date;
+  v_anio        integer;
+  v_ultimo_anio integer;
+  v_restriccion text;
+  v_imagen      boolean := false;
+  v_info        boolean := false;
+  v_correo_id   uuid;
+begin
+  -- 1 · El equipo, solo por token, y su bloqueo: todo lo que sigue cuenta con el equipo quieto.
+  if nullif(btrim(p_token), '') is null then
+    return jsonb_build_object('ok', false, 'error', 'enlace_no_valido');
+  end if;
+  select e.*
+    into v_equipo
+    from inscripciones.equipo e
+   where e.token_invitacion = btrim(p_token)
+     for update;
+  if not found then
+    return jsonb_build_object('ok', false, 'error', 'enlace_no_valido');
+  end if;
+
+  -- 2 · Doble envío: la misma clave en este equipo devuelve lo ya guardado, sin jugador ni correo nuevos. Va
+  -- dentro del bloqueo para que cinco envíos a la vez vean el jugador que acaba de crear el primero, y antes de
+  -- «abiertas»: un reenvío no debe fallar porque el plazo cerrara entre medias.
+  select j.*
+    into v_existente
+    from inscripciones.jugador j
+   where j.clave_envio = p_clave_envio and j.equipo_id = v_equipo.id;
+  if found then
+    return jsonb_build_object(
+      'ok', true,
+      'jugador', jsonb_build_object('estado', v_existente.estado),
+      'equipo', jsonb_build_object('nombre', v_equipo.nombre),
+      'reutilizado', true,
+      'correos', '[]'::jsonb);
+  end if;
+
+  -- 3 · Inscripciones abiertas.
+  if not inscripciones.inscripciones_abiertas(v_equipo.torneo) then
+    return jsonb_build_object('ok', false, 'error', 'inscripciones_cerradas');
+  end if;
+
+  -- 4 · Casillas obligatorias marcadas (FR-033). Tienen que venir las tres y marcadas: con una lista vacía no hay
+  -- ninguna «obligatoria sin marcar» que encontrar, y no se puede dejar pasar.
+  if jsonb_typeof(p_jugador -> 'casillas') <> 'array'
+     or exists (
+       select 1
+         from jsonb_array_elements(p_jugador -> 'casillas') c
+        where (c ->> 'obligatoria')::boolean and not (c ->> 'aceptada')::boolean)
+     or (select count(distinct c ->> 'codigo')
+           from jsonb_array_elements(p_jugador -> 'casillas') c
+          where c ->> 'codigo' in ('normas', 'aptitud', 'proteccion_datos')
+            and (c ->> 'aceptada')::boolean) <> 3 then
+    return jsonb_build_object('ok', false, 'error', 'casilla_obligatoria');
+  end if;
+
+  -- 5 · Cupo del equipo: cuentan los inscritos y los pagados, no los pendientes de verificación (FR-006).
+  if inscripciones.estado_equipo(v_equipo.id) = 'completo' then
+    return jsonb_build_object('ok', false, 'error', 'equipo_completo');
+  end if;
+
+  -- 6 · Categoría: este endpoint es solo de la categoría pedida, y el año tiene que caer en sus años (FR-029,
+  -- FR-030). Con un año posterior al último de todas las categorías no hay categoría.
+  if v_equipo.categoria <> p_categoria then
+    return jsonb_build_object('ok', false, 'error', 'fuera_de_categoria');
+  end if;
+  select c.*
+    into v_categoria
+    from inscripciones.categoria_torneo c
+   where c.torneo = v_equipo.torneo and c.categoria = v_equipo.categoria;
+  v_fecha := (p_jugador ->> 'fecha_nacimiento')::date;
+  v_anio := extract(year from v_fecha)::integer;
+  select max(c.anio_nacimiento_hasta)
+    into v_ultimo_anio
+    from inscripciones.categoria_torneo c
+   where c.torneo = v_equipo.torneo;
+  if v_ultimo_anio is not null and v_anio > v_ultimo_anio then
+    return jsonb_build_object('ok', false, 'error', 'sin_categoria');
+  end if;
+  if (v_categoria.anio_nacimiento_desde is not null and v_anio < v_categoria.anio_nacimiento_desde)
+     or (v_categoria.anio_nacimiento_hasta is not null and v_anio > v_categoria.anio_nacimiento_hasta) then
+    return jsonb_build_object('ok', false, 'error', 'fuera_de_categoria');
+  end if;
+
+  -- 7 · Jugador único (RN-15): por nombre y fecha, o por correo (research O4). Un menor pendiente de
+  -- verificación no cuenta (FR-103).
+  if exists (
+    select 1
+      from inscripciones.jugador j
+     where j.torneo = v_equipo.torneo
+       and ((j.identidad_norm = p_jugador ->> 'identidad_norm' and j.estado <> 'pendiente_verificacion')
+            or j.correo_norm = p_jugador ->> 'correo_norm')) then
+    return jsonb_build_object('ok', false, 'error', 'jugador_duplicado');
+  end if;
+
+  -- 8 · El jugador, inscrito y pendiente de pago. Si dos altas del mismo jugador llegan a la vez a equipos
+  -- distintos, pasan las dos el paso 7 y solo las separa el índice único: la segunda es `jugador_duplicado`.
+  select coalesce(bool_or((c ->> 'aceptada')::boolean) filter (where c ->> 'codigo' = 'imagen'), false),
+         coalesce(bool_or((c ->> 'aceptada')::boolean) filter (where c ->> 'codigo' = 'info_actividades'), false)
+    into v_imagen, v_info
+    from jsonb_array_elements(p_jugador -> 'casillas') c;
+
+  begin
+    insert into inscripciones.jugador
+      (equipo_id, torneo, nombre_completo, fecha_nacimiento, identidad_norm, correo, telefono, correo_norm,
+       contacto_emergencia_nombre, contacto_emergencia_telefono, es_capitan, estado, imagen_aceptada,
+       idioma, clave_envio)
+    values
+      (v_equipo.id, v_equipo.torneo, p_jugador ->> 'nombre', v_fecha, p_jugador ->> 'identidad_norm',
+       p_jugador ->> 'correo', p_jugador ->> 'telefono', p_jugador ->> 'correo_norm',
+       p_jugador ->> 'emergencia_nombre', p_jugador ->> 'emergencia_telefono', false,
+       'inscrito_pendiente_pago', v_imagen, p_idioma::inscripciones.idioma, p_clave_envio)
+    returning id into v_jugador;
+  exception when unique_violation then
+    get stacked diagnostics v_restriccion = constraint_name;
+    if v_restriccion in ('jugador_identidad_inscrito_unica', 'jugador_identidad_pendiente_unica', 'jugador_correo_unico') then
+      return jsonb_build_object('ok', false, 'error', 'jugador_duplicado');
+    end if;
+    raise;
+  end;
+
+  -- 9 · La prueba de las cinco casillas (marcadas o no) y, solo si se marcaron, las filas del grupo D.
+  insert into inscripciones.jugador_consentimiento
+    (jugador_id, codigo, id_texto, idioma, texto, sha256, obligatoria, aceptada)
+  select v_jugador, c ->> 'codigo', c ->> 'id_texto', (c ->> 'idioma')::inscripciones.idioma,
+         c ->> 'texto', c ->> 'sha256', (c ->> 'obligatoria')::boolean, (c ->> 'aceptada')::boolean
+    from jsonb_array_elements(p_jugador -> 'casillas') c;
+
+  if v_imagen then
+    insert into inscripciones.consentimiento_imagen
+      (torneo, persona_nombre, contacto_correo, es_menor, id_texto)
+    select v_equipo.torneo, p_jugador ->> 'nombre', p_jugador ->> 'correo', false, c ->> 'id_texto'
+      from jsonb_array_elements(p_jugador -> 'casillas') c
+     where c ->> 'codigo' = 'imagen';
+  end if;
+  if v_info then
+    insert into inscripciones.lista_futuras_actividades
+      (nombre, correo, idioma, id_texto, token_baja)
+    select p_jugador ->> 'nombre', p_jugador ->> 'correo', p_idioma::inscripciones.idioma, c ->> 'id_texto',
+           inscripciones.generar_token()
+      from jsonb_array_elements(p_jugador -> 'casillas') c
+     where c ->> 'codigo' = 'info_actividades';
+  end if;
+
+  -- 10 · C4 (cómo pagar) en la misma transacción; la Function lo despacha después y, si falla, queda la fila.
+  insert into inscripciones.correo_pendiente (tipo, jugador_id)
+  values ('C4', v_jugador)
+  returning id into v_correo_id;
+
+  return jsonb_build_object(
+    'ok', true,
+    'jugador', jsonb_build_object('estado', 'inscrito_pendiente_pago'),
+    'equipo', jsonb_build_object('nombre', v_equipo.nombre),
+    'reutilizado', false,
+    'correos', jsonb_build_array(jsonb_build_object('id', v_correo_id, 'tipo', 'C4')));
+end;
+$$;
+
+revoke all on function public.inscribir_jugador_adulto(text, text, text, uuid, jsonb)
+  from public, anon, authenticated;
+grant execute on function public.inscribir_jugador_adulto(text, text, text, uuid, jsonb)
+  to service_role;

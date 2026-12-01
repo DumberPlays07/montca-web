@@ -265,7 +265,7 @@ description: "Tareas de la spec 002: inscripciones del Torneo de Navidad"
 
 ### Implementación de US8
 
-- [ ] T100 [US8] Saúl · RPC `inscribir_jugador_adulto` en `…_rpc_publicas.sql`: equipo **solo por token** (FR-028), bloquea el equipo `FOR UPDATE`, comprueba abiertas, cupo, categoría por año y jugador único; inserta `inscrito_pendiente_pago`, sus consentimientos y las filas de D solo si se marcaron; encola C4 (contrato RPC)
+- [x] T100 [US8] Saúl · RPC `inscribir_jugador_adulto` en `…_rpc_publicas.sql`: equipo **solo por token** (FR-028), bloquea el equipo `FOR UPDATE`, comprueba abiertas, cupo, categoría por año y jugador único; inserta `inscrito_pendiente_pago`, sus consentimientos y las filas de D solo si se marcaron; encola C4 (contrato RPC)
 - [ ] T101 [US8] Saúl · `src/lib/inscripciones/casos-de-uso/inscribir-adulto.ts` y ruta `POST /api/jugadores/adulto` en `netlify/functions/api-publica.mts` (contracts/api-publica.md)
 - [x] T102 [P] [US8] Saúl · Claves de S4 (campos, «L'equip s'ha completat mentre emplenava el formulari», éxito sin fecha límite de pago) en `textos-inscripciones.ts` (diseno.md S4, FR-059)
 - [ ] T103 [P] [US8] Pablo · `src/components/inscripciones/FormularioAdulto.astro` (S4): nombre del equipo arriba, datos, contacto de emergencia opcional, 5 casillas y capa `inscripcion-juvenil-senior` (diseno.md S4, FR-032, FR-041)
