@@ -110,7 +110,7 @@ description: "Tareas de la spec 002: inscripciones del Torneo de Navidad"
 ### Pruebas de extremo a extremo (utilidades)
 
 - [x] T046 Saúl · `pruebas/utilidades.ts`: reinicio de la base local, creación de `Request` para los *handlers*, proveedor de correo `memoria`, ayudas para mover fechas de los datos (nunca el reloj) y lanzar N llamadas simultáneas; `pruebas/concurrencia/ultima-plaza.test.ts` vacío con la estructura de la tabla de concurrencia del plan (plan §3 y §4, research R12)
-- [ ] T047 Saúl · Comprobar el punto de partida: `supabase db reset` sin errores sobre base vacía, `npm test` (incluidos los tests actuales de la 001) y `npm run test:db` en verde antes de empezar las historias (quickstart §1 y §2, CLAUDE.md §2)
+- [x] T047 Saúl · Comprobar el punto de partida: `supabase db reset` sin errores sobre base vacía, `npm test` (incluidos los tests actuales de la 001) y `npm run test:db` en verde antes de empezar las historias (quickstart §1 y §2, CLAUDE.md §2)
 - [x] T218 Pablo · Dibujar con CSS el punto que separa datos, según la Floating Dot Rule de `DESIGN.md` («·» como carácter prohibido), en `TramoFormulario.astro` (#137, «{numero} · {titulo}») y en el resumen de la fecha de `FormularioCrearEquipo.astro` (#138). **PR aparte, cuando #137 y #138 estén en `main`**
 
 **Checkpoint**: la base se crea desde cero, los permisos están cerrados, los textos legales se generan y el cliente tiene modo `prueba`.
