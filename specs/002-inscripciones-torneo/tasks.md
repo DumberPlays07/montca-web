@@ -97,7 +97,7 @@ description: "Tareas de la spec 002: inscripciones del Torneo de Navidad"
 - [ ] T037 Saúl · RPC `registrar_intento` (`ip_hash`, `accion`, `contar`; ventanas y límites de data-model §7) en `…_rpc_publicas.sql`, `purgar_intentos` (más de 2 h) en `…_rpc_tareas.sql` y su `cron.schedule` cada 10 min en `…_programacion_cron.sql`, con pgTAP `supabase/tests/03_intentos.test.sql`: cuenta de forma atómica por ventana, cada acción con su límite, `contar: false` no suma y la purga. Va en la base porque lo usan US1, US6, US9, US11 y US14 (contrato RPC, FR-028, FR-106, FR-107, FR-109)
 - [x] T038 Saúl · `netlify/functions/tipos.ts` (tipos de `Context` y `Config` escritos a mano, research R13) y esqueleto de `netlify/functions/api-publica.mts` con `config.path` bajo `/api/`, reparto por ruta a los casos de uso, `405` si no es `POST` y `404` en JSON para rutas desconocidas. La IP sale de `context.ip` y solo se pasa su HMAC (research R4)
 - [x] T039 [P] Saúl · Esqueleto de `netlify/functions/api-admin.mts` bajo `/api/admin/` (exige `X-Montca-Panel: 1` y `Content-Type: application/json`, si no `400`) (contracts/api-admin.md)
-- [ ] T040 [P] Saúl · Esqueleto de `netlify/functions/tareas-programadas.mts` con `schedule` `*/10 * * * *` (si Netlify no lo admite en el plan gratuito, `@hourly`: punto abierto O6 del research), sin tareas todavía (research R5)
+- [x] T040 [P] Saúl · Esqueleto de `netlify/functions/tareas-programadas.mts` con `schedule` `*/10 * * * *` (si Netlify no lo admite en el plan gratuito, `@hourly`: punto abierto O6 del research), sin tareas todavía (research R5)
 
 ### Cliente y componentes comunes
 
