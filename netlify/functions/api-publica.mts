@@ -9,6 +9,7 @@ import textosLegalesGenerados from '../../src/content/legal/textos-legales.gener
 import { manejarApiPublica, type CasoDeUso } from '../../src/lib/inscripciones/api-publica.ts';
 import { casoAcceso } from '../../src/lib/inscripciones/casos-de-uso/acceso.ts';
 import { casoCrearEquipo } from '../../src/lib/inscripciones/casos-de-uso/crear-equipo.ts';
+import { casoInscribirAdulto } from '../../src/lib/inscripciones/casos-de-uso/inscribir-adulto.ts';
 import type { Config, Context } from '../../src/lib/inscripciones/netlify-tipos.ts';
 import { leerTextosLegales } from '../../src/lib/inscripciones/textos-legales.ts';
 import { TORNEO_ACTUAL } from '../../src/lib/inscripciones/torneo-actual.ts';
@@ -30,8 +31,19 @@ const equipos: CasoDeUso = (peticion) => {
 
 const acceso: CasoDeUso = casoAcceso();
 
+let casoAdulto: CasoDeUso | undefined;
+
+/** Igual que `equipos`: se monta en la primera petición para que un JSON legal roto sea un `503` y no un fallo al arrancar. */
+const jugadoresAdulto: CasoDeUso = (peticion) => {
+	casoAdulto ??= casoInscribirAdulto({
+		textosLegales: leerTextosLegales(textosLegalesGenerados),
+		torneo: TORNEO_ACTUAL,
+	});
+	return casoAdulto(peticion);
+};
+
 export default async (peticion: Request, contexto: Context): Promise<Response> =>
-	manejarApiPublica(peticion, { ip: contexto.ip }, { entorno: process.env, casos: { equipos, acceso } });
+	manejarApiPublica(peticion, { ip: contexto.ip }, { entorno: process.env, casos: { equipos, acceso, 'jugadores/adulto': jugadoresAdulto } });
 
 export const config: Config = {
 	path: '/api/*',
