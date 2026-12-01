@@ -141,7 +141,7 @@ export interface RegistroTecnico {
 }
 
 /** Una línea JSON por petición, con solo los tres campos de FR-091. */
-function escribirRegistro(linea: RegistroTecnico): void {
+export function escribirRegistro(linea: RegistroTecnico): void {
 	console.log(JSON.stringify({ endpoint: linea.endpoint, error: linea.error, duracionMs: linea.duracionMs }));
 }
 
