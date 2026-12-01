@@ -85,7 +85,7 @@ description: "Tareas de la spec 002: inscripciones del Torneo de Navidad"
 
 ### Servidor
 
-- [ ] T028 [P] Saúl · `src/lib/inscripciones/configuracion.ts` y su test: lee las variables de research R11 y dice qué falta; las Functions responden `503 no_disponible` si falta algo imprescindible. **Archivo nuevo, no está en el árbol del plan**: separa la lectura del entorno de `http.ts` (research R11)
+- [x] T028 [P] Saúl · `src/lib/inscripciones/configuracion.ts` y su test: lee las variables de research R11 y dice qué falta; las Functions responden `503 no_disponible` si falta algo imprescindible. **Archivo nuevo, no está en el árbol del plan**: separa la lectura del entorno de `http.ts` (research R11)
 - [ ] T029 [P] Saúl · `src/lib/inscripciones/http.ts` y `http.test.ts`: respuestas JSON con los HTTP de api-publica.md (200, 400 con `campos`, 409, 410, 429 con `reintentarEnSegundos`, 503), `Cache-Control: no-store`, rechazo de cuerpos de más de 32 KB, solo `POST`, y registro técnico con solo endpoint, código de error y duración (FR-091, FR-100)
 - [ ] T030 Saúl · `src/lib/inscripciones/repositorio.ts` y su test: interfaz con una operación por RPC y la implementación `fetch` contra `POST {SUPABASE_URL}/rest/v1/rpc/<nombre>` con la clave del servidor, más un repositorio falso en memoria para los tests de casos de uso (research R1, contrato RPC)
 - [ ] T031 [P] Saúl · `src/lib/inscripciones/correo/proveedor.ts` (interfaz `ProveedorCorreo`, `CorreoSaliente`, `ResultadoEnvio` del contrato), `correo/memoria.ts` y `correo/consola.ts` (no imprime el cuerpo), elegidos por `CORREO_PROVEEDOR` (contracts/correos.md). El árbol del plan no lista `consola.ts`, pero el contrato sí
