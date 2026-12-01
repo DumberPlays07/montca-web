@@ -138,13 +138,13 @@ Los campos de salud del menor (alergias, lesiones actuales, enfermedad o circuns
 
 - [ ] He leído la información sobre protección de datos y la política de privacidad de Montca Actiu.
 
-> Obligatoria. Debe enlazar a la [política de privacidad](/privacidad), que se abre en una pestaña nueva sin perder lo rellenado.
+> Obligatoria. Sin marcarla el menor no queda inscrito.
 
 **Versió en valencià · `proteccion-datos-menor-v2-ca`**
 
 - [ ] He llegit la informació sobre protecció de dades i la política de privacitat de Montca Actiu.
 
-> Obligatòria. Ha d'enllaçar a la [política de privacitat](/privacidad), que s'obri en una pestanya nova sense perdre el que s'ha emplenat.
+> Obligatòria. Sense marcar-la el menor no queda inscrit.
 
 ### A4 · Datos de salud · `salud-menor-v2` · obligatoria solo si se rellenan datos de salud
 

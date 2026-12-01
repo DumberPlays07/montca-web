@@ -20,7 +20,7 @@ El `id` es el nombre del archivo (`torneig-nadal-2026`) y forma la ruta. Todo te
 | `jornadas` | lista de `{ fecha, nombre: Texto }` | sí, ≥ 1 | `fecha` en `AAAA-MM-DD`; ordenadas. La primera es el inicio y la última, el fin |
 | `lugar` | `{ nombre, direccion, localidad }` | sí | Se usan para "Com arribar" y el JSON-LD |
 | `deportes` | Texto | sí | Incluye "cada equipo juega las tres modalidades" |
-| `precio` | `{ texto: Texto, confirmado: boolean, importe?: number }` | sí | Con `confirmado: false`, la página muestra el texto con la nota de pendiente y el JSON-LD no lleva `offers`. `importe` solo con `confirmado: true` |
+| `precio` | `{ texto: Texto, confirmado: boolean, importeCentimos?: number }` | sí | Con `confirmado: false`, la página muestra el texto con la nota de pendiente y el JSON-LD no lleva `offers`. `importeCentimos` (entero ≥ 0, `1000` = 10 €) solo con `confirmado: true`; el JSON-LD lo pasa a euros (`importeCentimos / 100`). Lo usa también la spec 002 para sembrar el torneo |
 | `inscripcion.apertura` | fecha y hora ISO con diferencia horaria | sí | `2026-11-25T00:00:00+01:00` |
 | `inscripcion.cierre` | fecha y hora ISO con diferencia horaria | sí | `2026-12-20T23:59:59+01:00`; posterior a la apertura |
 | `inscripcion.cerradaAMano` | boolean | sí (por defecto `false`) | FR-013. **Deja de usarse (29/11/2026, spec 002)**: el cierre manual se hace desde el panel de webmaster y llega por la consulta pública (`inscripciones_abiertas`). Se queda en `false`; solo cuenta cuando no hay fuente remota |
@@ -37,6 +37,7 @@ El `id` es el nombre del archivo (`torneig-nadal-2026`) y forma la ruta. Todo te
 | `id` | texto | `infantil-cadet`, `juvenil-senior`. Une el contenido con `plazas_por_categoria.categoria` |
 | `nombre` | Texto | "Infantil/Cadet" |
 | `nacidos` | Texto | "2011, 2012, 2013 i 2014" / "2010 o abans" |
+| `anioNacimientoDesde`, `anioNacimientoHasta` | enteros, opcionales, desde ≤ hasta | 2011–2014 / solo hasta 2010. Sin «Desde» no hay año mínimo. Los usa la spec 002 (semilla de la base y comprobación de categoría); `nacidos` sigue siendo el texto que se muestra |
 | `maxEquipos` | entero > 0 | 8 / 6 |
 | `minJugadores`, `maxJugadores` | enteros > 0, mín ≤ máx | 5–10 / 5–12 |
 

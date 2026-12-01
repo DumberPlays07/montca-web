@@ -8,12 +8,13 @@ export interface EventoParaJsonLd {
 	resumen: string;
 	jornadas: { fecha: string; nombre: string }[];
 	lugar: { nombre: string; direccion: string; localidad: string };
-	precio: { confirmado: boolean; importe?: number };
+	precio: { confirmado: boolean; importeCentimos?: number };
 }
 
 const ORGANIZADOR = 'Montca Actiu';
 const PAIS = 'ES';
 const MONEDA = 'EUR';
+const CENTIMOS_POR_EURO = 100;
 
 /**
  * Construye el `SportsEvent`. Sin precio confirmado no lleva `offers` (constitución III):
@@ -45,8 +46,10 @@ export function eventoJsonLd(evento: EventoParaJsonLd) {
 		})),
 	};
 
-	if (evento.precio.confirmado && evento.precio.importe !== undefined) {
-		return { ...datos, offers: { '@type': 'Offer', price: evento.precio.importe, priceCurrency: MONEDA } };
+	if (evento.precio.confirmado && evento.precio.importeCentimos !== undefined) {
+		// El YAML guarda céntimos (entero); schema.org pide euros.
+		const euros = evento.precio.importeCentimos / CENTIMOS_POR_EURO;
+		return { ...datos, offers: { '@type': 'Offer', price: euros, priceCurrency: MONEDA } };
 	}
 	return datos;
 }
