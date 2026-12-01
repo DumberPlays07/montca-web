@@ -31,8 +31,16 @@ export function urlComArribar(lugar: LugarEvento): string {
  * A dónde lleva "Inscriure's": la dirección configurada del evento, la página de inscripción
  * de la web (C-05). Devuelve `null` si no hay dirección: entonces la página muestra el
  * contacto (FR-017, FR-019).
+ *
+ * El YAML guarda la ruta en valenciano (`/esdeveniments/…`). En castellano una ruta de la propia web
+ * lleva el prefijo `/es`, como el resto de la web (spec 002, research R10); una dirección externa no se toca.
  */
-export function destinoInscripcion(evento: EventoParaInscripcion): string | null {
+export function destinoInscripcion(evento: EventoParaInscripcion, lang: 'ca' | 'es' = 'ca'): string | null {
 	const url = evento.inscripcion.url.trim();
-	return url === '' ? null : url;
+	if (url === '') {
+		return null;
+	}
+	const esRutaPropia = url.startsWith('/') && !url.startsWith('//');
+	const yaLlevaPrefijo = url === '/es' || url.startsWith('/es/');
+	return lang === 'es' && esRutaPropia && !yaLlevaPrefijo ? `/es${url}` : url;
 }

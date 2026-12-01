@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { describe, it } from 'node:test';
 import { destinoInscripcion, urlComArribar } from './enlaces.ts';
 
@@ -33,5 +34,38 @@ describe('destinoInscripcion', () => {
 
 	it('url con solo espacios cuenta como vacía', () => {
 		assert.equal(destinoInscripcion({ inscripcion: { url: '   ' } }), null);
+	});
+});
+
+describe('destinoInscripcion con idioma (spec 002, research R10, punto abierto O9)', () => {
+	const PORTAL = '/esdeveniments/torneig-nadal-2026/inscripcio/';
+
+	it('en valenciano deja la ruta como está', () => {
+		assert.equal(destinoInscripcion({ inscripcion: { url: PORTAL } }, 'ca'), PORTAL);
+		assert.equal(destinoInscripcion({ inscripcion: { url: PORTAL } }), PORTAL);
+	});
+
+	it('en castellano antepone /es a una ruta de la propia web', () => {
+		assert.equal(destinoInscripcion({ inscripcion: { url: PORTAL } }, 'es'), `/es${PORTAL}`);
+	});
+
+	it('en castellano no repite el prefijo si la ruta ya lo lleva', () => {
+		assert.equal(destinoInscripcion({ inscripcion: { url: `/es${PORTAL}` } }, 'es'), `/es${PORTAL}`);
+	});
+
+	it('una dirección externa no se toca en ningún idioma', () => {
+		const externa = 'https://ejemplo.org/inscripcio/';
+		assert.equal(destinoInscripcion({ inscripcion: { url: externa } }, 'es'), externa);
+	});
+
+	it('sin url sigue siendo null en castellano', () => {
+		assert.equal(destinoInscripcion({ inscripcion: { url: '' } }, 'es'), null);
+	});
+
+	it('la dirección del YAML del torneo es la del portal, y en castellano lleva /es', () => {
+		const yaml = readFileSync(new URL('../../content/eventos/torneig-nadal-2026.yaml', import.meta.url), 'utf8');
+		const url = /^\s+url:\s*"([^"]*)"/m.exec(yaml)?.[1] ?? '';
+		assert.equal(url, PORTAL);
+		assert.equal(destinoInscripcion({ inscripcion: { url } }, 'es'), `/es${PORTAL}`);
 	});
 });

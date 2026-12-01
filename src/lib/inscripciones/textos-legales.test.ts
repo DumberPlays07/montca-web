@@ -74,6 +74,10 @@ function jsonValido(): TextosLegales {
 					ca: 'He llegit la [política de privacitat](/privacitat).',
 					es: 'He leído la [política de privacidad](/es/privacitat).',
 				},
+				notaCasilla: {
+					ca: "Obligatòria. Sense marcar-la no es pot crear l'equip.",
+					es: 'Obligatoria. Sin marcarla no se puede crear el equipo.',
+				},
 			},
 		},
 	};

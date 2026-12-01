@@ -62,6 +62,8 @@ const CAPAS_ESPERADAS: readonly { apartado: number; id: string }[] = [
 	{ apartado: 4, id: 'capa-inscripcion-juvenil-senior' },
 	{ apartado: 5, id: 'capa-inscripcion-infantil-cadet' },
 ];
+/** Idiomas en el orden de `casillas` (valenciano, castellano). */
+const IDIOMAS_NOTA: Idioma[] = ['ca', 'es'];
 /** Solo el recuadro de crear equipo infantil/cadete conserva su casilla «He leído la política». */
 const CAPA_CON_CASILLA = 'capa-crear-equipo-infantil-cadet';
 
@@ -302,6 +304,16 @@ function generarCapas(documento: string): Record<string, Capa> {
 				ca: conRutaReal(casillas[0].slice(LINEA_CASILLA.length).trim(), 'ca'),
 				es: conRutaReal(casillas[1].slice(LINEA_CASILLA.length).trim(), 'es'),
 			};
+			// La nota visible bajo la casilla es la cita («> Obligatoria. …») que sigue a la línea de la casilla.
+			const [notaCa, notaEs] = IDIOMAS_NOTA.map((idioma, i) => {
+				const lineas = trozos[idioma];
+				const nota = lineas.slice(lineas.indexOf(casillas[i] as string) + 1).find((linea) => linea.trim() !== '');
+				if (nota === undefined || !nota.startsWith('> ')) {
+					throw new Error(`capas-formularios.md: a la casilla del recuadro «${id}» (${idioma}) le falta su nota («> Obligatoria. …») justo debajo.`);
+				}
+				return nota.slice(2).trim();
+			});
+			capa.notaCasilla = { ca: notaCa, es: notaEs };
 		} else if (casillas[0] || casillas[1]) {
 			throw new Error(
 				`capas-formularios.md: el recuadro «${id}» lleva una casilla propia, y el contrato solo la prevé en «${CAPA_CON_CASILLA}». Actualiza contracts/textos-legales.md antes de añadirla.`,

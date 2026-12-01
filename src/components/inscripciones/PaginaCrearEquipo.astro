@@ -1,0 +1,162 @@
+---
+/**
+ * Página «crear equipo» (T056, diseno.md S1 y S2, research R10): `/esdeveniments/torneig-nadal-2026/inscripcio/crear-equip/`
+ * y su versión castellana. Las dos rutas solo le pasan el idioma, como `PaginaEvento`.
+ *
+ * Junta lo de Pablo (`FormularioCrearEquipo`, `ConfirmacionEquipo`) con los textos de Saúl: el diccionario
+ * (`textos-inscripciones.ts`) y los textos legales del JSON generado (`textos-legales.generated.json`).
+ * El script (`inscripciones-cliente.ts`, `iniciarCrearEquipo`) lee de la raíz `[data-pagina-crear-equipo]`:
+ * el idioma, el torneo, el nombre del evento y las categorías con su máximo de equipos.
+ *
+ * `noindex` (research R10); la cabecera `X-Robots-Tag` va además en `netlify.toml`. Sin JavaScript no se
+ * puede enviar (las Functions se llaman con `fetch`): sale un aviso con el contacto de Montca (diseno.md §2).
+ */
+import { getEntry } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { diaMes } from '../../lib/eventos/fechas';
+import { validarEntornoFuente } from '../../lib/eventos/fuente-plazas';
+import { leerTextosLegales } from '../../lib/inscripciones/textos-legales';
+import textosLegalesGenerados from '../../content/legal/textos-legales.generated.json';
+import { CORREO_CONTACTO, urlWhatsapp } from '../contacto';
+import EnlaceVolver from '../EnlaceVolver.astro';
+import { IMAGEN_COMPARTIR_POR_DEFECTO } from '../imagen-compartir';
+import { t as tEvento } from '../textos-eventos';
+import { type Idioma, ruta } from '../textos-navegacion';
+import AvisoFormulario from './AvisoFormulario.astro';
+import ConfirmacionEquipo from './ConfirmacionEquipo.astro';
+import FormularioCrearEquipo from './FormularioCrearEquipo.astro';
+import {
+	textosConfirmacionEquipo,
+	textosFormularioCrearEquipo,
+	textosLegalesCrearEquipo,
+} from './textos-crear-equipo';
+import { t } from './textos-inscripciones';
+
+interface Props {
+	lang: Idioma;
+}
+
+const { lang } = Astro.props;
+
+/** El torneo de esta edición: el `id` de su YAML y la clave de `datosEvento` en el JSON legal. */
+const TORNEO = 'torneig-nadal-2026';
+
+// El entorno se valida siempre: un `PUBLIC_INSCRIPCIONES_MODO=prueba` en producción rompe el build (T035).
+validarEntornoFuente({
+	PUBLIC_FUENTE_PLAZAS: import.meta.env.PUBLIC_FUENTE_PLAZAS,
+	PUBLIC_SUPABASE_URL: import.meta.env.PUBLIC_SUPABASE_URL,
+	PUBLIC_SUPABASE_ANON_KEY: import.meta.env.PUBLIC_SUPABASE_ANON_KEY,
+	PUBLIC_INSCRIPCIONES_MODO: import.meta.env.PUBLIC_INSCRIPCIONES_MODO,
+	CORREO_PROVEEDOR: process.env.CORREO_PROVEEDOR,
+	CONTEXT: process.env.CONTEXT,
+});
+
+const entrada = await getEntry('eventos', TORNEO);
+if (entrada === undefined) {
+	throw new Error(`PaginaCrearEquipo: falta src/content/eventos/${TORNEO}.yaml`);
+}
+const evento = entrada.data;
+
+const prefijo = lang === 'es' ? '/es' : '';
+const urlTorneo = `${prefijo}/esdeveniments/${TORNEO}/`;
+const urlPortal = `${urlTorneo}inscripcio/`;
+
+// Sin precio confirmado por Montca no se afirma ninguna cifra (constitución III).
+const importe = evento.precio.confirmado ? evento.precio.texto[lang] : tEvento(lang, 'precioPendiente');
+const textos = textosFormularioCrearEquipo(lang, diaMes(evento.inscripcion.cierre));
+const legales = textosLegalesCrearEquipo(leerTextosLegales(textosLegalesGenerados), TORNEO, lang);
+const categorias = evento.categorias.map((categoria) => ({ id: categoria.id, maxEquipos: categoria.maxEquipos }));
+
+const enlaceContacto = urlWhatsapp(lang) ?? `mailto:${CORREO_CONTACTO}`;
+const titulo = t(lang, 'portal_crear_titulo');
+---
+
+<BaseLayout
+	title={`${titulo} · ${evento.nombre[lang]}`}
+	description={evento.resumen[lang]}
+	image={IMAGEN_COMPARTIR_POR_DEFECTO.src}
+	imageAlt={IMAGEN_COMPARTIR_POR_DEFECTO.alt}
+	lang={lang}
+>
+	<meta slot="head" name="robots" content="noindex, nofollow" />
+
+	<main
+		class="pagina-inscripcion"
+		data-pagina-crear-equipo
+		data-idioma={lang}
+		data-torneo={TORNEO}
+		data-nombre-evento={evento.nombre[lang]}
+		data-categorias={JSON.stringify(categorias)}
+	>
+		<EnlaceVolver lang={lang} href={urlPortal} />
+
+		<noscript>
+			<AvisoFormulario tipo="error">
+				<p>{t(lang, 'comun_sin_javascript')}</p>
+				<p><a href={enlaceContacto}>{tEvento(lang, 'escribenosParaApuntarte')}</a></p>
+			</AvisoFormulario>
+		</noscript>
+
+		<h1 data-titulo-pagina>{titulo}</h1>
+
+		<div data-zona-formulario>
+			<FormularioCrearEquipo
+				lang={lang}
+				evento={evento}
+				textos={textos}
+				casillas={legales.casillas}
+				capaJuvenilSenior={legales.capaJuvenilSenior}
+				capaInfantilCadet={legales.capaInfantilCadet}
+				privacidadLeida={legales.privacidadLeida}
+				urlTorneo={urlTorneo}
+				urlPortal={urlPortal}
+			/>
+		</div>
+
+		<ConfirmacionEquipo id="crear-confirmacion" textos={textosConfirmacionEquipo(lang, importe)} />
+	</main>
+</BaseLayout>
+
+<script>
+	import { elegirFuente } from '../../lib/eventos/fuente-plazas';
+	import { clienteDelEntorno, iniciarCrearEquipo } from '../../scripts/inscripciones-cliente';
+
+	const pagina = document.querySelector<HTMLElement>('[data-pagina-crear-equipo]');
+	if (pagina !== null) {
+		const plazas = elegirFuente(
+			{
+				PUBLIC_FUENTE_PLAZAS: import.meta.env.PUBLIC_FUENTE_PLAZAS,
+				PUBLIC_SUPABASE_URL: import.meta.env.PUBLIC_SUPABASE_URL,
+				PUBLIC_SUPABASE_ANON_KEY: import.meta.env.PUBLIC_SUPABASE_ANON_KEY,
+			},
+			document,
+		);
+		void clienteDelEntorno(import.meta.env.PUBLIC_INSCRIPCIONES_MODO).then((cliente) => {
+			iniciarCrearEquipo(pagina, { cliente, plazas });
+		});
+	}
+</script>
+
+<style>
+	.pagina-inscripcion {
+		max-width: var(--ancho-maximo);
+		margin: 0 auto;
+		padding: var(--espacio-1) var(--margen-lateral) var(--espacio-8);
+	}
+
+	h1 {
+		margin: var(--espacio-4) 0;
+		font-size: clamp(2rem, 1.5rem + 2vw, 3rem);
+	}
+
+	h1[hidden],
+	[data-zona-formulario][hidden] {
+		display: none;
+	}
+
+	/* Un formulario largo se lee mejor en columna estrecha (diseno.md §2). */
+	[data-zona-formulario],
+	:global(#crear-confirmacion) {
+		max-width: 40rem;
+	}
+</style>

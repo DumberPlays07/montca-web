@@ -148,6 +148,13 @@ describe('detectarTuteo (el detector se prueba a sí mismo)', () => {
 	});
 });
 
+/**
+ * Claves que llevan tuteo a propósito. Solo el mensaje que el capitán envía a sus amigos: diseno.md D3 dice
+ * que no es un formulario, un texto legal ni un correo de la web, así que se permite el tuteo (constitución II:
+ * «el trato es de tú en general»). Cualquier otra clave con tuteo sigue fallando.
+ */
+const EXCEPCIONES_DE_TUTEO = new Set(['textos-inscripciones.crear_mensaje_compartir']);
+
 for (const { nombre, textos } of DICCIONARIOS_CON_USTED) {
 	describe(`diccionario ${nombre}`, () => {
 		it('tiene los dos idiomas y las mismas claves en cada uno', () => {
@@ -183,6 +190,9 @@ for (const { nombre, textos } of DICCIONARIOS_CON_USTED) {
 		it('ninguna forma de tuteo (trato de usted / vosté, FR-094)', () => {
 			for (const idioma of IDIOMAS) {
 				for (const [clave, texto] of Object.entries(textos[idioma])) {
+					if (EXCEPCIONES_DE_TUTEO.has(`${nombre}.${clave}`)) {
+						continue;
+					}
 					assert.deepEqual(detectarTuteo(texto, idioma), [], `${idioma}.${clave}: «${texto}»`);
 				}
 			}

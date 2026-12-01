@@ -42,7 +42,8 @@ Salida: `src/content/legal/textos-legales.generated.json`
     "capa-crear-equipo-juvenil-senior": { "ca": { "plantilla": "…", "borrador": false }, "es": { … } },
     "capa-crear-equipo-infantil-cadet": {
       "ca": { … }, "es": { … },
-      "casilla": { "ca": "He llegit la [política de privacitat](/privacitat).", "es": "He leído la [política de privacidad](/es/privacitat)." }
+      "casilla": { "ca": "He llegit la [política de privacitat](/privacitat).", "es": "He leído la [política de privacidad](/es/privacitat)." },
+      "notaCasilla": { "ca": "Obligatòria. Sense marcar-la no es pot crear l'equip.", "es": "Obligatoria. Sin marcarla no se puede crear el equipo." }
     },
     "capa-inscripcion-juvenil-senior": {}, "capa-inscripcion-infantil-cadet": {}   // los identificadores de capas-formularios.md
   },
@@ -58,7 +59,7 @@ Salida: `src/content/legal/textos-legales.generated.json`
 **Campos que añade el generador respecto a los documentos** (decididos el 01/12/2026):
 - **`nota`**: la nota que `consentimientos.md` pone bajo cada casilla («Obligatoria. Sin marcarla no puede inscribirse.»). Todas son notas **para quien se inscribe** y empiezan por «Obligatoria», «Obligatòria» u «Opcional». Si una nota lleva un enlace o una instrucción para quien programa («Debe enlazar…»), no es visible: el generador pone `nota: null` y `CasillaLegal` no pinta nada. Hoy ninguna nota está en ese caso (la de A3 se cambió el 01/12/2026 a «Obligatoria. Sin marcarla el menor no queda inscrito.»).
 - **`enlace`** (A3 y `proteccion-datos-adulto-v1`): el texto de la casilla queda **literal**, sin Markdown, y es lo que se guarda y se firma con SHA-256. El enlace va aparte, con **palabras fijas por idioma**, «política de privacidad» (castellano) y «política de privacitat» (valenciano), que tienen que estar en el texto de la casilla: el generador **falla si no las encuentra**. Se guarda como `{ texto, href }` con la **ruta real** de cada idioma (`/es/privacitat`, `/privacitat`). En la casilla adulta, el documento trae el enlace en Markdown dentro del texto (`[política de privacidad](/privacidad)`); el generador lo reduce a su texto. `renderizarCasilla` devuelve `texto` (el literal que se guarda) y `textoMostrado` (el mismo texto con `[texto](href)`, que `CasillaLegal` ya sabe pintar como enlace en pestaña nueva).
-- **`casilla`** de «crear equipo infantil/cadete»: único recuadro con casilla propia («He leído la política de privacidad»). No es un consentimiento y no se guarda en el registro. Con enlace Markdown ya a la ruta real.
+- **`casilla`** de «crear equipo infantil/cadete»: único recuadro con casilla propia («He leído la política de privacidad»). No es un consentimiento y no se guarda en el registro. Con enlace Markdown ya a la ruta real. Su nota (`notaCasilla`) es la cita «> Obligatoria. …» que sigue a la casilla en `capas-formularios.md`; sin ella el generador falla.
 - **`datosEvento`**: los valores de `{evento}`, `{fechas}` y `{lugar}` por idioma, calculados desde el YAML (`nombre` + «de» + `marca`; las fechas de las jornadas; «el» + `lugar.nombre`). Van en el JSON porque las Functions no tienen `yaml` (es una `devDependency`).
 
 ### Reglas del generador (fallan con un mensaje que dice qué arreglar)

@@ -116,6 +116,8 @@ Casilla obligatoria:
 
 - [ ] He leído la [política de privacidad](/privacidad).
 
+> Obligatoria. Sin marcarla no se puede crear el equipo.
+
 **Versió en valencià · `capa-crear-equipo-infantil-cadet-ca`**
 
 > **Informació bàsica sobre protecció de dades**
@@ -137,6 +139,8 @@ Casilla obligatoria:
 Casella obligatòria:
 
 - [ ] He llegit la [política de privacitat](/privacidad).
+
+> Obligatòria. Sense marcar-la no es pot crear l'equip.
 
 ## 4. Inscripción en un equipo · versión juvenil/sénior
 
