@@ -10,7 +10,10 @@
     "build": "astro build",
     "preview": "astro preview",
     "astro": "astro",
-    "test": "node --test \"src/lib/**/*.test.ts\""
+    "test": "npm run generar:legal && node --test \"src/lib/**/*.test.ts\" \"scripts/**/*.test.ts\"",
+    "generar:legal": "node scripts/legal/generar-textos.ts",
+    "test:db": "supabase test db",
+    "test:e2e": "node --test \"pruebas/**/*.test.ts\""
   },
   "dependencies": {
     "astro": "^7.4.11"
