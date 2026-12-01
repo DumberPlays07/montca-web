@@ -192,3 +192,125 @@ describe('E3 · entrar con el enlace (US5)', () => {
 		assert.equal((await llamar('/api/acceso', { token: rayos.token }, IP)).datos.admite, true, 'al reabrir vuelve a admitir');
 	});
 });
+
+describe('E3 · entrar con el código (US6)', () => {
+	const IP = '203.0.113.100';
+
+	it('«123 456» vale: /api/acceso lo canjea por el token de invitación del equipo', async () => {
+		// Un código con un espacio en medio, escrito como lo escribiría una persona.
+		const escrito = `${rayos.codigo.slice(0, 3)} ${rayos.codigo.slice(3)}`;
+		const { estado, datos } = await llamar('/api/acceso', { codigo: escrito }, IP);
+		assert.equal(estado, 200);
+		assert.deepEqual(datos, {
+			ok: true,
+			equipo: { nombre: 'Los Rayos E3', categoria: 'juvenil-senior' },
+			formulario: 'adulto',
+			admite: true,
+			token: rayos.token,
+		});
+	});
+
+	it('el token canjeado abre el mismo destino que el enlace y la respuesta no lleva el código ni el token de gestión', async () => {
+		const { datos } = await llamar('/api/acceso', { codigo: rayos.codigo }, IP);
+		assert.equal(datos.token, rayos.token);
+		const texto = JSON.stringify(datos);
+		assert.equal(texto.includes(rayos.tokenGestion), false);
+		assert.equal(texto.includes(rayos.codigo), false);
+		const conEnlace = await llamar('/api/acceso', { token: datos.token }, IP);
+		assert.equal(conEnlace.estado, 200);
+		assert.equal(conEnlace.datos.formulario, 'adulto');
+		assert.equal('token' in conEnlace.datos, false, 'con el token nunca se devuelve otro token');
+	});
+
+	it('el código de un equipo infantil/cadete lleva al formulario del tutor', async () => {
+		const { datos } = await llamar('/api/acceso', { codigo: xicotets.codigo }, IP);
+		assert.equal(datos.formulario, 'tutor');
+		assert.equal(datos.token, xicotets.token);
+	});
+
+	it('con las inscripciones cerradas o el equipo completo, el código también canjea y da el motivo', async () => {
+		// Els Xicotets quedó completo en la parte del enlace.
+		const completo = await llamar('/api/acceso', { codigo: xicotets.codigo }, IP);
+		assert.equal(completo.datos.motivo, 'equipo_completo');
+		assert.equal(completo.datos.token, xicotets.token);
+		cerrarInscripciones(true);
+		try {
+			const cerradas = await llamar('/api/acceso', { codigo: rayos.codigo }, IP);
+			assert.equal(cerradas.datos.motivo, 'inscripciones_cerradas');
+			assert.equal(cerradas.datos.token, rayos.token);
+		} finally {
+			cerrarInscripciones(false);
+		}
+	});
+
+	it('un código mal formado es un error de campo y no gasta intentos', async () => {
+		const ip = '203.0.113.101';
+		const antes = contadorGlobal();
+		for (const codigo of ['12345', '1234567', '12a456', '']) {
+			const { estado, datos } = await llamar('/api/acceso', { codigo }, ip);
+			assert.equal(estado, 400, JSON.stringify(codigo));
+			assert.deepEqual(datos.campos, { codigo: 'formato' });
+		}
+		assert.equal(contadorGlobal(), antes, 'ningún intento nuevo');
+	});
+
+	it('«4217» no es «004217»: se compara como texto, no como número', async () => {
+		const ip = '203.0.113.102';
+		// Un equipo con un código con ceros delante: se fuerza por SQL, porque el generador los produce al azar.
+		ejecutarSql("update inscripciones.equipo set codigo = '004217' where nombre = 'Los Rayos E3'");
+		try {
+			assert.equal((await llamar('/api/acceso', { codigo: '004217' }, ip)).datos.token, rayos.token);
+			assert.equal((await llamar('/api/acceso', { codigo: '004 217' }, ip)).datos.token, rayos.token);
+			assert.deepEqual((await llamar('/api/acceso', { codigo: '042170' }, ip)).datos, { ok: false, error: 'codigo_no_valido' });
+		} finally {
+			ejecutarSql("update inscripciones.equipo set codigo = :'codigo' where nombre = 'Los Rayos E3'", { codigo: rayos.codigo });
+		}
+	});
+
+	it('un código inexistente: codigo_no_valido, y el 11.º intento desde la misma IP → limite_intentos', async () => {
+		const ip = '203.0.113.110';
+		const inexistente = rayos.codigo === '000000' ? '000001' : '000000';
+		for (let intento = 1; intento <= 10; intento += 1) {
+			const { estado, datos } = await llamar('/api/acceso', { codigo: inexistente }, ip);
+			assert.equal(estado, 409, `intento ${intento}`);
+			assert.deepEqual(datos, { ok: false, error: 'codigo_no_valido' }, `intento ${intento}`);
+		}
+		const frenado = await llamar('/api/acceso', { codigo: inexistente }, ip);
+		assert.equal(frenado.estado, 429);
+		assert.equal(frenado.datos.error, 'limite_intentos');
+		assert.ok(frenado.datos.reintentarEnSegundos > 0 && frenado.datos.reintentarEnSegundos <= 600, String(frenado.datos.reintentarEnSegundos));
+	});
+
+	it('pasado el límite, ni un código válido entra: el freno no dice si algún código existe', async () => {
+		const ip = '203.0.113.110';
+		const conValido = await llamar('/api/acceso', { codigo: rayos.codigo }, ip);
+		const conInventado = await llamar('/api/acceso', { codigo: rayos.codigo === '000000' ? '000001' : '000000' }, ip);
+		assert.equal(conValido.estado, 429);
+		assert.deepEqual(Object.keys(conValido.datos).sort(), Object.keys(conInventado.datos).sort());
+		assert.equal(conValido.datos.error, conInventado.datos.error);
+		assert.equal('token' in conValido.datos, false);
+	});
+
+	it('el límite es por IP: otra IP sigue entrando, y el enlace con token no se frena', async () => {
+		assert.equal((await llamar('/api/acceso', { codigo: rayos.codigo }, '203.0.113.111')).estado, 200);
+		assert.equal((await llamar('/api/acceso', { token: rayos.token }, '203.0.113.110')).estado, 200);
+	});
+
+	it('la base guarda el hash de la IP y no la IP (FR-028)', () => {
+		assert.equal(ejecutarSql("select count(*) from inscripciones.intento_acceso where ip_hash like '%203.0.113.%'"), '0');
+		assert.ok(Number(ejecutarSql("select count(*) from inscripciones.intento_acceso where accion = 'codigo_equipo'")) > 0);
+	});
+
+	it('un código de equipo escrito en `token` no se canjea: solo el campo `codigo` lo hace (FR-028)', async () => {
+		// Que `/api/jugadores/adulto` y `/api/inscripciones/menor` rechacen un `codigo` se prueba con US8 y US9, que
+		// todavía no tienen caso de uso. Aquí: /api/acceso solo canjea por el campo `codigo` y bajo su límite.
+		const { estado, datos } = await llamar('/api/acceso', { token: rayos.codigo }, '203.0.113.112');
+		assert.equal(estado, 409);
+		assert.equal(datos.error, 'enlace_no_valido');
+	});
+});
+
+/** Suma de los contadores de `codigo_equipo` ahora mismo, para comprobar que una petición no la mueve. */
+function contadorGlobal(): string {
+	return ejecutarSql("select coalesce(sum(contador), 0) from inscripciones.intento_acceso where accion = 'codigo_equipo'");
+}
