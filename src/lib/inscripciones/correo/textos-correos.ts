@@ -46,6 +46,15 @@ export const textosCorreos = {
 		titulo_c8: "Enllaç del panell de l'equip",
 		titulo_aviso_de_borrado: 'Ja es poden esborrar {tipo}',
 
+		// --- C1 · equip creat. Frases literales de diseno.md S2 (pantalla de confirmación) y nombres de la YAML ---
+		c1_intro: "Passe l'enllaç o el codi als companys perquè s'hi apunten.",
+		c1_codigo: "Codi de l'equip",
+		c1_enlace_invitacion: "Enllaç d'invitació",
+		c1_aviso_capitan_no_inscrito: 'El capità encara no està inscrit.',
+		c1_aviso_panel: "Panell de l'equip (privat). Per a veure qui s'ha apuntat. No el passe al grup.",
+		categoria_juvenil_senior: 'Juvenil/Sènior',
+		categoria_infantil_cadet: 'Infantil/Cadet',
+
 		// --- Pie: por qué lo recibe ---
 		pie_motivo_c1:
 			"Rep aquest correu perquè ha creat l'equip {equipo} a la web de Montca Actiu.",
@@ -90,6 +99,14 @@ export const textosCorreos = {
 		titulo_c8: 'Enlace del panel del equipo',
 		titulo_aviso_de_borrado: 'Ya se pueden borrar {tipo}',
 
+		c1_intro: 'Pase el enlace o el código a los compañeros para que se apunten.',
+		c1_codigo: 'Código del equipo',
+		c1_enlace_invitacion: 'Enlace de invitación',
+		c1_aviso_capitan_no_inscrito: 'El capitán todavía no está inscrito.',
+		c1_aviso_panel: 'Panel del equipo (privado). Para ver quién se ha apuntado. No lo pase al grupo.',
+		categoria_juvenil_senior: 'Juvenil/Sénior',
+		categoria_infantil_cadet: 'Infantil/Cadete',
+
 		pie_motivo_c1:
 			'Recibe este correo porque ha creado el equipo {equipo} en la web de Montca Actiu.',
 		pie_motivo_c2:
@@ -108,6 +125,25 @@ export const textosCorreos = {
 			'Recibe este correo porque se ha pedido el enlace de gestión del equipo {equipo} con su dirección.',
 		pie_motivo_aviso_de_borrado:
 			'Recibe este correo porque es webmaster de la web de Montca Actiu.',
+	},
+} as const;
+
+/**
+ * Textos que ni la spec, ni diseno.md ni contracts/correos.md escriben y que nadie ha redactado todavía.
+ * No se inventan: llevan la marca `[PENDIENTE]` en los dos idiomas y se piden a quien los redacte (B-07).
+ *
+ * Están **fuera de `textosCorreos`** a propósito: `diccionarios.test.ts` exige que ese diccionario no tenga
+ * ninguna marca `[PENDIENTE]`. Cuando alguien los escriba, se pasan a `textosCorreos` y esta lista se vacía.
+ * Mientras tanto salen tal cual en el correo C1.
+ */
+export const textosCorreosPendientes = {
+	ca: {
+		c1_vista_previa: '[PENDIENTE] Frase de vista previa de C1, sin el código',
+		c1_aviso_pago: '[PENDIENTE] Recordatori que el pagament arriba en un altre correu (C4)',
+	},
+	es: {
+		c1_vista_previa: '[PENDIENTE] Frase de vista previa de C1, sin el código',
+		c1_aviso_pago: '[PENDIENTE] Recordatorio de que el pago llega en otro correo (C4)',
 	},
 } as const;
 

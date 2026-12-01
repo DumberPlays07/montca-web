@@ -19,7 +19,7 @@
  * Una plantilla no comprueba el significado de lo que se le pasa (por ejemplo, que no haya una
  * fecha límite de pago, FR-059): eso lo prueba el test de cada correo.
  */
-import { rellenar, textosCorreos } from './textos-correos.ts';
+import { rellenar, textosCorreos, textosCorreosPendientes } from './textos-correos.ts';
 
 export type IdiomaCorreo = 'ca' | 'es';
 
@@ -268,4 +268,82 @@ function construirHtml(contenido: ContenidoCorreo): string {
 		filas.join('') +
 		`</table></td></tr></table></body></html>`
 	);
+}
+
+// --- C1 · equipo creado (T069, FR-022, contracts/correos.md, diseno.md pieza 10) ------------------
+
+export interface DatosC1 {
+	idioma: IdiomaCorreo;
+	/** Nombre del evento para la marca («Torneig de Nadal»). */
+	evento: string;
+	/** `categoria` es el identificador del equipo (`juvenil-senior` o `infantil-cadet`), no su nombre. */
+	equipo: { nombre: string; categoria: string };
+	/** Los 6 dígitos sin espacio, tal como están guardados. */
+	codigo: string;
+	/** Absoluto, con el token en el fragmento (`#t=`). */
+	enlaceInvitacion: string;
+	/** Absoluto, con el token en el fragmento (`#g=`). */
+	enlaceGestion: string;
+	urlBase: string;
+	responderA: string;
+}
+
+const NOMBRE_DE_CATEGORIA = {
+	'juvenil-senior': 'categoria_juvenil_senior',
+	'infantil-cadet': 'categoria_infantil_cadet',
+} as const;
+
+const CATEGORIA_INFANTIL = 'infantil-cadet';
+const CIFRAS_POR_GRUPO_DEL_CODIGO = 3;
+
+/**
+ * C1: al crear el equipo, al capitán (juvenil/sénior) o al tutor (infantil/cadete). Lleva el código, el
+ * enlace de invitación y el de gestión. En infantil/cadete añade el aviso de que el capitán aún no está
+ * inscrito y un botón para inscribirlo: va al enlace de invitación, porque el tutor inscribe al capitán
+ * con el mismo formulario que al resto del equipo (diseno.md S1 y S5).
+ *
+ * El código sale en dos grupos de tres («048 213»), como en la pantalla de confirmación. Nunca va en el
+ * asunto ni en la vista previa: `construirCorreo` lo rechaza si aparece.
+ */
+export function construirC1(datos: DatosC1): CorreoConstruido {
+	const textos = textosCorreos[datos.idioma];
+	const pendientes = textosCorreosPendientes[datos.idioma];
+	const claveCategoria = NOMBRE_DE_CATEGORIA[datos.equipo.categoria as keyof typeof NOMBRE_DE_CATEGORIA];
+	if (claveCategoria === undefined) {
+		throw new Error(`C1: la categoría «${datos.equipo.categoria}» no tiene nombre en el diccionario de correos.`);
+	}
+	const esInfantil = datos.equipo.categoria === CATEGORIA_INFANTIL;
+	const codigoEnGrupos = `${datos.codigo.slice(0, CIFRAS_POR_GRUPO_DEL_CODIGO)} ${datos.codigo.slice(CIFRAS_POR_GRUPO_DEL_CODIGO)}`;
+
+	const aviso = [
+		esInfantil ? textos.c1_aviso_capitan_no_inscrito : null,
+		textos.c1_aviso_panel,
+		// En infantil/cadete el pago llega con C5, tras verificar al capitán: el recordatorio es de C4.
+		esInfantil ? null : pendientes.c1_aviso_pago,
+	]
+		.filter((frase) => frase !== null)
+		.join(' ');
+
+	return construirCorreo({
+		idioma: datos.idioma,
+		evento: datos.evento,
+		titulo: rellenar(textos.titulo_c1, { equipo: datos.equipo.nombre }),
+		vistaPrevia: pendientes.c1_vista_previa,
+		introduccion: textos.c1_intro,
+		bloqueClave: [`${textos.c1_codigo}: ${codigoEnGrupos}`],
+		codigoSecreto: datos.codigo,
+		accionPrincipal: esInfantil ? { texto: textos.boton_inscribir_capitan, url: datos.enlaceInvitacion } : undefined,
+		enlaces: [
+			{ texto: textos.c1_enlace_invitacion, url: datos.enlaceInvitacion },
+			{ texto: textos.boton_abrir_panel, url: datos.enlaceGestion },
+		],
+		detalles: [
+			{ etiqueta: textos.detalle_equipo, valor: datos.equipo.nombre },
+			{ etiqueta: textos.detalle_categoria, valor: textos[claveCategoria] },
+		],
+		aviso,
+		motivoPie: rellenar(textos.pie_motivo_c1, { equipo: datos.equipo.nombre }),
+		urlBase: datos.urlBase,
+		responderA: datos.responderA,
+	});
 }
