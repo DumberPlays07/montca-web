@@ -188,3 +188,22 @@ describe('errores de campo de S1', () => {
 		}
 	});
 });
+
+describe('textos de error de campo', () => {
+	it('demasiado_largo_diceElMaximoDeCaracteresYNoDejaHuecosSinRellenar', () => {
+		const [es] = erroresDeCamposCrearEquipo('es', 'juvenil-senior', { 'equipo.nombre': 'demasiado_largo' });
+		const [ca] = erroresDeCamposCrearEquipo('ca', 'juvenil-senior', { 'equipo.nombre': 'demasiado_largo' });
+		assert.equal(es.texto, 'Como máximo 100 caracteres');
+		assert.equal(ca.texto, 'Com a màxim 100 caràcters');
+	});
+
+	it('ningunTextoDeCampoLlevaHuecosSinRellenarNiMarcasPendientes', () => {
+		for (const idioma of ['ca', 'es'] as const) {
+			for (const codigo of ['obligatorio', 'formato', 'futura', 'demasiado_largo', 'obligatoria']) {
+				const [error] = erroresDeCamposCrearEquipo(idioma, 'juvenil-senior', { 'capitan.correo': codigo });
+				assert.doesNotMatch(error.texto, /[{}]|PENDIENTE/);
+			}
+		}
+	});
+});
+

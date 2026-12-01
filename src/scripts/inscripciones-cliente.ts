@@ -638,7 +638,7 @@ export function textoDeErrorDeCampo(lang: Idioma, ruta: string, codigo: string):
 	const porCodigo: Record<string, string> = {
 		obligatorio: textos.campo_obligatorio,
 		futura: textos.campo_fecha_futura,
-		demasiado_largo: textos.campo_demasiado_largo,
+		demasiado_largo: rellenar(textos.campo_demasiado_largo, { max: LONGITUD_MAXIMA_NOMBRE }),
 	};
 	return porCodigo[codigo] ?? textos.campo_formato;
 }
