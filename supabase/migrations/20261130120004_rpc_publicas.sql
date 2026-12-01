@@ -159,3 +159,90 @@ grant execute on function inscripciones.fecha_borrado_inscripciones(text) to ser
 grant execute on function inscripciones.fecha_borrado_registros(text) to service_role;
 grant execute on function inscripciones.generar_codigo_equipo() to service_role;
 grant execute on function inscripciones.generar_token() to service_role;
+
+-- ---------------------------------------------------------------------------
+-- registrar_intento (T037, data-model §7, research R4)
+-- ---------------------------------------------------------------------------
+-- Límite de intentos por IP (su HMAC, nunca la IP) y acción, en ventanas fijas. La usan US1,
+-- US6, US9, US11 y US14; por eso vive en la base y no en una Function (FR-028, FR-106,
+-- FR-107, FR-109).
+--
+-- Con `p_contar` (por defecto) suma 1 al contador de la ventana de la acción de forma atómica
+-- (`INSERT ... ON CONFLICT DO UPDATE`: dos llamadas a la vez no pierden ninguna cuenta) y deja
+-- pasar mientras el contador no supere el límite: con límite 10, el intento 11 es el primero
+-- que se rechaza. Sin `p_contar` solo consulta, sin escribir: deja pasar mientras los intentos
+-- ya contados sean menos que el límite. `crear_equipo` y `inscribir_menor` consultan antes y
+-- cuentan después solo si el alta es nueva, para que un doble clic no gaste el límite (FR-106).
+--
+-- Devuelve {ok, permitido, intentos, reintentar_en}; `reintentar_en` son los segundos que
+-- faltan para que empiece la ventana siguiente. Una acción desconocida o un `ip_hash` vacío
+-- devuelven {ok: false, error}, no lanzan: así una Function nunca cuenta «sin IP».
+create function public.registrar_intento(
+  p_ip_hash text,
+  p_accion text,
+  p_contar boolean default true
+)
+returns jsonb
+language plpgsql
+volatile
+security definer
+set search_path = ''
+as $$
+declare
+  v_limite   integer;
+  v_segundos integer;
+  v_ahora    timestamptz := inscripciones.ahora_madrid();
+  v_ventana  timestamptz;
+  v_intentos integer;
+  v_cuenta   boolean := coalesce(p_contar, true);
+begin
+  if p_ip_hash is null or btrim(p_ip_hash) = '' then
+    return jsonb_build_object('ok', false, 'error', 'ip_hash_vacio');
+  end if;
+
+  -- Límite y duración de la ventana de cada acción (data-model §7).
+  select l.limite, l.segundos
+    into v_limite, v_segundos
+    from (values
+           ('codigo_equipo',       10,  600),
+           ('estado_verificacion', 10,  600),
+           ('recuperar_gestion',    5,  600),
+           ('crear_equipo',         3, 3600),
+           ('formulario_tutor',    10, 3600),
+           ('verificar_codigo',    20,  600),
+           ('reenviar_codigo',     10, 3600),
+           ('sesion_admin',         5,  600)
+         ) as l (accion, limite, segundos)
+   where l.accion = p_accion;
+  if not found then
+    return jsonb_build_object('ok', false, 'error', 'accion_desconocida');
+  end if;
+
+  -- Ventana fija: el inicio del tramo de `v_segundos` en el que cae ahora.
+  v_ventana := to_timestamp(floor(extract(epoch from v_ahora) / v_segundos) * v_segundos);
+
+  if v_cuenta then
+    insert into inscripciones.intento_acceso as i (ip_hash, accion, ventana, contador)
+    values (p_ip_hash, p_accion, v_ventana, 1)
+    on conflict (ip_hash, accion, ventana)
+      do update set contador = i.contador + 1
+    returning i.contador into v_intentos;
+  else
+    select i.contador
+      into v_intentos
+      from inscripciones.intento_acceso i
+     where i.ip_hash = p_ip_hash and i.accion = p_accion and i.ventana = v_ventana;
+    v_intentos := coalesce(v_intentos, 0);
+  end if;
+
+  return jsonb_build_object(
+    'ok', true,
+    'permitido', case when v_cuenta then v_intentos <= v_limite else v_intentos < v_limite end,
+    'intentos', v_intentos,
+    'reintentar_en', ceil(extract(epoch from (v_ventana + make_interval(secs => v_segundos) - v_ahora)))::integer
+  );
+end;
+$$;
+
+revoke all on function public.registrar_intento(text, text, boolean) from public, anon, authenticated;
+grant execute on function public.registrar_intento(text, text, boolean) to service_role;
