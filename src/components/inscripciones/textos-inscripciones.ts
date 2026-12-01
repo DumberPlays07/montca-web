@@ -195,7 +195,7 @@ export const textosInscripciones = {
 		estado_jugador_pendiente_verificacion: 'pendent de verificació',
 
 		// Página de unirse (US5, diseno.md S3 «Página de unirse»). Las frases que diseno.md no escribe están en
-		// `textos-pendientes-unirse.ts`, con la marca [PENDIENTE].
+		// `textos-pendientes-unirse.ts`, marcadas como pendientes.
 		unirse_etiqueta_cabecera: "Inscripció a l'equip",
 		unirse_enlace_titulo: 'Aquest enllaç no funciona',
 		unirse_enlace_frase:

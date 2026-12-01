@@ -53,10 +53,18 @@ describe('comprobarTextosPendientes (puerta de build)', () => {
 });
 
 describe('los diccionarios reales de inscripciones', () => {
-	it('hoyNoTienenNingunaMarcaPendiente_yLaPuertaNoFallaEnProduccion', () => {
+	// Las frases que nadie ha redactado viven SOLO en estos archivos (`textos-pendientes-*.ts`): así las marcas no se
+	// cuelan en los diccionarios que `diccionarios.test.ts` exige completos. Mientras haya alguna, el build de producción
+	// falla a propósito (es la puerta que existe para eso). Cuando se aprueban y pasan al diccionario, el archivo se
+	// borra y esta lista queda vacía.
+	const ARCHIVOS_CON_PENDIENTES = ['src/components/inscripciones/textos-pendientes-unirse.ts'];
+
+	it('lasMarcasPendientesSoloEstanEnLosArchivosDeTextosPendientes_yLaPuertaFallaEnProduccionMientrasHaya', () => {
 		const resultado = comprobarTextosPendientes({ raiz: RAIZ_REAL, contexto: 'production' });
-		assert.deepEqual(resultado.pendientes, []);
-		assert.equal(resultado.ok, true);
+		const archivos = [...new Set(resultado.pendientes.map((pendiente) => pendiente.archivo))].sort();
+		assert.deepEqual(archivos, ARCHIVOS_CON_PENDIENTES);
+		assert.equal(resultado.ok, false);
+		assert.equal(comprobarTextosPendientes({ raiz: RAIZ_REAL, contexto: undefined }).ok, true, 'fuera de producción solo avisa');
 	});
 
 	it('laBusquedaVeLosDiccionariosConocidos_asiLaPuertaNoSeQuedaSinNadaQueMirar', () => {

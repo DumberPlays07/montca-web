@@ -47,7 +47,7 @@ describe('página de unirse · lo que nadie ha redactado está aparte y marcado 
 
 	for (const clave of CLAVES) {
 		for (const idioma of IDIOMAS) {
-			it(`${clave} · ${idioma}: lleva la marca [PENDIENTE] y no está en el diccionario comprobado`, () => {
+			it(`${clave} · ${idioma}: lleva la marca de pendiente y no está en el diccionario comprobado`, () => {
 				assert.match(textosUnirsePendientes[idioma][clave], /^\[PENDIENTE\]/);
 				assert.equal(clave in textosInscripciones[idioma], false);
 			});

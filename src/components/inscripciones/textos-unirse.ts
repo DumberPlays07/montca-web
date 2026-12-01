@@ -1,7 +1,7 @@
 /**
  * Textos de la página de unirse a un equipo (`PaginaUnirse`, T082/T084, US5): arma `TextosPaginaUnirse` desde el
  * diccionario (`textos-inscripciones.ts`) y desde las frases que nadie ha redactado todavía
- * (`textos-pendientes-unirse.ts`, con la marca `[PENDIENTE]`). Cuando esas dos se aprueben y pasen al
+ * (`textos-pendientes-unirse.ts`, con su marca de pendiente). Cuando esas dos se aprueben y pasen al
  * diccionario, solo cambian las dos líneas marcadas aquí.
  *
  * `completoTitulo` y `completoFrase` conservan sus huecos `{equipo}` y `{max}`: los rellena el script con la

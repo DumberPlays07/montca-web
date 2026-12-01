@@ -1,6 +1,6 @@
 /**
  * Textos de la página de unirse (`PaginaUnirse`, US5) que ni la spec ni `diseno.md` escriben y que nadie ha
- * redactado todavía. No se inventan: llevan la marca `[PENDIENTE]` (con una propuesta detrás, para que quien los
+ * redactado todavía. No se inventan: llevan la marca de pendiente, entre corchetes y en mayúsculas, al principio (con una propuesta detrás, para que quien los
  * redacte vea qué se pide) y se piden a quien los redacte.
  *
  * Están **fuera de `textos-inscripciones.ts`** a propósito: `diccionarios.test.ts` exige que ese diccionario no
