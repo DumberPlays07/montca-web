@@ -19,12 +19,27 @@ export interface DatosEvento {
 
 export type DatosEventoPorIdioma = Record<Idioma, DatosEvento>;
 
+/** Enlace a la política de privacidad dentro del texto de una casilla (A3 y su equivalente adulto). */
+export interface EnlaceCasilla {
+	/** Palabras del texto de la casilla que forman el enlace; aparecen literalmente en `plantilla`. */
+	texto: string;
+	/** Ruta real de la política en el idioma: `/privacitat` (ca) o `/es/privacitat` (es). */
+	href: string;
+}
+
 export interface TextoCasilla {
 	/** Identificador de versión del idioma: `aptitud-adulto-v1` (es) o `aptitud-adulto-v1-ca` (ca). */
 	idTexto: string;
 	plantilla: string;
 	/** El documento de origen lo marca `BORRADOR`: no puede salir a producción (FR-098). */
 	borrador: boolean;
+	/**
+	 * Nota visible bajo la casilla («Obligatoria. Sin marcarla no puede inscribirse.»). `null` si el
+	 * documento de origen no trae una nota pensada para quien se inscribe.
+	 */
+	nota: string | null;
+	/** Presente solo en las casillas de protección de datos. El texto guardado no lleva el enlace. */
+	enlace?: EnlaceCasilla;
 }
 
 export interface Casilla {
@@ -45,6 +60,12 @@ export interface TextoCapa {
 export interface Capa {
 	ca: TextoCapa;
 	es: TextoCapa;
+	/**
+	 * Casilla propia del recuadro, con su enlace ya a la ruta real (`[texto](/ruta)`). Solo la lleva
+	 * «crear equipo infantil/cadete» («He leído la política de privacidad»). No es un consentimiento
+	 * y no se guarda en el registro.
+	 */
+	casilla?: Record<Idioma, string>;
 }
 
 export interface TextosLegales {
@@ -53,6 +74,8 @@ export interface TextosLegales {
 	/** Clave: identificador de versión en castellano, el que se guarda. */
 	casillas: Record<string, Casilla>;
 	capas: Record<string, Capa>;
+	/** Valores de los huecos por evento (el `id` del YAML) e idioma; salen del YAML del evento. */
+	datosEvento: Record<string, DatosEventoPorIdioma>;
 }
 
 const FORMATO_HUECO = /\{([^{}]*)\}/g;
@@ -80,14 +103,32 @@ export function renderizarTexto(plantilla: string, datosEvento: DatosEventoPorId
 	});
 }
 
-/** Texto exacto de una casilla en un idioma, ya con los huecos rellenos, y el identificador que se guarda. */
+/**
+ * Convierte en enlace Markdown (`[texto](href)`) la primera aparición literal del texto del enlace.
+ * @throws Error si el texto del enlace no aparece en el texto de la casilla.
+ */
+export function conEnlace(texto: string, enlace: EnlaceCasilla): string {
+	const posicion = texto.indexOf(enlace.texto);
+	if (posicion === -1) {
+		throw new Error(`El texto del enlace «${enlace.texto}» no aparece en el texto de la casilla.`);
+	}
+	return `${texto.slice(0, posicion)}[${enlace.texto}](${enlace.href})${texto.slice(posicion + enlace.texto.length)}`;
+}
+
+/**
+ * Una casilla en un idioma, con los huecos rellenos.
+ * - `texto`: el literal que se **guarda** (sin enlace) y cuyo SHA-256 se calcula.
+ * - `textoMostrado`: el mismo texto con el enlace de la política, para pintarlo con `CasillaLegal`.
+ * - `idTexto`: el identificador de versión del idioma, que se guarda con el texto.
+ */
 export function renderizarCasilla(
 	casilla: Casilla,
 	datosEvento: DatosEventoPorIdioma,
 	idioma: Idioma,
-): { idTexto: string; texto: string } {
-	const { idTexto, plantilla } = casilla[idioma];
-	return { idTexto, texto: renderizarTexto(plantilla, datosEvento, idioma) };
+): { idTexto: string; texto: string; textoMostrado: string } {
+	const { idTexto, plantilla, enlace } = casilla[idioma];
+	const texto = renderizarTexto(plantilla, datosEvento, idioma);
+	return { idTexto, texto, textoMostrado: enlace ? conEnlace(texto, enlace) : texto };
 }
 
 const AYUDA_REGENERAR = 'Ejecuta «npm run generar:legal» para volver a generarlo.';
@@ -114,6 +155,22 @@ function booleano(valor: unknown, ruta: string): boolean {
 	return valor;
 }
 
+const RUTA_PROPIA = /^\/(?!\/)\S*$/;
+
+function leerEnlace(valor: unknown, ruta: string, plantilla: string): EnlaceCasilla {
+	if (!esObjeto(valor)) {
+		fallo(ruta, 'el enlace tiene que llevar texto y ruta');
+	}
+	const texto = textoNoVacio(valor.texto, `${ruta}.texto`);
+	if (!plantilla.includes(texto)) {
+		fallo(`${ruta}.texto`, `«${texto}» no aparece literalmente en el texto de la casilla`);
+	}
+	if (typeof valor.href !== 'string' || !RUTA_PROPIA.test(valor.href)) {
+		fallo(`${ruta}.href`, 'el enlace tiene que ir a una ruta de la propia web («/privacitat»)');
+	}
+	return { texto, href: valor.href };
+}
+
 function textoDeCasilla(valor: unknown, ruta: string, idEsperado: string): TextoCasilla {
 	if (!esObjeto(valor)) {
 		fallo(ruta, 'falta el idioma');
@@ -122,11 +179,20 @@ function textoDeCasilla(valor: unknown, ruta: string, idEsperado: string): Texto
 	if (idTexto !== idEsperado) {
 		fallo(`${ruta}.idTexto`, `tiene que ser «${idEsperado}»`);
 	}
-	return {
+	const plantilla = textoNoVacio(valor.plantilla, `${ruta}.plantilla`);
+	if (valor.nota !== null && (typeof valor.nota !== 'string' || valor.nota.trim() === '')) {
+		fallo(`${ruta}.nota`, 'tiene que ser un texto o null');
+	}
+	const casilla: TextoCasilla = {
 		idTexto,
-		plantilla: textoNoVacio(valor.plantilla, `${ruta}.plantilla`),
+		plantilla,
 		borrador: booleano(valor.borrador, `${ruta}.borrador`),
+		nota: valor.nota,
 	};
+	if (valor.enlace !== undefined) {
+		casilla.enlace = leerEnlace(valor.enlace, `${ruta}.enlace`, plantilla);
+	}
+	return casilla;
 }
 
 function leerCasilla(clave: string, valor: unknown): Casilla {
@@ -166,7 +232,43 @@ function leerCapa(clave: string, valor: unknown): Capa {
 			borrador: booleano(texto.borrador, `${ruta}.${idioma}.borrador`),
 		};
 	}
+	if (valor.casilla !== undefined) {
+		const casilla = valor.casilla;
+		if (!esObjeto(casilla)) {
+			fallo(`${ruta}.casilla`, 'tiene que llevar el texto en los dos idiomas');
+		}
+		idiomas.casilla = {
+			ca: textoNoVacio(casilla.ca, `${ruta}.casilla.ca`),
+			es: textoNoVacio(casilla.es, `${ruta}.casilla.es`),
+		};
+	}
 	return idiomas;
+}
+
+function leerDatosEvento(valor: unknown): Record<string, DatosEventoPorIdioma> {
+	if (!esObjeto(valor) || Object.keys(valor).length === 0) {
+		fallo('datosEvento', 'no hay datos de ningún evento');
+	}
+	const datos: Record<string, DatosEventoPorIdioma> = {};
+	for (const [evento, porIdioma] of Object.entries(valor)) {
+		if (!esObjeto(porIdioma)) {
+			fallo(`datosEvento.${evento}`, 'faltan los idiomas');
+		}
+		const ruta = `datosEvento.${evento}`;
+		const leer = (idioma: Idioma): DatosEvento => {
+			const huecos = porIdioma[idioma];
+			if (!esObjeto(huecos)) {
+				fallo(`${ruta}.${idioma}`, 'falta el idioma');
+			}
+			return {
+				evento: textoNoVacio(huecos.evento, `${ruta}.${idioma}.evento`),
+				fechas: textoNoVacio(huecos.fechas, `${ruta}.${idioma}.fechas`),
+				lugar: textoNoVacio(huecos.lugar, `${ruta}.${idioma}.lugar`),
+			};
+		};
+		datos[evento] = { ca: leer('ca'), es: leer('es') };
+	}
+	return datos;
 }
 
 /**
@@ -205,5 +307,5 @@ export function leerTextosLegales(entrada: unknown): TextosLegales {
 	for (const [clave, valor] of Object.entries(json.capas)) {
 		capas[clave] = leerCapa(clave, valor);
 	}
-	return { versionPrivacidad: version, casillas, capas };
+	return { versionPrivacidad: version, casillas, capas, datosEvento: leerDatosEvento(json.datosEvento) };
 }
