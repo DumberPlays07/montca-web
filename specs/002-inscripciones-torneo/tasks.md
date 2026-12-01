@@ -125,7 +125,7 @@ description: "Tareas de la spec 002: inscripciones del Torneo de Navidad"
 
 ### Tests de US1
 
-- [ ] T048 [P] [US1] Saúl · pgTAP `supabase/tests/10_crear_equipo.test.sql`: cupo (8 y 6), inscripciones cerradas (a mano y por fecha), nombre repetido normalizado, nombre ofensivo en modo `palabra` y `contiene`, capitán adulto ya inscrito → `jugador_duplicado`, misma `clave_envio` → `reutilizado` sin segunda fila ni segundo correo, infantil/cadete sin fila en `jugador`, C1 (y C4 en adulto) encolados (FR-005, FR-010, FR-016, FR-018)
+- [x] T048 [P] [US1] Saúl · pgTAP `supabase/tests/10_crear_equipo.test.sql`: cupo (8 y 6), inscripciones cerradas (a mano y por fecha), nombre repetido normalizado, nombre ofensivo en modo `palabra` y `contiene`, capitán adulto ya inscrito → `jugador_duplicado`, misma `clave_envio` → `reutilizado` sin segunda fila ni segundo correo, infantil/cadete sin fila en `jugador`, C1 (y C4 en adulto) encolados (FR-005, FR-010, FR-016, FR-018)
 - [ ] T049 [P] [US1] Saúl · `src/lib/inscripciones/casos-de-uso/crear-equipo.test.ts` con repositorio y proveedor falsos: la fecha del capitán infantil/cadete **nunca** llega a la RPC; sin `privacidadLeida` → `casilla_obligatoria`; casillas obligatorias de adulto; traducción de cada error de la RPC; fallo de correo → `200` con `avisoCorreo: true`; el 4.º equipo nuevo en una hora desde la misma IP → `limite_intentos`, y un envío `reutilizado` no gasta el límite (FR-014, FR-024, FR-043, FR-106)
 - [ ] T050 [P] [US1] Saúl · En `pruebas/concurrencia/ultima-plaza.test.ts`: 20 `crear_equipo` con 1 plaza libre → 1 éxito y 19 `categoria_completa`; 20 con el mismo nombre → 1 éxito; el mismo envío 5 veces con la misma `clave_envio` → 1 equipo y un solo correo (SC-003, plan §3)
 
