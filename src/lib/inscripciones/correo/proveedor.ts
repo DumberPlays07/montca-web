@@ -4,6 +4,7 @@
  * SOLO DE SERVIDOR. El proveedor es una pieza intercambiable: cambiarlo es tocar un archivo.
  */
 import type { ConfiguracionCorreo } from '../configuracion.ts';
+import { proveedorBrevo } from './brevo.ts';
 import { proveedorConsola } from './consola.ts';
 import { proveedorMemoria } from './memoria.ts';
 
@@ -27,14 +28,21 @@ export interface ProveedorCorreo {
 	enviar(correo: CorreoSaliente): Promise<ResultadoEnvio>;
 }
 
-/** Crea el proveedor que dice `configuracion.proveedor`. */
-export function crearProveedorCorreo(configuracion: ConfiguracionCorreo): ProveedorCorreo {
+/** Crea el proveedor que dice `configuracion.proveedor`. `peticion` solo sirve para las pruebas (un `fetch` falso). */
+export function crearProveedorCorreo(
+	configuracion: ConfiguracionCorreo,
+	opciones: { peticion?: typeof fetch } = {},
+): ProveedorCorreo {
 	switch (configuracion.proveedor) {
 		case 'memoria':
 			return proveedorMemoria();
 		case 'consola':
 			return proveedorConsola();
 		case 'brevo':
-			throw new Error('El proveedor brevo se conecta en T032.');
+			return proveedorBrevo({
+				apiKey: configuracion.apiKey,
+				remitente: configuracion.remitente,
+				peticion: opciones.peticion,
+			});
 	}
 }
