@@ -14,6 +14,8 @@
  * entonces el tipo de los parámetros es abierto y cada caso de uso los documenta.
  */
 
+import { limitarTiempo } from '../tiempo-maximo.ts';
+
 /** Las RPC que llaman las Functions (las purgas las ejecuta `pg_cron`, no la web). */
 export const NOMBRES_RPC = [
 	// Públicas
@@ -78,6 +80,7 @@ export function repositorioSupabase(configuracion: ConfiguracionRepositorio): Re
 
 	async function llamar(nombre: NombreRpc, parametros: ParametrosRpc): Promise<ResultadoRpc> {
 		const peticion = configuracion.peticion ?? fetch;
+		const tiempo = limitarTiempo(TIEMPO_MAXIMO_MS);
 		try {
 			const respuesta = await peticion(`${base}/rest/v1/rpc/${nombre}`, {
 				method: 'POST',
@@ -87,7 +90,7 @@ export function repositorioSupabase(configuracion: ConfiguracionRepositorio): Re
 					'Content-Type': 'application/json',
 				},
 				body: JSON.stringify(parametros),
-				signal: AbortSignal.timeout(TIEMPO_MAXIMO_MS),
+				signal: tiempo.signal,
 			});
 			if (!respuesta.ok) {
 				return NO_DISPONIBLE;
@@ -96,6 +99,8 @@ export function repositorioSupabase(configuracion: ConfiguracionRepositorio): Re
 		} catch {
 			// Sin red, tiempo agotado o JSON roto: el repositorio no lanza (como `fuente-supabase.ts`).
 			return NO_DISPONIBLE;
+		} finally {
+			tiempo.cancelar();
 		}
 	}
 
