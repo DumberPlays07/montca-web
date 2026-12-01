@@ -264,7 +264,81 @@ describe('Concurrencia de la última plaza (SC-003)', () => {
 	});
 
 	describe('jugador único (T097)', () => {
-		it.todo('20 altas del mismo jugador en equipos distintos: 1 éxito y 19 jugador_duplicado');
+		const EQUIPOS = LLAMADAS_SIMULTANEAS;
+
+		/** 20 equipos juvenil/sénior, cada uno con su token: caben porque se sube el tope de equipos de la categoría. */
+		async function veinteEquipos(): Promise<string[]> {
+			limpiarEquipos();
+			ejecutarSql("update inscripciones.categoria_torneo set max_equipos = 30 where categoria = 'juvenil-senior'");
+			const tokens: string[] = [];
+			for (let i = 0; i < EQUIPOS; i++) {
+				tokens.push(await crearEquipoJuvenil(`Equipo ${i}`));
+			}
+			return tokens;
+		}
+
+		function restaurarTope(): void {
+			ejecutarSql("update inscripciones.categoria_torneo set max_equipos = 6 where categoria = 'juvenil-senior'");
+		}
+
+		it('20 altas del mismo jugador en equipos distintos: 1 éxito y 19 jugador_duplicado', async () => {
+			const tokens = await veinteEquipos();
+			try {
+				const repositorio = repositorioLocal();
+				const resultados = respuestas(
+					await lanzarSimultaneas(LLAMADAS_SIMULTANEAS, (i) =>
+						repositorio.inscribir_jugador_adulto(
+							parametrosAdulto(tokens[i], { nombre: 'Ana Pérez', fecha: '1995-03-01', correo: 'ana@example.test' }),
+						),
+					),
+				);
+				assert.equal(resultados.filter((resultado) => resultado.ok).length, 1);
+				assert.equal(contarPorCodigo(resultados, 'jugador_duplicado'), LLAMADAS_SIMULTANEAS - 1);
+				assert.equal(ejecutarSql("select count(*) from inscripciones.jugador where nombre_completo = 'Ana Pérez'"), '1');
+				assert.equal(ejecutarSql("select count(*) from inscripciones.correo_pendiente where tipo = 'C4'"), '1');
+				assert.equal(ejecutarSql('select count(*) from inscripciones.jugador_consentimiento'), '5', 'solo las casillas del que entró');
+			} finally {
+				restaurarTope();
+			}
+		});
+
+		it('20 altas con el mismo nombre y fecha y correos distintos: 1 éxito y 19 jugador_duplicado (el índice de la identidad)', async () => {
+			const tokens = await veinteEquipos();
+			try {
+				const repositorio = repositorioLocal();
+				const resultados = respuestas(
+					await lanzarSimultaneas(LLAMADAS_SIMULTANEAS, (i) =>
+						repositorio.inscribir_jugador_adulto(
+							parametrosAdulto(tokens[i], { nombre: 'Berta Ruiz', fecha: '1996-06-06', correo: `berta${i}@example.test` }),
+						),
+					),
+				);
+				assert.equal(resultados.filter((resultado) => resultado.ok).length, 1);
+				assert.equal(contarPorCodigo(resultados, 'jugador_duplicado'), LLAMADAS_SIMULTANEAS - 1);
+				assert.equal(ejecutarSql("select count(*) from inscripciones.jugador where nombre_completo = 'Berta Ruiz'"), '1');
+			} finally {
+				restaurarTope();
+			}
+		});
+
+		it('20 altas con el mismo correo y personas distintas: 1 éxito y 19 jugador_duplicado (O4, el índice del correo)', async () => {
+			const tokens = await veinteEquipos();
+			try {
+				const repositorio = repositorioLocal();
+				const resultados = respuestas(
+					await lanzarSimultaneas(LLAMADAS_SIMULTANEAS, (i) =>
+						repositorio.inscribir_jugador_adulto(
+							parametrosAdulto(tokens[i], { nombre: `Persona ${i}`, fecha: '1997-07-07', correo: 'compartido@example.test' }),
+						),
+					),
+				);
+				assert.equal(resultados.filter((resultado) => resultado.ok).length, 1);
+				assert.equal(contarPorCodigo(resultados, 'jugador_duplicado'), LLAMADAS_SIMULTANEAS - 1);
+				assert.equal(ejecutarSql("select count(*) from inscripciones.jugador where correo_norm = 'compartido@example.test'"), '1');
+			} finally {
+				restaurarTope();
+			}
+		});
 	});
 
 	describe('verificación del tutor (T135)', () => {
