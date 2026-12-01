@@ -203,7 +203,7 @@ description: "Tareas de la spec 002: inscripciones del Torneo de Navidad"
 
 ### Tests de US5
 
-- [ ] T078 [P] [US5] Saúl · pgTAP `supabase/tests/12_resolver_acceso.test.sql` (token): válido de cada categoría, inexistente → `enlace_no_valido`, cerradas y completo → `admite: false` con `motivo`, y la salida no lleva código ni tokens (FR-025, FR-026)
+- [x] T078 [P] [US5] Saúl · pgTAP `supabase/tests/12_resolver_acceso.test.sql` (token): válido de cada categoría, inexistente → `enlace_no_valido`, cerradas y completo → `admite: false` con `motivo`, y la salida no lleva código ni tokens (FR-025, FR-026)
 - [ ] T079 [P] [US5] Saúl · `src/lib/inscripciones/casos-de-uso/acceso.test.ts` (rama del token) con repositorio falso
 
 ### Implementación de US5
