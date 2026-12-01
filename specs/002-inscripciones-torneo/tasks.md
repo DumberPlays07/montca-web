@@ -156,7 +156,7 @@ description: "Tareas de la spec 002: inscripciones del Torneo de Navidad"
 - [x] T062 [P] [US2] Saúl · Claves de la explicación en `src/components/inscripciones/textos-inscripciones.ts`, con huecos para las cifras (8 y 6 equipos, 5–10 y 5–12 jugadores, 10 €, 20/12), que salen de los datos del evento y no del diccionario (FR-015, constitución III)
 - [x] T063 [P] [US2] Pablo · `src/components/inscripciones/ExplicacionInscripcion.astro`: lista numerada de seis puntos con la tabla de categorías de dos columnas en el punto 1, abierta y en plano Herba clara (diseno.md S1)
 - [x] T064 [US2] Compartido · Poner `ExplicacionInscripcion` antes del paso de la fecha en las dos páginas `crear-equip.astro` de T056 (FR-015)
-- [ ] T065 [US2] Compartido · Comprobación manual M1 del quickstart a 360 px y 375 px: explicación completa antes de los campos, sin zoom ni desplazamiento horizontal (US2, SC-010)
+- [x] T065 [US2] Compartido · Comprobación manual M1 del quickstart a 360 px y 375 px: explicación completa antes de los campos, sin zoom ni desplazamiento horizontal (US2, SC-010)
 
 ---
 
