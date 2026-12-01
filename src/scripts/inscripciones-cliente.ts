@@ -834,6 +834,8 @@ export function iniciarCrearEquipo(pagina: HTMLElement, opciones: OpcionesCrearE
 		for (const selector of ['[data-resumen-fecha]', '[data-aviso-pista]', '[data-comprobando-plazas]']) {
 			mostrar(raiz?.querySelector(selector), false);
 		}
+		// La explicación es de antes de los campos: con una pantalla de estado (cerradas, completa) ya no hay campos.
+		mostrar(pagina.querySelector('#crear-explicacion'), false);
 		mostrar(pantalla, true);
 		pantalla.querySelector<HTMLElement>('h1')?.focus();
 	}
