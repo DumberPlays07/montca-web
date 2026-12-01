@@ -33,9 +33,9 @@ Salida: `src/content/legal/textos-legales.generated.json`
     "proteccion-datos-menor-v2": {          // A3 (y su equivalente adulto) llevan además el enlace
       "codigo": "A3", "formulario": "tutor", "obligatoria": true,
       "ca": { "idTexto": "…-ca", "plantilla": "He llegit … la política de privacitat de Montca Actiu.", "borrador": false,
-              "nota": null, "enlace": { "texto": "política de privacitat", "href": "/privacitat" } },
+              "nota": "Obligatòria. Sense marcar-la el menor no queda inscrit.", "enlace": { "texto": "política de privacitat", "href": "/privacitat" } },
       "es": { "idTexto": "…",    "plantilla": "He leído … la política de privacidad de Montca Actiu.", "borrador": false,
-              "nota": null, "enlace": { "texto": "política de privacidad", "href": "/es/privacitat" } }
+              "nota": "Obligatoria. Sin marcarla el menor no queda inscrito.", "enlace": { "texto": "política de privacidad", "href": "/es/privacitat" } }
     }
   },
   "capas": {
@@ -56,8 +56,8 @@ Salida: `src/content/legal/textos-legales.generated.json`
 ```
 
 **Campos que añade el generador respecto a los documentos** (decididos el 01/12/2026):
-- **`nota`**: la nota que `consentimientos.md` pone bajo cada casilla («Obligatoria. Sin marcarla no puede inscribirse.»). Solo llegan las notas **para quien se inscribe** (empiezan por «Obligatoria», «Obligatòria» u «Opcional» y no llevan enlaces). Las **instrucciones para quien programa** (A3: «Debe enlazar a la política de privacidad, que se abre en una pestaña nueva…») no son una nota visible: el generador las lee (para sacar el enlace) y pone `nota: null`. `CasillaLegal` no pinta nada si es `null`.
-- **`enlace`** (A3 y `proteccion-datos-adulto-v1`): el texto de la casilla queda **literal**, sin Markdown, y es lo que se guarda y se firma con SHA-256. El enlace va aparte: el generador lo saca de la nota (A3) o del propio texto (adultos), lo guarda como `{ texto, href }` con la **ruta real** de cada idioma y **falla si `texto` no aparece literalmente en la plantilla**. `renderizarCasilla` devuelve `texto` (el literal que se guarda) y `textoMostrado` (el mismo texto con `[texto](href)`, que `CasillaLegal` ya sabe pintar como enlace en pestaña nueva).
+- **`nota`**: la nota que `consentimientos.md` pone bajo cada casilla («Obligatoria. Sin marcarla no puede inscribirse.»). Todas son notas **para quien se inscribe** y empiezan por «Obligatoria», «Obligatòria» u «Opcional». Si una nota lleva un enlace o una instrucción para quien programa («Debe enlazar…»), no es visible: el generador pone `nota: null` y `CasillaLegal` no pinta nada. Hoy ninguna nota está en ese caso (la de A3 se cambió el 01/12/2026 a «Obligatoria. Sin marcarla el menor no queda inscrito.»).
+- **`enlace`** (A3 y `proteccion-datos-adulto-v1`): el texto de la casilla queda **literal**, sin Markdown, y es lo que se guarda y se firma con SHA-256. El enlace va aparte, con **palabras fijas por idioma**, «política de privacidad» (castellano) y «política de privacitat» (valenciano), que tienen que estar en el texto de la casilla: el generador **falla si no las encuentra**. Se guarda como `{ texto, href }` con la **ruta real** de cada idioma (`/es/privacitat`, `/privacitat`). En la casilla adulta, el documento trae el enlace en Markdown dentro del texto (`[política de privacidad](/privacidad)`); el generador lo reduce a su texto. `renderizarCasilla` devuelve `texto` (el literal que se guarda) y `textoMostrado` (el mismo texto con `[texto](href)`, que `CasillaLegal` ya sabe pintar como enlace en pestaña nueva).
 - **`casilla`** de «crear equipo infantil/cadete»: único recuadro con casilla propia («He leído la política de privacidad»). No es un consentimiento y no se guarda en el registro. Con enlace Markdown ya a la ruta real.
 - **`datosEvento`**: los valores de `{evento}`, `{fechas}` y `{lugar}` por idioma, calculados desde el YAML (`nombre` + «de» + `marca`; las fechas de las jornadas; «el» + `lugar.nombre`). Van en el JSON porque las Functions no tienen `yaml` (es una `devDependency`).
 
@@ -88,7 +88,7 @@ Salida: `src/content/legal/textos-legales.generated.json`
 
 ## Pruebas
 1. Cada casilla de la spec está en el JSON, con los dos idiomas.
-2. El texto castellano del JSON es **idéntico** al de `consentimientos.md` (compara con el Anexo A de las historias para A1 a A7).
+2. El texto castellano del JSON es **idéntico** al de `consentimientos.md` **sin el marcado del enlace**: la casilla adulta de protección de datos lleva `[política de privacidad](/privacidad)` en el documento y el JSON guarda «política de privacidad», con el enlace en `enlace`. Se compara con el Anexo A de las historias para A1 a A7 (con el punto final).
 3. `renderizarTexto` sustituye todos los huecos y falla si queda alguno sin sustituir.
 4. El generador falla con un texto publicado cambiado y con un valenciano ausente.
 5. Con `CONTEXT=production` y un `BORRADOR`, el build falla.
