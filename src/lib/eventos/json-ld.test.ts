@@ -60,8 +60,22 @@ describe('eventoJsonLd', () => {
 	});
 
 	it('con precio confirmado lleva offers en euros', () => {
-		const datos = eventoJsonLd(torneo({ confirmado: true, importe: 10 }));
+		const datos = eventoJsonLd(torneo({ confirmado: true, importeCentimos: 1000 }));
 		assert.deepEqual(datos.offers, { '@type': 'Offer', price: 10, priceCurrency: 'EUR' });
+	});
+
+	it('el precio sale de los céntimos, con decimales si los hay', () => {
+		const datos = eventoJsonLd(torneo({ confirmado: true, importeCentimos: 1050 }));
+		assert.equal(datos.offers?.price, 10.5);
+	});
+
+	it('un precio confirmado de 0 céntimos es gratis, no «sin precio»', () => {
+		const datos = eventoJsonLd(torneo({ confirmado: true, importeCentimos: 0 }));
+		assert.equal(datos.offers?.price, 0);
+	});
+
+	it('confirmado sin importe en céntimos no lleva offers', () => {
+		assert.equal('offers' in eventoJsonLd(torneo({ confirmado: true })), false);
 	});
 });
 

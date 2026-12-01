@@ -30,13 +30,24 @@ const categoria = z
 		id: z.string().regex(/^[a-z0-9-]+$/, 'el id de la categoría va en minúsculas y con guiones'),
 		nombre: texto,
 		nacidos: texto,
+		// Años de nacimiento como números (spec 002: la semilla de la base los lee de aquí).
+		// Sin `Desde` no hay año mínimo; sin `Hasta`, no hay máximo.
+		anioNacimientoDesde: z.int().optional(),
+		anioNacimientoHasta: z.int().optional(),
 		maxEquipos: z.int().positive(),
 		minJugadores: z.int().positive(),
 		maxJugadores: z.int().positive(),
 	})
 	.refine((cat) => cat.minJugadores <= cat.maxJugadores, {
 		message: 'minJugadores no puede ser mayor que maxJugadores',
-	});
+	})
+	.refine(
+		(cat) =>
+			cat.anioNacimientoDesde === undefined ||
+			cat.anioNacimientoHasta === undefined ||
+			cat.anioNacimientoDesde <= cat.anioNacimientoHasta,
+		{ message: 'anioNacimientoDesde no puede ser mayor que anioNacimientoHasta' },
+	);
 
 const eventos = defineCollection({
 	loader: glob({ pattern: '*.{yaml,yml}', base: './src/content/eventos' }),
@@ -68,7 +79,8 @@ const eventos = defineCollection({
 				precio: z.object({
 					texto: texto,
 					confirmado: z.boolean(),
-					importe: z.number().nonnegative().optional(),
+					// En céntimos, entero (1000 = 10 €): la spec 002 cobra con esta cifra.
+					importeCentimos: z.int().nonnegative().optional(),
 				}),
 				inscripcion: z.object({
 					apertura: instante,
@@ -90,10 +102,10 @@ const eventos = defineCollection({
 						message: 'el cierre tiene que ser posterior a la apertura',
 					});
 				}
-				if (precio.importe !== undefined && !precio.confirmado) {
+				if (precio.importeCentimos !== undefined && !precio.confirmado) {
 					ctx.addIssue({
 						code: 'custom',
-						path: ['precio', 'importe'],
+						path: ['precio', 'importeCentimos'],
 						message: 'el importe solo se pone con confirmado: true (constitución III)',
 					});
 				}
