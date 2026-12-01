@@ -68,6 +68,8 @@ const CAPA_CON_CASILLA = 'capa-crear-equipo-infantil-cadet';
 /** Las casillas que tienen que enlazar a la política de privacidad (FR-042). */
 const CODIGOS_CON_ENLACE = new Set(['A3', 'proteccion_datos']);
 
+/** Palabras de la casilla que forman el enlace a la política, por idioma. */
+const TEXTO_ENLACE_POLITICA: Record<Idioma, string> = { ca: 'política de privacitat', es: 'política de privacidad' };
 const IDIOMAS: readonly Idioma[] = ['ca', 'es'];
 /** Ruta real de la política en cada idioma (`src/pages/privacitat` y `src/pages/es/privacitat`). */
 const RUTA_POLITICA: Record<Idioma, string> = { ca: '/privacitat', es: '/es/privacitat' };
@@ -158,7 +160,7 @@ function leerBloquesDeCasillas(documento: string): BloqueCasilla[] {
 }
 
 /** Casilla (`- [ ] …`) y nota (`> …`) de un trozo de bloque. */
-function leerTexto(lineas: string[], id: string, idioma: Idioma): TextoLeido {
+function leerTexto(lineas: string[], id: string, idioma: Idioma, conEnlace: boolean): TextoLeido {
 	const posicion = lineas.findIndex((linea) => linea.startsWith(LINEA_CASILLA));
 	if (posicion === -1) {
 		throw new Error(`consentimientos.md: a la casilla «${id}» (${idioma}) le falta la línea «- [ ] texto».`);
@@ -172,17 +174,15 @@ function leerTexto(lineas: string[], id: string, idioma: Idioma): TextoLeido {
 		.trim();
 	const borrador = lineas.some((linea) => MARCA_BORRADOR.test(linea));
 
-	// El enlace a la política va aparte: en el texto de la casilla (adultos) o en la nota (A3).
-	const enTexto = ENLACE_POLITICA.exec(casilla);
-	const enNota = ENLACE_POLITICA.exec(nota);
-	const encontrado = enTexto ?? enNota;
+	// El texto guardado va sin Markdown: si el documento trae el enlace dentro (adultos), se reduce a su texto.
 	const plantilla = casilla.replace(new RegExp(ENLACE_POLITICA.source, 'g'), '$1');
+	// El enlace a la política va aparte: las palabras son fijas por idioma y tienen que estar en la casilla.
 	let enlace: EnlaceCasilla | undefined;
-	if (encontrado) {
-		enlace = { texto: encontrado[1], href: enlacePolitica(idioma) };
+	if (conEnlace) {
+		enlace = { texto: TEXTO_ENLACE_POLITICA[idioma], href: enlacePolitica(idioma) };
 		if (!plantilla.includes(enlace.texto)) {
 			throw new Error(
-				`consentimientos.md: en la casilla «${id}» (${idioma}) el enlace «${enlace.texto}» no aparece literalmente en el texto de la casilla. Escribe en la nota el mismo texto que usa la casilla.`,
+				`consentimientos.md: la casilla «${id}» (${idioma}) tiene que enlazar a la política y su texto no contiene literalmente «${enlace.texto}».`,
 			);
 		}
 	}
@@ -226,13 +226,8 @@ function generarCasillas(consentimientos: string): Record<string, Casilla> {
 				`consentimientos.md: a la casilla «${esperada.id}» le falta el texto en valenciano. Debajo del texto en castellano tiene que ir «**Versió en valencià · \`${idValenciano}\`**».`,
 			);
 		}
-		const es = leerTexto(bloque.es, esperada.id, 'es');
-		const ca = leerTexto(bloque.ca, idValenciano, 'ca');
-		if (CODIGOS_CON_ENLACE.has(esperada.codigo) && (!es.enlace || !ca.enlace)) {
-			throw new Error(
-				`consentimientos.md: la casilla «${esperada.id}» tiene que enlazar a la política de privacidad en los dos idiomas (por ejemplo «[política de privacidad](${RUTA_POLITICA_EN_DOCUMENTOS})» en su texto o en su nota) y no hay ningún enlace en ${es.enlace ? 'valenciano' : 'castellano'}.`,
-			);
-		}
+		const es = leerTexto(bloque.es, esperada.id, 'es', CODIGOS_CON_ENLACE.has(esperada.codigo));
+		const ca = leerTexto(bloque.ca, idValenciano, 'ca', CODIGOS_CON_ENLACE.has(esperada.codigo));
 		casillas[esperada.id] = {
 			codigo: esperada.codigo,
 			formulario: esperada.formulario,

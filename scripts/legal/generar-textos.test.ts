@@ -181,14 +181,20 @@ describe('el enlace a la política de privacidad', () => {
 		assert.match(json.casillas['normas-adulto-v1'].es.plantilla, /\[normas y condiciones de participación del \{evento\}\]\(\/ruta-de-las-normas\)/);
 	});
 
-	it('falla si el texto del enlace no aparece literalmente en la casilla', () => {
-		const documento = cambiar(CONSENTIMIENTOS, 'Debe enlazar a la [política de privacidad](/privacidad)', 'Debe enlazar a la [normativa de privacidad](/privacidad)');
-		assert.throws(() => generarTextosLegales(entrada({ consentimientos: documento })), /normativa de privacidad/);
+	it('falla si el texto de A3 ya no contiene «política de privacidad»', () => {
+		const documento = cambiar(CONSENTIMIENTOS, 'datos y la política de privacidad de Montca Actiu.', 'datos y la normativa de privacidad de Montca Actiu.');
+		assert.throws(() => generarTextosLegales(entrada({ consentimientos: documento })), /proteccion-datos-menor-v2.*política de privacidad/);
 	});
 
-	it('falla si A3 no trae ningún enlace', () => {
-		const documento = cambiar(CONSENTIMIENTOS, 'Debe enlazar a la [política de privacidad](/privacidad), que', 'Debe enlazar a la política de privacidad, que');
-		assert.throws(() => generarTextosLegales(entrada({ consentimientos: documento })), /proteccion-datos-menor-v2.*enlace|enlace.*proteccion-datos-menor-v2/);
+	it('falla si el valenciano de la casilla adulta ya no contiene «política de privacitat»', () => {
+		const documento = cambiar(CONSENTIMIENTOS, 'i la [política de privacitat](/privacidad) de Montca Actiu.', 'i la normativa de privacitat de Montca Actiu.');
+		assert.throws(() => generarTextosLegales(entrada({ consentimientos: documento })), /proteccion-datos-adulto-v1-ca.*política de privacitat/);
+	});
+
+	it('el enlace sale del texto de la casilla, no de la nota: la nota de A3 no lo necesita', () => {
+		const a3 = json.casillas['proteccion-datos-menor-v2'];
+		assert.doesNotMatch(a3.es.nota ?? '', /\]\(/);
+		assert.deepEqual(a3.es.enlace, { texto: 'política de privacidad', href: '/es/privacitat' });
 	});
 });
 
@@ -205,10 +211,10 @@ describe('las notas de debajo de las casillas', () => {
 		);
 	});
 
-	it('la nota de A3 es una instrucción para programar («Debe enlazar…»): no llega como nota visible', () => {
+	it('A3 lleva una nota para quien se inscribe, como las demás', () => {
 		const a3 = json.casillas['proteccion-datos-menor-v2'];
-		assert.equal(a3.es.nota, null);
-		assert.equal(a3.ca.nota, null);
+		assert.equal(a3.es.nota, 'Obligatoria. Sin marcarla el menor no queda inscrito.');
+		assert.equal(a3.ca.nota, 'Obligatòria. Sense marcar-la el menor no queda inscrit.');
 	});
 
 	it('ninguna nota visible lleva enlaces ni instrucciones', () => {
@@ -222,11 +228,17 @@ describe('las notas de debajo de las casillas', () => {
 		}
 	});
 
-	it('solo A3 se queda sin nota visible: el resto de casillas la tienen', () => {
-		const sinNota = Object.entries(json.casillas)
-			.filter(([, c]) => c.es.nota === null || c.ca.nota === null)
-			.map(([id]) => id);
-		assert.deepEqual(sinNota, ['proteccion-datos-menor-v2']);
+	it('todas las casillas tienen nota visible en los dos idiomas', () => {
+		for (const [id, casilla] of Object.entries(json.casillas)) {
+			assert.ok(casilla.es.nota, `${id} (es)`);
+			assert.ok(casilla.ca.nota, `${id} (ca)`);
+		}
+	});
+
+	it('una nota con una instrucción para programar no llega como nota visible', () => {
+		const documento = cambiar(CONSENTIMIENTOS, 'Obligatoria. Sin marcarla el menor no queda inscrito.', 'Obligatoria. Debe enlazar a la política.');
+		const a3 = generarTextosLegales(entrada({ consentimientos: documento })).casillas['proteccion-datos-menor-v2'];
+		assert.equal(a3.es.nota, null);
 	});
 });
 
