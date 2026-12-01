@@ -12,6 +12,7 @@
     "astro": "astro",
     "test": "npm run generar:legal && node --test \"src/lib/**/*.test.ts\" \"scripts/**/*.test.ts\"",
     "generar:legal": "node scripts/legal/generar-textos.ts",
+    "comprobar:privacidad": "node scripts/legal/comprobar-privacidad.ts",
     "test:db": "supabase test db",
     "test:e2e": "node --test \"pruebas/**/*.test.ts\""
   },
