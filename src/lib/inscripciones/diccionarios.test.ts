@@ -11,12 +11,8 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, it } from 'node:test';
-import {
-	PENDIENTES_DE_REDACTAR as PENDIENTES_INSCRIPCIONES,
-	textosInscripciones,
-} from '../../components/inscripciones/textos-inscripciones.ts';
-import { PENDIENTES_DE_REDACTAR as PENDIENTES_CORREOS, textosCorreos } from './correo/textos-correos.ts';
-import { MARCA_PENDIENTE, clavesConMarcaPendiente } from './pendientes.ts';
+import { textosInscripciones } from '../../components/inscripciones/textos-inscripciones.ts';
+import { textosCorreos } from './correo/textos-correos.ts';
 
 type Idioma = 'ca' | 'es';
 type Diccionario = Record<Idioma, Record<string, string>>;
@@ -194,24 +190,16 @@ for (const { nombre, textos } of DICCIONARIOS_CON_USTED) {
 	});
 }
 
-describe('textos pendientes de redactar', () => {
-	const diccionarios = [
-		{ nombre: 'textos-inscripciones', textos: textosInscripciones as Diccionario, pendientes: PENDIENTES_INSCRIPCIONES },
-		{ nombre: 'textos-correos', textos: textosCorreos as Diccionario, pendientes: PENDIENTES_CORREOS },
-	];
-
-	for (const { nombre, textos, pendientes } of diccionarios) {
-		it(`${nombre}: cada texto con la marca está en la lista de pendientes y al revés, para que no se cuele ninguno`, () => {
-			assert.deepEqual(clavesConMarcaPendiente(textos), [...pendientes].sort());
-		});
-
-		it(`${nombre}: la marca está en los dos idiomas a la vez`, () => {
-			for (const clave of pendientes) {
-				assert.ok(textos.ca[clave].includes(MARCA_PENDIENTE), `ca.${clave}`);
-				assert.ok(textos.es[clave].includes(MARCA_PENDIENTE), `es.${clave}`);
+describe('textos sin redactar', () => {
+	it('ningún texto lleva la marca [PENDIENTE]: todo está escrito', () => {
+		for (const { nombre, textos } of DICCIONARIOS_CON_USTED) {
+			for (const idioma of IDIOMAS) {
+				for (const [clave, texto] of Object.entries(textos[idioma])) {
+					assert.ok(!texto.includes('[PENDIENTE]'), `${nombre}.${idioma}.${clave}`);
+				}
 			}
-		});
-	}
+		}
+	});
 });
 
 describe('textos de inscripciones: códigos de error de la API', () => {

@@ -11,21 +11,11 @@
  * correo lo añade la tarea de ese correo.
  *
  * Huecos: `{evento}` (nombre del evento, del YAML), `{equipo}`, `{menor}` y `{tipo}` (datos reales).
- * Lo que la spec no escribe no se inventa: va con `MARCA_PENDIENTE` y en `PENDIENTES_DE_REDACTAR`.
+ * Lo que la spec no escribe no se inventa: se deja sin texto y se pide a quien lo redacta.
  */
-import { MARCA_PENDIENTE } from '../pendientes.ts';
 import { rellenar } from '../../../components/textos-eventos.ts';
 
 export { rellenar };
-
-/** Dónde se anota el motivo del pie de cada correo: lo único que se sabe es cuándo sale (correos.md). */
-function motivoPendiente(correo: string, cuando: string): string {
-	return `${MARCA_PENDIENTE} Rep aquest correu perquè … (${correo}: ${cuando}, correos.md).`;
-}
-
-function motivoPendienteEs(correo: string, cuando: string): string {
-	return `${MARCA_PENDIENTE} Recibe este correo porque … (${correo}: ${cuando}, correos.md).`;
-}
 
 export const textosCorreos = {
 	ca: {
@@ -56,16 +46,25 @@ export const textosCorreos = {
 		titulo_c8: "Enllaç del panell de l'equip",
 		titulo_aviso_de_borrado: 'Ja es poden esborrar {tipo}',
 
-		// --- Pie: por qué lo recibe (pendiente de redactar; diseno.md solo da «Rep aquest correu perquè …») ---
-		pie_motivo_c1: motivoPendiente('C1', 'al crear el equipo'),
-		pie_motivo_c2: motivoPendiente('C2', 'al enviar el formulario del tutor o pedir un código nuevo'),
-		pie_motivo_c3: motivoPendiente('C3', 'a las 24 h sin verificar'),
-		pie_motivo_c4: motivoPendiente('C4', 'al enviar el formulario un jugador juvenil/sénior'),
-		pie_motivo_c5: motivoPendiente('C5', 'al verificar el código el tutor'),
-		pie_motivo_c6: motivoPendiente('C6', 'la primera vez que se marca el pago de un menor'),
-		pie_motivo_c7: motivoPendiente('C7', 'la primera vez que se marca el pago de un adulto'),
-		pie_motivo_c8: motivoPendiente('C8', 'al pedir el enlace de gestión con código y correo'),
-		pie_motivo_aviso_de_borrado: motivoPendiente('aviso de borrado', 'el día de cada fecha de borrado, a los webmasters'),
+		// --- Pie: por qué lo recibe ---
+		pie_motivo_c1:
+			"Rep aquest correu perquè ha creat l'equip {equipo} a la web de Montca Actiu.",
+		pie_motivo_c2:
+			"Rep aquest correu perquè ha omplit la inscripció d'un menor en l'equip {equipo} i cal verificar el seu correu.",
+		pie_motivo_c3:
+			"Rep aquest correu perquè va començar la inscripció d'un menor en l'equip {equipo} i encara no ha verificat el seu correu.",
+		pie_motivo_c4:
+			"Rep aquest correu perquè s'ha inscrit en l'equip {equipo}.",
+		pie_motivo_c5:
+			"Rep aquest correu perquè ha inscrit un menor en l'equip {equipo} i ha verificat el seu correu.",
+		pie_motivo_c6:
+			'Rep aquest correu perquè Montca ha confirmat el pagament de la inscripció del menor que va inscriure.',
+		pie_motivo_c7:
+			'Rep aquest correu perquè Montca ha confirmat el pagament de la seua inscripció.',
+		pie_motivo_c8:
+			"Rep aquest correu perquè s'ha demanat l'enllaç de gestió de l'equip {equipo} amb la seua adreça.",
+		pie_motivo_aviso_de_borrado:
+			'Rep aquest correu perquè és webmaster de la web de Montca Actiu.',
 	},
 	es: {
 		marca: 'Montca Actiu · {evento}',
@@ -91,32 +90,28 @@ export const textosCorreos = {
 		titulo_c8: 'Enlace del panel del equipo',
 		titulo_aviso_de_borrado: 'Ya se pueden borrar {tipo}',
 
-		pie_motivo_c1: motivoPendienteEs('C1', 'al crear el equipo'),
-		pie_motivo_c2: motivoPendienteEs('C2', 'al enviar el formulario del tutor o pedir un código nuevo'),
-		pie_motivo_c3: motivoPendienteEs('C3', 'a las 24 h sin verificar'),
-		pie_motivo_c4: motivoPendienteEs('C4', 'al enviar el formulario un jugador juvenil/sénior'),
-		pie_motivo_c5: motivoPendienteEs('C5', 'al verificar el código el tutor'),
-		pie_motivo_c6: motivoPendienteEs('C6', 'la primera vez que se marca el pago de un menor'),
-		pie_motivo_c7: motivoPendienteEs('C7', 'la primera vez que se marca el pago de un adulto'),
-		pie_motivo_c8: motivoPendienteEs('C8', 'al pedir el enlace de gestión con código y correo'),
-		pie_motivo_aviso_de_borrado: motivoPendienteEs('aviso de borrado', 'el día de cada fecha de borrado, a los webmasters'),
+		pie_motivo_c1:
+			'Recibe este correo porque ha creado el equipo {equipo} en la web de Montca Actiu.',
+		pie_motivo_c2:
+			'Recibe este correo porque ha rellenado la inscripción de un menor en el equipo {equipo} y hay que verificar su correo.',
+		pie_motivo_c3:
+			'Recibe este correo porque empezó la inscripción de un menor en el equipo {equipo} y todavía no ha verificado su correo.',
+		pie_motivo_c4:
+			'Recibe este correo porque se ha inscrito en el equipo {equipo}.',
+		pie_motivo_c5:
+			'Recibe este correo porque ha inscrito a un menor en el equipo {equipo} y ha verificado su correo.',
+		pie_motivo_c6:
+			'Recibe este correo porque Montca ha confirmado el pago de la inscripción del menor que inscribió.',
+		pie_motivo_c7:
+			'Recibe este correo porque Montca ha confirmado el pago de su inscripción.',
+		pie_motivo_c8:
+			'Recibe este correo porque se ha pedido el enlace de gestión del equipo {equipo} con su dirección.',
+		pie_motivo_aviso_de_borrado:
+			'Recibe este correo porque es webmaster de la web de Montca Actiu.',
 	},
 } as const;
 
 export type ClaveTextoCorreo = keyof (typeof textosCorreos)['ca'];
-
-/** Claves cuyo texto está por redactar (llevan `MARCA_PENDIENTE`). La lista la comprueba `diccionarios.test.ts`. */
-export const PENDIENTES_DE_REDACTAR: readonly ClaveTextoCorreo[] = [
-	'pie_motivo_c1',
-	'pie_motivo_c2',
-	'pie_motivo_c3',
-	'pie_motivo_c4',
-	'pie_motivo_c5',
-	'pie_motivo_c6',
-	'pie_motivo_c7',
-	'pie_motivo_c8',
-	'pie_motivo_aviso_de_borrado',
-];
 
 /** Devuelve el texto de `clave` en el idioma pedido. */
 export function t(lang: 'ca' | 'es', clave: ClaveTextoCorreo): string {

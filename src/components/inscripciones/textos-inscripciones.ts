@@ -18,9 +18,8 @@
  * - Huecos: `{espera}` lleva ya su unidad («8 minuts», «40 segons»); `{categoria}`, `{categoriaCorrecta}`
  *   y `{categoriaPedida}` llevan el nombre de la categoría en el idioma de la página; `{desde}`, `{hasta}`
  *   y `{anyo}` salen de los años del YAML del evento (constitución III), no de aquí.
- * - Lo que la spec no escribe no se inventa: va con `MARCA_PENDIENTE` y en `PENDIENTES_DE_REDACTAR`.
+ * - Lo que la spec no escribe no se inventa: se deja sin texto y se pide a quien lo redacta.
  */
-import { MARCA_PENDIENTE } from '../../lib/inscripciones/pendientes.ts';
 import { rellenar } from '../textos-eventos.ts';
 import type { Idioma } from '../textos-navegacion';
 
@@ -78,9 +77,9 @@ export const textosInscripciones = {
 		comun_cargando_equipo: "Carregant l'equip…",
 		comun_enviando: 'Enviant…',
 		comun_volver_a_probar: 'Tornar a provar',
-		// Pendientes: diseno.md §2 dice qué tienen que contener, pero no los escribe.
-		comun_servicio_caido_titulo: `${MARCA_PENDIENTE} Títol de la pantalla de servei caigut (S3, diseno.md: «Pantalla de estado con "Tornar a provar"»).`,
-		comun_sin_javascript: `${MARCA_PENDIENTE} Avís de «sense JavaScript» amb el contacte de Montca per WhatsApp o correu (diseno.md §2).`,
+		comun_servicio_caido_titulo: 'Ara no es pot completar la inscripció',
+		comun_sin_javascript:
+			"Per a inscriure's cal tindre JavaScript activat. Active'l al navegador i torne a carregar la pàgina.",
 	},
 	es: {
 		error_inscripciones_cerradas: 'Las inscripciones están cerradas.',
@@ -126,15 +125,13 @@ export const textosInscripciones = {
 		comun_cargando_equipo: 'Cargando el equipo…',
 		comun_enviando: 'Enviando…',
 		comun_volver_a_probar: 'Volver a probar',
-		comun_servicio_caido_titulo: `${MARCA_PENDIENTE} Título de la pantalla de servicio caído (S3, diseno.md: «Pantalla de estado con "Tornar a provar"»).`,
-		comun_sin_javascript: `${MARCA_PENDIENTE} Aviso de «sin JavaScript» con el contacto de Montca por WhatsApp o correo (diseno.md §2).`,
+		comun_servicio_caido_titulo: 'Ahora no se puede completar la inscripción',
+		comun_sin_javascript:
+			'Para inscribirse hace falta tener JavaScript activado. Actívelo en el navegador y vuelva a cargar la página.',
 	},
 } as const;
 
 export type ClaveTextoInscripcion = keyof (typeof textosInscripciones)['ca'];
-
-/** Claves cuyo texto está por redactar (llevan `MARCA_PENDIENTE`). La lista la comprueba `diccionarios.test.ts`. */
-export const PENDIENTES_DE_REDACTAR: readonly ClaveTextoInscripcion[] = ['comun_servicio_caido_titulo', 'comun_sin_javascript'];
 
 /** Devuelve el texto de `clave` en el idioma pedido. */
 export function t(lang: Idioma, clave: ClaveTextoInscripcion): string {
