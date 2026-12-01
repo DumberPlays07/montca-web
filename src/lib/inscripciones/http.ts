@@ -66,6 +66,16 @@ export function metodoNoPermitido(): Response {
 	return json(405, { ok: false, error: 'metodo_no_permitido' }, { allow: 'POST' });
 }
 
+/** `501` mientras un endpoint sea solo un esqueleto (no es un código del contrato). */
+export function noImplementado(): Response {
+	return json(501, { ok: false, error: 'no_implementado' });
+}
+
+/** `400` de una petición sin las cabeceras que exige el panel. */
+export function peticionNoValida(): Response {
+	return json(400, { ok: false, error: 'peticion_no_valida' });
+}
+
 export type ResultadoCuerpo =
 	| { ok: true; cuerpo: Record<string, unknown> }
 	| { ok: false; respuesta: Response };
