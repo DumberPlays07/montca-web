@@ -97,6 +97,12 @@ export function repositorioLocal(): Repositorio {
 
 const ESPERA_ENTRE_COMPROBACIONES_MS = 1_000;
 const COMPROBACIONES_MAXIMAS = 60;
+/**
+ * `supabase db reset` destruye y recrea el contenedor de Postgres, pero PostgREST sigue en marcha con las
+ * conexiones de su *pool* muertas. Una sola consulta puede salir bien por una conexión nueva y la siguiente,
+ * por una muerta (`PGRST001`, 503). Una ráfaga más ancha que el pool (10 por defecto) las gasta todas.
+ */
+const CONSULTAS_SIMULTANEAS_DE_ESPERA = 12;
 
 /**
  * `supabase db reset`: aplica las migraciones sobre una base vacía y carga `supabase/seed.sql`. Tarda
@@ -113,9 +119,13 @@ export async function reiniciarBase(): Promise<void> {
 	}
 	const repositorio = repositorioSupabase({ url: local.supabaseUrl, claveServicio: local.claveServicio });
 	for (let intento = 0; intento < COMPROBACIONES_MAXIMAS; intento += 1) {
-		// Consultar no cuenta ni escribe nada.
-		const respuesta = await repositorio.registrar_intento({ p_ip_hash: 'e2e-espera', p_accion: 'codigo_equipo', p_contar: false });
-		if (respuesta.ok) {
+		// Consultar no cuenta ni escribe nada. Se vuelve a intentar hasta que **todas** las de la ráfaga respondan bien.
+		const respuestas = await Promise.all(
+			Array.from({ length: CONSULTAS_SIMULTANEAS_DE_ESPERA }, () =>
+				repositorio.registrar_intento({ p_ip_hash: 'e2e-espera', p_accion: 'codigo_equipo', p_contar: false }),
+			),
+		);
+		if (respuestas.every((respuesta) => respuesta.ok)) {
 			return;
 		}
 		await new Promise((resolver) => setTimeout(resolver, ESPERA_ENTRE_COMPROBACIONES_MS));
