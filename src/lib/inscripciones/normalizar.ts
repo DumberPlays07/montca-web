@@ -22,16 +22,15 @@ export type ResultadoNombre =
 
 /**
  * Minúsculas, sin tildes ni diéresis, con los espacios colapsados y recortados. «Los Rayos»,
- * «los rayos» y «Los  Ráyos» dan el mismo resultado. La ñ se conserva.
+ * «los rayos» y «Los  Ráyos» dan el mismo resultado. La ñ se iguala a n y la ç a c: solo sirve para
+ * comparar duplicados; el valor que se guarda conserva la ñ (`limpiarNombre`).
  */
 export function normalizarNombre(texto: string): string {
 	return texto
 		.normalize('NFC')
 		.toLowerCase()
-		.replaceAll('ñ', MARCA_ENIE)
 		.normalize('NFD')
 		.replace(MARCAS_DE_TILDE, '')
-		.replaceAll(MARCA_ENIE, 'ñ')
 		.replace(/\s+/g, ' ')
 		.trim();
 }

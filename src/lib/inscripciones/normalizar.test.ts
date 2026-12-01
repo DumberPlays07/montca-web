@@ -15,9 +15,10 @@ describe('normalizarNombre', () => {
 		assert.equal(normalizarNombre('Òscar Çarcia'), 'oscar carcia');
 	});
 
-	it('la ñ es otra letra: «Muñoz» y «Munoz» no son lo mismo', () => {
-		assert.equal(normalizarNombre('Muñoz'), 'muñoz');
-		assert.notEqual(normalizarNombre('Muñoz'), normalizarNombre('Munoz'));
+	it('la ñ se iguala a n: «Muñoz» y «Munoz», «Els Niños» y «Els Ninos» coinciden', () => {
+		assert.equal(normalizarNombre('Muñoz'), 'munoz');
+		assert.equal(normalizarNombre('Muñoz'), normalizarNombre('Munoz'));
+		assert.equal(normalizarNombre('Els Niños'), normalizarNombre('Els Ninos'));
 	});
 
 	it('colapsa espacios, tabuladores y espacios duros, y recorta los extremos', () => {
@@ -32,6 +33,7 @@ describe('normalizarNombre', () => {
 	it('da el mismo resultado con letras compuestas y descompuestas (NFC y NFD)', () => {
 		assert.equal(normalizarNombre('Ráyos'), normalizarNombre('Ráyos'));
 		assert.equal(normalizarNombre('Muñoz'), normalizarNombre('Muñoz'));
+		assert.equal(normalizarNombre('Muñoz'), 'munoz');
 	});
 });
 
