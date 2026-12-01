@@ -17,7 +17,7 @@
  *   traducción, salvo las literales de las historias.
  * - Huecos: `{espera}` lleva ya su unidad («8 minuts», «40 segons»); `{categoria}`, `{categoriaCorrecta}`
  *   y `{categoriaPedida}` llevan el nombre de la categoría en el idioma de la página; `{desde}`, `{hasta}`
- *   y `{anyoMaximo}` salen de los años del YAML del evento (constitución III), no de aquí.
+ *   y `{anyo}` salen de los años del YAML del evento (constitución III), no de aquí.
  * - Lo que la spec no escribe no se inventa: va con `MARCA_PENDIENTE` y en `PENDIENTES_DE_REDACTAR`.
  */
 import { MARCA_PENDIENTE } from '../../lib/inscripciones/pendientes.ts';
@@ -36,7 +36,7 @@ export const textosInscripciones = {
 		error_nombre_ofensivo: 'Aquest nom no està permès per ser ofensiu',
 		error_jugador_duplicado: 'Aquest jugador ja està inscrit en un altre equip del torneig',
 		error_sin_categoria:
-			'Per a aquesta edat no hi ha categoria en el torneig. Hi poden participar els nascuts el {anyoMaximo} o abans.',
+			'Per a aquesta edat no hi ha categoria en el torneig. Hi poden participar els nascuts el {anyo} o abans.',
 		error_fuera_de_categoria: "Per l'any de naixement, l'equip serà {categoriaCorrecta}, no {categoriaPedida}.",
 		// Mismo código `fuera_de_categoria`, según quién lo recibe: S4 (jugador de infantil/cadet en un equipo
 		// juvenil/sènior) y S5 (menor fuera de los años del equipo infantil/cadet).
@@ -91,7 +91,7 @@ export const textosInscripciones = {
 		error_nombre_ofensivo: 'Este nombre no está permitido por ser ofensivo',
 		error_jugador_duplicado: 'Este jugador ya está inscrito en otro equipo del torneo',
 		error_sin_categoria:
-			'Para esta edad no hay categoría en el torneo. Pueden participar los nacidos en {anyoMaximo} o antes.',
+			'Para esta edad no hay categoría en el torneo. Pueden participar los nacidos en {anyo} o antes.',
 		error_fuera_de_categoria: 'Por el año de nacimiento, el equipo será {categoriaCorrecta}, no {categoriaPedida}.',
 		error_fuera_de_categoria_jugador_infantil:
 			'Por su año de nacimiento, su categoría es infantil/cadete: su tutor legal debe inscribirlo en un equipo infantil/cadete.',
