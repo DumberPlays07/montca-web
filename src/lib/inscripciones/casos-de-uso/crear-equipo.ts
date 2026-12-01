@@ -22,7 +22,7 @@
  */
 import { createHash } from 'node:crypto';
 import type { CasoDeUso, PeticionApi } from '../api-publica.ts';
-import { categoriaPorFecha, type Categoria, type CategoriaOSinCategoria, type LimitesCategoria } from '../categoria.ts';
+import type { Categoria, LimitesCategoria } from '../categoria.ts';
 import { crearProveedorCorreo, type CorreoSaliente, type ProveedorCorreo } from '../correo/proveedor.ts';
 import { correoC1 } from '../correo/c1.ts';
 import { despachar } from '../correo/despachar.ts';
@@ -32,6 +32,7 @@ import { identidadNormalizada, limpiarNombre, normalizarCorreo, normalizarNombre
 import { repositorioSupabase, type Repositorio, type ResultadoRpc } from '../repositorio.ts';
 import { renderizarCasilla, type Casilla, type TextosLegales } from '../textos-legales.ts';
 import { esCorreoValido, esFechaFutura, esTelefonoValido, parsearFecha } from '../validaciones.ts';
+import { comprobarCategoriaDelJugador, errorDeCategoriaARespuesta, traducirViolacionUnica } from './comprobaciones.ts';
 
 export type IdiomaPeticion = 'ca' | 'es';
 export type TipoCorreoDeEquipo = 'C1' | 'C4';
@@ -210,7 +211,6 @@ function validar(cuerpo: Record<string, unknown>, dependencias: DependenciasCrea
 	// La fecha del capitán decide la categoría. Una fecha futura es un fallo de campo, no de categoría.
 	const fecha = (texto(fechaEnviada(cuerpo)) ?? '').trim();
 	const rutaFecha = categoria === 'juvenil-senior' ? 'capitan.fechaNacimiento' : 'fechaNacimientoCapitan';
-	let categoriaDeLaFecha: CategoriaOSinCategoria | null = null;
 	if (fecha === '') {
 		campos[rutaFecha] = 'obligatorio';
 	} else if (parsearFecha(fecha) === null) {
@@ -218,13 +218,10 @@ function validar(cuerpo: Record<string, unknown>, dependencias: DependenciasCrea
 	} else if (esFechaFutura(fecha, hoyEnMadrid(dependencias.hoy()))) {
 		campos[rutaFecha] = 'futura';
 	} else {
-		categoriaDeLaFecha = categoriaPorFecha(fecha, dependencias.limites);
-	}
-	if (categoriaDeLaFecha === 'sin-categoria') {
-		return { ok: false, respuesta: errorDeNegocio('sin_categoria') };
-	}
-	if (categoriaDeLaFecha !== null && categoriaDeLaFecha !== categoria) {
-		return { ok: false, respuesta: errorDeNegocio('fuera_de_categoria', { categoriaCorrecta: categoriaDeLaFecha }) };
+		const errorDeCategoria = comprobarCategoriaDelJugador(fecha, categoria, dependencias.limites);
+		if (errorDeCategoria !== null) {
+			return { ok: false, respuesta: errorDeCategoriaARespuesta(errorDeCategoria) };
+		}
 	}
 
 	const equipo = esObjeto(cuerpo.equipo) ? cuerpo.equipo : {};
@@ -398,7 +395,9 @@ async function despacharCorreos(
 }
 
 function errorDeLaRpc(resultado: Extract<ResultadoRpc, { ok: false }>): Response {
-	return ERRORES_DE_NEGOCIO.has(resultado.error) ? errorDeNegocio(resultado.error) : noDisponible();
+	// Si la base devuelve el nombre del índice único de jugador en vez de «jugador_duplicado», es lo mismo.
+	const error = traducirViolacionUnica(resultado.error) ?? resultado.error;
+	return ERRORES_DE_NEGOCIO.has(error) ? errorDeNegocio(error) : noDisponible();
 }
 
 /** `POST /api/equipos`: ver la cabecera del archivo. */

@@ -245,7 +245,7 @@ description: "Tareas de la spec 002: inscripciones del Torneo de Navidad"
 
 **Independent Test**: el capitán adulto ya inscrito (US1) y las inserciones directas por SQL se rechazan; los formularios de US8 y US9 usan estas mismas piezas, y sus E2E (E4 y E5) prueban la petición manipulada.
 
-- [ ] T094 [P] [US7] Saúl · `src/lib/inscripciones/casos-de-uso/comprobaciones.ts` y su test: categoría del jugador frente a la del equipo (`fuera_de_categoria` con `categoriaCorrecta`, `sin_categoria` con 2015 o después) y traducción de la violación de los índices únicos de `jugador` a `jugador_duplicado`. La usan `crear-equipo`, `inscribir-adulto` e `inscribir-menor` (FR-003, FR-029, FR-030)
+- [x] T094 [P] [US7] Saúl · `src/lib/inscripciones/casos-de-uso/comprobaciones.ts` y su test: categoría del jugador frente a la del equipo (`fuera_de_categoria` con `categoriaCorrecta`, `sin_categoria` con 2015 o después) y traducción de la violación de los índices únicos de `jugador` a `jugador_duplicado`. La usan `crear-equipo`, `inscribir-adulto` e `inscribir-menor` (FR-003, FR-029, FR-030)
 - [ ] T095 [P] [US7] Saúl · pgTAP `supabase/tests/14_jugador_unico.test.sql`: mismo nombre normalizado y fecha en otro equipo → rechazo; en juvenil/sénior, mismo correo → rechazo (punto abierto O4 del research); un `pendiente_verificacion` no bloquea (FR-004, FR-103)
 - [ ] T096 [P] [US7] Saúl · Claves de los mensajes de categoría de S4 y S5 y de «Este jugador ya está inscrito en otro equipo del torneo» en `textos-inscripciones.ts` (diseno.md S4 y S5)
 - [ ] T097 [US7] Saúl · En `pruebas/concurrencia/ultima-plaza.test.ts`: 20 altas del **mismo** jugador en equipos distintos → 1 éxito y 19 `jugador_duplicado` (se completa cuando exista la RPC de T100) (SC-003)
