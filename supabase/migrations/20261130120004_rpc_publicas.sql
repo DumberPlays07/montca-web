@@ -246,3 +246,235 @@ $$;
 
 revoke all on function public.registrar_intento(text, text, boolean) from public, anon, authenticated;
 grant execute on function public.registrar_intento(text, text, boolean) to service_role;
+
+-- ---------------------------------------------------------------------------
+-- crear_equipo (T051, US1, contracts/rpc-base-de-datos.md, research R2)
+-- ---------------------------------------------------------------------------
+-- Una llamada = una transacción. Lo primero es bloquear la fila de la categoría (`FOR UPDATE`): dos
+-- altas de la misma categoría hacen cola, así que el cupo de equipos se cuenta sin que nadie lo cambie
+-- por debajo (FR-019, FR-031). El orden de bloqueos del contrato es categoría → equipo; aquí el equipo
+-- aún no existe.
+--
+-- Entra (todo ya validado y normalizado por la Function; la base repite lo que protege un máximo o un
+-- dato guardado):
+--   p_nombre / p_nombre_norm      lo escrito y su versión normalizada (research R13)
+--   p_correo / p_telefono         contacto del equipo: el del capitán o el de su tutor
+--   p_clave_envio                 el mismo valor devuelve lo ya guardado (FR-018)
+--   p_capitan                     solo juvenil/sénior: {nombre, fecha_nacimiento, identidad_norm,
+--                                 correo_norm, emergencia_nombre, emergencia_telefono, casillas: [...]}.
+--                                 Con infantil/cadete va nulo: el capitán no se inscribe y su fecha de
+--                                 nacimiento no llega a esta función (FR-014).
+-- Sale {ok: true, equipo: {nombre, categoria}, codigo, token_invitacion, token_gestion, reutilizado,
+-- correos: [{id, tipo}]} o {ok: false, error}. `correos` son las filas que la Function tiene que despachar:
+-- vacío si el envío ya existía, para que un doble clic no mande dos correos.
+create function public.crear_equipo(
+  p_torneo text,
+  p_categoria text,
+  p_nombre text,
+  p_nombre_norm text,
+  p_correo text,
+  p_telefono text,
+  p_idioma text,
+  p_clave_envio uuid,
+  p_capitan jsonb default null
+)
+returns jsonb
+language plpgsql
+volatile
+security definer
+set search_path = ''
+as $$
+declare
+  -- Cuántas veces se intenta un código de 6 cifras antes de rendirse: con unos pocos equipos, chocar una
+  -- vez ya es raro, y diez seguidas no pasan salvo error de programación.
+  c_intentos_codigo constant integer := 10;
+  v_categoria   inscripciones.categoria_torneo%rowtype;
+  v_equipo      inscripciones.equipo%rowtype;
+  v_jugador     uuid;
+  v_fecha       date;
+  v_anio        integer;
+  v_limpio      text;
+  v_restriccion text;
+  v_intento     integer;
+  v_imagen      boolean := false;
+  v_info        boolean := false;
+  v_correos     jsonb := '[]'::jsonb;
+  v_correo_id   uuid;
+begin
+  -- 1 · Bloqueo de la categoría: todo lo que sigue cuenta con la categoría quieta.
+  select c.*
+    into v_categoria
+    from inscripciones.categoria_torneo c
+   where c.torneo = p_torneo and c.categoria = p_categoria
+     for update;
+  if not found then
+    return jsonb_build_object('ok', false, 'error', 'sin_categoria');
+  end if;
+
+  -- 2 · Doble envío: la misma clave devuelve lo ya guardado, sin equipo ni correo nuevos. Va dentro del
+  -- bloqueo para que cinco envíos a la vez vean el equipo que acaba de crear el primero. Va antes que la
+  -- comprobación de «abiertas»: un reenvío no debe fallar porque el plazo cerrara entre medias.
+  select e.* into v_equipo from inscripciones.equipo e where e.clave_envio = p_clave_envio;
+  if found then
+    return jsonb_build_object(
+      'ok', true,
+      'equipo', jsonb_build_object('nombre', v_equipo.nombre, 'categoria', v_equipo.categoria),
+      'codigo', v_equipo.codigo,
+      'token_invitacion', v_equipo.token_invitacion,
+      'token_gestion', v_equipo.token_gestion,
+      'reutilizado', true,
+      'correos', '[]'::jsonb);
+  end if;
+
+  -- 3 · Inscripciones abiertas.
+  if not inscripciones.inscripciones_abiertas(p_torneo) then
+    return jsonb_build_object('ok', false, 'error', 'inscripciones_cerradas');
+  end if;
+
+  -- 4 · El capitán juvenil/sénior: casillas obligatorias y años de la categoría (FR-030).
+  if p_capitan is not null then
+    if jsonb_typeof(p_capitan -> 'casillas') <> 'array'
+       or exists (
+         select 1
+           from jsonb_array_elements(p_capitan -> 'casillas') c
+          where (c ->> 'obligatoria')::boolean and not (c ->> 'aceptada')::boolean) then
+      return jsonb_build_object('ok', false, 'error', 'casilla_obligatoria');
+    end if;
+    v_fecha := (p_capitan ->> 'fecha_nacimiento')::date;
+    v_anio := extract(year from v_fecha)::integer;
+    if (v_categoria.anio_nacimiento_desde is not null and v_anio < v_categoria.anio_nacimiento_desde)
+       or (v_categoria.anio_nacimiento_hasta is not null and v_anio > v_categoria.anio_nacimiento_hasta) then
+      return jsonb_build_object('ok', false, 'error', 'fuera_de_categoria');
+    end if;
+  end if;
+
+  -- 5 · Cupo de equipos: un equipo ocupa plaza desde que se crea (RN-19).
+  if (select count(*)
+        from inscripciones.equipo e
+       where e.torneo = p_torneo and e.categoria = p_categoria) >= v_categoria.max_equipos then
+    return jsonb_build_object('ok', false, 'error', 'categoria_completa');
+  end if;
+
+  -- 6 · Nombre: ni ofensivo ni repetido (FR-010). «palabra» busca la palabra entera; «contiene», el
+  -- término dentro de cualquier palabra. El nombre llega normalizado (minúsculas, sin tildes).
+  v_limpio := ' ' || btrim(regexp_replace(p_nombre_norm, '[^[:alnum:]]+', ' ', 'g')) || ' ';
+  if exists (
+    select 1
+      from inscripciones.termino_prohibido t
+     where (t.modo = 'palabra' and position(' ' || t.termino_norm || ' ' in v_limpio) > 0)
+        or (t.modo = 'contiene' and position(t.termino_norm in p_nombre_norm) > 0)) then
+    return jsonb_build_object('ok', false, 'error', 'nombre_ofensivo');
+  end if;
+  if exists (
+    select 1 from inscripciones.equipo e
+     where e.torneo = p_torneo and e.nombre_norm = p_nombre_norm) then
+    return jsonb_build_object('ok', false, 'error', 'nombre_repetido');
+  end if;
+
+  -- 7 · Jugador único (RN-15): por nombre y fecha, o por correo (research O4). Un menor pendiente de
+  -- verificación no cuenta (FR-103), pero un capitán adulto no puede coincidir con ninguno.
+  if p_capitan is not null and exists (
+    select 1
+      from inscripciones.jugador j
+     where j.torneo = p_torneo
+       and ((j.identidad_norm = p_capitan ->> 'identidad_norm' and j.estado <> 'pendiente_verificacion')
+            or j.correo_norm = p_capitan ->> 'correo_norm')) then
+    return jsonb_build_object('ok', false, 'error', 'jugador_duplicado');
+  end if;
+
+  -- 8 · El equipo, con su código (reintento si choca con otro) y sus dos tokens.
+  for v_intento in 1..c_intentos_codigo loop
+    begin
+      insert into inscripciones.equipo
+        (torneo, categoria, nombre, nombre_norm, codigo, token_invitacion, token_gestion,
+         contacto_correo, contacto_telefono, idioma, clave_envio)
+      values
+        (p_torneo, p_categoria, p_nombre, p_nombre_norm, inscripciones.generar_codigo_equipo(),
+         inscripciones.generar_token(), inscripciones.generar_token(),
+         p_correo, p_telefono, p_idioma::inscripciones.idioma, p_clave_envio)
+      returning * into v_equipo;
+      exit;
+    exception when unique_violation then
+      get stacked diagnostics v_restriccion = constraint_name;
+      if v_restriccion = 'equipo_nombre_unico' then
+        -- Otro alta del mismo nombre en la otra categoría (su bloqueo es distinto) llegó antes.
+        return jsonb_build_object('ok', false, 'error', 'nombre_repetido');
+      elsif v_restriccion <> 'equipo_codigo_unico' then
+        raise;
+      end if;
+    end;
+  end loop;
+  if v_equipo.id is null then
+    raise exception 'No se ha podido generar un código de equipo único tras % intentos', c_intentos_codigo;
+  end if;
+
+  -- 9 · El capitán juvenil/sénior queda inscrito como primer jugador, con la prueba de sus casillas.
+  if p_capitan is not null then
+    select coalesce(bool_or((c ->> 'aceptada')::boolean) filter (where c ->> 'codigo' = 'imagen'), false),
+           coalesce(bool_or((c ->> 'aceptada')::boolean) filter (where c ->> 'codigo' = 'info_actividades'), false)
+      into v_imagen, v_info
+      from jsonb_array_elements(p_capitan -> 'casillas') c;
+
+    insert into inscripciones.jugador
+      (equipo_id, torneo, nombre_completo, fecha_nacimiento, identidad_norm, correo, telefono, correo_norm,
+       contacto_emergencia_nombre, contacto_emergencia_telefono, es_capitan, estado, imagen_aceptada,
+       idioma, clave_envio)
+    values
+      (v_equipo.id, p_torneo, p_capitan ->> 'nombre', v_fecha, p_capitan ->> 'identidad_norm', p_correo,
+       p_telefono, p_capitan ->> 'correo_norm', p_capitan ->> 'emergencia_nombre',
+       p_capitan ->> 'emergencia_telefono', true, 'inscrito_pendiente_pago', v_imagen,
+       p_idioma::inscripciones.idioma, gen_random_uuid())
+    returning id into v_jugador;
+
+    insert into inscripciones.jugador_consentimiento
+      (jugador_id, codigo, id_texto, idioma, texto, sha256, obligatoria, aceptada)
+    select v_jugador, c ->> 'codigo', c ->> 'id_texto', (c ->> 'idioma')::inscripciones.idioma,
+           c ->> 'texto', c ->> 'sha256', (c ->> 'obligatoria')::boolean, (c ->> 'aceptada')::boolean
+      from jsonb_array_elements(p_capitan -> 'casillas') c;
+
+    -- Grupo D: solo si se marcó la casilla (data-model §6).
+    if v_imagen then
+      insert into inscripciones.consentimiento_imagen
+        (torneo, persona_nombre, contacto_correo, es_menor, id_texto)
+      select p_torneo, p_capitan ->> 'nombre', p_correo, false, c ->> 'id_texto'
+        from jsonb_array_elements(p_capitan -> 'casillas') c
+       where c ->> 'codigo' = 'imagen';
+    end if;
+    if v_info then
+      insert into inscripciones.lista_futuras_actividades
+        (nombre, correo, idioma, id_texto, token_baja)
+      select p_capitan ->> 'nombre', p_correo, p_idioma::inscripciones.idioma, c ->> 'id_texto',
+             inscripciones.generar_token()
+        from jsonb_array_elements(p_capitan -> 'casillas') c
+       where c ->> 'codigo' = 'info_actividades';
+    end if;
+  end if;
+
+  -- 10 · Correos: C1 siempre (al capitán o al tutor) y C4 si hay capitán inscrito. Se encolan en esta
+  -- misma transacción; la Function los despacha después y, si falla, queda la fila para reintentar.
+  insert into inscripciones.correo_pendiente (tipo, equipo_id)
+  values ('C1', v_equipo.id)
+  returning id into v_correo_id;
+  v_correos := v_correos || jsonb_build_array(jsonb_build_object('id', v_correo_id, 'tipo', 'C1'));
+  if v_jugador is not null then
+    insert into inscripciones.correo_pendiente (tipo, jugador_id)
+    values ('C4', v_jugador)
+    returning id into v_correo_id;
+    v_correos := v_correos || jsonb_build_array(jsonb_build_object('id', v_correo_id, 'tipo', 'C4'));
+  end if;
+
+  return jsonb_build_object(
+    'ok', true,
+    'equipo', jsonb_build_object('nombre', v_equipo.nombre, 'categoria', v_equipo.categoria),
+    'codigo', v_equipo.codigo,
+    'token_invitacion', v_equipo.token_invitacion,
+    'token_gestion', v_equipo.token_gestion,
+    'reutilizado', false,
+    'correos', v_correos);
+end;
+$$;
+
+revoke all on function public.crear_equipo(text, text, text, text, text, text, text, uuid, jsonb)
+  from public, anon, authenticated;
+grant execute on function public.crear_equipo(text, text, text, text, text, text, text, uuid, jsonb)
+  to service_role;
