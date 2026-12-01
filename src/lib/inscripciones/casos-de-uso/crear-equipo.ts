@@ -484,6 +484,8 @@ export interface OpcionesCasoCrearEquipo {
 	/** Origen público de la web (`URL` de Netlify); vacío en local si Netlify no lo define. */
 	origen: string;
 	construirCorreo?: DependenciasCrearEquipo['construirCorreo'];
+	/** Solo para las pruebas (E2E): un proveedor que la prueba puede leer. Por defecto, el que dice `CORREO_PROVEEDOR`. */
+	proveedor?: ProveedorCorreo;
 	/** Solo para las pruebas. */
 	hoy?: () => Date;
 }
@@ -499,7 +501,7 @@ export function casoCrearEquipo(opciones: OpcionesCasoCrearEquipo): CasoDeUso {
 			{ cuerpo: peticion.cuerpo, ipHash: peticion.ipHash },
 			{
 				repositorio: repositorioSupabase({ url: configuracion.supabaseUrl, claveServicio: configuracion.claveServicio }),
-				proveedor: crearProveedorCorreo(configuracion.correo),
+				proveedor: opciones.proveedor ?? crearProveedorCorreo(configuracion.correo),
 				textosLegales: opciones.textosLegales,
 				torneo: opciones.torneo,
 				origen: opciones.origen,

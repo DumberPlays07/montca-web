@@ -7,16 +7,22 @@
  * - E2: capitán infantil/cadete. Solo C1 (al tutor), y **ninguna tabla contiene la fecha de nacimiento enviada**
  *   ni los registros de la Function la nombran.
  *
- * Aún no existen las plantillas de C1 (T069) ni de C4 (US13): lo que se comprueba es que las filas de la cola
- * existen, están `pendiente` y que la respuesta avisa con `avisoCorreo: true`. El contenido del correo (enlace y
- * código dentro) se comprobará cuando haya plantilla.
+ * C1 ya existe (T069); C4 llega con la US13. Con el handler real, C1 sale (queda `enviado`), C4 queda `pendiente` y
+ * la respuesta no lleva `avisoCorreo`. El contenido de C1 y el fallo del proveedor (T074) se comprueban con el mismo
+ * caso de uso y un proveedor en memoria que la prueba puede leer (el handler monta uno nuevo en cada petición).
  */
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
 import { after, before, describe, it } from 'node:test';
 import apiPublica from '../../netlify/functions/api-publica.mts';
+import textosLegalesGenerados from '../../src/content/legal/textos-legales.generated.json' with { type: 'json' };
+import { manejarApiPublica } from '../../src/lib/inscripciones/api-publica.ts';
+import { casoCrearEquipo } from '../../src/lib/inscripciones/casos-de-uso/crear-equipo.ts';
 import type { Context } from '../../src/lib/inscripciones/netlify-tipos.ts';
-import { crearPeticion, ejecutarSql, entornoDeFunciones, entornoLocal, reiniciarBase } from '../utilidades.ts';
+import { reintentarCorreosPendientes } from '../../src/lib/inscripciones/tareas-programadas.ts';
+import { leerTextosLegales } from '../../src/lib/inscripciones/textos-legales.ts';
+import { TORNEO_ACTUAL } from '../../src/lib/inscripciones/torneo-actual.ts';
+import { crearPeticion, ejecutarSql, entornoDeFunciones, entornoLocal, proveedorMemoria, reiniciarBase } from '../utilidades.ts';
 
 const FECHA_INFANTIL = '2012-03-14';
 const CLAVE_JUVENIL = '8b1d6c5e-2a47-4f0e-9a53-1c2d3e4f5a61';
@@ -90,8 +96,8 @@ describe('E1 y E2 · crear un equipo (US1)', () => {
 		assert.match(datos.codigo, /^\d{6}$/);
 		assert.match(datos.enlaceInvitacion, /^https:\/\/montca\.test\/es\/inscripcio\/equip\/#t=[\w-]{22}$/);
 		assert.match(datos.enlaceGestion, /^https:\/\/montca\.test\/es\/inscripcio\/gestio\/#g=[\w-]{22}$/);
-		// Sin plantilla de C1 y C4 no sale ningún correo: la respuesta lo dice y las filas quedan pendientes.
-		assert.equal(datos.avisoCorreo, true);
+		// C1 salió: no hay nada que avisar. C4 aún no tiene plantilla (US13) y espera en la cola.
+		assert.equal(datos.avisoCorreo, undefined);
 
 		assert.equal(ejecutarSql("select estado_equipo from (select inscripciones.estado_equipo(id) as estado_equipo from inscripciones.equipo where nombre = 'Los Rayos E2E') t"), 'creado');
 		assert.equal(
@@ -103,7 +109,7 @@ describe('E1 y E2 · crear un equipo (US1)', () => {
 				"select string_agg(c.tipo || ':' || c.estado, ',' order by c.tipo) from inscripciones.correo_pendiente c " +
 					"left join inscripciones.jugador j on j.id = c.jugador_id join inscripciones.equipo e on e.id = coalesce(c.equipo_id, j.equipo_id) where e.nombre = 'Los Rayos E2E'",
 			),
-			'C1:pendiente,C4:pendiente',
+			'C1:enviado,C4:pendiente',
 		);
 		assert.equal(contador('juvenil-senior'), antes + 1, 'el contador público sube 1');
 	});
@@ -153,7 +159,7 @@ describe('E1 y E2 · crear un equipo (US1)', () => {
 		assert.equal(ejecutarSql("select count(*) from inscripciones.jugador j join inscripciones.equipo e on e.id = j.equipo_id where e.nombre = 'Els Xicotets E2E'"), '0');
 		assert.equal(
 			ejecutarSql("select string_agg(c.tipo || ':' || c.estado, ',') from inscripciones.correo_pendiente c join inscripciones.equipo e on e.id = c.equipo_id where e.nombre = 'Els Xicotets E2E'"),
-			'C1:pendiente',
+			'C1:enviado',
 		);
 		assert.equal(contador('infantil-cadet'), antes + 1);
 	});
@@ -165,6 +171,196 @@ describe('E1 y E2 · crear un equipo (US1)', () => {
 		assert.equal(registro.join('\n').includes('tutor.e2e@example.test'), false, 'ni el correo del tutor');
 		// Sanidad: el volcado sí contiene lo que se guardó, así que la búsqueda anterior no es vacía.
 		assert.equal(volcado.includes('Els Xicotets E2E'), true);
+	});
+
+	// --- C1 (US3, T074): el contenido del correo y el fallo del proveedor ---------------------------------
+
+	/** Como `llamar`, pero con un proveedor en memoria que la prueba puede leer. */
+	async function llamarConProveedor(
+		proveedor: ReturnType<typeof proveedorMemoria>,
+		cuerpo: object,
+		ip: string,
+	): Promise<{ estado: number; datos: Record<string, any> }> {
+		const caso = casoCrearEquipo({
+			textosLegales: leerTextosLegales(textosLegalesGenerados),
+			torneo: TORNEO_ACTUAL,
+			origen: 'https://montca.test',
+			proveedor,
+		});
+		const respuesta = await manejarApiPublica(crearPeticion('/api/equipos', cuerpo), { ip }, { entorno: process.env, casos: { equipos: caso } });
+		return { estado: respuesta.status, datos: (await respuesta.json()) as Record<string, any> };
+	}
+
+	function grupos(codigo: string): string {
+		return `${codigo.slice(0, 3)} ${codigo.slice(3)}`;
+	}
+
+	it('E1: C1 al capitán lleva el equipo, la categoría, el enlace, el código y el enlace de gestión (US3)', async () => {
+		const proveedor = proveedorMemoria();
+		const { estado, datos } = await llamarConProveedor(
+			proveedor,
+			{
+				idioma: 'es',
+				claveEnvio: '3f6a1c0e-7d52-4b8a-9e14-2c5d8f0a1b73',
+				categoria: 'juvenil-senior',
+				equipo: { nombre: 'Los Halcones E2E' },
+				capitan: { nombre: 'Luis Gil', fechaNacimiento: '1994-02-08', correo: 'halcon.e2e@example.test', telefono: '600777888' },
+				casillas: CASILLAS,
+			},
+			'203.0.113.31',
+		);
+		assert.equal(estado, 200);
+		assert.equal(datos.avisoCorreo, undefined, 'C1 salió de verdad: la confirmación no avisa de ningún fallo');
+
+		// Solo sale C1: C4 aún no tiene plantilla (US13) y espera en la cola.
+		assert.equal(proveedor.enviados.length, 1);
+		const [c1] = proveedor.enviados;
+		assert.equal(c1.para, 'halcon.e2e@example.test');
+		assert.equal(c1.asunto, 'Equipo creado: Los Halcones E2E');
+		assert.ok(!c1.asunto.replace(/\D/g, '').includes(datos.codigo), 'el código no va en el asunto');
+		assert.match(datos.enlaceInvitacion, /^https:\/\/montca\.test\/es\/inscripcio\/equip\/#t=[\w-]{22}$/);
+		for (const cuerpo of [c1.texto, c1.html]) {
+			assert.ok(cuerpo.includes('Los Halcones E2E'));
+			assert.ok(cuerpo.includes('Juvenil/Sénior'));
+			assert.ok(cuerpo.includes(grupos(datos.codigo)), 'el código, en dos grupos de tres');
+			assert.ok(cuerpo.includes(datos.enlaceInvitacion));
+			assert.ok(cuerpo.includes(datos.enlaceGestion));
+		}
+		assert.ok(!c1.html.includes('data-boton'), 'juvenil/sénior: sin botón de «inscribir al capitán»');
+		assert.equal(
+			ejecutarSql("select string_agg(c.tipo || ':' || c.estado, ',' order by c.tipo) from inscripciones.correo_pendiente c left join inscripciones.jugador j on j.id = c.jugador_id join inscripciones.equipo e on e.id = coalesce(c.equipo_id, j.equipo_id) where e.nombre = 'Los Halcones E2E'"),
+			'C1:enviado,C4:pendiente',
+		);
+	});
+
+	it('E2: C1 al tutor avisa de que el capitán no está inscrito y le da el enlace para inscribirlo, sin la fecha (US3)', async () => {
+		const proveedor = proveedorMemoria();
+		const { estado, datos } = await llamarConProveedor(
+			proveedor,
+			{
+				idioma: 'ca',
+				claveEnvio: '9d2e4b61-0f8c-4a37-b5e9-6c1a7d3f2e84',
+				categoria: 'infantil-cadet',
+				fechaNacimientoCapitan: FECHA_INFANTIL,
+				equipo: { nombre: 'Els Petits E2E' },
+				contacto: { correo: 'tutor2.e2e@example.test', telefono: '600333444' },
+				privacidadLeida: true,
+			},
+			'203.0.113.32',
+		);
+		assert.equal(estado, 200);
+		assert.equal(datos.avisoCorreo, undefined);
+		assert.equal(proveedor.enviados.length, 1, 'infantil/cadete: solo C1');
+		const [c1] = proveedor.enviados;
+		assert.equal(c1.para, 'tutor2.e2e@example.test');
+		assert.equal(c1.asunto, 'Equip creat: Els Petits E2E');
+		for (const cuerpo of [c1.texto, c1.html]) {
+			assert.ok(cuerpo.includes('Infantil/Cadet'));
+			assert.ok(cuerpo.includes('El capità encara no està inscrit.'));
+			assert.ok(cuerpo.includes('Inscriure el capità'));
+			assert.ok(cuerpo.includes(grupos(datos.codigo)));
+			assert.ok(cuerpo.includes(datos.enlaceInvitacion));
+			assert.ok(cuerpo.includes(datos.enlaceGestion));
+			assert.ok(!cuerpo.includes(FECHA_INFANTIL) && !cuerpo.includes('2012'), 'ni la fecha ni el año del capitán');
+		}
+		assert.match(c1.html, new RegExp(`<a href="${datos.enlaceInvitacion.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}" data-boton="principal"`));
+	});
+
+	describe('con el proveedor de correo fallando (FR-024, US3 crit. 8)', () => {
+		const NOMBRE = 'Els Fallits E2E';
+		const CORREO_CAPITAN = 'fallido.e2e@example.test';
+		let respuesta: Record<string, any>;
+
+		function filaC1(): string {
+			return ejecutarSql(
+				"select c.estado || ',' || c.intentos || ',' || coalesce(c.error, '') || ',' || (c.proximo_intento_en > now() + interval '4 minutes')::text || ',' || (c.reservado_hasta is null)::text " +
+					`from inscripciones.correo_pendiente c join inscripciones.equipo e on e.id = c.equipo_id where e.nombre = '${NOMBRE}' and c.tipo = 'C1'`,
+			);
+		}
+
+		function filaC4(): string {
+			return ejecutarSql(
+				"select c.estado || ',' || c.intentos || ',' || (c.reservado_hasta is null)::text from inscripciones.correo_pendiente c " +
+					`join inscripciones.jugador j on j.id = c.jugador_id join inscripciones.equipo e on e.id = j.equipo_id where e.nombre = '${NOMBRE}' and c.tipo = 'C4'`,
+			);
+		}
+
+		it('el equipo se crea, la respuesta es 200 con avisoCorreo y la fila de C1 queda pendiente de reintento', async () => {
+			const proveedor = proveedorMemoria();
+			proveedor.preparar({ ok: false, codigo: 'proveedor_fallo', reintentable: true });
+			const { estado, datos } = await llamarConProveedor(
+				proveedor,
+				{
+					idioma: 'es',
+					claveEnvio: '1a7c5e93-4d06-4f82-a1b7-8e3f9c2d0a65',
+					categoria: 'juvenil-senior',
+					equipo: { nombre: NOMBRE },
+					capitan: { nombre: 'Rosa Vidal', fechaNacimiento: '1993-09-30', correo: CORREO_CAPITAN, telefono: '600555666' },
+					casillas: CASILLAS,
+				},
+				'203.0.113.33',
+			);
+			respuesta = datos;
+			assert.equal(estado, 200);
+			assert.equal(datos.ok, true);
+			assert.equal(datos.avisoCorreo, true, 'con el correo caído la confirmación avisa y mantiene el enlace y el código a la vista');
+			assert.match(datos.codigo, /^\d{6}$/);
+			assert.equal(proveedor.enviados.length, 0);
+			assert.equal(ejecutarSql(`select count(*) from inscripciones.equipo where nombre = '${NOMBRE}'`), '1');
+			// pendiente, 1 intento, el código del proveedor (sin texto libre), a reintentar en unos 5 minutos y sin reserva.
+			assert.equal(filaC1(), 'pendiente,1,proveedor_fallo,true,true');
+		});
+
+		it('antes de que toque, la función programada no lo coge', async () => {
+			const proveedor = proveedorMemoria();
+			const resumen = await reintentarCorreosPendientes(process.env, {
+				textosLegales: () => leerTextosLegales(textosLegalesGenerados),
+				torneo: TORNEO_ACTUAL,
+				origen: 'https://montca.test',
+				proveedor,
+			});
+			assert.equal(resumen?.reclamados, 0);
+			assert.equal(proveedor.enviados.length, 0);
+		});
+
+		it('cuando toca, la función programada reintenta C1 con los mismos enlaces y código, y no toca C4', async () => {
+			ejecutarSql(
+				`update inscripciones.correo_pendiente set proximo_intento_en = now() - interval '1 minute' where tipo = 'C1' and equipo_id = (select id from inscripciones.equipo where nombre = '${NOMBRE}')`,
+			);
+			const proveedor = proveedorMemoria();
+			const resumen = await reintentarCorreosPendientes(process.env, {
+				textosLegales: () => leerTextosLegales(textosLegalesGenerados),
+				torneo: TORNEO_ACTUAL,
+				origen: 'https://montca.test',
+				proveedor,
+			});
+
+			assert.deepEqual(resumen, { reclamados: 1, enviados: 1, noEnviados: 0, omitidos: 0, fallo: null });
+			assert.equal(proveedor.enviados.length, 1);
+			const [c1] = proveedor.enviados;
+			assert.equal(c1.para, CORREO_CAPITAN);
+			assert.equal(c1.asunto, `Equipo creado: ${NOMBRE}`);
+			for (const cuerpo of [c1.texto, c1.html]) {
+				assert.ok(cuerpo.includes(grupos(respuesta.codigo)));
+				assert.ok(cuerpo.includes(respuesta.enlaceInvitacion));
+				assert.ok(cuerpo.includes(respuesta.enlaceGestion));
+			}
+			assert.equal(filaC1().split(',')[0], 'enviado');
+			// C4 no tiene plantilla: ni se reserva ni gasta un intento.
+			assert.equal(filaC4(), 'pendiente,0,true');
+		});
+
+		it('una pasada más no vuelve a enviar lo ya enviado', async () => {
+			const proveedor = proveedorMemoria();
+			const resumen = await reintentarCorreosPendientes(process.env, {
+				textosLegales: () => leerTextosLegales(textosLegalesGenerados),
+				torneo: TORNEO_ACTUAL,
+				origen: 'https://montca.test',
+				proveedor,
+			});
+			assert.equal(resumen?.reclamados, 0);
+			assert.equal(proveedor.enviados.length, 0);
+		});
 	});
 
 	it('el cuarto equipo nuevo en una hora desde la misma IP da limite_intentos (FR-106)', async () => {
