@@ -234,7 +234,7 @@ description: "Tareas de la spec 002: inscripciones del Torneo de Navidad"
 - [x] T089 [US6] Saúl · Rama `codigo` de `resolver_acceso` en `…_rpc_publicas.sql`, que devuelve `token_invitacion`, y, en `casos-de-uso/acceso.ts`, `registrar_intento` **antes** de resolver (10 por 10 min, acción `codigo_equipo`) (FR-028)
 - [x] T090 [P] [US6] Saúl · Claves de S3 («El codi té 6 números», «Codi no vàlid» / «Código no válido», «Massa intents seguits…») en `textos-inscripciones.ts` (diseno.md S3)
 - [x] T091 [P] [US6] Pablo · `src/components/inscripciones/EntrarConCodigo.astro` (S3): `CampoCodigo` y «Entrar» al lado en escritorio y debajo a 360 px; se usa en `PortalInscripcion.astro` y en `PaginaUnirse.astro` (diseno.md S3)
-- [ ] T092 [US6] Saúl · En `src/scripts/inscripciones-cliente.ts`: envío del código a `/api/acceso`, navegación a `/inscripcio/equip/#t=<token>` con el token que devuelve (el código no va en la dirección) y botón desactivado durante el freno (diseno.md S3, research R10, FR-028)
+- [x] T092 [US6] Saúl · En `src/scripts/inscripciones-cliente.ts`: envío del código a `/api/acceso`, navegación a `/inscripcio/equip/#t=<token>` con el token que devuelve (el código no va en la dirección) y botón desactivado durante el freno (diseno.md S3, research R10, FR-028)
 - [ ] T093 [US6] Saúl · En `pruebas/e2e/e3-acceso.test.ts` (parte del código): «123 456», código inexistente y el 11.º intento → `limite_intentos` (plan §4, E3)
 
 ---

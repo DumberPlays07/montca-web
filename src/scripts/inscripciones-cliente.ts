@@ -1227,3 +1227,134 @@ export function iniciarUnirse(raiz: HTMLElement, opciones: OpcionesUnirse): void
 	});
 	void resolver();
 }
+
+// ---------------------------------------------------------------------------------------------
+// Entrar con el código de equipo (T092, US6)
+// ---------------------------------------------------------------------------------------------
+
+const ESPACIOS_DEL_CODIGO = /\s/g;
+const FORMATO_CODIGO = /^[0-9]{6}$/;
+
+/**
+ * El código que escribe la persona, sin espacios («123 456» vale) y siempre como texto: «004217» conserva sus
+ * ceros. Las cifras son las ASCII: no se aceptan otras. Si no son exactamente 6, no se pregunta al servidor.
+ */
+export function leerCodigoEscrito(escrito: string): { ok: true; codigo: string } | { ok: false } {
+	const codigo = escrito.replace(ESPACIOS_DEL_CODIGO, '');
+	return FORMATO_CODIGO.test(codigo) ? { ok: true, codigo } : { ok: false };
+}
+
+/**
+ * La dirección de la página de unirse con el token canjeado (`/inscripcio/equip/#t=<token>`, con `/es/` en
+ * castellano). El código nunca va en la dirección (FR-028): solo el token, y solo si tiene forma de token.
+ */
+export function urlDeUnirse(lang: Idioma, token: string): string | null {
+	if (!TOKEN.test(token)) {
+		return null;
+	}
+	return `${lang === 'es' ? '/es' : ''}/inscripcio/equip/#t=${token}`;
+}
+
+/** Qué hace la pantalla del código con la respuesta de `/api/acceso` (diseno.md S3, tabla de estados). */
+export type ResultadoEntrarConCodigo =
+	| { tipo: 'navegar'; url: string }
+	| { tipo: 'campo'; texto: string }
+	| { tipo: 'limite'; texto: string; segundos: number }
+	| { tipo: 'aviso'; texto: string };
+
+export function resultadoDeEntrarConCodigo(lang: Idioma, respuesta: RespuestaApi): ResultadoEntrarConCodigo {
+	if (respuesta.ok) {
+		// Con el equipo completo o cerrado también se navega: la página de unirse enseña el motivo (FR-027).
+		const url = typeof respuesta.token === 'string' ? urlDeUnirse(lang, respuesta.token) : null;
+		return url === null ? { tipo: 'aviso', texto: textoDeError(lang, { ok: false, error: 'no_disponible' }) } : { tipo: 'navegar', url };
+	}
+	if (respuesta.error === 'codigo_no_valido') {
+		return { tipo: 'campo', texto: textoDeError(lang, respuesta) };
+	}
+	if (respuesta.error === 'limite_intentos') {
+		const segundos = Number.isFinite(respuesta.reintentarEnSegundos) && (respuesta.reintentarEnSegundos ?? 0) > 0 ? Math.ceil(respuesta.reintentarEnSegundos as number) : ESPERA_POR_DEFECTO_SEGUNDOS;
+		return { tipo: 'limite', texto: textoDeError(lang, respuesta), segundos };
+	}
+	return { tipo: 'aviso', texto: textoDeError(lang, respuesta) };
+}
+
+export interface OpcionesEntrarConCodigo {
+	cliente: ClienteApi;
+	lang: Idioma;
+	/** Solo para las pruebas: por defecto, `window.location.assign`. */
+	navegar?: (url: string) => void;
+}
+
+/**
+ * `EntrarConCodigo` (`form[data-entrar-con-codigo]`, S3): valida las 6 cifras, llama a `/api/acceso`, y con el
+ * token que devuelve navega a `/inscripcio/equip/#t=<token>`. Tras un freno por límite de intentos, el aviso
+ * dice cuánto esperar y «Entrar» queda desactivado hasta entonces (sin decir si algún código existe).
+ */
+export function iniciarEntrarConCodigo(formulario: HTMLFormElement, opciones: OpcionesEntrarConCodigo): void {
+	const { lang } = opciones;
+	const navegar = opciones.navegar ?? ((url: string) => window.location.assign(url));
+	const campo = formulario.querySelector<HTMLInputElement>('input[name="codigo"]');
+	const boton = formulario.querySelector<HTMLElement>('[data-boton-enviar]');
+	const aviso = formulario.querySelector<HTMLElement>('[data-aviso-limite]');
+	if (campo === null || boton === null) {
+		return;
+	}
+	const idError = `${campo.id}-error`;
+	let temporizador: ReturnType<typeof setTimeout> | undefined;
+
+	function mostrarAviso(texto: string | null): void {
+		aviso?.querySelector('[data-texto-aviso]')?.replaceChildren(texto ?? '');
+		mostrar(aviso, texto !== null);
+	}
+
+	function frenar(segundos: number): void {
+		(boton as HTMLButtonElement).disabled = true;
+		clearTimeout(temporizador);
+		temporizador = setTimeout(() => {
+			(boton as HTMLButtonElement).disabled = false;
+			mostrarAviso(null);
+		}, segundos * 1000);
+	}
+
+	/** Devuelve los segundos de freno si el servidor frenó este intento. */
+	async function entrar(): Promise<number | undefined> {
+		pintarErrorCampo(formulario, campo!.id, null, idError);
+		mostrarAviso(null);
+		const lectura = leerCodigoEscrito(campo!.value);
+		if (!lectura.ok) {
+			pintarErrorCampo(formulario, campo!.id, diccionario(lang).codigo_error_formato, idError);
+			campo!.focus();
+			return undefined;
+		}
+		const resultado = resultadoDeEntrarConCodigo(lang, await opciones.cliente.llamar(RUTA_ACCESO, { codigo: lectura.codigo }));
+		switch (resultado.tipo) {
+			case 'navegar':
+				// El código se queda en el campo solo hasta que cambia la página: no se guarda en ningún sitio.
+				navegar(resultado.url);
+				return undefined;
+			case 'campo':
+				pintarErrorCampo(formulario, campo!.id, resultado.texto, idError);
+				campo!.focus();
+				return undefined;
+			case 'limite':
+				mostrarAviso(resultado.texto);
+				return resultado.segundos;
+			case 'aviso':
+				mostrarAviso(resultado.texto);
+				return undefined;
+		}
+	}
+
+	formulario.addEventListener('submit', (evento) => {
+		evento.preventDefault();
+		if ((boton as HTMLButtonElement).disabled) {
+			return;
+		}
+		void ejecutarOcupado(boton, entrar).then((freno) => {
+			// `ejecutarOcupado` libera el botón al acabar; si hubo freno, vuelve a quedar desactivado.
+			if (freno !== undefined) {
+				frenar(freno);
+			}
+		});
+	});
+}

@@ -72,12 +72,17 @@ const titulo = t(lang, 'unirse_etiqueta_cabecera');
 </BaseLayout>
 
 <script>
-	import { clienteDelEntorno, iniciarUnirse } from '../../scripts/inscripciones-cliente';
+	import { clienteDelEntorno, iniciarEntrarConCodigo, iniciarUnirse } from '../../scripts/inscripciones-cliente';
 
 	const pagina = document.querySelector<HTMLElement>('[data-pagina-unirse-equipo]');
 	if (pagina !== null) {
+		const lang = pagina.dataset.idioma === 'es' ? 'es' : 'ca';
 		void clienteDelEntorno(import.meta.env.PUBLIC_INSCRIPCIONES_MODO).then((cliente) => {
 			iniciarUnirse(pagina, { cliente });
+			// «Enlace no válido» ofrece escribir el código (S3): el mismo formulario que el portal.
+			for (const formulario of pagina.querySelectorAll<HTMLFormElement>('form[data-entrar-con-codigo]')) {
+				iniciarEntrarConCodigo(formulario, { cliente, lang });
+			}
 		});
 	}
 </script>
