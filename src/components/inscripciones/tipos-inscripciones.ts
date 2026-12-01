@@ -94,6 +94,36 @@ export interface TextosPortalInscripcion {
 	crearEquipo: string;
 }
 
+/** Textos de interfaz de `PaginaUnirse` (diseno.md S3, «Página de unirse»). Vosté: es un formulario. */
+export interface TextosPaginaUnirse {
+	/** Etiqueta sobre el nombre del equipo: «Inscripció a l'equip». */
+	etiquetaCabecera: string;
+	/** «Carregant l'equip…» */
+	cargando: string;
+	/** «Aquest enllaç no funciona» */
+	enlaceNoValidoTitulo: string;
+	/** «Pot ser que estiga incomplet o que l'equip ja no existisca. Si té el codi de l'equip, escriga'l ací.» */
+	enlaceNoValidoFrase: string;
+	/** «Les inscripcions estan tancades» */
+	cerradasTitulo: string;
+	/** Frase que dice qué hacer (diseno.md no la escribe). */
+	cerradasFrase: string;
+	/** Acción de «cerradas»: «Tornar al torneig». */
+	volverTorneo: string;
+	/** Lleva el hueco `{equipo}`: «{equipo} ja està complet». Lo sustituye el script con `textContent`. */
+	completoTitulo: string;
+	/** Lleva el hueco `{max}`: «Té el màxim de {max} jugadors.» */
+	completoFrase: string;
+	/** Acción de «completo»: «Tornar a la inscripció». */
+	volverInscripcion: string;
+	/** «Ara no es pot completar la inscripció» */
+	servicioCaidoTitulo: string;
+	/** Frase que dice qué hacer (diseno.md no la escribe). */
+	servicioCaidoFrase: string;
+	/** «Tornar a provar» */
+	reintentar: string;
+}
+
 /** Textos de interfaz de `BloqueCompartir` (diseno.md S2 y D3). */
 export interface TextosBloqueCompartir {
 	tituloEnlace: string;
