@@ -1059,3 +1059,171 @@ export function iniciarCrearEquipo(pagina: HTMLElement, opciones: OpcionesCrearE
 		});
 	}
 }
+
+// ---------------------------------------------------------------------------------------------
+// Página de unirse: entrar con el enlace (T085, US5)
+// ---------------------------------------------------------------------------------------------
+
+const RUTA_ACCESO = '/api/acceso';
+
+/**
+ * Lo que se manda a `POST /api/acceso` según la dirección de la página: el token de invitación (`#t=`) o, si no,
+ * el de reanudación (`#r=`, FR-104). `null` si no hay ninguno con forma de token: es un enlace roto y no hace falta
+ * preguntar. El código de equipo no sale nunca de la dirección (FR-028).
+ */
+export function cuerpoDeAcceso(hash: string): { token: string } | { tokenReanudacion: string } | null {
+	const { t: invitacion, r: reanudacion } = leerFragmento(hash);
+	if (invitacion !== undefined) {
+		return { token: invitacion };
+	}
+	return reanudacion === undefined ? null : { tokenReanudacion: reanudacion };
+}
+
+/** Qué ve la persona al abrir un enlace (diseno.md S3, «Página de unirse»). */
+export type PantallaUnirse =
+	| { tipo: 'formulario'; formulario: 'adulto' | 'tutor'; nombre: string; categoria: string }
+	| { tipo: 'cerradas' }
+	| { tipo: 'completo'; nombre: string; categoria: string }
+	| { tipo: 'enlace-no-valido' }
+	| { tipo: 'servicio-caido' };
+
+/**
+ * La pantalla que corresponde a la respuesta de `/api/acceso`. Una respuesta que no tiene la forma del contrato
+ * (o un error que la interfaz no conoce) es «servicio caído»: nunca una pantalla a medias.
+ */
+export function pantallaDeAcceso(respuesta: RespuestaApi): PantallaUnirse {
+	if (!respuesta.ok) {
+		return respuesta.error === 'enlace_no_valido' ? { tipo: 'enlace-no-valido' } : { tipo: 'servicio-caido' };
+	}
+	const { equipo, formulario, admite, motivo } = respuesta;
+	const nombre = typeof equipo === 'object' && equipo !== null ? (equipo as Record<string, unknown>).nombre : undefined;
+	const categoria = typeof equipo === 'object' && equipo !== null ? (equipo as Record<string, unknown>).categoria : undefined;
+	if (typeof nombre !== 'string' || typeof categoria !== 'string' || typeof admite !== 'boolean') {
+		return { tipo: 'servicio-caido' };
+	}
+	if (admite) {
+		return formulario === 'adulto' || formulario === 'tutor'
+			? { tipo: 'formulario', formulario, nombre, categoria }
+			: { tipo: 'servicio-caido' };
+	}
+	if (motivo === 'inscripciones_cerradas') {
+		return { tipo: 'cerradas' };
+	}
+	return motivo === 'equipo_completo' ? { tipo: 'completo', nombre, categoria } : { tipo: 'servicio-caido' };
+}
+
+/** El máximo de jugadores de una categoría, de los datos del evento; `null` si no está (no se inventa una cifra). */
+export function maximoDeJugadores(categorias: ReadonlyArray<{ id: string; maxJugadores: number }>, id: string): number | null {
+	return categorias.find((categoria) => categoria.id === id)?.maxJugadores ?? null;
+}
+
+export interface OpcionesUnirse {
+	cliente: ClienteApi;
+}
+
+const PANTALLAS_DE_UNIRSE = ['unirse-enlace-no-valido', 'unirse-cerradas', 'unirse-completo', 'unirse-servicio-caido'] as const;
+
+/**
+ * Página `/inscripcio/equip/`: lee el token del fragmento, pregunta a `/api/acceso` y enseña el formulario de la
+ * categoría (con el nombre del equipo) o la pantalla de estado que toque. `raiz` es `[data-pagina-unirse-equipo]`.
+ *
+ * El nombre del equipo se escribe como texto con la respuesta de la API: no está nunca en el HTML publicado
+ * (FR-088). Los formularios de S4 y S5 (US8, US9) llegan después: aquí el hueco del formulario queda vacío y lleva
+ * `data-formulario="adulto|tutor"` para que cada historia enchufe el suyo.
+ * Si la dirección cambia de fragmento (el código canjeado desde esta misma página), se vuelve a resolver.
+ */
+export function iniciarUnirse(raiz: HTMLElement, opciones: OpcionesUnirse): void {
+	const marco = raiz.querySelector<HTMLElement>('[data-pagina-unirse]');
+	if (marco === null) {
+		return;
+	}
+	const maximos = JSON.parse(raiz.dataset.maximos ?? '[]') as Array<{ id: string; maxJugadores: number }>;
+	const cabecera = marco.querySelector<HTMLElement>('[data-cabecera-equipo]');
+	const nombreEquipo = marco.querySelector<HTMLElement>('[data-equipo-nombre]');
+	const carga = marco.querySelector<HTMLElement>('[data-estado-carga]');
+	const hueco = marco.querySelector<HTMLElement>('[data-hueco-formulario]');
+	const pantallas = PANTALLAS_DE_UNIRSE.map((id) => marco.querySelector<HTMLElement>(`#${id}`));
+	const tituloCompleto = marco.querySelector<HTMLElement>('#unirse-completo-titulo');
+	const fraseCompleto = marco.querySelector<HTMLElement>('[data-frase-completo]');
+	// Las plantillas con sus huecos se guardan antes de rellenarlas: un segundo equipo no hereda el nombre del primero.
+	const plantillaTitulo = tituloCompleto?.textContent ?? '';
+	const plantillaFrase = fraseCompleto?.textContent ?? '';
+	// El interior del `h1` tal como llega (barra y texto de carga, con sus estilos): se restaura al volver a cargar.
+	const interiorDeCarga = Array.from(nombreEquipo?.childNodes ?? []).map((nodo) => nodo.cloneNode(true));
+	let peticionEnCurso = 0;
+
+	function verSoloCarga(): void {
+		mostrar(cabecera, true);
+		mostrar(carga, true);
+		mostrar(hueco, false);
+		for (const pantalla of pantallas) {
+			mostrar(pantalla, false);
+		}
+		nombreEquipo?.replaceChildren(...interiorDeCarga.map((nodo) => nodo.cloneNode(true)));
+	}
+
+	function verPantalla(id: (typeof PANTALLAS_DE_UNIRSE)[number]): void {
+		mostrar(cabecera, false);
+		mostrar(carga, false);
+		mostrar(hueco, false);
+		for (const pantalla of pantallas) {
+			mostrar(pantalla, pantalla?.id === id);
+		}
+		marco!.querySelector<HTMLElement>(`#${id}-titulo`)?.focus();
+	}
+
+	function pintar(pantalla: PantallaUnirse): void {
+		switch (pantalla.tipo) {
+			case 'formulario':
+				nombreEquipo?.replaceChildren(pantalla.nombre);
+				mostrar(carga, false);
+				for (const otra of pantallas) {
+					mostrar(otra, false);
+				}
+				if (hueco !== null) {
+					hueco.dataset.formulario = pantalla.formulario;
+					hueco.dataset.categoria = pantalla.categoria;
+					mostrar(hueco, true);
+				}
+				nombreEquipo?.focus();
+				return;
+			case 'cerradas':
+				verPantalla('unirse-cerradas');
+				return;
+			case 'completo': {
+				const maximo = maximoDeJugadores(maximos, pantalla.categoria);
+				tituloCompleto?.replaceChildren(rellenar(plantillaTitulo, { equipo: pantalla.nombre }));
+				// Sin cifra conocida la frase se quita entera: mejor callar que decir un máximo inventado.
+				fraseCompleto?.replaceChildren(maximo === null ? '' : rellenar(plantillaFrase, { max: maximo }));
+				mostrar(fraseCompleto, maximo !== null);
+				verPantalla('unirse-completo');
+				return;
+			}
+			case 'enlace-no-valido':
+				verPantalla('unirse-enlace-no-valido');
+				return;
+			case 'servicio-caido':
+				verPantalla('unirse-servicio-caido');
+		}
+	}
+
+	async function resolver(): Promise<void> {
+		const numero = ++peticionEnCurso;
+		verSoloCarga();
+		const cuerpo = cuerpoDeAcceso(window.location.hash);
+		const pantalla: PantallaUnirse =
+			cuerpo === null ? { tipo: 'enlace-no-valido' } : pantallaDeAcceso(await opciones.cliente.llamar(RUTA_ACCESO, cuerpo));
+		// Una respuesta vieja no pisa a una más nueva (el fragmento cambió mientras se esperaba).
+		if (numero === peticionEnCurso) {
+			pintar(pantalla);
+		}
+	}
+
+	marco.querySelector('[data-reintentar]')?.addEventListener('click', () => {
+		void resolver();
+	});
+	window.addEventListener('hashchange', () => {
+		void resolver();
+	});
+	void resolver();
+}

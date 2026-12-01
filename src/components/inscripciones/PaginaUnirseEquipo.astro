@@ -71,6 +71,17 @@ const titulo = t(lang, 'unirse_etiqueta_cabecera');
 	</main>
 </BaseLayout>
 
+<script>
+	import { clienteDelEntorno, iniciarUnirse } from '../../scripts/inscripciones-cliente';
+
+	const pagina = document.querySelector<HTMLElement>('[data-pagina-unirse-equipo]');
+	if (pagina !== null) {
+		void clienteDelEntorno(import.meta.env.PUBLIC_INSCRIPCIONES_MODO).then((cliente) => {
+			iniciarUnirse(pagina, { cliente });
+		});
+	}
+</script>
+
 <style>
 	.pagina-inscripcion {
 		max-width: var(--ancho-maximo);
