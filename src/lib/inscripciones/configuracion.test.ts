@@ -4,7 +4,7 @@ import { leerConfiguracion } from './configuracion.ts';
 
 const BASE = {
 	SUPABASE_URL: 'https://ejemplo.supabase.co/',
-	SUPABASE_SERVICE_ROLE_KEY: 'clave-de-servicio-falsa',
+	SUPABASE_SERVICE_ROLE_KEY: 'clave-falsa',
 	IP_HASH_PEPPER: 'pepper-ip-falso',
 	CODIGO_HASH_PEPPER: 'pepper-codigo-falso',
 };
@@ -23,7 +23,7 @@ describe('leerConfiguracion', () => {
 		assert.equal(resultado.ok, true);
 		if (resultado.ok) {
 			assert.equal(resultado.configuracion.supabaseUrl, 'https://ejemplo.supabase.co');
-			assert.equal(resultado.configuracion.claveServicio, 'clave-de-servicio-falsa');
+			assert.equal(resultado.configuracion.claveServicio, 'clave-falsa');
 		}
 	});
 
@@ -42,7 +42,7 @@ describe('leerConfiguracion', () => {
 
 	it('elMensajeDeFalloNuncaLlevaValores', () => {
 		const resultado = leerConfiguracion({ ...BASE, IP_HASH_PEPPER: '' });
-		assert.ok(!JSON.stringify(resultado).includes('clave-de-servicio-falsa'));
+		assert.ok(!JSON.stringify(resultado).includes('clave-falsa'));
 	});
 
 	it('alExigirIban_sinIbanFalta', () => {
