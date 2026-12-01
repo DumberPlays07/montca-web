@@ -185,6 +185,14 @@ export const textosInscripciones = {
 		expl_punto4: 'Cada jugador (o el seu tutor, si és infantil/cadet) emplena el seu propi formulari.',
 		expl_punto5: '{precio}. La plaça només és vàlida quan Montca confirma el pagament.',
 		expl_punto6: 'Les inscripcions tanquen el {fecha}.',
+
+		// Estados de equipo y de jugador (US4, FR-096): siempre con su palabra, para `EtiquetaEstado`.
+		estado_equipo_creado: 'creat',
+		estado_equipo_inscrito: 'inscrit',
+		estado_equipo_completo: 'complet',
+		estado_jugador_pagado: 'pagat',
+		estado_jugador_pendiente_pago: 'pendent de pagament',
+		estado_jugador_pendiente_verificacion: 'pendent de verificació',
 	},
 	es: {
 		error_inscripciones_cerradas: 'Las inscripciones están cerradas.',
@@ -332,6 +340,13 @@ export const textosInscripciones = {
 		expl_punto4: 'Cada jugador (o su tutor, si es infantil/cadete) rellena su propio formulario.',
 		expl_punto5: '{precio}. La plaza solo es válida cuando Montca confirma el pago.',
 		expl_punto6: 'Las inscripciones cierran el {fecha}.',
+
+		estado_equipo_creado: 'creado',
+		estado_equipo_inscrito: 'inscrito',
+		estado_equipo_completo: 'completo',
+		estado_jugador_pagado: 'pagado',
+		estado_jugador_pendiente_pago: 'pendiente de pago',
+		estado_jugador_pendiente_verificacion: 'pendiente de verificación',
 	},
 } as const;
 
