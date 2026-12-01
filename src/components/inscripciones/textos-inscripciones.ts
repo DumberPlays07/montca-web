@@ -161,7 +161,8 @@ export const textosInscripciones = {
 		conf_seleccione_y_copie: "Seleccione el text i copie'l",
 		conf_que_pasa: 'Què passa ara',
 		conf_juvenil_inscrito: 'Vosté ja està inscrit com a primer jugador.',
-		conf_juvenil_correo: "Li hem enviat un correu amb l'enllaç, el codi i com pagar els {importe}.",
+		conf_juvenil_correo:
+			"Li hem enviat un correu amb l'enllaç i el codi. En un altre correu rebrà les dades per a pagar la seua inscripció.",
 		conf_infantil_capitan:
 			"El capità encara no està inscrit. Hem enviat al correu del tutor l'enllaç, el codi i un enllaç perquè l'inscriga.",
 		conf_tambien_correo: 'Aquesta informació també li arriba per correu.',
@@ -307,7 +308,8 @@ export const textosInscripciones = {
 		conf_seleccione_y_copie: 'Seleccione el texto y cópielo',
 		conf_que_pasa: 'Qué pasa ahora',
 		conf_juvenil_inscrito: 'Usted ya está inscrito como primer jugador.',
-		conf_juvenil_correo: 'Le hemos enviado un correo con el enlace, el código y cómo pagar los {importe}.',
+		conf_juvenil_correo:
+			'Le hemos enviado un correo con el enlace y el código. En otro correo recibirá los datos para pagar su inscripción.',
 		conf_infantil_capitan:
 			'El capitán todavía no está inscrito. Hemos enviado al correo del tutor el enlace, el código y un enlace para que lo inscriba.',
 		conf_tambien_correo: 'Esta información también le llega por correo.',
