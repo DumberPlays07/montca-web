@@ -3,7 +3,7 @@ import { afterEach, beforeEach, describe, it } from 'node:test';
 import apiAdmin, { config as configAdmin } from '../../../netlify/functions/api-admin.mts';
 import apiPublica, { config as configPublica } from '../../../netlify/functions/api-publica.mts';
 import tareasProgramadas, { config as configTareas } from '../../../netlify/functions/tareas-programadas.mts';
-import type { Context } from '../../../netlify/functions/tipos.ts';
+import type { Context } from './netlify-tipos.ts';
 
 /** Solo lo que usan las Functions; el resto del `Context` no hace falta en la prueba. */
 const CONTEXTO = { ip: '203.0.113.7' } as Context;

@@ -6,7 +6,7 @@
  * administración (`/api/admin/*`) es de `api-admin.mts` y se excluye aquí.
  */
 import { manejarApiPublica } from '../../src/lib/inscripciones/api-publica.ts';
-import type { Config, Context } from './tipos.ts';
+import type { Config, Context } from '../../src/lib/inscripciones/netlify-tipos.ts';
 
 export default async (peticion: Request, contexto: Context): Promise<Response> =>
 	manejarApiPublica(peticion, { ip: contexto.ip }, { entorno: process.env });

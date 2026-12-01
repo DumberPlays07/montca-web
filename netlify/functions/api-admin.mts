@@ -5,7 +5,7 @@
  * paso y las acciones se añaden en sus tareas; el reparto vive en `src/lib/inscripciones/api-admin.ts`.
  */
 import { manejarApiAdmin } from '../../src/lib/inscripciones/api-admin.ts';
-import type { Config, Context } from './tipos.ts';
+import type { Config, Context } from '../../src/lib/inscripciones/netlify-tipos.ts';
 
 export default async (peticion: Request, contexto: Context): Promise<Response> =>
 	manejarApiAdmin(peticion, { ip: contexto.ip }, { entorno: process.env });
