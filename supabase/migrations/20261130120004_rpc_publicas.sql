@@ -484,14 +484,18 @@ grant execute on function public.crear_equipo(text, text, text, text, text, text
 -- ---------------------------------------------------------------------------
 -- Solo lectura. Dice a qué formulario lleva un enlace y si el equipo admite jugadores. Recibe UNO de:
 --   p_token              el token de invitación del enlace (esta rama).
---   p_codigo             el código de equipo (T089): se canjea por el token de invitación.
+--   p_codigo             el código de equipo (T089, FR-028): se canjea por el token de invitación. Se compara
+--                        como texto («004217» conserva sus ceros; «4217» no vale) y se ignoran los espacios
+--                        («123 456»). Con un código, la respuesta lleva además `token_invitacion`.
 --   p_token_reanudacion  el enlace de verificación del tutor (T127): hasta entonces no resuelve nada.
 -- Sale {ok: true, equipo: {nombre, categoria}, formulario: 'adulto' | 'tutor', admite, motivo?} o
 -- {ok: false, error}. `motivo` solo con `admite: false`: `inscripciones_cerradas` o `equipo_completo`
 -- (con las dos cosas, gana la primera). Con las inscripciones cerradas o el equipo completo la respuesta
 -- sigue llevando el nombre: la persona ve de qué equipo se trata, pero no se le da el formulario (FR-026).
 -- Nunca devuelve el código del equipo ni el token de gestión; con `p_token` tampoco el de invitación, que
--- quien llama ya tiene. El límite de intentos del código no está aquí sino en `registrar_intento`, que la
+-- quien llama ya tiene; con `p_codigo` sí lo devuelve: es el canje del código por el enlace, porque los
+-- formularios de unirse solo aceptan el token (FR-028). El límite de intentos del código no está aquí sino en
+-- `registrar_intento`, que la
 -- Function llama antes (FR-028). El nombre del equipo solo sale por aquí: no está en ningún HTML (FR-088).
 create function public.resolver_acceso(
   p_token text default null,
@@ -507,6 +511,8 @@ as $$
 declare
   v_equipo inscripciones.equipo%rowtype;
   v_motivo text;
+  v_codigo text;
+  v_canje boolean := false;
 begin
   -- Exactamente una entrada: con dos no se sabe cuál manda y con ninguna no hay nada que resolver.
   if num_nonnulls(nullif(btrim(p_token), ''), nullif(btrim(p_codigo), ''), nullif(btrim(p_token_reanudacion), '')) <> 1 then
@@ -518,8 +524,19 @@ begin
     if not found then
       return jsonb_build_object('ok', false, 'error', 'enlace_no_valido');
     end if;
+  elsif nullif(btrim(p_codigo), '') is not null then
+    -- Solo cifras, sin espacios: lo demás no es un código y no hace falta buscarlo.
+    v_codigo := regexp_replace(p_codigo, '\s', '', 'g');
+    if v_codigo !~ '^[0-9]{6}$' then
+      return jsonb_build_object('ok', false, 'error', 'codigo_no_valido');
+    end if;
+    select e.* into v_equipo from inscripciones.equipo e where e.codigo = v_codigo;
+    if not found then
+      return jsonb_build_object('ok', false, 'error', 'codigo_no_valido');
+    end if;
+    v_canje := true;
   else
-    -- Las ramas del código (T089) y del token de reanudación (T127) llegan con sus historias.
+    -- La rama del token de reanudación (T127) llega con su historia.
     return jsonb_build_object('ok', false, 'error', 'enlace_no_valido');
   end if;
 
@@ -534,7 +551,8 @@ begin
     'equipo', jsonb_build_object('nombre', v_equipo.nombre, 'categoria', v_equipo.categoria),
     'formulario', case v_equipo.categoria when 'juvenil-senior' then 'adulto' else 'tutor' end,
     'admite', v_motivo is null)
-    || case when v_motivo is null then '{}'::jsonb else jsonb_build_object('motivo', v_motivo) end;
+    || case when v_motivo is null then '{}'::jsonb else jsonb_build_object('motivo', v_motivo) end
+    || case when v_canje then jsonb_build_object('token_invitacion', v_equipo.token_invitacion) else '{}'::jsonb end;
 end;
 $$;
 
