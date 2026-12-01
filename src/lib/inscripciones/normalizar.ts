@@ -13,8 +13,6 @@ export const LONGITUD_MAXIMA_NOMBRE = 100;
 /** Control (Cc) y formato invisible (Cf, como el cambio de sentido de escritura). */
 const CARACTERES_NO_VALIDOS = /[\p{Cc}\p{Cf}]/u;
 const MARCAS_DE_TILDE = /\p{M}/gu;
-// La ñ es otra letra, no una n con tilde: se protege antes de quitar las tildes.
-const MARCA_ENIE = '\u0001';
 
 export type ResultadoNombre =
 	| { ok: true; valor: string }
