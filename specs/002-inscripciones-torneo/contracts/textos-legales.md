@@ -13,7 +13,7 @@ Resuelve el punto 7 del plan ([research R8](../research.md)). **Fuente única**:
 
 ## Generador: `scripts/legal/generar-textos.ts`
 
-Solo `node:fs` y, para leer el YAML del evento, `yaml` como `devDependency` (research R12, pendiente de la aprobación de Pablo). Se ejecuta con `npm run generar:legal`, antes del build y antes de `npm test`. **El resultado no se sube al repositorio** (`.gitignore`).
+Solo `node:fs`, `node:crypto` y, para leer el YAML del evento, `yaml` como `devDependency` (research R12, aprobada por Pablo el 01/12/2026). Se ejecuta con `npm run generar:legal`, antes del build y antes de `npm test`. **El resultado no se sube al repositorio** (`.gitignore`).
 
 Salida: `src/content/legal/textos-legales.generated.json`
 
@@ -25,22 +25,48 @@ Salida: `src/content/legal/textos-legales.generated.json`
       "codigo": "A1",                        // A1..A7, o normas|aptitud|proteccion_datos|imagen|info_actividades
       "formulario": "tutor",                 // "tutor" | "adulto"
       "obligatoria": true,                   // true | false | "si-salud" (A4)
-      "ca": { "idTexto": "representacion-tutor-v2-ca", "plantilla": "…", "borrador": true },
-      "es": { "idTexto": "representacion-tutor-v2",    "plantilla": "…", "borrador": false }
+      "ca": { "idTexto": "representacion-tutor-v2-ca", "plantilla": "…", "borrador": false,
+              "nota": "Obligatòria. Sense aquesta declaració el menor no queda inscrit." },
+      "es": { "idTexto": "representacion-tutor-v2",    "plantilla": "…", "borrador": false,
+              "nota": "Obligatoria. Sin esta declaración el menor no queda inscrito." }
+    },
+    "proteccion-datos-menor-v2": {          // A3 (y su equivalente adulto) llevan además el enlace
+      "codigo": "A3", "formulario": "tutor", "obligatoria": true,
+      "ca": { "idTexto": "…-ca", "plantilla": "He llegit … la política de privacitat de Montca Actiu.", "borrador": false,
+              "nota": null, "enlace": { "texto": "política de privacitat", "href": "/privacitat" } },
+      "es": { "idTexto": "…",    "plantilla": "He leído … la política de privacidad de Montca Actiu.", "borrador": false,
+              "nota": null, "enlace": { "texto": "política de privacidad", "href": "/es/privacitat" } }
     }
   },
   "capas": {
     "capa-crear-equipo-juvenil-senior": { "ca": { "plantilla": "…", "borrador": false }, "es": { … } },
-    "capa-crear-equipo-infantil-cadet": {}, "capa-inscripcion-juvenil-senior": {}, "capa-inscripcion-infantil-cadet": {}   // los identificadores de capas-formularios.md
+    "capa-crear-equipo-infantil-cadet": {
+      "ca": { … }, "es": { … },
+      "casilla": { "ca": "He llegit la [política de privacitat](/privacitat).", "es": "He leído la [política de privacidad](/es/privacitat)." }
+    },
+    "capa-inscripcion-juvenil-senior": {}, "capa-inscripcion-infantil-cadet": {}   // los identificadores de capas-formularios.md
+  },
+  "datosEvento": {                           // valores de los huecos, calculados desde el YAML de cada evento
+    "torneig-nadal-2026": {
+      "ca": { "evento": "Torneig de Nadal de Montca Sports", "fechas": "els dies 27 de desembre de 2026 i 3 de gener de 2027", "lugar": "el Poliesportiu Municipal de Cocentaina" },
+      "es": { "evento": "Torneo de Navidad de Montca Sports", "fechas": "los días 27 de diciembre de 2026 y 3 de enero de 2027", "lugar": "el Poliesportiu Municipal de Cocentaina" }
+    }
   }
 }
 ```
+
+**Campos que añade el generador respecto a los documentos** (decididos el 01/12/2026):
+- **`nota`**: la nota que `consentimientos.md` pone bajo cada casilla («Obligatoria. Sin marcarla no puede inscribirse.»). Solo llegan las notas **para quien se inscribe** (empiezan por «Obligatoria», «Obligatòria» u «Opcional» y no llevan enlaces). Las **instrucciones para quien programa** (A3: «Debe enlazar a la política de privacidad, que se abre en una pestaña nueva…») no son una nota visible: el generador las lee (para sacar el enlace) y pone `nota: null`. `CasillaLegal` no pinta nada si es `null`.
+- **`enlace`** (A3 y `proteccion-datos-adulto-v1`): el texto de la casilla queda **literal**, sin Markdown, y es lo que se guarda y se firma con SHA-256. El enlace va aparte: el generador lo saca de la nota (A3) o del propio texto (adultos), lo guarda como `{ texto, href }` con la **ruta real** de cada idioma y **falla si `texto` no aparece literalmente en la plantilla**. `renderizarCasilla` devuelve `texto` (el literal que se guarda) y `textoMostrado` (el mismo texto con `[texto](href)`, que `CasillaLegal` ya sabe pintar como enlace en pestaña nueva).
+- **`casilla`** de «crear equipo infantil/cadete»: único recuadro con casilla propia («He leído la política de privacidad»). No es un consentimiento y no se guarda en el registro. Con enlace Markdown ya a la ruta real.
+- **`datosEvento`**: los valores de `{evento}`, `{fechas}` y `{lugar}` por idioma, calculados desde el YAML (`nombre` + «de» + `marca`; las fechas de las jornadas; «el» + `lugar.nombre`). Van en el JSON porque las Functions no tienen `yaml` (es una `devDependency`).
 
 ### Reglas del generador (fallan con un mensaje que dice qué arreglar)
 1. Cada casilla de la spec existe con **los dos idiomas** y con un identificador de versión. Una casilla sin el bloque valenciano es un error.
 2. Los identificadores de versión **no se repiten** y no se cambia el texto de uno ya publicado. Un archivo que sí se sube, `scripts/legal/textos-publicados.json`, guarda el SHA-256 de cada texto **que ya salió a producción** (se añade una entrada en el PR que abre las inscripciones, y en cada PR posterior que publique una versión nueva). Si el texto de un identificador de ese archivo cambia, el generador falla pidiendo un identificador nuevo. Antes de publicar, los textos se pueden seguir editando. Es la forma automática de cumplir la regla de `consentimientos.md`: *«si un texto cambia después de publicarse, se crea una versión nueva»*.
 3. Un texto con la marca `BORRADOR` (en `consentimientos.md` y `capas-formularios.md`) se marca `borrador: true`.
 4. **Puerta de producción** (FR-098, FR-099): con `CONTEXT=production`, si una casilla o un recuadro que use un formulario activo tiene `borrador: true` en cualquier idioma, el build falla.
+5. La versión de la política sale de `privacidad.md`: la línea `Versión: privacidad-v1 · Fecha: …` y la del valenciano (`Versió: privacidad-v1 · Data: …`) tienen que existir y llevar el mismo identificador.
 
 ## Función de renderizado (compartida, pura, con tests)
 
@@ -56,7 +82,8 @@ Salida: `src/content/legal/textos-legales.generated.json`
 
 ## Dónde se pintan
 - Los componentes (zona de Pablo) reciben las casillas ya renderizadas desde el JSON, no escriben ningún texto legal.
-- El enlace de A3 y de su equivalente adulto (`[política de privacidad](/privacidad)`) se abre en una **pestaña nueva** (FR-042); el generador convierte esos enlaces para el idioma (`/privacitat` o `/es/privacitat`, según la ruta real de la web).
+- **El enlace a la política de A3 y de su equivalente adulto** va en el campo `enlace` de la casilla, no dentro del texto (decidido el 01/12/2026): el texto literal que se guarda no lleva Markdown. La página pinta `textoMostrado` (el mismo texto con el enlace puesto por `conEnlace`) con `CasillaLegal`, que ya abre los enlaces `[texto](/ruta)` en una **pestaña nueva** (FR-042) sin marcar la casilla. La ruta es la real de cada idioma: `/privacitat` (valenciano) y `/es/privacitat` (castellano). En los recuadros informativos y en la casilla del recuadro de crear equipo infantil/cadete, el generador convierte el enlace del documento (`/privacidad`) a esa misma ruta dentro del propio texto.
+- **La nota** de cada casilla se pinta tal cual (`nota`); si es `null`, no se pinta nada. **El título corto** de la casilla (`Normes i condicions`…) no está en los documentos en valenciano, así que no viene en el JSON: lo sigue poniendo el componente, no el generador.
 - Mientras haya `borrador: true` en vistas previas y local, el formulario muestra el aviso visible «TEXT PROVISIONAL / TEXTO PROVISIONAL».
 
 ## Pruebas
