@@ -1,0 +1,271 @@
+/**
+ * Plantilla común de los correos C1 a C8 y del aviso de borrado (diseno.md pieza 10,
+ * contracts/correos.md).
+ *
+ * SOLO ESTRUCTURA Y REGLAS COMUNES. Aquí no hay frases de ningún correo: lo fijo (marca, rótulos
+ * de «Què passa ara» y «Avís», pie con contacto y política) sale de `textos-correos.ts`, y todo lo
+ * demás (título, contexto, bloque clave, botón, detalles, pasos, aviso, motivo del pie) llega ya
+ * redactado en `ContenidoCorreo`. Cada correo concreto lo monta la tarea de ese correo.
+ *
+ * Reglas que cumple siempre:
+ * - Una columna de 600 px como máximo, HTML con tablas y estilos en línea, sin imágenes ni `<style>`.
+ * - Versión en texto plano con el mismo orden de bloques.
+ * - Una sola acción principal (botón de 44 px de alto); las demás, enlaces de texto con la dirección
+ *   completa debajo por si el botón no se pinta.
+ * - El código nunca va en el asunto ni en la vista previa: sale en la pantalla bloqueada del móvil.
+ * - Todo texto libre se escapa en el HTML (nombres de equipo y de jugador los escribe cualquiera).
+ * - Los enlaces son absolutos `http(s)`; el fragmento (`#token`) se conserva tal cual.
+ *
+ * Una plantilla no comprueba el significado de lo que se le pasa (por ejemplo, que no haya una
+ * fecha límite de pago, FR-059): eso lo prueba el test de cada correo.
+ */
+import { rellenar, textosCorreos } from './textos-correos.ts';
+
+export type IdiomaCorreo = 'ca' | 'es';
+
+export interface EnlaceCorreo {
+	texto: string;
+	/** Absoluta, con `http://` o `https://`. */
+	url: string;
+}
+
+export interface ContenidoCorreo {
+	idioma: IdiomaCorreo;
+	/** Nombre del evento para la marca («Torneig de Nadal»), del YAML del evento. */
+	evento: string;
+	/** Título del correo; también es el asunto. */
+	titulo: string;
+	/** Frase oculta que resume el correo en la bandeja. Sin ella no se pone ninguna. */
+	vistaPrevia?: string;
+	introduccion?: string;
+	/** Lo único que hay que buscar (código, importe e IBAN…), una línea por elemento. */
+	bloqueClave?: string[];
+	/** El código secreto de 6 cifras, si el correo lo lleva: se rechaza en el asunto y la vista previa. */
+	codigoSecreto?: string;
+	accionPrincipal?: EnlaceCorreo;
+	enlaces?: EnlaceCorreo[];
+	detalles?: { etiqueta: string; valor: string }[];
+	pasos?: string[];
+	aviso?: string;
+	/** Por qué recibe el correo, ya con los huecos rellenados. */
+	motivoPie: string;
+	/** URL de producción de la web (`URL` de Netlify), con o sin barra final. */
+	urlBase: string;
+	/** Correo público de contacto de Montca. */
+	responderA: string;
+}
+
+export interface CorreoConstruido {
+	asunto: string;
+	texto: string;
+	html: string;
+}
+
+// Colores del sistema (DESIGN.md).
+const BOIRA = '#f1f6ef';
+const HERBA_CLARA = '#dff3d7';
+const PEDRA = '#f3e6c8';
+const TINTA = '#1f3324';
+const VERD_BOSC = '#375639';
+const TEULA = '#9c5530';
+const BLANCO = '#ffffff';
+
+/** Los programas de correo no cargan la web font: Overpass solo si el equipo la tiene (pieza 10). */
+const TIPOGRAFIA = 'Overpass, Arial, Helvetica, sans-serif';
+const ANCHO_MAXIMO_PX = 600;
+const ALTO_BOTON_PX = 44;
+
+export function construirCorreo(contenido: ContenidoCorreo): CorreoConstruido {
+	validar(contenido);
+	return {
+		asunto: contenido.titulo,
+		texto: construirTexto(contenido),
+		html: construirHtml(contenido),
+	};
+}
+
+function validar(contenido: ContenidoCorreo): void {
+	const codigo = (contenido.codigoSecreto ?? '').replace(/\D/g, '');
+	if (codigo !== '') {
+		for (const [lugar, texto] of [
+			['el asunto', contenido.titulo],
+			['la vista previa', contenido.vistaPrevia ?? ''],
+		] as const) {
+			if (texto.replace(/\D/g, '').includes(codigo)) {
+				throw new Error(`El código no puede aparecer en ${lugar}: sale en la pantalla bloqueada.`);
+			}
+		}
+	}
+	const enlaces = [contenido.accionPrincipal, ...(contenido.enlaces ?? [])];
+	for (const enlace of enlaces) {
+		if (enlace !== undefined) {
+			comprobarEnlace(enlace.url);
+		}
+	}
+}
+
+/** Solo direcciones absolutas `http(s)`: nunca `javascript:`, `data:` ni rutas relativas. */
+function comprobarEnlace(url: string): void {
+	let direccion: URL;
+	try {
+		direccion = new URL(url);
+	} catch {
+		throw new Error('Un enlace del correo no es una dirección absoluta válida.');
+	}
+	if (direccion.protocol !== 'https:' && direccion.protocol !== 'http:') {
+		throw new Error('Un enlace del correo debe empezar por http:// o https://.');
+	}
+}
+
+function escapar(texto: string): string {
+	return texto
+		.replace(/&/g, '&amp;')
+		.replace(/</g, '&lt;')
+		.replace(/>/g, '&gt;')
+		.replace(/"/g, '&quot;')
+		.replace(/'/g, '&#39;');
+}
+
+function direccionPolitica(contenido: ContenidoCorreo): string {
+	const base = contenido.urlBase.replace(/\/+$/, '');
+	return contenido.idioma === 'es' ? `${base}/es/privacitat` : `${base}/privacitat`;
+}
+
+function marca(contenido: ContenidoCorreo): string {
+	return rellenar(textosCorreos[contenido.idioma].marca, { evento: contenido.evento });
+}
+
+// --- Texto plano ----------------------------------------------------------------------------
+
+function construirTexto(contenido: ContenidoCorreo): string {
+	const textos = textosCorreos[contenido.idioma];
+	const bloques: string[] = [marca(contenido), contenido.titulo];
+	if (contenido.introduccion) {
+		bloques.push(contenido.introduccion);
+	}
+	if (contenido.bloqueClave?.length) {
+		bloques.push(contenido.bloqueClave.join('\n'));
+	}
+	if (contenido.accionPrincipal) {
+		bloques.push(`${contenido.accionPrincipal.texto}\n${contenido.accionPrincipal.url}`);
+	}
+	for (const enlace of contenido.enlaces ?? []) {
+		bloques.push(`${enlace.texto}\n${enlace.url}`);
+	}
+	if (contenido.detalles?.length) {
+		bloques.push(contenido.detalles.map((detalle) => `${detalle.etiqueta}: ${detalle.valor}`).join('\n'));
+	}
+	if (contenido.pasos?.length) {
+		const pasos = contenido.pasos.map((paso, indice) => `${indice + 1}. ${paso}`).join('\n');
+		bloques.push(`${textos.titulo_siguientes_pasos}\n${pasos}`);
+	}
+	if (contenido.aviso) {
+		bloques.push(`${textos.titulo_aviso}\n${contenido.aviso}`);
+	}
+	bloques.push(
+		[
+			contenido.motivoPie,
+			`${textos.pie_contacto}: ${contenido.responderA}`,
+			`${textos.pie_politica}: ${direccionPolitica(contenido)}`,
+		].join('\n'),
+	);
+	return bloques.join('\n\n') + '\n';
+}
+
+// --- HTML -----------------------------------------------------------------------------------
+
+const ESTILO_CELDA_BASE = `font-family:${TIPOGRAFIA};color:${TINTA};font-size:16px;line-height:1.5;`;
+
+function fila(estilo: string, interior: string): string {
+	return `<tr><td style="${ESTILO_CELDA_BASE}${estilo}">${interior}</td></tr>`;
+}
+
+function enlaceDeTexto(enlace: EnlaceCorreo): string {
+	const url = escapar(enlace.url);
+	return (
+		`<a href="${url}" style="color:${VERD_BOSC};text-decoration:underline;">${escapar(enlace.texto)}</a>` +
+		`<br><span style="font-size:14px;word-break:break-all;">${url}</span>`
+	);
+}
+
+function construirHtml(contenido: ContenidoCorreo): string {
+	const textos = textosCorreos[contenido.idioma];
+	const filas: string[] = [];
+
+	filas.push(fila(`padding:24px 24px 0;font-size:14px;font-weight:700;color:${VERD_BOSC};`, escapar(marca(contenido))));
+	filas.push(fila(`padding:8px 24px 0;font-size:24px;line-height:1.25;font-weight:700;color:${VERD_BOSC};`, escapar(contenido.titulo)));
+	if (contenido.introduccion) {
+		filas.push(fila('padding:12px 24px 0;', escapar(contenido.introduccion)));
+	}
+	if (contenido.bloqueClave?.length) {
+		const lineas = contenido.bloqueClave.map((linea) => escapar(linea)).join('<br>');
+		filas.push(
+			fila(
+				'padding:16px 24px 0;',
+				`<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"><tr><td style="${ESTILO_CELDA_BASE}background-color:${HERBA_CLARA};padding:16px;font-size:20px;font-weight:700;">${lineas}</td></tr></table>`,
+			),
+		);
+	}
+	if (contenido.accionPrincipal) {
+		const url = escapar(contenido.accionPrincipal.url);
+		const boton =
+			`<a href="${url}" data-boton="principal" style="display:inline-block;min-height:${ALTO_BOTON_PX}px;line-height:${ALTO_BOTON_PX}px;padding:0 24px;background-color:${TEULA};color:${BLANCO};font-family:${TIPOGRAFIA};font-weight:700;text-decoration:none;">${escapar(contenido.accionPrincipal.texto)}</a>` +
+			`<br><span style="font-size:14px;word-break:break-all;">${url}</span>`;
+		filas.push(fila('padding:16px 24px 0;', boton));
+	}
+	for (const enlace of contenido.enlaces ?? []) {
+		filas.push(fila('padding:12px 24px 0;', enlaceDeTexto(enlace)));
+	}
+	if (contenido.detalles?.length) {
+		const pares = contenido.detalles
+			.map(
+				(detalle) =>
+					`<tr><td style="${ESTILO_CELDA_BASE}padding:4px 16px 4px 0;font-weight:700;vertical-align:top;">${escapar(detalle.etiqueta)}</td><td style="${ESTILO_CELDA_BASE}padding:4px 0;vertical-align:top;">${escapar(detalle.valor)}</td></tr>`,
+			)
+			.join('');
+		filas.push(fila('padding:16px 24px 0;', `<table role="presentation" cellpadding="0" cellspacing="0" border="0">${pares}</table>`));
+	}
+	if (contenido.pasos?.length) {
+		const pasos = contenido.pasos.map((paso) => `<li style="margin:0 0 4px;">${escapar(paso)}</li>`).join('');
+		filas.push(
+			fila(
+				'padding:16px 24px 0;',
+				`<strong style="color:${VERD_BOSC};">${escapar(textos.titulo_siguientes_pasos)}</strong><ol style="margin:8px 0 0;padding-left:20px;">${pasos}</ol>`,
+			),
+		);
+	}
+	if (contenido.aviso) {
+		filas.push(
+			fila(
+				'padding:16px 24px 0;',
+				`<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"><tr><td style="${ESTILO_CELDA_BASE}background-color:${PEDRA};padding:16px;"><strong>${escapar(textos.titulo_aviso)}</strong><br>${escapar(contenido.aviso)}</td></tr></table>`,
+			),
+		);
+	}
+	const politica = escapar(direccionPolitica(contenido));
+	filas.push(
+		fila(
+			`padding:24px;font-size:14px;`,
+			`<hr style="border:0;border-top:1px solid ${VERD_BOSC};margin:0 0 16px;">` +
+				`${escapar(contenido.motivoPie)}<br>` +
+				`<a href="mailto:${escapar(contenido.responderA)}" style="color:${VERD_BOSC};">${escapar(textos.pie_contacto)}</a> · ` +
+				`<a href="${politica}" style="color:${VERD_BOSC};">${escapar(textos.pie_politica)}</a>`,
+		),
+	);
+
+	const vistaPrevia = contenido.vistaPrevia
+		? `<div style="display:none;max-height:0;overflow:hidden;opacity:0;font-size:1px;line-height:1px;">${escapar(contenido.vistaPrevia)}</div>`
+		: '';
+
+	return (
+		`<!DOCTYPE html><html lang="${contenido.idioma}"><head><meta charset="utf-8">` +
+		`<meta name="viewport" content="width=device-width, initial-scale=1">` +
+		`<meta name="color-scheme" content="light dark"><meta name="supported-color-schemes" content="light dark">` +
+		`</head><body style="margin:0;padding:0;background-color:${BOIRA};">` +
+		vistaPrevia +
+		`<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background-color:${BOIRA};"><tr><td align="center" style="padding:0;">` +
+		`<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="max-width:${ANCHO_MAXIMO_PX}px;width:100%;background-color:${BOIRA};">` +
+		filas.join('') +
+		`</table></td></tr></table></body></html>`
+	);
+}
