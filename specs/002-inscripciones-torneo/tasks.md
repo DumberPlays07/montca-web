@@ -208,7 +208,7 @@ description: "Tareas de la spec 002: inscripciones del Torneo de Navidad"
 
 ### Implementación de US5
 
-- [ ] T080 [US5] Saúl · RPC `resolver_acceso` (rama `token`) en `supabase/migrations/…_rpc_publicas.sql`: `{ equipo: { nombre, categoria }, formulario, admite, motivo? }` (contrato RPC)
+- [x] T080 [US5] Saúl · RPC `resolver_acceso` (rama `token`) en `supabase/migrations/…_rpc_publicas.sql`: `{ equipo: { nombre, categoria }, formulario, admite, motivo? }` (contrato RPC)
 - [ ] T081 [US5] Saúl · `src/lib/inscripciones/casos-de-uso/acceso.ts` y ruta `POST /api/acceso` en `netlify/functions/api-publica.mts`; es la única ruta que acepta el código de equipo (contracts/api-publica.md, FR-028)
 - [ ] T082 [P] [US5] Saúl · Claves de la página de unirse (carga, enlace no válido, cerradas, completo, servicio caído) en `textos-inscripciones.ts` (diseno.md S3)
 - [x] T083 [P] [US5] Pablo · `src/components/inscripciones/PaginaUnirse.astro`: cabecera con el nombre del equipo, hueco reservado mientras carga y pantallas de estado de la tabla «Página de unirse» de diseno.md, con el hueco para S3 en «enlace no válido»
