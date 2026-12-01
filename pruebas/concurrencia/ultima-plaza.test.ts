@@ -29,11 +29,82 @@
  *      Un `Error` en la lista es un fallo de red o de la base, y debe hacer fallar el test.
  *   5. Comprobar también el estado final en la base con un `SELECT`, no solo las respuestas.
  */
+import assert from 'node:assert/strict';
+import { randomUUID } from 'node:crypto';
 import { before, describe, it } from 'node:test';
-import { reiniciarBase } from '../utilidades.ts';
+import type { ResultadoRpc } from '../../src/lib/inscripciones/repositorio.ts';
+import { ejecutarSql, lanzarSimultaneas, reiniciarBase, repositorioLocal } from '../utilidades.ts';
 
 /** Las llamadas simultáneas de cada escenario (SC-003). */
 export const LLAMADAS_SIMULTANEAS = 20;
+
+const TORNEO = 'torneig-nadal-2026';
+
+/** Las respuestas de las llamadas que no han fallado por red o por la base (un `Error` hace fallar el test). */
+function respuestas(resultados: Array<ResultadoRpc | Error>): ResultadoRpc[] {
+	const errores = resultados.filter((resultado): resultado is Error => resultado instanceof Error);
+	assert.deepEqual(errores.map((error) => error.message), [], 'ninguna llamada puede acabar en un error de red o de la base');
+	return resultados as ResultadoRpc[];
+}
+
+function contarPorCodigo(resultados: ResultadoRpc[], error: string): number {
+	return resultados.filter((resultado) => !resultado.ok && resultado.error === error).length;
+}
+
+/** Parámetros de `crear_equipo` de un capitán juvenil/sénior propio de la llamada `i` (nombre, correo y clave distintos). */
+function parametrosJuvenil(i: number, nombre = `Equipo ${i}`): Record<string, unknown> {
+	const casilla = (codigo: string, obligatoria: boolean) => ({
+		codigo,
+		id_texto: `${codigo}-v1`,
+		idioma: 'es',
+		texto: `Texto ${codigo}`,
+		sha256: `hash-${codigo}`,
+		obligatoria,
+		aceptada: obligatoria,
+	});
+	return {
+		p_torneo: TORNEO,
+		p_categoria: 'juvenil-senior',
+		p_nombre: nombre,
+		p_nombre_norm: nombre.toLowerCase(),
+		p_correo: `capitan${i}@example.test`,
+		p_telefono: '600000000',
+		p_idioma: 'es',
+		p_clave_envio: randomUUID(),
+		p_capitan: {
+			nombre: `Capitan ${i}`,
+			fecha_nacimiento: '1990-01-01',
+			identidad_norm: `capitan ${i}|1990-01-01`,
+			correo_norm: `capitan${i}@example.test`,
+			emergencia_nombre: null,
+			emergencia_telefono: null,
+			casillas: [
+				casilla('normas', true),
+				casilla('aptitud', true),
+				casilla('proteccion_datos', true),
+				casilla('imagen', false),
+				casilla('info_actividades', false),
+			],
+		},
+	};
+}
+
+function parametrosInfantil(nombre: string, clave: string = randomUUID()): Record<string, unknown> {
+	return {
+		p_torneo: TORNEO,
+		p_categoria: 'infantil-cadet',
+		p_nombre: nombre,
+		p_nombre_norm: nombre.toLowerCase(),
+		p_correo: 'tutor@example.test',
+		p_telefono: '600000000',
+		p_idioma: 'ca',
+		p_clave_envio: clave,
+	};
+}
+
+function limpiarEquipos(): void {
+	ejecutarSql('delete from inscripciones.equipo');
+}
 
 describe('Concurrencia de la última plaza (SC-003)', () => {
 	before(async () => {
@@ -41,9 +112,54 @@ describe('Concurrencia de la última plaza (SC-003)', () => {
 	});
 
 	describe('crear equipo (T050)', () => {
-		it.todo('20 crear_equipo en una categoría con 1 plaza libre: 1 éxito y 19 categoria_completa');
-		it.todo('20 crear_equipo con el mismo nombre: 1 éxito');
-		it.todo('el mismo envío 5 veces con la misma clave_envio: 1 equipo y un solo correo');
+		it('20 crear_equipo en una categoría con 1 plaza libre: 1 éxito y 19 categoria_completa', async () => {
+			limpiarEquipos();
+			ejecutarSql("update inscripciones.categoria_torneo set max_equipos = 1 where categoria = 'juvenil-senior'");
+			try {
+				const repositorio = repositorioLocal();
+				const resultados = respuestas(
+					await lanzarSimultaneas(LLAMADAS_SIMULTANEAS, (i) => repositorio.crear_equipo(parametrosJuvenil(i))),
+				);
+				assert.equal(resultados.filter((resultado) => resultado.ok).length, 1);
+				assert.equal(contarPorCodigo(resultados, 'categoria_completa'), LLAMADAS_SIMULTANEAS - 1);
+				assert.equal(ejecutarSql("select count(*) from inscripciones.equipo where categoria = 'juvenil-senior'"), '1');
+				assert.equal(ejecutarSql('select count(*) from inscripciones.jugador'), '1', 'solo el capitán del equipo que entró');
+			} finally {
+				ejecutarSql("update inscripciones.categoria_torneo set max_equipos = 6 where categoria = 'juvenil-senior'");
+			}
+		});
+
+		it('20 crear_equipo con el mismo nombre (en las dos categorías): 1 éxito', async () => {
+			limpiarEquipos();
+			const repositorio = repositorioLocal();
+			// Mitad en cada categoría: las dos categorías se bloquean por separado, así que solo el índice único
+			// de (torneo, nombre_norm) evita el segundo equipo; la RPC lo tiene que contar como nombre_repetido.
+			const resultados = respuestas(
+				await lanzarSimultaneas(LLAMADAS_SIMULTANEAS, (i) =>
+					i % 2 === 0 ? repositorio.crear_equipo(parametrosJuvenil(i, 'Los Gemelos')) : repositorio.crear_equipo(parametrosInfantil('Los Gemelos')),
+				),
+			);
+			assert.equal(resultados.filter((resultado) => resultado.ok).length, 1);
+			assert.equal(contarPorCodigo(resultados, 'nombre_repetido'), LLAMADAS_SIMULTANEAS - 1);
+			assert.equal(ejecutarSql("select count(*) from inscripciones.equipo where nombre_norm = 'los gemelos'"), '1');
+		});
+
+		it('el mismo envío 5 veces con la misma clave_envio: 1 equipo y un solo correo', async () => {
+			limpiarEquipos();
+			const repositorio = repositorioLocal();
+			const clave = randomUUID();
+			const resultados = respuestas(
+				await lanzarSimultaneas(5, () => repositorio.crear_equipo(parametrosInfantil('Doble Clic', clave))),
+			);
+			assert.equal(resultados.every((resultado) => resultado.ok), true, 'todas las respuestas son un éxito');
+			assert.equal(resultados.filter((resultado) => resultado.ok && resultado.reutilizado === false).length, 1);
+			assert.equal(resultados.filter((resultado) => resultado.ok && resultado.reutilizado === true).length, 4);
+			assert.equal(new Set(resultados.map((resultado) => (resultado.ok ? resultado.codigo : ''))).size, 1, 'todas devuelven el mismo código');
+			assert.equal(ejecutarSql("select count(*) from inscripciones.equipo where nombre_norm = 'doble clic'"), '1');
+			assert.equal(ejecutarSql('select count(*) from inscripciones.correo_pendiente'), '1', 'un solo C1 en la cola');
+			const correosDevueltos = resultados.flatMap((resultado) => (resultado.ok ? (resultado.correos as unknown[]) : []));
+			assert.equal(correosDevueltos.length, 1, 'solo una respuesta lleva el correo que despachar');
+		});
 	});
 
 	describe('unirse a un equipo (T105)', () => {
