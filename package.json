@@ -7,12 +7,13 @@
   },
   "scripts": {
     "dev": "astro dev",
-    "prebuild": "npm run generar:legal",
+    "prebuild": "npm run generar:legal && npm run comprobar:textos",
     "build": "astro build",
     "preview": "astro preview",
     "astro": "astro",
     "test": "npm run generar:legal && node --test \"src/lib/**/*.test.ts\" \"scripts/**/*.test.ts\"",
     "generar:legal": "node scripts/legal/generar-textos.ts",
+    "comprobar:textos": "node scripts/comprobar-textos-pendientes.ts",
     "comprobar:privacidad": "node scripts/legal/comprobar-privacidad.ts",
     "test:db": "supabase test db",
     "test:e2e": "npm run generar:legal && node --test --test-concurrency=1 \"pruebas/**/*.test.ts\""
