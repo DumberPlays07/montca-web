@@ -38,6 +38,10 @@ export interface EntornoFuente {
 	PUBLIC_FUENTE_PLAZAS?: string;
 	PUBLIC_SUPABASE_URL?: string;
 	PUBLIC_SUPABASE_ANON_KEY?: string;
+	/** Spec 002: `real` (por defecto) o `prueba`, el cliente de inscripciones con respuestas de ejemplo. */
+	PUBLIC_INSCRIPCIONES_MODO?: string;
+	/** Spec 002: proveedor de correo de las Functions (`brevo`, `memoria` o `consola`). */
+	CORREO_PROVEEDOR?: string;
 	CONTEXT?: string;
 }
 
@@ -50,6 +54,10 @@ const FUENTES: NombreFuente[] = ['ninguna', 'prueba', 'supabase'];
 
 /** Valor de `CONTEXT` con el que Netlify construye la web publicada. */
 const CONTEXTO_PRODUCCION = 'production';
+
+const MODOS_INSCRIPCIONES = ['real', 'prueba'];
+/** Proveedores de correo que no envían nada de verdad (contracts/correos.md). */
+const PROVEEDORES_CORREO_SOLO_DESARROLLO = ['memoria', 'consola'];
 
 export const fuenteNinguna: FuentePlazas = {
 	async obtenerPlazas() {
@@ -117,7 +125,9 @@ export function nombreDeFuente(entorno: EntornoFuente): NombreFuente {
 /**
  * Comprueba el entorno al construir la web y devuelve la fuente elegida.
  * @throws Error con `prueba` en producción (los datos de prueba nunca se publican, FR-035) o
- *   con `supabase` sin URL o sin clave pública.
+ *   con `supabase` sin URL o sin clave pública. También, en producción, con un proveedor de correo
+ *   de pruebas o el cliente de inscripciones en modo `prueba` (spec 002); un modo desconocido falla en
+ *   cualquier entorno.
  */
 export function validarEntornoFuente(entorno: EntornoFuente): NombreFuente {
 	const nombre = nombreDeFuente(entorno);
@@ -128,6 +138,7 @@ export function validarEntornoFuente(entorno: EntornoFuente): NombreFuente {
 				'Quita la variable en Netlify o ponla en "ninguna".',
 		);
 	}
+	validarEntornoInscripciones(entorno);
 	if (nombre === 'supabase') {
 		for (const variable of ['PUBLIC_SUPABASE_URL', 'PUBLIC_SUPABASE_ANON_KEY'] as const) {
 			if ((entorno[variable] ?? '').trim() === '') {
@@ -136,6 +147,37 @@ export function validarEntornoFuente(entorno: EntornoFuente): NombreFuente {
 		}
 	}
 	return nombre;
+}
+
+/**
+ * Lo que de la spec 002 (inscripciones) no puede llegar a producción: el correo `memoria` o `consola`
+ * (no envían nada) y el cliente en modo `prueba` (respuestas inventadas).
+ */
+function validarEntornoInscripciones(entorno: EntornoFuente): void {
+	const modo = (entorno.PUBLIC_INSCRIPCIONES_MODO ?? '').trim();
+	if (modo !== '' && !MODOS_INSCRIPCIONES.includes(modo)) {
+		throw new Error(
+			`PUBLIC_INSCRIPCIONES_MODO vale "${modo}" y solo puede ser ${MODOS_INSCRIPCIONES.join(', ')}. ` +
+				'Sin definirla vale "real".',
+		);
+	}
+	if (entorno.CONTEXT !== CONTEXTO_PRODUCCION) {
+		return;
+	}
+	if (modo === 'prueba') {
+		throw new Error(
+			'PUBLIC_INSCRIPCIONES_MODO=prueba no se puede usar al construir la web de producción ' +
+				`(CONTEXT=${CONTEXTO_PRODUCCION}): las respuestas de ejemplo nunca se publican. ` +
+				'Quita la variable en Netlify o ponla en "real".',
+		);
+	}
+	const proveedor = (entorno.CORREO_PROVEEDOR ?? '').trim();
+	if (PROVEEDORES_CORREO_SOLO_DESARROLLO.includes(proveedor)) {
+		throw new Error(
+			`CORREO_PROVEEDOR=${proveedor} no se puede usar al construir la web de producción ` +
+				`(CONTEXT=${CONTEXTO_PRODUCCION}): no envía ningún correo. Pon "brevo" en Netlify.`,
+		);
+	}
 }
 
 /** La implementación de `FuentePlazas` que pide el entorno. Con una fuente desconocida, lanza (ver `nombreDeFuente`). */

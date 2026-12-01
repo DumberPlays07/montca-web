@@ -85,6 +85,56 @@ describe('validarEntornoFuente', () => {
 	it('supabase con URL y clave es válida, también en producción', () => {
 		assert.equal(validarEntornoFuente({ ...supabaseCompleto, CONTEXT: 'production' }), 'supabase');
 	});
+
+	// Inscripciones (spec 002, T035): lo que no puede llegar a producción además de las plazas de prueba.
+	describe('inscripciones en producción', () => {
+		it('un proveedor de correo de pruebas hace fallar el build', () => {
+			for (const proveedor of ['memoria', 'consola']) {
+				assert.throws(
+					() => validarEntornoFuente({ CONTEXT: 'production', CORREO_PROVEEDOR: proveedor }),
+					new RegExp(`CORREO_PROVEEDOR.*${proveedor}.*producci`, 'is'),
+				);
+			}
+		});
+
+		it('el cliente de inscripciones en modo prueba hace fallar el build', () => {
+			assert.throws(
+				() => validarEntornoFuente({ CONTEXT: 'production', PUBLIC_INSCRIPCIONES_MODO: 'prueba' }),
+				/PUBLIC_INSCRIPCIONES_MODO.*prueba.*producci/is,
+			);
+		});
+
+		it('brevo y el modo real son válidos en producción, y también sin definir', () => {
+			assert.equal(validarEntornoFuente({ CONTEXT: 'production', CORREO_PROVEEDOR: 'brevo' }), 'ninguna');
+			assert.equal(validarEntornoFuente({ CONTEXT: 'production', PUBLIC_INSCRIPCIONES_MODO: 'real' }), 'ninguna');
+			assert.equal(validarEntornoFuente({ CONTEXT: 'production', CORREO_PROVEEDOR: '', PUBLIC_INSCRIPCIONES_MODO: '' }), 'ninguna');
+		});
+
+		it('memoria, consola y modo prueba son válidos en local y en las vistas previas', () => {
+			for (const contexto of [undefined, 'dev', 'deploy-preview', 'branch-deploy']) {
+				assert.equal(
+					validarEntornoFuente({ CONTEXT: contexto, CORREO_PROVEEDOR: 'memoria', PUBLIC_INSCRIPCIONES_MODO: 'prueba' }),
+					'ninguna',
+				);
+				assert.equal(validarEntornoFuente({ CONTEXT: contexto, CORREO_PROVEEDOR: 'consola' }), 'ninguna');
+			}
+		});
+
+		it('un modo que no existe falla en cualquier entorno, para que un error al escribirlo no pase en silencio', () => {
+			assert.throws(() => validarEntornoFuente({ PUBLIC_INSCRIPCIONES_MODO: 'pruebas' }), /PUBLIC_INSCRIPCIONES_MODO.*pruebas/);
+			assert.throws(
+				() => validarEntornoFuente({ CONTEXT: 'production', PUBLIC_INSCRIPCIONES_MODO: 'Prueba' }),
+				/PUBLIC_INSCRIPCIONES_MODO/,
+			);
+		});
+
+		it('las plazas de prueba siguen rechazándose primero, con su mensaje', () => {
+			assert.throws(
+				() => validarEntornoFuente({ PUBLIC_FUENTE_PLAZAS: 'prueba', CONTEXT: 'production', CORREO_PROVEEDOR: 'memoria' }),
+				/PUBLIC_FUENTE_PLAZAS/,
+			);
+		});
+	});
 });
 
 describe('fuenteNinguna', () => {
