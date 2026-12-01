@@ -101,7 +101,7 @@ describe('inscribirAdulto · el caso normal (FR-032, FR-033)', () => {
 		assert.equal(llamadasARpc(llamadas).length, 1, 'una sola llamada a la base');
 		const rpc = llamadasARpc(llamadas)[0].parametros;
 		assert.equal(rpc.p_token, TOKEN);
-		assert.equal(rpc.p_categoria, 'juvenil-senior');
+		assert.equal('p_categoria' in rpc, false, 'la RPC sabe sola que es la de los adultos');
 		assert.equal(rpc.p_idioma, 'es');
 		assert.equal(rpc.p_clave_envio, CLAVE);
 		const jugador = rpc.p_jugador as Record<string, any>;

@@ -570,12 +570,13 @@ grant execute on function public.resolver_acceso(text, text, text) to service_ro
 --
 -- Entra (todo ya validado y normalizado por la Function; la base repite lo que protege un máximo o un dato):
 --   p_token         el token de invitación del enlace
---   p_categoria     la categoría a la que sirve este endpoint (`juvenil-senior`): un equipo de otra categoría no
---                   se inscribe por aquí, porque sin tutor un menor no puede quedar inscrito (FR-011)
 --   p_idioma        el idioma de la petición
 --   p_clave_envio   el mismo valor devuelve lo ya guardado (FR-018), también con las inscripciones cerradas
 --   p_jugador       {nombre, fecha_nacimiento, identidad_norm, correo, correo_norm, telefono, emergencia_nombre,
 --                   emergencia_telefono, casillas: [...]} con las cinco casillas y su texto renderizado
+-- Esta RPC es la de los adultos: ella misma comprueba que el equipo del token es juvenil/sénior, sin que nadie se
+-- lo diga, porque sin tutor un menor no puede quedar inscrito (FR-011); un token de equipo infantil/cadete es
+-- `fuera_de_categoria`.
 -- Comprueba, por este orden: abiertas, casillas obligatorias, cupo, categoría por año y jugador único. La
 -- violación de un índice único de `jugador` (dos altas del mismo jugador en equipos distintos pasan las dos la
 -- comprobación y solo las separa el índice) también es `jugador_duplicado`.
@@ -583,7 +584,6 @@ grant execute on function public.resolver_acceso(text, text, text) to service_ro
 -- `correos` van vacíos si el envío ya existía, para que un doble clic no mande dos correos.
 create function public.inscribir_jugador_adulto(
   p_token text,
-  p_categoria text,
   p_idioma text,
   p_clave_envio uuid,
   p_jugador jsonb
@@ -595,6 +595,8 @@ security definer
 set search_path = ''
 as $$
 declare
+  -- La única categoría que se inscribe por aquí (los años salen de `categoria_torneo`, no de este literal).
+  c_categoria   constant text := 'juvenil-senior';
   v_equipo      inscripciones.equipo%rowtype;
   v_categoria   inscripciones.categoria_torneo%rowtype;
   v_existente   inscripciones.jugador%rowtype;
@@ -660,9 +662,9 @@ begin
     return jsonb_build_object('ok', false, 'error', 'equipo_completo');
   end if;
 
-  -- 6 · Categoría: este endpoint es solo de la categoría pedida, y el año tiene que caer en sus años (FR-029,
-  -- FR-030). Con un año posterior al último de todas las categorías no hay categoría.
-  if v_equipo.categoria <> p_categoria then
+  -- 6 · Categoría: el equipo tiene que ser juvenil/sénior, y el año tiene que caer en sus años (FR-029, FR-030).
+  -- Con un año posterior al último de todas las categorías no hay categoría.
+  if v_equipo.categoria <> c_categoria then
     return jsonb_build_object('ok', false, 'error', 'fuera_de_categoria');
   end if;
   select c.*
@@ -757,7 +759,7 @@ begin
 end;
 $$;
 
-revoke all on function public.inscribir_jugador_adulto(text, text, text, uuid, jsonb)
+revoke all on function public.inscribir_jugador_adulto(text, text, uuid, jsonb)
   from public, anon, authenticated;
-grant execute on function public.inscribir_jugador_adulto(text, text, text, uuid, jsonb)
+grant execute on function public.inscribir_jugador_adulto(text, text, uuid, jsonb)
   to service_role;

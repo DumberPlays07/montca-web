@@ -136,7 +136,6 @@ function parametrosAdulto(token: string, jugador: { nombre: string; fecha: strin
 	});
 	return {
 		p_token: token,
-		p_categoria: 'juvenil-senior',
 		p_idioma: 'es',
 		p_clave_envio: randomUUID(),
 		p_jugador: {

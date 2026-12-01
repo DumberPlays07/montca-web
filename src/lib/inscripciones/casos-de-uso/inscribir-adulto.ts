@@ -70,7 +70,7 @@ export interface EntradaInscribirAdulto {
 	cuerpo: Record<string, unknown>;
 }
 
-/** La categoría de este endpoint: se la pasa a la base para que un equipo de otra categoría no se inscriba por aquí. */
+/** La categoría de este endpoint: con ella se comprueba el año antes de llamar a la base. La RPC comprueba la suya. */
 const CATEGORIA = 'juvenil-senior';
 const IDIOMAS: readonly IdiomaPeticion[] = ['ca', 'es'];
 const FORMATO_UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -379,7 +379,6 @@ export async function inscribirAdulto(entrada: EntradaInscribirAdulto, dependenc
 
 	const rpc = await dependencias.repositorio.inscribir_jugador_adulto({
 		p_token: datos.token,
-		p_categoria: CATEGORIA,
 		p_idioma: datos.idioma,
 		p_clave_envio: datos.claveEnvio,
 		p_jugador: datos.jugador,

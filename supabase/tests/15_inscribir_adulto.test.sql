@@ -62,12 +62,11 @@ as $$
     'casillas', coalesce(p_casillas, pg_temp.casillas()));
 $$;
 
-create function pg_temp.inscribir(p_token text, p_jugador jsonb, p_clave uuid default gen_random_uuid(),
-                                  p_categoria text default 'juvenil-senior')
+create function pg_temp.inscribir(p_token text, p_jugador jsonb, p_clave uuid default gen_random_uuid())
 returns jsonb
 language sql
 as $$
-  select public.inscribir_jugador_adulto(p_token, p_categoria, 'es', p_clave, p_jugador);
+  select public.inscribir_jugador_adulto(p_token, 'es', p_clave, p_jugador);
 $$;
 
 select pg_temp.equipo('juvenil-senior', 'Los Rayos', '100001');
@@ -246,17 +245,17 @@ update inscripciones.torneo set cerrada_a_mano = false, cierre_efectivo = now() 
 
 -- 49 a 52 · Permisos (FR-028: solo la Function, con la clave del servidor)
 select is(
-  has_function_privilege('anon', 'public.inscribir_jugador_adulto(text, text, text, uuid, jsonb)', 'execute'),
+  has_function_privilege('anon', 'public.inscribir_jugador_adulto(text, text, uuid, jsonb)', 'execute'),
   false, 'anon no puede ejecutar la RPC');
 select is(
-  has_function_privilege('authenticated', 'public.inscribir_jugador_adulto(text, text, text, uuid, jsonb)', 'execute'),
+  has_function_privilege('authenticated', 'public.inscribir_jugador_adulto(text, text, uuid, jsonb)', 'execute'),
   false, 'authenticated no puede ejecutar la RPC');
 select is(
-  has_function_privilege('service_role', 'public.inscribir_jugador_adulto(text, text, text, uuid, jsonb)', 'execute'),
+  has_function_privilege('service_role', 'public.inscribir_jugador_adulto(text, text, uuid, jsonb)', 'execute'),
   true, 'service_role sí');
 select is(
   (select p.prosecdef and p.proconfig = array['search_path=""'] from pg_proc p
-    where p.oid = 'public.inscribir_jugador_adulto(text, text, text, uuid, jsonb)'::regprocedure),
+    where p.oid = 'public.inscribir_jugador_adulto(text, text, uuid, jsonb)'::regprocedure),
   true, 'es SECURITY DEFINER con el search_path vacío');
 
 select * from finish();
