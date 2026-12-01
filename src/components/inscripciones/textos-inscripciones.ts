@@ -208,6 +208,11 @@ export const textosInscripciones = {
 		// Entrada por código (US6, diseno.md S3). «Codi no vàlid» y el aviso del límite son `error_codigo_no_valido` y
 		// `error_limite_intentos`.
 		codigo_error_formato: 'El codi té 6 números',
+
+		// Inscripció juvenil/sènior (S4, US7 i US8, diseno.md S4). Els títols de tramo, els camps i les casilles són els de S1 (`crear_*`).
+		// «Ja inscrit en un altre equip» és `error_jugador_duplicado`; l'any fora de categoria, `error_fuera_de_categoria_jugador_infantil`.
+		// «Per a aquesta edat no hi ha categoria» de S4 no porta la frase dels anys de S1: aquí només la primera.
+		error_sin_categoria_jugador: 'Per a aquesta edat no hi ha categoria en el torneig.',
 	},
 	es: {
 		error_inscripciones_cerradas: 'Las inscripciones están cerradas.',
@@ -375,6 +380,8 @@ export const textosInscripciones = {
 		unirse_servicio_caido_frase:
 			'Ahora no se puede abrir el formulario del equipo. Vuelva a probarlo dentro de unos minutos.',
 		codigo_error_formato: 'El código tiene 6 números',
+
+		error_sin_categoria_jugador: 'Para esta edad no hay categoría en el torneo.',
 	},
 } as const;
 
