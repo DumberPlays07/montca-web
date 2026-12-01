@@ -27,8 +27,9 @@ inscripcion:
   cierre: "2026-12-20T23:59:59+01:00"
   # Deja de usarse: el cierre manual se hace desde el panel de webmaster (spec 002). Se queda en false.
   cerradaAMano: false
-  # Vacía hasta que exista la inscripción por la web (C-05): mientras tanto la página muestra el contacto (FR-019).
-  url: ""
+  # El portal de inscripción de la web (spec 002). En castellano `destinoInscripcion` le antepone `/es`.
+  # Si se vacía, la página vuelve a mostrar el contacto (FR-019).
+  url: "/esdeveniments/torneig-nadal-2026/inscripcio/"
 # anioNacimientoDesde/Hasta: años de cada categoría como números (RN-01 a RN-04), para la
 # semilla de la spec 002; sin «Desde», no hay año mínimo. Hasta que el esquema los admita, Astro los ignora.
 categorias:

@@ -86,7 +86,8 @@ const eventos = defineCollection({
 					apertura: instante,
 					cierre: instante,
 					cerradaAMano: z.boolean().default(false),
-					url: z.union([z.literal(''), z.url()]).default(''),
+					// Vacía, una dirección completa o una ruta de la propia web (`/…`): el portal de inscripción es una ruta.
+					url: z.union([z.literal(''), z.url(), z.string().regex(/^\/(?!\/)\S*$/)]).default(''),
 				}),
 				categorias: z.array(categoria).min(1),
 				normas: z.array(texto).optional(),

@@ -29,7 +29,7 @@ interface Props {
 const { lang, estado, nombreEvento, inscripcion } = Astro.props;
 
 const ESTADOS_CON_BOTON: EstadoInscripcion[] = ['obertes'];
-const destino = destinoInscripcion({ inscripcion });
+const destino = destinoInscripcion({ inscripcion }, lang);
 const esExterno = destino !== null && /^https?:\/\//.test(destino);
 
 const enlaceWhatsapp = urlWhatsapp(
