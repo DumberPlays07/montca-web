@@ -194,16 +194,17 @@ export const textosInscripciones = {
 		estado_jugador_pendiente_pago: 'pendent de pagament',
 		estado_jugador_pendiente_verificacion: 'pendent de verificació',
 
-		// Página de unirse (US5, diseno.md S3 «Página de unirse»). Las frases que diseno.md no escribe están en
-		// `textos-pendientes-unirse.ts`, marcadas como pendientes.
+		// Página de unirse (US5, diseno.md S3 «Página de unirse»). Las dos frases que diseno.md no escribía las dio Montca.
 		unirse_etiqueta_cabecera: "Inscripció a l'equip",
 		unirse_enlace_titulo: 'Aquest enllaç no funciona',
 		unirse_enlace_frase:
 			"Pot ser que estiga incomplet o que l'equip ja no existisca. Si té el codi de l'equip, escriga'l ací.",
 		unirse_cerradas_titulo: 'Les inscripcions estan tancades',
+		unirse_cerradas_frase: 'Ja no es poden afegir jugadors als equips.',
 		unirse_completo_titulo: '{equipo} ja està complet',
 		unirse_completo_frase: 'Té el màxim de {max} jugadors.',
 		unirse_volver_inscripcion: 'Tornar a la inscripció',
+		unirse_servicio_caido_frase: "Ara no es pot obrir el formulari de l'equip. Torne-ho a provar d'ací a uns minuts.",
 		// Entrada por código (US6, diseno.md S3). «Codi no vàlid» y el aviso del límite son `error_codigo_no_valido` y
 		// `error_limite_intentos`.
 		codigo_error_formato: 'El codi té 6 números',
@@ -367,9 +368,12 @@ export const textosInscripciones = {
 		unirse_enlace_frase:
 			'Puede que esté incompleto o que el equipo ya no exista. Si tiene el código del equipo, escríbalo aquí.',
 		unirse_cerradas_titulo: 'Las inscripciones están cerradas',
+		unirse_cerradas_frase: 'Ya no se pueden añadir jugadores a los equipos.',
 		unirse_completo_titulo: '{equipo} ya está completo',
 		unirse_completo_frase: 'Tiene el máximo de {max} jugadores.',
 		unirse_volver_inscripcion: 'Volver a la inscripción',
+		unirse_servicio_caido_frase:
+			'Ahora no se puede abrir el formulario del equipo. Vuelva a probarlo dentro de unos minutos.',
 		codigo_error_formato: 'El código tiene 6 números',
 	},
 } as const;

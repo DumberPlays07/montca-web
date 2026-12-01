@@ -6,7 +6,6 @@
  */
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { textosUnirsePendientes } from '../../components/inscripciones/textos-pendientes-unirse.ts';
 import { rellenar, t, textosInscripciones, type ClaveTextoInscripcion } from '../../components/inscripciones/textos-inscripciones.ts';
 
 const IDIOMAS = ['ca', 'es'] as const;
@@ -46,20 +45,31 @@ describe('página de unirse · textos (T082)', () => {
 	});
 });
 
-describe('página de unirse · lo que nadie ha redactado está aparte y marcado (T082)', () => {
-	const CLAVES = ['unirse_cerradas_frase', 'unirse_servicio_caido_frase'] as const;
-
-	for (const clave of CLAVES) {
+describe('página de unirse · frases que dio Montca (T082)', () => {
+	const FRASES: ReadonlyArray<[ClaveTextoInscripcion, Record<(typeof IDIOMAS)[number], string>]> = [
+		['unirse_cerradas_frase', { ca: 'Ja no es poden afegir jugadors als equips.', es: 'Ya no se pueden añadir jugadores a los equipos.' }],
+		[
+			'unirse_servicio_caido_frase',
+			{
+				ca: "Ara no es pot obrir el formulari de l'equip. Torne-ho a provar d'ací a uns minuts.",
+				es: 'Ahora no se puede abrir el formulario del equipo. Vuelva a probarlo dentro de unos minutos.',
+			},
+		],
+	];
+	for (const [clave, textos] of FRASES) {
 		for (const idioma of IDIOMAS) {
-			it(`${clave} · ${idioma}: lleva la marca de pendiente y no está en el diccionario comprobado`, () => {
-				assert.match(textosUnirsePendientes[idioma][clave], /^\[PENDIENTE\]/);
-				assert.equal(clave in textosInscripciones[idioma], false);
+			it(`${clave} · ${idioma}: dice lo que dio Montca`, () => {
+				assert.equal(t(idioma, clave), textos[idioma]);
 			});
 		}
 	}
 
-	it('los dos idiomas tienen las mismas claves pendientes', () => {
-		assert.deepEqual(Object.keys(textosUnirsePendientes.ca).sort(), Object.keys(textosUnirsePendientes.es).sort());
+	it('no queda ninguna marca pendiente en el diccionario', () => {
+		for (const idioma of IDIOMAS) {
+			for (const texto of Object.values(textosInscripciones[idioma])) {
+				assert.equal(texto.includes('[' + 'PENDIENTE]'), false);
+			}
+		}
 	});
 });
 
