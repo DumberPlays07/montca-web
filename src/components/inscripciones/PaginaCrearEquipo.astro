@@ -24,6 +24,7 @@ import { t as tEvento } from '../textos-eventos';
 import { type Idioma, ruta } from '../textos-navegacion';
 import AvisoFormulario from './AvisoFormulario.astro';
 import ConfirmacionEquipo from './ConfirmacionEquipo.astro';
+import ExplicacionInscripcion from './ExplicacionInscripcion.astro';
 import FormularioCrearEquipo from './FormularioCrearEquipo.astro';
 import {
 	textosConfirmacionEquipo,
@@ -100,6 +101,11 @@ const titulo = t(lang, 'portal_crear_titulo');
 		<h1 data-titulo-pagina>{titulo}</h1>
 
 		<div data-zona-formulario>
+			<!-- Antes del paso de la fecha (FR-015, diseno.md S1). El contenedor es para poder ocultarla en las pantallas de estado: el CSS del componente fija su `display`. -->
+			<div id="crear-explicacion" class="explicacion-crear">
+				<ExplicacionInscripcion lang={lang} evento={evento} id="crear-explicacion-bloque" />
+			</div>
+
 			<FormularioCrearEquipo
 				lang={lang}
 				evento={evento}
@@ -152,6 +158,11 @@ const titulo = t(lang, 'portal_crear_titulo');
 	h1[hidden],
 	[data-zona-formulario][hidden] {
 		display: none;
+	}
+
+	/* Aire entre la explicación y el paso de la fecha. */
+	.explicacion-crear {
+		margin-bottom: var(--espacio-6);
 	}
 
 	/* Un formulario largo se lee mejor en columna estrecha (diseno.md §2). */

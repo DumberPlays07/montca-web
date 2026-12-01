@@ -161,7 +161,8 @@ export const textosInscripciones = {
 		conf_seleccione_y_copie: "Seleccione el text i copie'l",
 		conf_que_pasa: 'Què passa ara',
 		conf_juvenil_inscrito: 'Vosté ja està inscrit com a primer jugador.',
-		conf_juvenil_correo: "Li hem enviat un correu amb l'enllaç, el codi i com pagar els {importe}.",
+		conf_juvenil_correo:
+			"Li hem enviat un correu amb l'enllaç i el codi. En un altre correu rebrà les dades per a pagar la seua inscripció.",
 		conf_infantil_capitan:
 			"El capità encara no està inscrit. Hem enviat al correu del tutor l'enllaç, el codi i un enllaç perquè l'inscriga.",
 		conf_tambien_correo: 'Aquesta informació també li arriba per correu.',
@@ -170,6 +171,20 @@ export const textosInscripciones = {
 		conf_titulo_panel: "Panell de l'equip (privat)",
 		conf_texto_panel: "Per a veure qui s'ha apuntat. No el passe al grup.",
 		conf_abrir_panel: 'Obrir el panell',
+
+		// Explicació de «crear equip» (S1, FR-015). Les xifres no són ací: surten de les dades de l'esdeveniment.
+		expl_titulo: 'Com funciona',
+		expl_tabla_categorias: 'Categories i límits',
+		expl_nacidos: 'Nascuts: {nacidos}',
+		expl_equipos_maximo: '{max} equips',
+		expl_jugadores_rango: 'De {min} a {max} jugadors',
+		expl_punto1: "Qui crea l'equip és el capità. La categoria la decideix el seu any de naixement.",
+		expl_punto2:
+			"Si el capità és infantil/cadet, cal el correu del seu tutor legal i un telèfon de contacte. El tutor l'inscriurà després, com la resta de l'equip.",
+		expl_punto3: "Rebrà un enllaç i un codi de 6 xifres perquè els companys s'hi apunten.",
+		expl_punto4: 'Cada jugador (o el seu tutor, si és infantil/cadet) emplena el seu propi formulari.',
+		expl_punto5: '{precio}. La plaça només és vàlida quan Montca confirma el pagament.',
+		expl_punto6: 'Les inscripcions tanquen el {fecha}.',
 	},
 	es: {
 		error_inscripciones_cerradas: 'Las inscripciones están cerradas.',
@@ -293,7 +308,8 @@ export const textosInscripciones = {
 		conf_seleccione_y_copie: 'Seleccione el texto y cópielo',
 		conf_que_pasa: 'Qué pasa ahora',
 		conf_juvenil_inscrito: 'Usted ya está inscrito como primer jugador.',
-		conf_juvenil_correo: 'Le hemos enviado un correo con el enlace, el código y cómo pagar los {importe}.',
+		conf_juvenil_correo:
+			'Le hemos enviado un correo con el enlace y el código. En otro correo recibirá los datos para pagar su inscripción.',
 		conf_infantil_capitan:
 			'El capitán todavía no está inscrito. Hemos enviado al correo del tutor el enlace, el código y un enlace para que lo inscriba.',
 		conf_tambien_correo: 'Esta información también le llega por correo.',
@@ -302,6 +318,20 @@ export const textosInscripciones = {
 		conf_titulo_panel: 'Panel del equipo (privado)',
 		conf_texto_panel: 'Para ver quién se ha apuntado. No lo pase al grupo.',
 		conf_abrir_panel: 'Abrir el panel',
+
+		// Explicación de «crear equipo» (S1, FR-015). Las cifras no están aquí: salen de los datos del evento.
+		expl_titulo: 'Cómo funciona',
+		expl_tabla_categorias: 'Categorías y límites',
+		expl_nacidos: 'Nacidos: {nacidos}',
+		expl_equipos_maximo: '{max} equipos',
+		expl_jugadores_rango: 'De {min} a {max} jugadores',
+		expl_punto1: 'Quien crea el equipo es el capitán. La categoría la decide su año de nacimiento.',
+		expl_punto2:
+			'Si el capitán es infantil/cadete, hace falta el correo de su tutor legal y un teléfono de contacto. El tutor lo inscribirá después, como al resto del equipo.',
+		expl_punto3: 'Recibirá un enlace y un código de 6 cifras para que se apunten los compañeros.',
+		expl_punto4: 'Cada jugador (o su tutor, si es infantil/cadete) rellena su propio formulario.',
+		expl_punto5: '{precio}. La plaza solo es válida cuando Montca confirma el pago.',
+		expl_punto6: 'Las inscripciones cierran el {fecha}.',
 	},
 } as const;
 

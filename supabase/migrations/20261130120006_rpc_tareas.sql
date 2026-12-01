@@ -111,3 +111,94 @@ $$;
 
 revoke all on function public.marcar_correo(uuid, text, text, boolean) from public, anon, authenticated;
 grant execute on function public.marcar_correo(uuid, text, text, boolean) to service_role;
+
+-- ---------------------------------------------------------------------------
+-- reclamar_correos (T068, research R7)
+-- ---------------------------------------------------------------------------
+-- La coge la función programada para reintentar lo que no salió al momento. Devuelve hasta
+-- `p_limite` correos `pendiente` cuya espera (`proximo_intento_en`) ya venció y que nadie tiene
+-- reservados, y los **reserva 5 minutos** (`reservado_hasta`) para que la siguiente pasada, o un
+-- envío que sigue en marcha, no los pise. La reserva se quita al anotar el resultado con
+-- marcar_correo; si el envío se queda a medias, vence sola y el correo se vuelve a coger.
+--   · `FOR UPDATE SKIP LOCKED`: dos pasadas a la vez no se llevan el mismo correo.
+--   · Solo `pendiente`: un `fallido` es final hasta que un webmaster lo reenvía (marcar_correo
+--     tampoco lo toca) y un `enviado` ya salió.
+--   · `p_tipos` limita los tipos (`{C1}`): lo que la función aún no sabe construir se queda como
+--     estaba, sin reserva y sin gastar intentos. Nulo: todos los tipos.
+--   · `p_limite` se queda entre 1 y 100; nulo, 20.
+-- Cada correo lleva lo necesario para construirlo al enviar (la cola no guarda nada personal,
+-- research R7): su tipo, los intentos y el equipo (el propio, o el del jugador) con el destinatario
+-- del equipo, el código y los dos tokens; si es de un jugador, también su id y su nombre.
+-- Nada más: ni teléfonos, ni fechas de nacimiento, ni claves de envío.
+create function public.reclamar_correos(
+  p_limite integer default 20,
+  p_tipos text[] default null
+)
+returns jsonb
+language plpgsql
+volatile
+security definer
+set search_path = ''
+as $$
+declare
+  -- Lo que dura la reserva de un correo reclamado.
+  c_reserva constant interval := interval '5 minutes';
+  c_limite_por_defecto constant integer := 20;
+  c_limite_maximo constant integer := 100;
+  v_ahora   timestamptz := inscripciones.ahora_madrid();
+  v_limite  integer := least(greatest(coalesce(p_limite, c_limite_por_defecto), 1), c_limite_maximo);
+  v_correos jsonb;
+begin
+  with elegidos as (
+    select c.id
+      from inscripciones.correo_pendiente c
+     where c.estado = 'pendiente'
+       and c.proximo_intento_en <= v_ahora
+       and (c.reservado_hasta is null or c.reservado_hasta <= v_ahora)
+       and (p_tipos is null or c.tipo::text = any (p_tipos))
+     order by c.proximo_intento_en, c.creado_en, c.id
+     limit v_limite
+       for update skip locked
+  ),
+  reservados as (
+    update inscripciones.correo_pendiente c
+       set reservado_hasta = v_ahora + c_reserva
+      from elegidos e
+     where c.id = e.id
+    returning c.id, c.tipo, c.intentos, c.equipo_id, c.jugador_id, c.proximo_intento_en, c.creado_en
+  )
+  select coalesce(
+           jsonb_agg(
+             jsonb_build_object(
+               'id', r.id,
+               'tipo', r.tipo,
+               'intentos', r.intentos,
+               'equipo', jsonb_build_object(
+                 'id', e.id,
+                 'nombre', e.nombre,
+                 'categoria', e.categoria,
+                 'codigo', e.codigo,
+                 'token_invitacion', e.token_invitacion,
+                 'token_gestion', e.token_gestion,
+                 'idioma', e.idioma,
+                 'contacto_correo', e.contacto_correo
+               )
+             ) || case
+               when j.id is not null then jsonb_build_object('jugador', jsonb_build_object('id', j.id, 'nombre', j.nombre_completo))
+               else '{}'::jsonb
+             end
+             order by r.proximo_intento_en, r.creado_en, r.id
+           ),
+           '[]'::jsonb
+         )
+    into v_correos
+    from reservados r
+    left join inscripciones.jugador j on j.id = r.jugador_id
+    join inscripciones.equipo e on e.id = coalesce(r.equipo_id, j.equipo_id);
+
+  return jsonb_build_object('ok', true, 'correos', v_correos);
+end;
+$$;
+
+revoke all on function public.reclamar_correos(integer, text[]) from public, anon, authenticated;
+grant execute on function public.reclamar_correos(integer, text[]) to service_role;

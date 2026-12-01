@@ -94,7 +94,7 @@ export function textosConfirmacionEquipo(lang: Idioma, importe: string): TextosC
 		},
 		tituloQuePasaAhora: t(lang, 'conf_que_pasa'),
 		juvenilInscrito: t(lang, 'conf_juvenil_inscrito'),
-		juvenilCorreo: rellenar(t(lang, 'conf_juvenil_correo'), { importe }),
+		juvenilCorreo: t(lang, 'conf_juvenil_correo'),
 		infantilCapitan: t(lang, 'conf_infantil_capitan'),
 		tambienPorCorreo: t(lang, 'conf_tambien_correo'),
 		avisoCorreo: t(lang, 'conf_aviso_correo'),

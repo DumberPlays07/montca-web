@@ -46,6 +46,17 @@ export const textosCorreos = {
 		titulo_c8: "Enllaç del panell de l'equip",
 		titulo_aviso_de_borrado: 'Ja es poden esborrar {tipo}',
 
+		// --- C1 · equip creat. Frases de diseno.md S2 (pantalla de confirmación), nombres de la YAML y vista previa y recordatorio de pago aprobados el 01/12/2026 ---
+		c1_intro: "Passe l'enllaç o el codi als companys perquè s'hi apunten.",
+		c1_codigo: "Codi de l'equip",
+		c1_enlace_invitacion: "Enllaç d'invitació",
+		c1_aviso_capitan_no_inscrito: 'El capità encara no està inscrit.',
+		c1_aviso_panel: "Panell de l'equip (privat). Per a veure qui s'ha apuntat. No el passe al grup.",
+		c1_vista_previa: "L'equip {equipo} ja està creat. Ací té l'enllaç i el codi per a convidar la resta de jugadors.",
+		c1_aviso_pago: "Com que vosté també s'ha inscrit com a jugador, rebrà un altre correu amb les dades per a pagar la seua inscripció.",
+		categoria_juvenil_senior: 'Juvenil/Sènior',
+		categoria_infantil_cadet: 'Infantil/Cadet',
+
 		// --- Pie: por qué lo recibe ---
 		pie_motivo_c1:
 			"Rep aquest correu perquè ha creat l'equip {equipo} a la web de Montca Actiu.",
@@ -89,6 +100,16 @@ export const textosCorreos = {
 		titulo_c7: 'Inscripción confirmada',
 		titulo_c8: 'Enlace del panel del equipo',
 		titulo_aviso_de_borrado: 'Ya se pueden borrar {tipo}',
+
+		c1_intro: 'Pase el enlace o el código a los compañeros para que se apunten.',
+		c1_codigo: 'Código del equipo',
+		c1_enlace_invitacion: 'Enlace de invitación',
+		c1_aviso_capitan_no_inscrito: 'El capitán todavía no está inscrito.',
+		c1_aviso_panel: 'Panel del equipo (privado). Para ver quién se ha apuntado. No lo pase al grupo.',
+		c1_vista_previa: 'El equipo {equipo} ya está creado. Aquí tiene el enlace y el código para invitar al resto de jugadores.',
+		c1_aviso_pago: 'Como usted también se ha inscrito como jugador, recibirá otro correo con los datos para pagar su inscripción.',
+		categoria_juvenil_senior: 'Juvenil/Sénior',
+		categoria_infantil_cadet: 'Infantil/Cadete',
 
 		pie_motivo_c1:
 			'Recibe este correo porque ha creado el equipo {equipo} en la web de Montca Actiu.',

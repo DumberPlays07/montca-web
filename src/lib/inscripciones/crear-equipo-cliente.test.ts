@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import {
 	construirPeticionCrearEquipo,
+	datosDeConfirmacion,
 	erroresDeCamposCrearEquipo,
 	fechaParaMostrar,
 	idDeCampoCrearEquipo,
@@ -207,3 +208,78 @@ describe('textos de error de campo', () => {
 	});
 });
 
+
+describe('datosDeConfirmacion (S2, T073, FR-023)', () => {
+	const ORIGEN = 'https://montca.example';
+	const RESPUESTA = {
+		ok: true,
+		equipo: { nombre: 'Los Rayos', categoria: 'juvenil-senior' },
+		codigo: '048213',
+		enlaceInvitacion: 'https://montca.example/inscripcio/equip/#t=Hk3AbCdEfGhIjKlMnOpQrS',
+		enlaceGestion: 'https://montca.example/inscripcio/gestio/#g=Zx9YwVuTsRqPoNmLkJiHgF',
+		reutilizado: false,
+	};
+	const OPCIONES = { lang: 'ca' as const, variante: 'juvenil-senior' as const, origen: ORIGEN, evento: 'Torneig de Nadal' };
+
+	it('daElNombreLaCategoriaElEnlaceYElCodigoDeLaRespuesta', () => {
+		const datos = datosDeConfirmacion(RESPUESTA, OPCIONES);
+		assert.equal(datos.nombre, 'Los Rayos');
+		assert.equal(datos.categoria, 'juvenil-senior');
+		assert.equal(datos.enlaceInvitacion, RESPUESTA.enlaceInvitacion);
+		assert.equal(datos.enlaceGestion, RESPUESTA.enlaceGestion);
+	});
+
+	it('elCodigoSeVeEnDosGruposDeTres_peroSeComparteJuntoYSinEspacio', () => {
+		const datos = datosDeConfirmacion(RESPUESTA, OPCIONES);
+		assert.deepEqual(datos.grupos, ['048', '213']);
+		assert.equal(datos.codigo, '048213');
+		assert.ok(datos.mensajeCompartir.includes('Codi: 048213'));
+		assert.ok(!datos.mensajeCompartir.includes('048 213'));
+	});
+
+	it('elMensajeParaCompartirSaleDelDiccionarioEnCadaIdiomaYLlevaEnlaceYCodigo', () => {
+		const ca = datosDeConfirmacion(RESPUESTA, OPCIONES);
+		assert.equal(ca.mensajeCompartir, `Apunta't al nostre equip Los Rayos al Torneig de Nadal: ${RESPUESTA.enlaceInvitacion} · Codi: 048213`);
+		const es = datosDeConfirmacion(RESPUESTA, { ...OPCIONES, lang: 'es', evento: 'Torneo de Navidad' });
+		assert.equal(es.mensajeCompartir, `Apúntate a nuestro equipo Los Rayos en el Torneo de Navidad: ${RESPUESTA.enlaceInvitacion} · Código: 048213`);
+	});
+
+	it('elEnlaceDeGestionNuncaVaEnElMensajeParaCompartir', () => {
+		const { mensajeCompartir } = datosDeConfirmacion(RESPUESTA, OPCIONES);
+		assert.ok(!mensajeCompartir.includes('gestio'));
+		assert.ok(!mensajeCompartir.includes('Zx9YwVuTsRqPoNmLkJiHgF'));
+	});
+
+	it('unEnlaceRelativoSeConvierteEnAbsolutoConElOrigenDeLaPagina', () => {
+		const datos = datosDeConfirmacion(
+			{ ...RESPUESTA, enlaceInvitacion: '/es/inscripcio/equip/#t=ABC', enlaceGestion: '/es/inscripcio/gestio/#g=XYZ' },
+			OPCIONES,
+		);
+		assert.equal(datos.enlaceInvitacion, 'https://montca.example/es/inscripcio/equip/#t=ABC');
+		assert.equal(datos.enlaceGestion, 'https://montca.example/es/inscripcio/gestio/#g=XYZ');
+	});
+
+	it('unCodigoQueEmpiezaPorCero_conservaLosCeros', () => {
+		const datos = datosDeConfirmacion({ ...RESPUESTA, codigo: '007123' }, OPCIONES);
+		assert.deepEqual(datos.grupos, ['007', '123']);
+		assert.equal(datos.codigo, '007123');
+	});
+
+	it('avisoCorreo_soloSiLaRespuestaLoPideConUnTrueDeVerdad', () => {
+		assert.equal(datosDeConfirmacion(RESPUESTA, OPCIONES).avisoCorreo, false);
+		assert.equal(datosDeConfirmacion({ ...RESPUESTA, avisoCorreo: true }, OPCIONES).avisoCorreo, true);
+		assert.equal(datosDeConfirmacion({ ...RESPUESTA, avisoCorreo: 'true' }, OPCIONES).avisoCorreo, false);
+	});
+
+	it('laCategoriaDeLaRespuestaManda_yUnaDesconocidaCaeEnLaVarianteDelFormulario', () => {
+		const infantil = datosDeConfirmacion({ ...RESPUESTA, equipo: { nombre: 'Els Xicotets', categoria: 'infantil-cadet' } }, OPCIONES);
+		assert.equal(infantil.categoria, 'infantil-cadet');
+		const rara = datosDeConfirmacion({ ...RESPUESTA, equipo: { nombre: 'X', categoria: 'veterano' } }, OPCIONES);
+		assert.equal(rara.categoria, 'juvenil-senior');
+	});
+
+	it('conUnNombreConComillasYSimbolos_seDejaTalCualParaQueSePongaComoTexto', () => {
+		const datos = datosDeConfirmacion({ ...RESPUESTA, equipo: { nombre: '<b>Los</b> "Rayos" & Co', categoria: 'juvenil-senior' } }, OPCIONES);
+		assert.equal(datos.nombre, '<b>Los</b> "Rayos" & Co');
+	});
+});

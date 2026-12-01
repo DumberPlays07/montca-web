@@ -296,8 +296,9 @@ Estado de éxito de S1, en la misma página (los datos vienen en la respuesta). 
 │ · Vosté ja està inscrit com a       │
 │   primer jugador.                   │
 │ · Li hem enviat un correu amb       │
-│   l'enllaç, el codi i com pagar     │
-│   els 10 €.                         │
+│   l'enllaç i el codi. En un altre   │
+│   correu rebrà les dades per a      │
+│   pagar la seua inscripció.         │
 │ ┌ 🔒 Panell de l'equip (privat) ──┐ │  aviso Pedra
 │ │ Per a veure qui s'ha apuntat.   │ │
 │ │ No el passe al grup.            │ │

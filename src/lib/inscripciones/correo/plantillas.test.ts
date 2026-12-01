@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { construirCorreo, type ContenidoCorreo } from './plantillas.ts';
+import { construirC1, construirCorreo, type ContenidoCorreo, type DatosC1 } from './plantillas.ts';
 import { rellenar, textosCorreos } from './textos-correos.ts';
 
 const BASE: ContenidoCorreo = {
@@ -225,5 +225,177 @@ describe('construirCorreo · reglas de seguridad', () => {
 		const { html } = construirCorreo({ ...BASE, urlBase: 'https://montca.example/' });
 		assert.ok(html.includes('https://montca.example/privacitat'));
 		assert.ok(!html.includes('example//privacitat'));
+	});
+});
+
+// --- C1 · equipo creado (T066, FR-022, contracts/correos.md, diseno.md pieza 10) -------------------
+
+const ENLACE_INVITACION = 'https://montca.example/inscripcio/equip/#t=Hk3AbCdEfGhIjKlMnOpQrS';
+const ENLACE_GESTION = 'https://montca.example/inscripcio/gestio/#g=Zx9YwVuTsRqPoNmLkJiHgF';
+
+const C1_JUVENIL: DatosC1 = {
+	idioma: 'ca',
+	evento: 'Torneig de Nadal',
+	equipo: { nombre: 'Los Rayos', categoria: 'juvenil-senior' },
+	codigo: '048213',
+	enlaceInvitacion: ENLACE_INVITACION,
+	enlaceGestion: ENLACE_GESTION,
+	urlBase: 'https://montca.example',
+	responderA: 'contacto@montca.example',
+};
+
+const C1_INFANTIL: DatosC1 = { ...C1_JUVENIL, equipo: { nombre: 'Els Xicotets', categoria: 'infantil-cadet' } };
+
+/** Lo que el programa de correo enseña en la bandeja antes de abrirlo: el `div` oculto del principio. */
+function vistaPreviaDelHtml(html: string): string {
+	return html.match(/<div style="display:none[^>]*>([^<]*)<\/div>/)?.[1] ?? '';
+}
+
+describe('construirC1 · juvenil/sénior (al capitán)', () => {
+	it('llevaNombreCategoriaEnlaceDeInvitacionCodigoYEnlaceDeGestion', () => {
+		const { asunto, html, texto } = construirC1(C1_JUVENIL);
+		assert.equal(asunto, 'Equip creat: Los Rayos');
+		for (const cuerpo of [html, texto]) {
+			assert.ok(cuerpo.includes('Los Rayos'));
+			assert.ok(cuerpo.includes(textosCorreos.ca.categoria_juvenil_senior));
+			assert.ok(cuerpo.includes(ENLACE_INVITACION));
+			assert.ok(cuerpo.includes(ENLACE_GESTION));
+		}
+		assert.ok(texto.includes(textosCorreos.ca.c1_intro), 'instrucciones para compartir');
+		// El HTML escapa el apóstrofo del valenciano.
+		assert.ok(html.includes(textosCorreos.ca.c1_intro.replaceAll("'", '&#39;')), 'instrucciones para compartir (html)');
+	});
+
+	it('elCodigoSaleEnDosGruposDeTresEnElBloqueClave', () => {
+		const { html, texto } = construirC1(C1_JUVENIL);
+		assert.ok(html.includes('048 213'));
+		assert.ok(texto.includes('048 213'));
+		assert.ok(texto.includes(`${textosCorreos.ca.c1_codigo}: 048 213`));
+	});
+
+	it('noTieneBotonPrincipalYNiAvisaDeQueElCapitanNoEstaInscrito', () => {
+		const { html, texto } = construirC1(C1_JUVENIL);
+		assert.ok(!html.includes('data-boton'), 'dos enlaces de texto, ningún botón (pieza 10)');
+		assert.ok(!texto.includes(textosCorreos.ca.c1_aviso_capitan_no_inscrito));
+		assert.ok(!texto.includes(textosCorreos.ca.boton_inscribir_capitan));
+	});
+
+	it('avisaDeQueElPanelEsPrivadoYQueElPagoLlegaEnOtroCorreo', () => {
+		const { html, texto } = construirC1(C1_JUVENIL);
+		assert.ok(texto.includes(textosCorreos.ca.c1_aviso_panel));
+		assert.ok(texto.includes(textosCorreos.ca.c1_aviso_pago));
+		assert.ok(html.includes(textosCorreos.ca.titulo_aviso));
+	});
+
+	it('enCastellano_usaElDiccionarioEnEspanol', () => {
+		const { asunto, html, texto } = construirC1({ ...C1_JUVENIL, idioma: 'es' });
+		assert.equal(asunto, 'Equipo creado: Los Rayos');
+		assert.match(html, /<html lang="es">/);
+		assert.ok(texto.includes(textosCorreos.es.categoria_juvenil_senior));
+		assert.ok(texto.includes(textosCorreos.es.c1_intro));
+		assert.ok(texto.includes(`${textosCorreos.es.c1_codigo}: 048 213`));
+		assert.ok(html.includes('https://montca.example/es/privacitat'));
+	});
+});
+
+describe('construirC1 · infantil/cadete (al tutor)', () => {
+	it('avisaDeQueElCapitanAunNoEstaInscritoYOfreceElEnlaceParaInscribirlo', () => {
+		const { html, texto } = construirC1(C1_INFANTIL);
+		for (const cuerpo of [html, texto]) {
+			assert.ok(cuerpo.includes(textosCorreos.ca.c1_aviso_capitan_no_inscrito));
+			assert.ok(cuerpo.includes(textosCorreos.ca.boton_inscribir_capitan));
+			assert.ok(cuerpo.includes(textosCorreos.ca.categoria_infantil_cadet));
+		}
+		assert.equal(html.match(/data-boton="principal"/g)?.length, 1, 'una sola acción principal');
+		// El tutor inscribe al capitán con el mismo formulario que el resto: el enlace de invitación.
+		assert.match(html, new RegExp(`<a href="${ENLACE_INVITACION}" data-boton="principal"`));
+	});
+
+	it('tambienLlevaCodigoEnlaceDeInvitacionYEnlaceDeGestion', () => {
+		const { html, texto } = construirC1(C1_INFANTIL);
+		for (const cuerpo of [html, texto]) {
+			assert.ok(cuerpo.includes('048 213'));
+			assert.ok(cuerpo.includes(ENLACE_INVITACION));
+			assert.ok(cuerpo.includes(ENLACE_GESTION));
+		}
+		assert.ok(texto.includes(textosCorreos.ca.c1_aviso_panel));
+	});
+
+	it('enCastellano_usaElDiccionarioEnEspanol', () => {
+		const { asunto, texto } = construirC1({ ...C1_INFANTIL, idioma: 'es' });
+		assert.equal(asunto, 'Equipo creado: Els Xicotets');
+		assert.ok(texto.includes(textosCorreos.es.c1_aviso_capitan_no_inscrito));
+		assert.ok(texto.includes(textosCorreos.es.boton_inscribir_capitan));
+	});
+});
+
+describe('construirC1 · reglas de seguridad y de contenido', () => {
+	const VARIANTES: [string, DatosC1][] = [
+		['juvenil ca', C1_JUVENIL],
+		['juvenil es', { ...C1_JUVENIL, idioma: 'es' }],
+		['infantil ca', C1_INFANTIL],
+		['infantil es', { ...C1_INFANTIL, idioma: 'es' }],
+	];
+
+	for (const [nombre, datos] of VARIANTES) {
+		it(`elCodigoNuncaEstaEnElAsuntoNiEnLaVistaPrevia · ${nombre}`, () => {
+			const { asunto, html } = construirC1(datos);
+			const vistaPrevia = vistaPreviaDelHtml(html);
+			assert.notEqual(vistaPrevia, '', 'C1 lleva vista previa');
+			for (const lugar of [asunto, vistaPrevia]) {
+				assert.ok(!lugar.replace(/\D/g, '').includes('048213'), lugar);
+			}
+		});
+
+		it(`losEnlacesSonAbsolutosYLlevanElTokenEnElFragmento · ${nombre}`, () => {
+			const { html, texto } = construirC1(datos);
+			const enlaces = [...html.matchAll(/href="(https?:\/\/[^"]+\/inscripcio\/[^"]+)"/g)].map((coincidencia) => coincidencia[1]);
+			assert.ok(enlaces.length >= 2, 'invitación y gestión');
+			for (const enlace of enlaces) {
+				assert.match(enlace, /^https:\/\/montca\.example\/inscripcio\/(equip|gestio)\/#[tg]=[\w-]{22}$/);
+			}
+			// Sin el fragmento el enlace no llevaría a ninguna parte: el texto plano tampoco lo pierde.
+			assert.match(texto, /\/inscripcio\/equip\/#t=[\w-]{22}/);
+			assert.match(texto, /\/inscripcio\/gestio\/#g=[\w-]{22}/);
+		});
+
+		it(`nuncaUnaFechaLimiteDePago · ${nombre}`, () => {
+			const { html, texto } = construirC1(datos);
+			for (const cuerpo of [html, texto]) {
+				assert.ok(!/\b\d{1,2}\/\d{1,2}(\/\d{2,4})?\b/.test(cuerpo.replace(/https?:\/\/\S+/g, '')), 'sin fechas');
+				assert.ok(!/(data|fecha|plazo|termini)\s+l[ií]mit/i.test(cuerpo));
+			}
+		});
+	}
+
+	it('escapaElNombreDelEquipoEnElHtmlPeroNoEnElTextoPlano', () => {
+		const { html, texto } = construirC1({ ...C1_JUVENIL, equipo: { nombre: '<b>Los</b> "Rayos" & Co', categoria: 'juvenil-senior' } });
+		assert.ok(!html.includes('<b>Los</b>'));
+		assert.ok(html.includes('&lt;b&gt;Los&lt;/b&gt; &quot;Rayos&quot; &amp; Co'));
+		assert.ok(texto.includes('<b>Los</b> "Rayos" & Co'));
+	});
+
+	it('conUnaCategoriaDesconocida_noInventaUnNombreYFalla', () => {
+		assert.throws(() => construirC1({ ...C1_JUVENIL, equipo: { nombre: 'X', categoria: 'veterano' } }), /categor/i);
+	});
+
+	it('unEnlaceRelativoSeRechaza', () => {
+		assert.throws(() => construirC1({ ...C1_JUVENIL, enlaceInvitacion: '/inscripcio/equip/#t=ABC' }), /enlace/i);
+	});
+
+	it('laVistaPreviaLlevaElNombreDelEquipoEnLosDosIdiomas_yEsLaAprobada', () => {
+		const ca = vistaPreviaDelHtml(construirC1(C1_JUVENIL).html).replaceAll('&#39;', "'");
+		assert.equal(ca, "L'equip Los Rayos ja està creat. Ací té l'enllaç i el codi per a convidar la resta de jugadors.");
+		const es = vistaPreviaDelHtml(construirC1({ ...C1_JUVENIL, idioma: 'es' }).html);
+		assert.equal(es, 'El equipo Los Rayos ya está creado. Aquí tiene el enlace y el código para invitar al resto de jugadores.');
+	});
+
+	it('elRecordatorioDelPagoSoloVaEnJuvenilSenior_yEsElAprobado', () => {
+		assert.equal(textosCorreos.ca.c1_aviso_pago, "Com que vosté també s'ha inscrit com a jugador, rebrà un altre correu amb les dades per a pagar la seua inscripció.");
+		assert.equal(textosCorreos.es.c1_aviso_pago, 'Como usted también se ha inscrito como jugador, recibirá otro correo con los datos para pagar su inscripción.');
+		for (const idioma of ['ca', 'es'] as const) {
+			assert.ok(construirC1({ ...C1_JUVENIL, idioma }).texto.includes(textosCorreos[idioma].c1_aviso_pago));
+			assert.ok(!construirC1({ ...C1_INFANTIL, idioma }).texto.includes(textosCorreos[idioma].c1_aviso_pago));
+		}
 	});
 });

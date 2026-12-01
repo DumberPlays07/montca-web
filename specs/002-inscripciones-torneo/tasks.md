@@ -141,7 +141,7 @@ description: "Tareas de la spec 002: inscripciones del Torneo de Navidad"
 - [x] T058 [P] [US1] Pablo · `src/components/inscripciones/PortalInscripcion.astro`: estado de las inscripciones con `EstatInscripcio`, «Crear un equip» (secundario verde, a `crear-equip/` sin pista: el botón por categoría con contador llega en US18) y los huecos para «Tinc un codi d'equip» (US6) y «He perdut l'enllaç del panell» (US20) (diseno.md P)
 - [x] T059 [US1] Compartido · Páginas del portal `src/pages/esdeveniments/torneig-nadal-2026/inscripcio/index.astro` y `src/pages/es/esdeveniments/torneig-nadal-2026/inscripcio/index.astro` (research R10)
 - [x] T060 [US1] Saúl · `inscripcion.url` de `src/content/eventos/torneig-nadal-2026.yaml` pasa a apuntar al portal y se comprueba en `src/lib/eventos/enlaces.test.ts` que `destinoInscripcion` respeta el prefijo `/es/` (**avisar a Pablo**: `enlaces.ts` es de su zona) (research R10, punto abierto O9)
-- [ ] T061 [US1] Saúl · E2E `pruebas/e2e/e1-e2-crear-equipo.test.ts`: E1 (equipo `creado`, capitán `inscrito_pendiente_pago`, C1 con enlace y código, el contador público sube 1) y E2 (C1 al tutor con el aviso del capitán, **ninguna tabla contiene la fecha enviada**) (plan §4) **Nota (01/12/2026):** hecho salvo lo que depende de la plantilla de C1 (T069, US3): el test comprueba que C1 y C4 están en la cola como `pendiente` y que la respuesta lleva `avisoCorreo: true`, pero no el enlace ni el código dentro del correo. Marcar al añadir esa comprobación en T069.
+- [x] T061 [US1] Saúl · E2E `pruebas/e2e/e1-e2-crear-equipo.test.ts`: E1 (equipo `creado`, capitán `inscrito_pendiente_pago`, C1 con enlace y código, el contador público sube 1) y E2 (C1 al tutor con el aviso del capitán, **ninguna tabla contiene la fecha enviada**) (plan §4) 
 
 **Checkpoint**: se crean equipos de las dos categorías y salen en el recuento público.
 
@@ -153,9 +153,9 @@ description: "Tareas de la spec 002: inscripciones del Torneo de Navidad"
 
 **Independent Test**: abrir crear equipo a 360 px y comprobar que la explicación está antes de los campos, cubre todos los puntos de HU-02 y se lee sin zoom ni desplazamiento horizontal.
 
-- [ ] T062 [P] [US2] Saúl · Claves de la explicación en `src/components/inscripciones/textos-inscripciones.ts`, con huecos para las cifras (8 y 6 equipos, 5–10 y 5–12 jugadores, 10 €, 20/12), que salen de los datos del evento y no del diccionario (FR-015, constitución III)
+- [x] T062 [P] [US2] Saúl · Claves de la explicación en `src/components/inscripciones/textos-inscripciones.ts`, con huecos para las cifras (8 y 6 equipos, 5–10 y 5–12 jugadores, 10 €, 20/12), que salen de los datos del evento y no del diccionario (FR-015, constitución III)
 - [x] T063 [P] [US2] Pablo · `src/components/inscripciones/ExplicacionInscripcion.astro`: lista numerada de seis puntos con la tabla de categorías de dos columnas en el punto 1, abierta y en plano Herba clara (diseno.md S1)
-- [ ] T064 [US2] Compartido · Poner `ExplicacionInscripcion` antes del paso de la fecha en las dos páginas `crear-equip.astro` de T056 (FR-015)
+- [x] T064 [US2] Compartido · Poner `ExplicacionInscripcion` antes del paso de la fecha en las dos páginas `crear-equip.astro` de T056 (FR-015)
 - [ ] T065 [US2] Compartido · Comprobación manual M1 del quickstart a 360 px y 375 px: explicación completa antes de los campos, sin zoom ni desplazamiento horizontal (US2, SC-010)
 
 ---
@@ -168,18 +168,18 @@ description: "Tareas de la spec 002: inscripciones del Torneo de Navidad"
 
 ### Tests de US3
 
-- [ ] T066 [P] [US3] Saúl · En `src/lib/inscripciones/correo/plantillas.test.ts`: C1 juvenil/sénior y C1 infantil/cadete (aviso de capitán no inscrito y enlace para inscribirlo) con nombre, categoría, enlace de invitación, código, enlace de gestión e instrucciones; enlaces absolutos con el token en `#` (FR-022, contracts/correos.md)
-- [ ] T067 [P] [US3] Saúl · pgTAP `supabase/tests/20_cola_correos.test.sql`: `reclamar_correos` con `FOR UPDATE SKIP LOCKED`, reserva y vencimientos; `marcar_correo` con espera creciente y `fallido` a los 5 (research R7)
+- [x] T066 [P] [US3] Saúl · En `src/lib/inscripciones/correo/plantillas.test.ts`: C1 juvenil/sénior y C1 infantil/cadete (aviso de capitán no inscrito y enlace para inscribirlo) con nombre, categoría, enlace de invitación, código, enlace de gestión e instrucciones; enlaces absolutos con el token en `#` (FR-022, contracts/correos.md)
+- [x] T067 [P] [US3] Saúl · pgTAP `supabase/tests/20_cola_correos.test.sql`: `reclamar_correos` con `FOR UPDATE SKIP LOCKED`, reserva y vencimientos; `marcar_correo` con espera creciente y `fallido` a los 5 (research R7)
 
 ### Implementación de US3
 
-- [ ] T068 [US3] Saúl · RPC `reclamar_correos` en `supabase/migrations/…_rpc_tareas.sql`: devuelve hasta N filas `pendiente` vencidas (`proximo_intento_en` y `reservado_hasta`; los `fallido` no, hasta que un webmaster los reenvía) con lo necesario para construir el correo (destinatario, enlaces, concepto) y las reserva unos minutos (contrato RPC)
-- [ ] T069 [US3] Saúl · Plantilla C1 (las dos variantes) en `src/lib/inscripciones/correo/plantillas.ts` y sus textos en `correo/textos-correos.ts` (diseno.md pieza 10, tabla de correos)
-- [ ] T070 [US3] Saúl · En `netlify/functions/tareas-programadas.mts`, reintentos: `reclamar_correos` → construir → enviar → `marcar_correo`. C2 no se reintenta (research R7)
+- [x] T068 [US3] Saúl · RPC `reclamar_correos` en `supabase/migrations/…_rpc_tareas.sql`: devuelve hasta N filas `pendiente` vencidas (`proximo_intento_en` y `reservado_hasta`; los `fallido` no, hasta que un webmaster los reenvía) con lo necesario para construir el correo (destinatario, enlaces, concepto) y las reserva unos minutos (contrato RPC)
+- [x] T069 [US3] Saúl · Plantilla C1 (las dos variantes) en `src/lib/inscripciones/correo/plantillas.ts` y sus textos en `correo/textos-correos.ts` (diseno.md pieza 10, tabla de correos)
+- [x] T070 [US3] Saúl · En `netlify/functions/tareas-programadas.mts`, reintentos: `reclamar_correos` → construir → enviar → `marcar_correo`. C2 no se reintenta (research R7)
 - [x] T071 [P] [US3] Pablo · `src/components/inscripciones/BloqueCompartir.astro`: enlace de invitación (se parte, no se corta) y código en dos grupos de tres, «Copiar» con «Copiat» y `role="status"`, «Compartir» con Web Share (si no existe, «Copiar l'enllaç» pasa a ser la teja). Nunca el enlace de gestión (diseno.md S2, D3)
 - [x] T072 [P] [US3] Pablo · `src/components/inscripciones/ConfirmacionEquipo.astro` (S2): «Equip creat», `BloqueCompartir`, «Què passa ara» en sus dos variantes, aviso del panel privado y aviso de `avisoCorreo` (diseno.md S2, FR-023)
-- [ ] T073 [US3] Saúl · En `src/scripts/inscripciones-cliente.ts`, S2 tras el éxito de S1: datos de la respuesta, mensaje para compartir desde el diccionario (con tú, permitido: diseno.md D3) y código copiado sin espacio (FR-023)
-- [ ] T074 [US3] Saúl · En `pruebas/e2e/e1-e2-crear-equipo.test.ts`: contenido de C1 en las dos categorías y, con el proveedor fallando, equipo creado, `200` con `avisoCorreo` y la fila de C1 pendiente de reintento (US3 crit. 8, FR-024)
+- [x] T073 [US3] Saúl · En `src/scripts/inscripciones-cliente.ts`, S2 tras el éxito de S1: datos de la respuesta, mensaje para compartir desde el diccionario (con tú, permitido: diseno.md D3) y código copiado sin espacio (FR-023)
+- [x] T074 [US3] Saúl · En `pruebas/e2e/e1-e2-crear-equipo.test.ts`: contenido de C1 en las dos categorías y, con el proveedor fallando, equipo creado, `200` con `avisoCorreo` y la fila de C1 pendiente de reintento (US3 crit. 8, FR-024)
 
 ---
 

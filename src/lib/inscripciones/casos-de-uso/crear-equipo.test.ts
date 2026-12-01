@@ -488,3 +488,30 @@ describe('crearEquipo · respuesta y correos (FR-022 a FR-024)', () => {
 		);
 	});
 });
+
+describe('crearEquipo · C1 enviado y C4 todavía sin plantilla (T069, US13 pendiente)', () => {
+	it('crearEquipo_conC1YSinPlantillaDeC4_noAvisaDelCorreoYDejaC4Pendiente', async () => {
+		const { dependencias, llamadas, proveedor } = montar({}, { conCorreos: true });
+		dependencias.construirCorreo = { C1: dependencias.construirCorreo.C1 };
+		const respuesta = await crearEquipo({ cuerpo: cuerpoJuvenil(), ipHash: IP_HASH }, dependencias);
+		assert.equal(respuesta.status, 200);
+		assert.deepEqual(
+			proveedor.enviados.map((c) => c.asunto),
+			['C1'],
+		);
+		assert.equal((await leer(respuesta)).avisoCorreo, undefined, 'C1 salió: nada que avisar');
+		assert.deepEqual(
+			llamadasA(llamadas, 'marcar_correo').map((l) => [l.parametros.p_id, l.parametros.p_resultado]),
+			[['c1-id', 'ok']],
+			'C4 no se toca: sigue pendiente, sin sumar un intento',
+		);
+	});
+
+	it('crearEquipo_conC1QueFallaYSinPlantillaDeC4_avisaDelCorreo', async () => {
+		const { dependencias, proveedor } = montar({}, { conCorreos: true });
+		dependencias.construirCorreo = { C1: dependencias.construirCorreo.C1 };
+		proveedor.preparar({ ok: false, codigo: 'proveedor_fallo', reintentable: true });
+		const respuesta = await crearEquipo({ cuerpo: cuerpoJuvenil(), ipHash: IP_HASH }, dependencias);
+		assert.equal((await leer(respuesta)).avisoCorreo, true);
+	});
+});
