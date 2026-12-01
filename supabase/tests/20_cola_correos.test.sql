@@ -58,7 +58,8 @@ as $$
     from jsonb_array_elements(p_respuesta -> 'correos') with ordinality as t(c, o);
 $$;
 
--- 1 · Cola vacía
+-- 1 · Cola vacía (sin lo que haya en la base local de desarrollo)
+delete from inscripciones.correo_pendiente;
 select is(public.reclamar_correos() -> 'correos', '[]'::jsonb, 'cola vacía: lista vacía');
 select is((public.reclamar_correos() ->> 'ok')::boolean, true, 'la respuesta lleva ok = true');
 
