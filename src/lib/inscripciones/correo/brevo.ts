@@ -19,6 +19,7 @@
  * del proveedor (puede repetir la dirección): solo un código corto (FR-091).
  */
 import type { CorreoSaliente, ProveedorCorreo, ResultadoEnvio } from './proveedor.ts';
+import { limitarTiempo } from '../../tiempo-maximo.ts';
 
 const PUNTO_DE_ACCESO = 'https://api.brevo.com/v3/smtp/email';
 
@@ -43,6 +44,7 @@ export function proveedorBrevo(configuracion: ConfiguracionBrevo): ProveedorCorr
 		async enviar(correo: CorreoSaliente): Promise<ResultadoEnvio> {
 			const peticion = configuracion.peticion ?? fetch;
 			let respuesta: Response;
+			const tiempo = limitarTiempo(TIEMPO_MAXIMO_MS);
 			try {
 				respuesta = await peticion(PUNTO_DE_ACCESO, {
 					method: 'POST',
@@ -59,11 +61,13 @@ export function proveedorBrevo(configuracion: ConfiguracionBrevo): ProveedorCorr
 						textContent: correo.texto,
 						replyTo: { email: correo.responderA },
 					}),
-					signal: AbortSignal.timeout(TIEMPO_MAXIMO_MS),
+					signal: tiempo.signal,
 				});
 			} catch {
 				// Sin red o tiempo agotado: no se copia el mensaje, que podría llevar la dirección.
 				return { ok: false, codigo: 'red', reintentable: true };
+			} finally {
+				tiempo.cancelar();
 			}
 			if (respuesta.ok) {
 				return { ok: true };

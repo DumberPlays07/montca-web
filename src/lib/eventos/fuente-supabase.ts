@@ -8,6 +8,7 @@
  * lugar de una vista, solo cambia la petición de este archivo.
  */
 import type { FuentePlazas, PlazasCategoria } from './fuente-plazas.ts';
+import { limitarTiempo } from '../tiempo-maximo.ts';
 
 export interface ConfiguracionSupabase {
 	url: string;
@@ -28,13 +29,14 @@ export function fuenteSupabase(configuracion: ConfiguracionSupabase): FuentePlaz
 			const peticion = configuracion.peticion ?? fetch;
 			const base = configuracion.url.trim().replace(/\/+$/, '');
 			const direccion = `${base}/rest/v1/${CONSULTA_PLAZAS}?evento=eq.${encodeURIComponent(evento)}&select=categoria,equipos_actuales`;
+			const tiempo = limitarTiempo(TIEMPO_MAXIMO_MS);
 			try {
 				const respuesta = await peticion(direccion, {
 					headers: {
 						apikey: configuracion.clavePublica,
 						Authorization: `Bearer ${configuracion.clavePublica}`,
 					},
-					signal: AbortSignal.timeout(TIEMPO_MAXIMO_MS),
+					signal: tiempo.signal,
 				});
 				if (!respuesta.ok) {
 					return { tipo: 'error' };
@@ -44,6 +46,8 @@ export function fuenteSupabase(configuracion: ConfiguracionSupabase): FuentePlaz
 			} catch {
 				// Sin red, tiempo agotado o JSON roto: el contrato dice que la fuente no lanza (FR-028).
 				return { tipo: 'error' };
+			} finally {
+				tiempo.cancelar();
 			}
 		},
 	};
