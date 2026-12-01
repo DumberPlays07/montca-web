@@ -14,8 +14,9 @@
  *
  *   1. Carga (visible al abrir): `[data-cabecera-equipo]` + `[data-estado-carga]` (`role="status"`, con el
  *      texto «Carregant l'equip…»). Reserva el alto del formulario (`min-height`), así no hay saltos cuando
- *      llega la respuesta. `h1[data-equipo-nombre]` empieza `hidden` y `[data-equipo-esqueleto]` ocupa su sitio.
- *      Con la respuesta: `textContent` del nombre (nunca HTML), quitar `hidden` al `h1` y ponérselo al esqueleto.
+ *      llega la respuesta. `h1[data-equipo-nombre]` es el único `h1` de la carga: lleva un esqueleto y el texto
+ *      de carga solo para lectores. Con la respuesta basta `textContent` = nombre (nunca HTML): sustituye los dos.
+ *      La cabecera reserva dos líneas para el nombre, así que un nombre largo no mueve nada.
  *   2. Formulario: `[data-hueco-formulario]` (`hidden`) con el slot. Al mostrarlo se oculta `[data-estado-carga]`.
  *      Los formularios S4 y S5 no forman parte de este componente: los pone la página (T084).
  *   3. Pantallas de estado (`PantallaEstado`, ocultas; el `h1` de cada una recibe el foco). Con una pantalla a la
@@ -51,8 +52,12 @@ const { lang, textos, urlTorneo, urlPortal } = Astro.props;
 <div class="unirse" id="unirse" data-pagina-unirse data-idioma={lang}>
 	<header class="cabecera" data-cabecera-equipo>
 		<p class="etiqueta">{textos.etiquetaCabecera}</p>
-		<h1 class="nombre" data-equipo-nombre tabindex="-1" hidden></h1>
-		<span class="esqueleto" data-equipo-esqueleto aria-hidden="true"></span>
+		<div class="zona-nombre">
+			<h1 class="nombre" data-equipo-nombre tabindex="-1">
+				<span class="esqueleto" aria-hidden="true"></span>
+				<span class="solo-lectores">{textos.cargando}</span>
+			</h1>
+		</div>
 	</header>
 
 	<!-- `role="status"` siempre en la página: así el lector anuncia el texto de carga. -->
@@ -118,10 +123,16 @@ const { lang, textos, urlTorneo, urlPortal } = Astro.props;
 		font-weight: 600;
 	}
 
-	/* El `h1` y el esqueleto miden lo mismo (una línea de ese cuerpo), así que al llegar el nombre no se mueve nada. */
+	/* Reserva dos líneas del cuerpo del nombre: un nombre largo (unos 40 caracteres) parte en dos y no empuja
+	   lo que hay debajo al llegar. Con un nombre corto sobra una línea de aire; se prefiere eso a un salto. */
+	.zona-nombre {
+		--cuerpo-nombre: clamp(2rem, 1.5rem + 2vw, 3rem);
+		min-height: calc(var(--cuerpo-nombre) * 1.15 * 2);
+	}
+
 	.nombre,
 	.esqueleto {
-		font-size: clamp(2rem, 1.5rem + 2vw, 3rem);
+		font-size: var(--cuerpo-nombre);
 		line-height: 1.15;
 	}
 
@@ -130,9 +141,14 @@ const { lang, textos, urlTorneo, urlPortal } = Astro.props;
 		overflow-wrap: anywhere;
 	}
 
-	.nombre[hidden],
-	.esqueleto[hidden] {
-		display: none;
+	/* Texto solo para lectores de pantalla (el proyecto no tiene una clase global). */
+	.solo-lectores {
+		position: absolute;
+		width: 1px;
+		height: 1px;
+		overflow: hidden;
+		clip-path: inset(50%);
+		white-space: nowrap;
 	}
 
 	/* Barra fija en lugar del nombre, sin animación (diseno.md §2 «Carga»). */

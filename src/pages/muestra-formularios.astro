@@ -844,6 +844,7 @@ const textosUnirse = {
 	// porque en la web real tampoco está en el HTML (FR-088).
 	const raiz = document.getElementById('unirse');
 	const PANTALLAS = ['unirse-enlace-no-valido', 'unirse-cerradas', 'unirse-completo', 'unirse-servicio-caido'];
+	const htmlCarga = raiz?.querySelector('[data-equipo-nombre]')?.innerHTML ?? '';
 
 	function ver(elemento: Element | null | undefined, visible: boolean): void {
 		if (elemento instanceof HTMLElement) {
@@ -862,12 +863,14 @@ const textosUnirse = {
 		ver(raiz.querySelector('[data-estado-carga]'), modo === 'carga');
 		ver(raiz.querySelector('[data-hueco-formulario]'), modo === 'formulario');
 		PANTALLAS.forEach((id) => ver(document.getElementById(id), id === pantalla));
-		const conNombre = modo === 'formulario';
+		// Como hará el script real: con el nombre, `textContent` sustituye el esqueleto; sin él, se vuelve al HTML de la carga.
 		if (nombre !== null) {
-			nombre.textContent = conNombre ? 'Los Rayos' : '';
+			if (modo === 'formulario') {
+				nombre.textContent = 'Los Rayos';
+			} else {
+				nombre.innerHTML = htmlCarga;
+			}
 		}
-		ver(nombre, conNombre);
-		ver(raiz.querySelector('[data-equipo-esqueleto]'), !conNombre);
 		const titulo = raiz.querySelector<HTMLElement>('#unirse-completo-titulo');
 		if (titulo !== null) {
 			titulo.textContent = 'Los Rayos ja està complet';
