@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import { construirC1, construirCorreo, type ContenidoCorreo, type DatosC1 } from './plantillas.ts';
-import { rellenar, textosCorreos, textosCorreosPendientes } from './textos-correos.ts';
+import { rellenar, textosCorreos } from './textos-correos.ts';
 
 const BASE: ContenidoCorreo = {
 	idioma: 'ca',
@@ -283,7 +283,7 @@ describe('construirC1 · juvenil/sénior (al capitán)', () => {
 	it('avisaDeQueElPanelEsPrivadoYQueElPagoLlegaEnOtroCorreo', () => {
 		const { html, texto } = construirC1(C1_JUVENIL);
 		assert.ok(texto.includes(textosCorreos.ca.c1_aviso_panel));
-		assert.ok(texto.includes(textosCorreosPendientes.ca.c1_aviso_pago));
+		assert.ok(texto.includes(textosCorreos.ca.c1_aviso_pago));
 		assert.ok(html.includes(textosCorreos.ca.titulo_aviso));
 	});
 
@@ -383,22 +383,19 @@ describe('construirC1 · reglas de seguridad y de contenido', () => {
 		assert.throws(() => construirC1({ ...C1_JUVENIL, enlaceInvitacion: '/inscripcio/equip/#t=ABC' }), /enlace/i);
 	});
 
-	it('losTextosSinRedactarLlevanLaMarcaYSonLosMismosEnLosDosIdiomas', () => {
-		// Lo que la spec no escribe se pide a quien lo redacta (B-07): ni se inventa ni se deja vacío.
-		assert.deepEqual(Object.keys(textosCorreosPendientes.ca).sort(), Object.keys(textosCorreosPendientes.es).sort());
-		assert.deepEqual(Object.keys(textosCorreosPendientes.ca).sort(), ['c1_aviso_pago', 'c1_vista_previa']);
-		for (const idioma of ['ca', 'es'] as const) {
-			for (const [clave, texto] of Object.entries(textosCorreosPendientes[idioma])) {
-				assert.ok(texto.startsWith('[PENDIENTE]'), `${idioma}.${clave}`);
-				// El diccionario principal no puede tener la marca (diccionarios.test.ts): viven aparte.
-				assert.ok(!(clave in textosCorreos[idioma]), `${idioma}.${clave} no está en textosCorreos`);
-			}
-		}
+	it('laVistaPreviaLlevaElNombreDelEquipoEnLosDosIdiomas_yEsLaAprobada', () => {
+		const ca = vistaPreviaDelHtml(construirC1(C1_JUVENIL).html).replaceAll('&#39;', "'");
+		assert.equal(ca, "L'equip Los Rayos ja està creat. Ací té l'enllaç i el codi per a convidar la resta de jugadors.");
+		const es = vistaPreviaDelHtml(construirC1({ ...C1_JUVENIL, idioma: 'es' }).html);
+		assert.equal(es, 'El equipo Los Rayos ya está creado. Aquí tiene el enlace y el código para invitar al resto de jugadores.');
 	});
 
-	it('losTextosSinRedactarSalenTalCualEnElCorreo', () => {
-		const { html, texto } = construirC1(C1_JUVENIL);
-		assert.ok(texto.includes(textosCorreosPendientes.ca.c1_aviso_pago));
-		assert.ok(html.includes(vistaPreviaDelHtml(html)) && vistaPreviaDelHtml(html) === textosCorreosPendientes.ca.c1_vista_previa);
+	it('elRecordatorioDelPagoSoloVaEnJuvenilSenior_yEsElAprobado', () => {
+		assert.equal(textosCorreos.ca.c1_aviso_pago, "Com que vosté també s'ha inscrit com a jugador, rebrà un altre correu amb les dades per a pagar la seua inscripció.");
+		assert.equal(textosCorreos.es.c1_aviso_pago, 'Como usted también se ha inscrito como jugador, recibirá otro correo con los datos para pagar su inscripción.');
+		for (const idioma of ['ca', 'es'] as const) {
+			assert.ok(construirC1({ ...C1_JUVENIL, idioma }).texto.includes(textosCorreos[idioma].c1_aviso_pago));
+			assert.ok(!construirC1({ ...C1_INFANTIL, idioma }).texto.includes(textosCorreos[idioma].c1_aviso_pago));
+		}
 	});
 });

@@ -19,7 +19,7 @@
  * Una plantilla no comprueba el significado de lo que se le pasa (por ejemplo, que no haya una
  * fecha límite de pago, FR-059): eso lo prueba el test de cada correo.
  */
-import { rellenar, textosCorreos, textosCorreosPendientes } from './textos-correos.ts';
+import { rellenar, textosCorreos } from './textos-correos.ts';
 
 export type IdiomaCorreo = 'ca' | 'es';
 
@@ -307,7 +307,6 @@ const CIFRAS_POR_GRUPO_DEL_CODIGO = 3;
  */
 export function construirC1(datos: DatosC1): CorreoConstruido {
 	const textos = textosCorreos[datos.idioma];
-	const pendientes = textosCorreosPendientes[datos.idioma];
 	const claveCategoria = NOMBRE_DE_CATEGORIA[datos.equipo.categoria as keyof typeof NOMBRE_DE_CATEGORIA];
 	if (claveCategoria === undefined) {
 		throw new Error(`C1: la categoría «${datos.equipo.categoria}» no tiene nombre en el diccionario de correos.`);
@@ -319,7 +318,7 @@ export function construirC1(datos: DatosC1): CorreoConstruido {
 		esInfantil ? textos.c1_aviso_capitan_no_inscrito : null,
 		textos.c1_aviso_panel,
 		// En infantil/cadete el pago llega con C5, tras verificar al capitán: el recordatorio es de C4.
-		esInfantil ? null : pendientes.c1_aviso_pago,
+		esInfantil ? null : textos.c1_aviso_pago,
 	]
 		.filter((frase) => frase !== null)
 		.join(' ');
@@ -328,7 +327,7 @@ export function construirC1(datos: DatosC1): CorreoConstruido {
 		idioma: datos.idioma,
 		evento: datos.evento,
 		titulo: rellenar(textos.titulo_c1, { equipo: datos.equipo.nombre }),
-		vistaPrevia: pendientes.c1_vista_previa,
+		vistaPrevia: rellenar(textos.c1_vista_previa, { equipo: datos.equipo.nombre }),
 		introduccion: textos.c1_intro,
 		bloqueClave: [`${textos.c1_codigo}: ${codigoEnGrupos}`],
 		codigoSecreto: datos.codigo,
