@@ -80,7 +80,7 @@ description: "Tareas de la spec 002: inscripciones del Torneo de Navidad"
 ### Diccionarios
 
 - [x] T025 [P] Saúl · `src/components/inscripciones/textos-inscripciones.ts` (`{ ca, es }` y `rellenar()`, aviso «provisional hasta B-07»): un texto por cada código de error de contracts/api-publica.md, con las frases literales de las historias tal cual, y los textos comunes de diseno.md §2 (carga, servicio caído, botón ocupado, sin JavaScript). Formularios en usted/vosté; portal y paneles con frases neutras (FR-093, FR-094)
-- [ ] T026 [P] Saúl · `src/lib/inscripciones/correo/textos-correos.ts` (`{ ca, es }`, usted/vosté, provisional hasta B-07): marca en texto, pie (por qué lo recibe, contacto, política) y textos comunes de la pieza 10 de diseno.md (contracts/correos.md)
+- [x] T026 [P] Saúl · `src/lib/inscripciones/correo/textos-correos.ts` (`{ ca, es }`, usted/vosté, provisional hasta B-07): marca en texto, pie (por qué lo recibe, contacto, política) y textos comunes de la pieza 10 de diseno.md (contracts/correos.md)
 - [ ] T027 Saúl · `src/lib/inscripciones/diccionarios.test.ts`: mismas claves en `ca` y `es`, ningún texto vacío y, en formularios y correos, ninguna forma de tuteo de la lista de research R8. Cada historia que añade claves vuelve a pasarlo (FR-093, FR-094, SC-011)
 
 ### Servidor
