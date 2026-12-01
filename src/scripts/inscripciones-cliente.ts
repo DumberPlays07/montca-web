@@ -1059,3 +1059,333 @@ export function iniciarCrearEquipo(pagina: HTMLElement, opciones: OpcionesCrearE
 		});
 	}
 }
+
+// ---------------------------------------------------------------------------------------------
+// Página de unirse: entrar con el enlace (T085, US5)
+// ---------------------------------------------------------------------------------------------
+
+const RUTA_ACCESO = '/api/acceso';
+
+/**
+ * Lo que se manda a `POST /api/acceso` según la dirección de la página: el token de invitación (`#t=`) o, si no,
+ * el de reanudación (`#r=`, FR-104). `null` si no hay ninguno con forma de token: es un enlace roto y no hace falta
+ * preguntar. El código de equipo no sale nunca de la dirección (FR-028).
+ */
+export function cuerpoDeAcceso(hash: string): { token: string } | { tokenReanudacion: string } | null {
+	const { t: invitacion, r: reanudacion } = leerFragmento(hash);
+	if (invitacion !== undefined) {
+		return { token: invitacion };
+	}
+	return reanudacion === undefined ? null : { tokenReanudacion: reanudacion };
+}
+
+/** Qué ve la persona al abrir un enlace (diseno.md S3, «Página de unirse»). */
+export type PantallaUnirse =
+	| { tipo: 'formulario'; formulario: 'adulto' | 'tutor'; nombre: string; categoria: string }
+	| { tipo: 'cerradas' }
+	| { tipo: 'completo'; nombre: string; categoria: string }
+	| { tipo: 'enlace-no-valido' }
+	| { tipo: 'servicio-caido' };
+
+/**
+ * La pantalla que corresponde a la respuesta de `/api/acceso`. Una respuesta que no tiene la forma del contrato
+ * (o un error que la interfaz no conoce) es «servicio caído»: nunca una pantalla a medias.
+ */
+export function pantallaDeAcceso(respuesta: RespuestaApi): PantallaUnirse {
+	if (!respuesta.ok) {
+		return respuesta.error === 'enlace_no_valido' ? { tipo: 'enlace-no-valido' } : { tipo: 'servicio-caido' };
+	}
+	const { equipo, formulario, admite, motivo } = respuesta;
+	const nombre = typeof equipo === 'object' && equipo !== null ? (equipo as Record<string, unknown>).nombre : undefined;
+	const categoria = typeof equipo === 'object' && equipo !== null ? (equipo as Record<string, unknown>).categoria : undefined;
+	if (typeof nombre !== 'string' || typeof categoria !== 'string' || typeof admite !== 'boolean') {
+		return { tipo: 'servicio-caido' };
+	}
+	if (admite) {
+		return formulario === 'adulto' || formulario === 'tutor'
+			? { tipo: 'formulario', formulario, nombre, categoria }
+			: { tipo: 'servicio-caido' };
+	}
+	if (motivo === 'inscripciones_cerradas') {
+		return { tipo: 'cerradas' };
+	}
+	return motivo === 'equipo_completo' ? { tipo: 'completo', nombre, categoria } : { tipo: 'servicio-caido' };
+}
+
+/** El máximo de jugadores de una categoría, de los datos del evento; `null` si no está (no se inventa una cifra). */
+export function maximoDeJugadores(categorias: ReadonlyArray<{ id: string; maxJugadores: number }>, id: string): number | null {
+	return categorias.find((categoria) => categoria.id === id)?.maxJugadores ?? null;
+}
+
+export interface OpcionesUnirse {
+	cliente: ClienteApi;
+}
+
+const PANTALLAS_DE_UNIRSE = ['unirse-enlace-no-valido', 'unirse-cerradas', 'unirse-completo', 'unirse-servicio-caido'] as const;
+
+/**
+ * Página `/inscripcio/equip/`: lee el token del fragmento, pregunta a `/api/acceso` y enseña el formulario de la
+ * categoría (con el nombre del equipo) o la pantalla de estado que toque. `raiz` es `[data-pagina-unirse-equipo]`.
+ *
+ * El nombre del equipo se escribe como texto con la respuesta de la API: no está nunca en el HTML publicado
+ * (FR-088). Los formularios de S4 y S5 (US8, US9) llegan después: aquí el hueco del formulario queda vacío y lleva
+ * `data-formulario="adulto|tutor"` para que cada historia enchufe el suyo.
+ * Si la dirección cambia de fragmento (el código canjeado desde esta misma página), se vuelve a resolver.
+ */
+export function iniciarUnirse(raiz: HTMLElement, opciones: OpcionesUnirse): void {
+	const marco = raiz.querySelector<HTMLElement>('[data-pagina-unirse]');
+	if (marco === null) {
+		return;
+	}
+	const maximos = JSON.parse(raiz.dataset.maximos ?? '[]') as Array<{ id: string; maxJugadores: number }>;
+	const cabecera = marco.querySelector<HTMLElement>('[data-cabecera-equipo]');
+	const nombreEquipo = marco.querySelector<HTMLElement>('[data-equipo-nombre]');
+	const carga = marco.querySelector<HTMLElement>('[data-estado-carga]');
+	const hueco = marco.querySelector<HTMLElement>('[data-hueco-formulario]');
+	const pantallas = PANTALLAS_DE_UNIRSE.map((id) => marco.querySelector<HTMLElement>(`#${id}`));
+	const tituloCompleto = marco.querySelector<HTMLElement>('#unirse-completo-titulo');
+	const fraseCompleto = marco.querySelector<HTMLElement>('[data-frase-completo]');
+	// Las plantillas con sus huecos se guardan antes de rellenarlas: un segundo equipo no hereda el nombre del primero.
+	const plantillaTitulo = tituloCompleto?.textContent ?? '';
+	const plantillaFrase = fraseCompleto?.textContent ?? '';
+	// El interior del `h1` tal como llega (barra y texto de carga, con sus estilos): se restaura al volver a cargar.
+	const interiorDeCarga = Array.from(nombreEquipo?.childNodes ?? []).map((nodo) => nodo.cloneNode(true));
+	let peticionEnCurso = 0;
+
+	function verSoloCarga(): void {
+		mostrar(cabecera, true);
+		mostrar(carga, true);
+		mostrar(hueco, false);
+		for (const pantalla of pantallas) {
+			mostrar(pantalla, false);
+		}
+		nombreEquipo?.replaceChildren(...interiorDeCarga.map((nodo) => nodo.cloneNode(true)));
+	}
+
+	function verPantalla(id: (typeof PANTALLAS_DE_UNIRSE)[number]): void {
+		mostrar(cabecera, false);
+		mostrar(carga, false);
+		mostrar(hueco, false);
+		for (const pantalla of pantallas) {
+			mostrar(pantalla, pantalla?.id === id);
+		}
+		marco!.querySelector<HTMLElement>(`#${id}-titulo`)?.focus();
+	}
+
+	function pintar(pantalla: PantallaUnirse): void {
+		switch (pantalla.tipo) {
+			case 'formulario':
+				nombreEquipo?.replaceChildren(pantalla.nombre);
+				mostrar(carga, false);
+				for (const otra of pantallas) {
+					mostrar(otra, false);
+				}
+				if (hueco !== null) {
+					hueco.dataset.formulario = pantalla.formulario;
+					hueco.dataset.categoria = pantalla.categoria;
+					mostrar(hueco, true);
+				}
+				nombreEquipo?.focus();
+				return;
+			case 'cerradas':
+				verPantalla('unirse-cerradas');
+				return;
+			case 'completo': {
+				const maximo = maximoDeJugadores(maximos, pantalla.categoria);
+				tituloCompleto?.replaceChildren(rellenar(plantillaTitulo, { equipo: pantalla.nombre }));
+				// Sin cifra conocida la frase se quita entera: mejor callar que decir un máximo inventado.
+				fraseCompleto?.replaceChildren(maximo === null ? '' : rellenar(plantillaFrase, { max: maximo }));
+				mostrar(fraseCompleto, maximo !== null);
+				verPantalla('unirse-completo');
+				return;
+			}
+			case 'enlace-no-valido':
+				verPantalla('unirse-enlace-no-valido');
+				return;
+			case 'servicio-caido':
+				verPantalla('unirse-servicio-caido');
+		}
+	}
+
+	async function resolver(): Promise<void> {
+		const numero = ++peticionEnCurso;
+		verSoloCarga();
+		const cuerpo = cuerpoDeAcceso(window.location.hash);
+		const pantalla: PantallaUnirse =
+			cuerpo === null ? { tipo: 'enlace-no-valido' } : pantallaDeAcceso(await opciones.cliente.llamar(RUTA_ACCESO, cuerpo));
+		// Una respuesta vieja no pisa a una más nueva (el fragmento cambió mientras se esperaba).
+		if (numero === peticionEnCurso) {
+			pintar(pantalla);
+		}
+	}
+
+	marco.querySelector('[data-reintentar]')?.addEventListener('click', () => {
+		void resolver();
+	});
+	window.addEventListener('hashchange', () => {
+		void resolver();
+	});
+	void resolver();
+}
+
+// ---------------------------------------------------------------------------------------------
+// Entrar con el código de equipo (T092, US6)
+// ---------------------------------------------------------------------------------------------
+
+const ESPACIOS_DEL_CODIGO = /\s/g;
+const FORMATO_CODIGO = /^[0-9]{6}$/;
+
+/**
+ * El código que escribe la persona, sin espacios («123 456» vale) y siempre como texto: «004217» conserva sus
+ * ceros. Las cifras son las ASCII: no se aceptan otras. Si no son exactamente 6, no se pregunta al servidor.
+ */
+export function leerCodigoEscrito(escrito: string): { ok: true; codigo: string } | { ok: false } {
+	const codigo = escrito.replace(ESPACIOS_DEL_CODIGO, '');
+	return FORMATO_CODIGO.test(codigo) ? { ok: true, codigo } : { ok: false };
+}
+
+/**
+ * La dirección de la página de unirse con el token canjeado (`/inscripcio/equip/#t=<token>`, con `/es/` en
+ * castellano). El código nunca va en la dirección (FR-028): solo el token, y solo si tiene forma de token.
+ */
+export function urlDeUnirse(lang: Idioma, token: string): string | null {
+	if (!TOKEN.test(token)) {
+		return null;
+	}
+	return `${lang === 'es' ? '/es' : ''}/inscripcio/equip/#t=${token}`;
+}
+
+/** Qué hace la pantalla del código con la respuesta de `/api/acceso` (diseno.md S3, tabla de estados). */
+export type ResultadoEntrarConCodigo =
+	| { tipo: 'navegar'; url: string }
+	| { tipo: 'campo'; texto: string }
+	| { tipo: 'limite'; texto: string; segundos: number }
+	| { tipo: 'aviso'; texto: string };
+
+export function resultadoDeEntrarConCodigo(lang: Idioma, respuesta: RespuestaApi): ResultadoEntrarConCodigo {
+	if (respuesta.ok) {
+		// Con el equipo completo o cerrado también se navega: la página de unirse enseña el motivo (FR-027).
+		const url = typeof respuesta.token === 'string' ? urlDeUnirse(lang, respuesta.token) : null;
+		return url === null ? { tipo: 'aviso', texto: textoDeError(lang, { ok: false, error: 'no_disponible' }) } : { tipo: 'navegar', url };
+	}
+	if (respuesta.error === 'codigo_no_valido') {
+		return { tipo: 'campo', texto: textoDeError(lang, respuesta) };
+	}
+	if (respuesta.error === 'limite_intentos') {
+		const segundos = Number.isFinite(respuesta.reintentarEnSegundos) && (respuesta.reintentarEnSegundos ?? 0) > 0 ? Math.ceil(respuesta.reintentarEnSegundos as number) : ESPERA_POR_DEFECTO_SEGUNDOS;
+		return { tipo: 'limite', texto: textoDeError(lang, respuesta), segundos };
+	}
+	return { tipo: 'aviso', texto: textoDeError(lang, respuesta) };
+}
+
+/**
+ * Deja el formulario del código como recién cargado: sin aviso de límite, con «Entrar» activo, sin error en el
+ * campo y sin el código de antes. Solo toca lo que ya existe y no usa `HTMLElement`, para probarla sin DOM.
+ */
+export function limpiarEntradaConCodigo(formulario: ParentNode): void {
+	const campo = formulario.querySelector<HTMLInputElement>('input[name="codigo"]');
+	const boton = formulario.querySelector<HTMLButtonElement>('[data-boton-enviar]');
+	const aviso = formulario.querySelector<HTMLElement>('[data-aviso-limite]');
+	if (campo !== null) {
+		campo.value = '';
+		pintarErrorCampo(formulario, campo.id, null, `${campo.id}-error`);
+	}
+	if (boton !== null) {
+		boton.disabled = false;
+		boton.removeAttribute('aria-busy');
+	}
+	if (aviso !== null) {
+		aviso.querySelector('[data-texto-aviso]')?.replaceChildren('');
+		aviso.hidden = true;
+	}
+}
+
+export interface OpcionesEntrarConCodigo {
+	cliente: ClienteApi;
+	lang: Idioma;
+	/** Solo para las pruebas: por defecto, `window.location.assign`. */
+	navegar?: (url: string) => void;
+}
+
+/**
+ * `EntrarConCodigo` (`form[data-entrar-con-codigo]`, S3): valida las 6 cifras, llama a `/api/acceso`, y con el
+ * token que devuelve navega a `/inscripcio/equip/#t=<token>`. Tras un freno por límite de intentos, el aviso
+ * dice cuánto esperar y «Entrar» queda desactivado hasta entonces (sin decir si algún código existe).
+ * Devuelve `reiniciar`: la página lo llama al cambiar el `#t=` sin recargar, para no arrastrar el aviso, el
+ * botón desactivado ni el error de la entrada anterior.
+ */
+export function iniciarEntrarConCodigo(formulario: HTMLFormElement, opciones: OpcionesEntrarConCodigo): { reiniciar: () => void } {
+	const { lang } = opciones;
+	const navegar = opciones.navegar ?? ((url: string) => window.location.assign(url));
+	const campo = formulario.querySelector<HTMLInputElement>('input[name="codigo"]');
+	const boton = formulario.querySelector<HTMLElement>('[data-boton-enviar]');
+	const aviso = formulario.querySelector<HTMLElement>('[data-aviso-limite]');
+	if (campo === null || boton === null) {
+		return { reiniciar: () => undefined };
+	}
+	const idError = `${campo.id}-error`;
+	let temporizador: ReturnType<typeof setTimeout> | undefined;
+
+	function mostrarAviso(texto: string | null): void {
+		aviso?.querySelector('[data-texto-aviso]')?.replaceChildren(texto ?? '');
+		mostrar(aviso, texto !== null);
+	}
+
+	function frenar(segundos: number): void {
+		(boton as HTMLButtonElement).disabled = true;
+		clearTimeout(temporizador);
+		temporizador = setTimeout(() => {
+			(boton as HTMLButtonElement).disabled = false;
+			mostrarAviso(null);
+		}, segundos * 1000);
+	}
+
+	/** Devuelve los segundos de freno si el servidor frenó este intento. */
+	async function entrar(): Promise<number | undefined> {
+		pintarErrorCampo(formulario, campo!.id, null, idError);
+		mostrarAviso(null);
+		const lectura = leerCodigoEscrito(campo!.value);
+		if (!lectura.ok) {
+			pintarErrorCampo(formulario, campo!.id, diccionario(lang).codigo_error_formato, idError);
+			campo!.focus();
+			return undefined;
+		}
+		const resultado = resultadoDeEntrarConCodigo(lang, await opciones.cliente.llamar(RUTA_ACCESO, { codigo: lectura.codigo }));
+		switch (resultado.tipo) {
+			case 'navegar':
+				// El código se queda en el campo solo hasta que cambia la página: no se guarda en ningún sitio.
+				navegar(resultado.url);
+				return undefined;
+			case 'campo':
+				pintarErrorCampo(formulario, campo!.id, resultado.texto, idError);
+				campo!.focus();
+				return undefined;
+			case 'limite':
+				mostrarAviso(resultado.texto);
+				return resultado.segundos;
+			case 'aviso':
+				mostrarAviso(resultado.texto);
+				return undefined;
+		}
+	}
+
+	formulario.addEventListener('submit', (evento) => {
+		evento.preventDefault();
+		if ((boton as HTMLButtonElement).disabled) {
+			return;
+		}
+		void ejecutarOcupado(boton, entrar).then((freno) => {
+			// `ejecutarOcupado` libera el botón al acabar; si hubo freno, vuelve a quedar desactivado.
+			if (freno !== undefined) {
+				frenar(freno);
+			}
+		});
+	});
+
+	return {
+		reiniciar() {
+			clearTimeout(temporizador);
+			limpiarEntradaConCodigo(formulario);
+		},
+	};
+}

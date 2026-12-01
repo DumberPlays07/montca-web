@@ -185,6 +185,29 @@ export const textosInscripciones = {
 		expl_punto4: 'Cada jugador (o el seu tutor, si és infantil/cadet) emplena el seu propi formulari.',
 		expl_punto5: '{precio}. La plaça només és vàlida quan Montca confirma el pagament.',
 		expl_punto6: 'Les inscripcions tanquen el {fecha}.',
+
+		// Estados de equipo y de jugador (US4, FR-096): siempre con su palabra, para `EtiquetaEstado`.
+		estado_equipo_creado: 'creat',
+		estado_equipo_inscrito: 'inscrit',
+		estado_equipo_completo: 'complet',
+		estado_jugador_pagado: 'pagat',
+		estado_jugador_pendiente_pago: 'pendent de pagament',
+		estado_jugador_pendiente_verificacion: 'pendent de verificació',
+
+		// Página de unirse (US5, diseno.md S3 «Página de unirse»). Las dos frases que diseno.md no escribía las dio Montca.
+		unirse_etiqueta_cabecera: "Inscripció a l'equip",
+		unirse_enlace_titulo: 'Aquest enllaç no funciona',
+		unirse_enlace_frase:
+			"Pot ser que estiga incomplet o que l'equip ja no existisca. Si té el codi de l'equip, escriga'l ací.",
+		unirse_cerradas_titulo: 'Les inscripcions estan tancades',
+		unirse_cerradas_frase: 'Ja no es poden afegir jugadors als equips.',
+		unirse_completo_titulo: '{equipo} ja està complet',
+		unirse_completo_frase: 'Té el màxim de {max} jugadors.',
+		unirse_volver_inscripcion: 'Tornar a la inscripció',
+		unirse_servicio_caido_frase: "Ara no es pot obrir el formulari de l'equip. Torne-ho a provar d'ací a uns minuts.",
+		// Entrada por código (US6, diseno.md S3). «Codi no vàlid» y el aviso del límite son `error_codigo_no_valido` y
+		// `error_limite_intentos`.
+		codigo_error_formato: 'El codi té 6 números',
 	},
 	es: {
 		error_inscripciones_cerradas: 'Las inscripciones están cerradas.',
@@ -332,6 +355,26 @@ export const textosInscripciones = {
 		expl_punto4: 'Cada jugador (o su tutor, si es infantil/cadete) rellena su propio formulario.',
 		expl_punto5: '{precio}. La plaza solo es válida cuando Montca confirma el pago.',
 		expl_punto6: 'Las inscripciones cierran el {fecha}.',
+
+		estado_equipo_creado: 'creado',
+		estado_equipo_inscrito: 'inscrito',
+		estado_equipo_completo: 'completo',
+		estado_jugador_pagado: 'pagado',
+		estado_jugador_pendiente_pago: 'pendiente de pago',
+		estado_jugador_pendiente_verificacion: 'pendiente de verificación',
+
+		unirse_etiqueta_cabecera: 'Inscripción al equipo',
+		unirse_enlace_titulo: 'Este enlace no funciona',
+		unirse_enlace_frase:
+			'Puede que esté incompleto o que el equipo ya no exista. Si tiene el código del equipo, escríbalo aquí.',
+		unirse_cerradas_titulo: 'Las inscripciones están cerradas',
+		unirse_cerradas_frase: 'Ya no se pueden añadir jugadores a los equipos.',
+		unirse_completo_titulo: '{equipo} ya está completo',
+		unirse_completo_frase: 'Tiene el máximo de {max} jugadores.',
+		unirse_volver_inscripcion: 'Volver a la inscripción',
+		unirse_servicio_caido_frase:
+			'Ahora no se puede abrir el formulario del equipo. Vuelva a probarlo dentro de unos minutos.',
+		codigo_error_formato: 'El código tiene 6 números',
 	},
 } as const;
 

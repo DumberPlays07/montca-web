@@ -7,6 +7,7 @@
  */
 import textosLegalesGenerados from '../../src/content/legal/textos-legales.generated.json' with { type: 'json' };
 import { manejarApiPublica, type CasoDeUso } from '../../src/lib/inscripciones/api-publica.ts';
+import { casoAcceso } from '../../src/lib/inscripciones/casos-de-uso/acceso.ts';
 import { casoCrearEquipo } from '../../src/lib/inscripciones/casos-de-uso/crear-equipo.ts';
 import type { Config, Context } from '../../src/lib/inscripciones/netlify-tipos.ts';
 import { leerTextosLegales } from '../../src/lib/inscripciones/textos-legales.ts';
@@ -27,8 +28,10 @@ const equipos: CasoDeUso = (peticion) => {
 	return casoEquipos(peticion);
 };
 
+const acceso: CasoDeUso = casoAcceso();
+
 export default async (peticion: Request, contexto: Context): Promise<Response> =>
-	manejarApiPublica(peticion, { ip: contexto.ip }, { entorno: process.env, casos: { equipos } });
+	manejarApiPublica(peticion, { ip: contexto.ip }, { entorno: process.env, casos: { equipos, acceso } });
 
 export const config: Config = {
 	path: '/api/*',

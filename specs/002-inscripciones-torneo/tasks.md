@@ -156,7 +156,7 @@ description: "Tareas de la spec 002: inscripciones del Torneo de Navidad"
 - [x] T062 [P] [US2] Saúl · Claves de la explicación en `src/components/inscripciones/textos-inscripciones.ts`, con huecos para las cifras (8 y 6 equipos, 5–10 y 5–12 jugadores, 10 €, 20/12), que salen de los datos del evento y no del diccionario (FR-015, constitución III)
 - [x] T063 [P] [US2] Pablo · `src/components/inscripciones/ExplicacionInscripcion.astro`: lista numerada de seis puntos con la tabla de categorías de dos columnas en el punto 1, abierta y en plano Herba clara (diseno.md S1)
 - [x] T064 [US2] Compartido · Poner `ExplicacionInscripcion` antes del paso de la fecha en las dos páginas `crear-equip.astro` de T056 (FR-015)
-- [ ] T065 [US2] Compartido · Comprobación manual M1 del quickstart a 360 px y 375 px: explicación completa antes de los campos, sin zoom ni desplazamiento horizontal (US2, SC-010)
+- [x] T065 [US2] Compartido · Comprobación manual M1 del quickstart a 360 px y 375 px: explicación completa antes de los campos, sin zoom ni desplazamiento horizontal (US2, SC-010)
 
 ---
 
@@ -189,9 +189,9 @@ description: "Tareas de la spec 002: inscripciones del Torneo de Navidad"
 
 **Independent Test**: E7 del plan, con jugadores insertados por SQL de prueba para no depender de US8.
 
-- [ ] T075 [P] [US4] Saúl · pgTAP `supabase/tests/11_estado_equipo.test.sql`: 4 → `creado`, 5.º → `inscrito`, máximo (10 o 12) → `completo`, un cambio de pago no lo cambia, un `pendiente_verificacion` no cuenta, al borrar un jugador baja (FR-006, FR-007)
-- [ ] T076 [P] [US4] Saúl · Claves de los estados de equipo (`creat`, `inscrit`, `complet`) y de jugador en `src/components/inscripciones/textos-inscripciones.ts`, para `EtiquetaEstado` (FR-096)
-- [ ] T077 [US4] Saúl · E2E `pruebas/e2e/e7-estado-equipo.test.ts` (plan §4, E7)
+- [x] T075 [P] [US4] Saúl · pgTAP `supabase/tests/11_estado_equipo.test.sql`: 4 → `creado`, 5.º → `inscrito`, máximo (10 o 12) → `completo`, un cambio de pago no lo cambia, un `pendiente_verificacion` no cuenta, al borrar un jugador baja (FR-006, FR-007)
+- [x] T076 [P] [US4] Saúl · Claves de los estados de equipo (`creat`, `inscrit`, `complet`) y de jugador en `src/components/inscripciones/textos-inscripciones.ts`, para `EtiquetaEstado` (FR-096)
+- [x] T077 [US4] Saúl · E2E `pruebas/e2e/e7-estado-equipo.test.ts` (plan §4, E7)
 
 ---
 
@@ -203,18 +203,18 @@ description: "Tareas de la spec 002: inscripciones del Torneo de Navidad"
 
 ### Tests de US5
 
-- [ ] T078 [P] [US5] Saúl · pgTAP `supabase/tests/12_resolver_acceso.test.sql` (token): válido de cada categoría, inexistente → `enlace_no_valido`, cerradas y completo → `admite: false` con `motivo`, y la salida no lleva código ni tokens (FR-025, FR-026)
-- [ ] T079 [P] [US5] Saúl · `src/lib/inscripciones/casos-de-uso/acceso.test.ts` (rama del token) con repositorio falso
+- [x] T078 [P] [US5] Saúl · pgTAP `supabase/tests/12_resolver_acceso.test.sql` (token): válido de cada categoría, inexistente → `enlace_no_valido`, cerradas y completo → `admite: false` con `motivo`, y la salida no lleva código ni tokens (FR-025, FR-026)
+- [x] T079 [P] [US5] Saúl · `src/lib/inscripciones/casos-de-uso/acceso.test.ts` (rama del token) con repositorio falso
 
 ### Implementación de US5
 
-- [ ] T080 [US5] Saúl · RPC `resolver_acceso` (rama `token`) en `supabase/migrations/…_rpc_publicas.sql`: `{ equipo: { nombre, categoria }, formulario, admite, motivo? }` (contrato RPC)
-- [ ] T081 [US5] Saúl · `src/lib/inscripciones/casos-de-uso/acceso.ts` y ruta `POST /api/acceso` en `netlify/functions/api-publica.mts`; es la única ruta que acepta el código de equipo (contracts/api-publica.md, FR-028)
-- [ ] T082 [P] [US5] Saúl · Claves de la página de unirse (carga, enlace no válido, cerradas, completo, servicio caído) en `textos-inscripciones.ts` (diseno.md S3)
+- [x] T080 [US5] Saúl · RPC `resolver_acceso` (rama `token`) en `supabase/migrations/…_rpc_publicas.sql`: `{ equipo: { nombre, categoria }, formulario, admite, motivo? }` (contrato RPC)
+- [x] T081 [US5] Saúl · `src/lib/inscripciones/casos-de-uso/acceso.ts` y ruta `POST /api/acceso` en `netlify/functions/api-publica.mts`; es la única ruta que acepta el código de equipo (contracts/api-publica.md, FR-028)
+- [x] T082 [P] [US5] Saúl · Claves de la página de unirse (carga, enlace no válido, cerradas, completo, servicio caído) en `textos-inscripciones.ts` (diseno.md S3)
 - [x] T083 [P] [US5] Pablo · `src/components/inscripciones/PaginaUnirse.astro`: cabecera con el nombre del equipo, hueco reservado mientras carga y pantallas de estado de la tabla «Página de unirse» de diseno.md, con el hueco para S3 en «enlace no válido»
-- [ ] T084 [US5] Compartido · Páginas `src/pages/inscripcio/equip.astro` y `src/pages/es/inscripcio/equip.astro` (research R10). El nombre del equipo llega por la API, nunca en el HTML publicado (FR-088)
-- [ ] T085 [US5] Saúl · En `src/scripts/inscripciones-cliente.ts`: leer `#t=`, llamar a `/api/acceso` y mostrar el formulario según `formulario` o la pantalla de estado según `motivo` (FR-025, FR-026)
-- [ ] T086 [US5] Saúl · E2E `pruebas/e2e/e3-acceso.test.ts` (parte del enlace): formulario según la categoría, enlace roto, cerradas y completo (plan §4, E3)
+- [x] T084 [US5] Compartido · Páginas `src/pages/inscripcio/equip.astro` y `src/pages/es/inscripcio/equip.astro` (research R10). El nombre del equipo llega por la API, nunca en el HTML publicado (FR-088)
+- [x] T085 [US5] Saúl · En `src/scripts/inscripciones-cliente.ts`: leer `#t=`, llamar a `/api/acceso` y mostrar el formulario según `formulario` o la pantalla de estado según `motivo` (FR-025, FR-026)
+- [x] T086 [US5] Saúl · E2E `pruebas/e2e/e3-acceso.test.ts` (parte del enlace): formulario según la categoría, enlace roto, cerradas y completo (plan §4, E3)
 
 ---
 
@@ -226,16 +226,16 @@ description: "Tareas de la spec 002: inscripciones del Torneo de Navidad"
 
 ### Tests de US6
 
-- [ ] T087 [P] [US6] Saúl · pgTAP `supabase/tests/13_acceso_codigo.test.sql`: la rama `codigo` de `resolver_acceso` compara como texto («004217») y devuelve `token_invitacion` (el canje), y con `token` no devuelve ninguno (research R4, FR-028)
-- [ ] T088 [P] [US6] Saúl · En `src/lib/inscripciones/casos-de-uso/acceso.test.ts`: «123 456» vale, menos de 6 cifras → error de campo, inexistente → `codigo_no_valido`, 11.º intento → `limite_intentos` con `reintentarEnSegundos`, la IP en claro no llega al repositorio
+- [x] T087 [P] [US6] Saúl · pgTAP `supabase/tests/13_acceso_codigo.test.sql`: la rama `codigo` de `resolver_acceso` compara como texto («004217») y devuelve `token_invitacion` (el canje), y con `token` no devuelve ninguno (research R4, FR-028)
+- [x] T088 [P] [US6] Saúl · En `src/lib/inscripciones/casos-de-uso/acceso.test.ts`: «123 456» vale, menos de 6 cifras → error de campo, inexistente → `codigo_no_valido`, 11.º intento → `limite_intentos` con `reintentarEnSegundos`, la IP en claro no llega al repositorio
 
 ### Implementación de US6
 
-- [ ] T089 [US6] Saúl · Rama `codigo` de `resolver_acceso` en `…_rpc_publicas.sql`, que devuelve `token_invitacion`, y, en `casos-de-uso/acceso.ts`, `registrar_intento` **antes** de resolver (10 por 10 min, acción `codigo_equipo`) (FR-028)
-- [ ] T090 [P] [US6] Saúl · Claves de S3 («El codi té 6 números», «Codi no vàlid» / «Código no válido», «Massa intents seguits…») en `textos-inscripciones.ts` (diseno.md S3)
+- [x] T089 [US6] Saúl · Rama `codigo` de `resolver_acceso` en `…_rpc_publicas.sql`, que devuelve `token_invitacion`, y, en `casos-de-uso/acceso.ts`, `registrar_intento` **antes** de resolver (10 por 10 min, acción `codigo_equipo`) (FR-028)
+- [x] T090 [P] [US6] Saúl · Claves de S3 («El codi té 6 números», «Codi no vàlid» / «Código no válido», «Massa intents seguits…») en `textos-inscripciones.ts` (diseno.md S3)
 - [x] T091 [P] [US6] Pablo · `src/components/inscripciones/EntrarConCodigo.astro` (S3): `CampoCodigo` y «Entrar» al lado en escritorio y debajo a 360 px; se usa en `PortalInscripcion.astro` y en `PaginaUnirse.astro` (diseno.md S3)
-- [ ] T092 [US6] Saúl · En `src/scripts/inscripciones-cliente.ts`: envío del código a `/api/acceso`, navegación a `/inscripcio/equip/#t=<token>` con el token que devuelve (el código no va en la dirección) y botón desactivado durante el freno (diseno.md S3, research R10, FR-028)
-- [ ] T093 [US6] Saúl · En `pruebas/e2e/e3-acceso.test.ts` (parte del código): «123 456», código inexistente y el 11.º intento → `limite_intentos` (plan §4, E3)
+- [x] T092 [US6] Saúl · En `src/scripts/inscripciones-cliente.ts`: envío del código a `/api/acceso`, navegación a `/inscripcio/equip/#t=<token>` con el token que devuelve (el código no va en la dirección) y botón desactivado durante el freno (diseno.md S3, research R10, FR-028)
+- [x] T093 [US6] Saúl · En `pruebas/e2e/e3-acceso.test.ts` (parte del código): «123 456», código inexistente y el 11.º intento → `limite_intentos` (plan §4, E3)
 
 ---
 
@@ -508,7 +508,7 @@ description: "Tareas de la spec 002: inscripciones del Torneo de Navidad"
 - [ ] T196 [P] Compartido · A 360 px y 375 px y en escritorio, todas las pantallas (P, S1 a S8, panel) sin desplazamiento horizontal, también con zoom al 200 % (FR-095, SC-010, diseno.md §5)
 - [ ] T197 [P] Compartido · Recorrido completo **solo con teclado** de cada formulario y del panel, en el orden visual, con el foco al título o al resumen al cambiar de estado (FR-095, quickstart M11)
 - [ ] T198 [P] Compartido · Recorrido con **lector de pantalla** (TalkBack o VoiceOver en el móvil y NVDA en escritorio): etiquetas, errores asociados, anuncios `role="status"` y estados entendidos por el texto y sin color (FR-096, SC-010)
-- [ ] T199 [P] Compartido · **Sin datos personales en las páginas públicas**: tras `npm run build`, buscar en `dist/` nombres de equipo, correos, teléfonos y fechas de los datos de prueba; revisar el código fuente y la pestaña de red de la página del torneo, el portal y las páginas con enlace (sin sesión, solo recuentos por categoría) (FR-088, SC-004, quickstart M12)
+- [ ] T199 [P] Compartido · **Sin datos personales en las páginas públicas**: tras `npm run build`, buscar en `dist/` nombres de equipo, correos, teléfonos y fechas de los datos de prueba; revisar el código fuente y la pestaña de red de la página del torneo, el portal y las páginas con enlace (sin sesión, solo recuentos por categoría) (FR-088, SC-004, quickstart M12) Además, un test que lea `dist/` y compruebe que ninguna página publicada lleva nombres de equipo (FR-088).
 - [ ] T200 [P] Compartido · Consola del navegador sin errores, pestaña de red sin peticiones fallidas y doble clic en cada «Enviar» con un solo resultado y un solo correo (quickstart M9 y M12, FR-018)
 - [ ] T201 Pablo · `/impeccable audit` de todas las pantallas nuevas, con los puntos O4 (errores sin color propio) y O5 (confirmar el primer pago sin pasar de 30 s, SC-014) de diseno.md
 - [ ] T202 Compartido · Prueba con personas: al menos 10 intentos de tutor (menos de 5 min, SC-001) y de capitán y adulto (menos de 3 min, SC-002) desde el móvil, anotando el resultado en el PR

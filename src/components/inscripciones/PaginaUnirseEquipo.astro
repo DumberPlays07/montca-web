@@ -1,0 +1,108 @@
+---
+/**
+ * Página de unirse a un equipo (T084, diseno.md S3 «Página de unirse», S4 y S5, research R10):
+ * `/inscripcio/equip/` y su versión castellana `/es/inscripcio/equip/`. Las dos rutas solo le pasan el idioma.
+ * El token va en el fragmento (`#t=…`), que el navegador no envía al servidor.
+ *
+ * Junta el marco de Pablo (`PaginaUnirse`, tal como está) con los textos de Saúl. **El nombre del equipo no está
+ * en el HTML publicado** (FR-088): lo escribe el script con la respuesta de `POST /api/acceso`. Aquí solo hay lo
+ * que es igual para todos los equipos: los textos, las rutas de vuelta y los máximos de jugadores por categoría
+ * (del YAML del evento, constitución III), que el script usa para la frase de «equipo completo».
+ *
+ * `noindex` (research R10); la cabecera `X-Robots-Tag` va además en `netlify.toml`. Sin JavaScript no hay nada
+ * que hacer (el equipo se resuelve con `fetch`): sale un aviso con el contacto de Montca (diseno.md §2).
+ *
+ * El formulario de la categoría (S4, US8, y S5, US9) todavía no existe: el hueco del slot queda vacío y el
+ * script le pone `data-formulario="adulto|tutor"` para que cada historia enchufe el suyo.
+ */
+import { getEntry } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { CORREO_CONTACTO, urlWhatsapp } from '../contacto';
+import { IMAGEN_COMPARTIR_POR_DEFECTO } from '../imagen-compartir';
+import { t as tEvento } from '../textos-eventos';
+import { type Idioma } from '../textos-navegacion';
+import AvisoFormulario from './AvisoFormulario.astro';
+import PaginaUnirse from './PaginaUnirse.astro';
+import { t } from './textos-inscripciones';
+import { textosPaginaUnirse } from './textos-unirse';
+
+interface Props {
+	lang: Idioma;
+}
+
+const { lang } = Astro.props;
+
+/** El torneo de esta edición: el `id` de su YAML. */
+const TORNEO = 'torneig-nadal-2026';
+
+const entrada = await getEntry('eventos', TORNEO);
+if (entrada === undefined) {
+	throw new Error(`PaginaUnirseEquipo: falta src/content/eventos/${TORNEO}.yaml`);
+}
+const evento = entrada.data;
+
+const prefijo = lang === 'es' ? '/es' : '';
+const urlTorneo = `${prefijo}/esdeveniments/${TORNEO}/`;
+const urlPortal = `${urlTorneo}inscripcio/`;
+
+const maximos = evento.categorias.map((categoria) => ({ id: categoria.id, maxJugadores: categoria.maxJugadores }));
+const enlaceContacto = urlWhatsapp(lang) ?? `mailto:${CORREO_CONTACTO}`;
+const titulo = t(lang, 'unirse_etiqueta_cabecera');
+---
+
+<BaseLayout
+	title={`${titulo} · ${evento.nombre[lang]}`}
+	description={evento.resumen[lang]}
+	image={IMAGEN_COMPARTIR_POR_DEFECTO.src}
+	imageAlt={IMAGEN_COMPARTIR_POR_DEFECTO.alt}
+	lang={lang}
+>
+	<meta slot="head" name="robots" content="noindex, nofollow" />
+
+	<main class="pagina-inscripcion" data-pagina-unirse-equipo data-idioma={lang} data-maximos={JSON.stringify(maximos)}>
+		<noscript>
+			<AvisoFormulario tipo="error">
+				<p>{t(lang, 'comun_sin_javascript')}</p>
+				<p><a href={enlaceContacto}>{tEvento(lang, 'escribenosParaApuntarte')}</a></p>
+			</AvisoFormulario>
+		</noscript>
+
+		<PaginaUnirse lang={lang} textos={textosPaginaUnirse(lang)} urlTorneo={urlTorneo} urlPortal={urlPortal} />
+	</main>
+</BaseLayout>
+
+<script>
+	import { clienteDelEntorno, iniciarEntrarConCodigo, iniciarUnirse } from '../../scripts/inscripciones-cliente';
+
+	const pagina = document.querySelector<HTMLElement>('[data-pagina-unirse-equipo]');
+	if (pagina !== null) {
+		const lang = pagina.dataset.idioma === 'es' ? 'es' : 'ca';
+		void clienteDelEntorno(import.meta.env.PUBLIC_INSCRIPCIONES_MODO).then((cliente) => {
+			iniciarUnirse(pagina, { cliente });
+			// «Enlace no válido» ofrece escribir el código (S3): el mismo formulario que el portal.
+			const entradas = [...pagina.querySelectorAll<HTMLFormElement>('form[data-entrar-con-codigo]')].map((formulario) =>
+				iniciarEntrarConCodigo(formulario, { cliente, lang }),
+			);
+			// Con otro `#t=` sin recargar la página no arrastra el aviso de límite ni el botón desactivado de antes
+			// (`iniciarUnirse` ya vuelve a la carga y esconde las pantallas de estado).
+			window.addEventListener('hashchange', () => {
+				for (const entrada of entradas) {
+					entrada.reiniciar();
+				}
+			});
+		});
+	}
+</script>
+
+<style>
+	.pagina-inscripcion {
+		max-width: var(--ancho-maximo);
+		margin: 0 auto;
+		padding: var(--espacio-4) var(--margen-lateral) var(--espacio-8);
+	}
+
+	/* Un formulario largo se lee mejor en columna estrecha (diseno.md §2). */
+	.pagina-inscripcion :global(#unirse) {
+		max-width: 40rem;
+	}
+</style>
