@@ -1,0 +1,65 @@
+---
+/**
+ * Página del portal de inscripción (T059, diseno.md P, research R10): `/esdeveniments/torneig-nadal-2026/inscripcio/`
+ * y su versión castellana. Es la dirección a la que lleva «Inscriure's» (`inscripcion.url` del YAML, T060).
+ *
+ * Por ahora lleva el estado de las inscripciones y «Crear un equip» (T058); «Tinc un codi d'equip» (US6) y la
+ * recuperación del panel (US20) llegan en sus historias. El script es el de la 001 (`eventos-cliente.ts`): el portal
+ * lleva `data-evento` y el script recalcula el estado con la hora del navegador.
+ */
+import { getEntry } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { IMAGEN_COMPARTIR_POR_DEFECTO } from '../imagen-compartir';
+import { type Idioma } from '../textos-navegacion';
+import PortalInscripcion from './PortalInscripcion.astro';
+import { textosPortalInscripcion } from './textos-crear-equipo';
+
+interface Props {
+	lang: Idioma;
+}
+
+const { lang } = Astro.props;
+const TORNEO = 'torneig-nadal-2026';
+
+const entrada = await getEntry('eventos', TORNEO);
+if (entrada === undefined) {
+	throw new Error(`PaginaPortalInscripcion: falta src/content/eventos/${TORNEO}.yaml`);
+}
+const evento = entrada.data;
+
+const prefijo = lang === 'es' ? '/es' : '';
+const urlTorneo = `${prefijo}/esdeveniments/${TORNEO}/`;
+const textos = textosPortalInscripcion(lang);
+---
+
+<BaseLayout
+	title={`${textos.titulo} · ${evento.nombre[lang]}`}
+	description={evento.resumen[lang]}
+	image={IMAGEN_COMPARTIR_POR_DEFECTO.src}
+	imageAlt={IMAGEN_COMPARTIR_POR_DEFECTO.alt}
+	lang={lang}
+>
+	<meta slot="head" name="robots" content="noindex, nofollow" />
+
+	<main class="pagina-inscripcion">
+		<PortalInscripcion
+			lang={lang}
+			evento={evento}
+			textos={textos}
+			urlTorneo={urlTorneo}
+			urlCrearEquipo={`${urlTorneo}inscripcio/crear-equip/`}
+		/>
+	</main>
+</BaseLayout>
+
+<script>
+	import '../../scripts/eventos-cliente';
+</script>
+
+<style>
+	.pagina-inscripcion {
+		max-width: var(--ancho-maximo);
+		margin: 0 auto;
+		padding: var(--espacio-1) var(--margen-lateral) var(--espacio-8);
+	}
+</style>
