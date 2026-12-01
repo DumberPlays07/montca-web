@@ -173,7 +173,7 @@ description: "Tareas de la spec 002: inscripciones del Torneo de Navidad"
 
 ### Implementación de US3
 
-- [ ] T068 [US3] Saúl · RPC `reclamar_correos` en `supabase/migrations/…_rpc_tareas.sql`: devuelve hasta N filas vencidas con lo necesario para construir el correo (destinatario, enlaces, concepto) y las reserva unos minutos (contrato RPC)
+- [ ] T068 [US3] Saúl · RPC `reclamar_correos` en `supabase/migrations/…_rpc_tareas.sql`: devuelve hasta N filas `pendiente` vencidas (`proximo_intento_en` y `reservado_hasta`; los `fallido` no, hasta que un webmaster los reenvía) con lo necesario para construir el correo (destinatario, enlaces, concepto) y las reserva unos minutos (contrato RPC)
 - [ ] T069 [US3] Saúl · Plantilla C1 (las dos variantes) en `src/lib/inscripciones/correo/plantillas.ts` y sus textos en `correo/textos-correos.ts` (diseno.md pieza 10, tabla de correos)
 - [ ] T070 [US3] Saúl · En `netlify/functions/tareas-programadas.mts`, reintentos: `reclamar_correos` → construir → enviar → `marcar_correo`. C2 no se reintenta (research R7)
 - [x] T071 [P] [US3] Pablo · `src/components/inscripciones/BloqueCompartir.astro`: enlace de invitación (se parte, no se corta) y código en dos grupos de tres, «Copiar» con «Copiat» y `role="status"`, «Compartir» con Web Share (si no existe, «Copiar l'enllaç» pasa a ser la teja). Nunca el enlace de gestión (diseno.md S2, D3)

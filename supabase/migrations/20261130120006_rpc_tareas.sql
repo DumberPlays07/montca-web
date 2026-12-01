@@ -38,8 +38,9 @@ grant execute on function public.purgar_intentos() to service_role;
 -- `p_error` es un código del proveedor, nunca texto libre: la cola no guarda nada personal
 -- (FR-091). Lo que no tenga forma de código se guarda como `error_desconocido`.
 -- Un correo ya enviado no vuelve atrás: un error tardío (dos envíos a la vez) no lo toca.
--- Una fila `fallido` conserva su `proximo_intento_en`: reclamar_correos (T068) decide qué
--- reclama; esta función no la reabre.
+-- `fallido` es final hasta que un webmaster lo reenvía desde el panel, que lo devuelve a
+-- `pendiente`: reclamar_correos solo coge `pendiente`, y esta función no toca una fila
+-- `fallido` (ni para enviarla ni para sumarle un intento).
 create function public.marcar_correo(
   p_id uuid,
   p_resultado text,
@@ -74,8 +75,8 @@ begin
     return jsonb_build_object('ok', false, 'error', 'correo_no_encontrado');
   end if;
 
-  if v_correo.estado = 'enviado' then
-    return jsonb_build_object('ok', true, 'estado', 'enviado', 'intentos', v_correo.intentos);
+  if v_correo.estado in ('enviado', 'fallido') then
+    return jsonb_build_object('ok', true, 'estado', v_correo.estado, 'intentos', v_correo.intentos);
   end if;
 
   if p_resultado = 'ok' then
@@ -86,6 +87,7 @@ begin
   end if;
 
   v_intentos := v_correo.intentos + 1;
+  -- Un error no reintentable es `fallido` a la primera; uno reintentable, al quinto intento.
   if not coalesce(p_reintentable, true) or v_intentos >= c_max_intentos then
     v_estado := 'fallido';
   else

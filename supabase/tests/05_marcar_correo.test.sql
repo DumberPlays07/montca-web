@@ -3,7 +3,7 @@
 -- primera. La cola nunca guarda texto libre: el error es un código del proveedor.
 -- (T067 añadirá en 20_cola_correos.test.sql lo de reclamar_correos.)
 begin;
-select plan(24);
+select plan(25);
 
 -- Un equipo mínimo para colgar los correos (equipo_id es obligatorio si no hay jugador_id).
 insert into inscripciones.torneo (id, nombre, ultimo_dia, cierre_automatico, cierre_efectivo, importe_centimos)
@@ -107,10 +107,13 @@ select is(
   public.marcar_correo(null, 'ok') ->> 'error',
   'correo_no_encontrado', 'un id nulo');
 
--- 20 · Un fallido no se reabre solo
+-- 20 · Un fallido es final: ni un resultado tardío lo cambia (solo un webmaster lo devuelve a pendiente)
 select is(
   public.marcar_correo('00000000-0000-0000-0000-000000000002', 'ok') ->> 'estado',
-  'enviado', 'un envío conseguido después (reenvío manual) sí lo marca enviado');
+  'fallido', 'un fallido sigue fallido aunque llegue un ok');
+select is(
+  (select intentos from inscripciones.correo_pendiente where id = '00000000-0000-0000-0000-000000000002'),
+  5, 'y un fallido no suma más intentos');
 
 -- 21 a 24 · Permisos y forma
 select is(
