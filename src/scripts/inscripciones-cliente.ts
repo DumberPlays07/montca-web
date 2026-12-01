@@ -676,6 +676,46 @@ export const ERRORES_DE_CAMPO_DEL_EQUIPO: Readonly<Record<string, string>> = {
 // S1 · Crear equipo: la página (T057, T073)
 // ---------------------------------------------------------------------------------------------
 
+/** Lo que la confirmación (S2) enseña, sacado de la respuesta de `POST /api/equipos`. Sin tocar el DOM. */
+export interface DatosDeConfirmacion {
+	nombre: string;
+	categoria: VarianteCrearEquipo;
+	/** Absoluto: sale de la respuesta y, si viniera relativo, se completa con el origen de la página. */
+	enlaceInvitacion: string;
+	enlaceGestion: string;
+	/** Las seis cifras tal cual, sin espacio: es lo que se copia y se comparte. */
+	codigo: string;
+	/** Las dos mitades del código, para leerlo y dictarlo («048» y «213»). */
+	grupos: [string, string];
+	/** El texto de «Compartir»: solo el enlace de invitación y el código, nunca el enlace de gestión (D3). */
+	mensajeCompartir: string;
+	/** `true` solo si el servidor no pudo enviar el correo (FR-024). */
+	avisoCorreo: boolean;
+}
+
+const CIFRAS_POR_GRUPO_DEL_CODIGO = 3;
+
+export function datosDeConfirmacion(
+	respuesta: Record<string, unknown>,
+	opciones: { lang: Idioma; variante: VarianteCrearEquipo; origen: string; evento: string },
+): DatosDeConfirmacion {
+	const equipo = (respuesta.equipo ?? {}) as { nombre?: string; categoria?: string };
+	const nombre = equipo.nombre ?? '';
+	const codigo = String(respuesta.codigo ?? '');
+	const enlaceInvitacion = new URL(String(respuesta.enlaceInvitacion ?? ''), opciones.origen).href;
+	const enlaceGestion = new URL(String(respuesta.enlaceGestion ?? ''), opciones.origen).href;
+	return {
+		nombre,
+		categoria: esVariante(equipo.categoria ?? null) ? (equipo.categoria as VarianteCrearEquipo) : opciones.variante,
+		enlaceInvitacion,
+		enlaceGestion,
+		codigo,
+		grupos: [codigo.slice(0, CIFRAS_POR_GRUPO_DEL_CODIGO), codigo.slice(CIFRAS_POR_GRUPO_DEL_CODIGO)],
+		mensajeCompartir: mensajeCompartir(opciones.lang, { equipo: nombre, torneo: opciones.evento, enlace: enlaceInvitacion, codigo }),
+		avisoCorreo: respuesta.avisoCorreo === true,
+	};
+}
+
 export interface OpcionesCrearEquipoPagina {
 	cliente: ClienteApi;
 	/** Fuente de los recuentos de equipos, para avisar de una categoría completa antes de enseñar el formulario. */
@@ -929,26 +969,19 @@ export function iniciarCrearEquipo(pagina: HTMLElement, opciones: OpcionesCrearE
 	}
 
 	function mostrarConfirmacion(respuesta: Record<string, unknown>, variante: VarianteCrearEquipo): void {
-		const equipo = (respuesta.equipo ?? {}) as { nombre?: string; categoria?: string };
-		const nombre = equipo.nombre ?? '';
-		const codigo = String(respuesta.codigo ?? '');
-		const enlace = new URL(String(respuesta.enlaceInvitacion ?? ''), window.location.origin).href;
-		const gestion = new URL(String(respuesta.enlaceGestion ?? ''), window.location.origin).href;
-		const categoria = esVariante(equipo.categoria ?? null) ? (equipo.categoria as VarianteCrearEquipo) : variante;
+		const datos = datosDeConfirmacion(respuesta, { lang, variante, origen: window.location.origin, evento: pagina.dataset.nombreEvento ?? '' });
 
-		confirmacion!.querySelector('[data-equipo-nombre]')?.replaceChildren(nombre);
-		confirmacion!.querySelector('[data-equipo-categoria]')?.replaceChildren(nombreDeCategoria(categoria));
+		confirmacion!.querySelector('[data-equipo-nombre]')?.replaceChildren(datos.nombre);
+		confirmacion!.querySelector('[data-equipo-categoria]')?.replaceChildren(nombreDeCategoria(datos.categoria));
 		confirmacion!.querySelectorAll<HTMLElement>('[data-que-pasa]').forEach((lista) => {
-			lista.hidden = lista.dataset.quePasa !== categoria;
+			lista.hidden = lista.dataset.quePasa !== datos.categoria;
 		});
-		mostrar(confirmacion!.querySelector('[data-aviso-correo]'), respuesta.avisoCorreo === true);
-		confirmacion!.querySelector('[data-enlace-gestion]')?.setAttribute('href', gestion);
-		confirmacion!.querySelector('[data-enlace-invitacion]')?.replaceChildren(enlace);
-		confirmacion!.querySelector('[data-codigo-grupo="1"]')?.replaceChildren(codigo.slice(0, 3));
-		confirmacion!.querySelector('[data-codigo-grupo="2"]')?.replaceChildren(codigo.slice(3));
-		confirmacion!
-			.querySelector('[data-bloque-compartir]')
-			?.setAttribute('data-mensaje-compartir', mensajeCompartir(lang, { equipo: nombre, torneo: pagina.dataset.nombreEvento ?? '', enlace, codigo }));
+		mostrar(confirmacion!.querySelector('[data-aviso-correo]'), datos.avisoCorreo);
+		confirmacion!.querySelector('[data-enlace-gestion]')?.setAttribute('href', datos.enlaceGestion);
+		confirmacion!.querySelector('[data-enlace-invitacion]')?.replaceChildren(datos.enlaceInvitacion);
+		confirmacion!.querySelector('[data-codigo-grupo="1"]')?.replaceChildren(datos.grupos[0]);
+		confirmacion!.querySelector('[data-codigo-grupo="2"]')?.replaceChildren(datos.grupos[1]);
+		confirmacion!.querySelector('[data-bloque-compartir]')?.setAttribute('data-mensaje-compartir', datos.mensajeCompartir);
 
 		proteccion.marcarEnviado();
 		ocultarTodoMenosLaPantalla();
