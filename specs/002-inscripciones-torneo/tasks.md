@@ -210,7 +210,7 @@ description: "Tareas de la spec 002: inscripciones del Torneo de Navidad"
 
 - [x] T080 [US5] Saúl · RPC `resolver_acceso` (rama `token`) en `supabase/migrations/…_rpc_publicas.sql`: `{ equipo: { nombre, categoria }, formulario, admite, motivo? }` (contrato RPC)
 - [x] T081 [US5] Saúl · `src/lib/inscripciones/casos-de-uso/acceso.ts` y ruta `POST /api/acceso` en `netlify/functions/api-publica.mts`; es la única ruta que acepta el código de equipo (contracts/api-publica.md, FR-028)
-- [ ] T082 [P] [US5] Saúl · Claves de la página de unirse (carga, enlace no válido, cerradas, completo, servicio caído) en `textos-inscripciones.ts` (diseno.md S3)
+- [x] T082 [P] [US5] Saúl · Claves de la página de unirse (carga, enlace no válido, cerradas, completo, servicio caído) en `textos-inscripciones.ts` (diseno.md S3)
 - [x] T083 [P] [US5] Pablo · `src/components/inscripciones/PaginaUnirse.astro`: cabecera con el nombre del equipo, hueco reservado mientras carga y pantallas de estado de la tabla «Página de unirse» de diseno.md, con el hueco para S3 en «enlace no válido»
 - [ ] T084 [US5] Compartido · Páginas `src/pages/inscripcio/equip.astro` y `src/pages/es/inscripcio/equip.astro` (research R10). El nombre del equipo llega por la API, nunca en el HTML publicado (FR-088)
 - [ ] T085 [US5] Saúl · En `src/scripts/inscripciones-cliente.ts`: leer `#t=`, llamar a `/api/acceso` y mostrar el formulario según `formulario` o la pantalla de estado según `motivo` (FR-025, FR-026)

@@ -193,6 +193,17 @@ export const textosInscripciones = {
 		estado_jugador_pagado: 'pagat',
 		estado_jugador_pendiente_pago: 'pendent de pagament',
 		estado_jugador_pendiente_verificacion: 'pendent de verificació',
+
+		// Página de unirse (US5, diseno.md S3 «Página de unirse»). Las frases que diseno.md no escribe están en
+		// `textos-pendientes-unirse.ts`, con la marca [PENDIENTE].
+		unirse_etiqueta_cabecera: "Inscripció a l'equip",
+		unirse_enlace_titulo: 'Aquest enllaç no funciona',
+		unirse_enlace_frase:
+			"Pot ser que estiga incomplet o que l'equip ja no existisca. Si té el codi de l'equip, escriga'l ací.",
+		unirse_cerradas_titulo: 'Les inscripcions estan tancades',
+		unirse_completo_titulo: '{equipo} ja està complet',
+		unirse_completo_frase: 'Té el màxim de {max} jugadors.',
+		unirse_volver_inscripcion: 'Tornar a la inscripció',
 	},
 	es: {
 		error_inscripciones_cerradas: 'Las inscripciones están cerradas.',
@@ -347,6 +358,15 @@ export const textosInscripciones = {
 		estado_jugador_pagado: 'pagado',
 		estado_jugador_pendiente_pago: 'pendiente de pago',
 		estado_jugador_pendiente_verificacion: 'pendiente de verificación',
+
+		unirse_etiqueta_cabecera: 'Inscripción al equipo',
+		unirse_enlace_titulo: 'Este enlace no funciona',
+		unirse_enlace_frase:
+			'Puede que esté incompleto o que el equipo ya no exista. Si tiene el código del equipo, escríbalo aquí.',
+		unirse_cerradas_titulo: 'Las inscripciones están cerradas',
+		unirse_completo_titulo: '{equipo} ya está completo',
+		unirse_completo_frase: 'Tiene el máximo de {max} jugadores.',
+		unirse_volver_inscripcion: 'Volver a la inscripción',
 	},
 } as const;
 
