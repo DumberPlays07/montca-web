@@ -260,7 +260,7 @@ description: "Tareas de la spec 002: inscripciones del Torneo de Navidad"
 
 ### Tests de US8
 
-- [ ] T098 [P] [US8] Saúl · pgTAP `supabase/tests/15_inscribir_adulto.test.sql`: cupo con bloqueo del equipo, cerradas, categoría, jugador único, `clave_envio`, C4 encolado y que el equipo solo se resuelve por token (FR-028, FR-032 a FR-034)
+- [x] T098 [P] [US8] Saúl · pgTAP `supabase/tests/15_inscribir_adulto.test.sql`: cupo con bloqueo del equipo, cerradas, categoría, jugador único, `clave_envio`, C4 encolado y que el equipo solo se resuelve por token (FR-028, FR-032 a FR-034)
 - [ ] T099 [P] [US8] Saúl · `src/lib/inscripciones/casos-de-uso/inscribir-adulto.test.ts`: casillas obligatorias, opcionales sin marcar guardadas como no aceptadas, una petición con `codigo` → `400`, textos resueltos en el servidor y traducción de errores (FR-033, SC-007)
 
 ### Implementación de US8
