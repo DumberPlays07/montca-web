@@ -12,8 +12,9 @@
     "astro": "astro",
     "test": "npm run generar:legal && node --test \"src/lib/**/*.test.ts\" \"scripts/**/*.test.ts\"",
     "generar:legal": "node scripts/legal/generar-textos.ts",
+    "comprobar:privacidad": "node scripts/legal/comprobar-privacidad.ts",
     "test:db": "supabase test db",
-    "test:e2e": "node --test \"pruebas/**/*.test.ts\""
+    "test:e2e": "node --test --test-concurrency=1 \"pruebas/**/*.test.ts\""
   },
   "dependencies": {
     "astro": "^7.4.11"

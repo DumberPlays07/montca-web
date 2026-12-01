@@ -62,15 +62,15 @@ Todas reciben `p_webmaster` y **empiezan comprobando que está en `webmaster`** 
 | `admin_cambiar_inscripciones` | `abrir` (con fecha opcional) o `cerrar` |
 | `admin_borrar_datos_inscripcion` | Comprueba `ahora ≥ fecha_borrado_inscripciones` y la confirmación. Borra **todos los `equipo`** del torneo (la cascada lleva jugadores, tutores, salud, verificaciones, consentimientos, pagos, correos). **No toca** C ni D |
 | `admin_borrar_registros_autorizacion` | Comprueba `ahora ≥ fecha_borrado_registros`. Levanta la inmutabilidad en la transacción, borra `registro_autorizacion`, `registro_administracion` y `aviso_borrado` del torneo y **inserta su propia anotación** |
-| `admin_correos_fallidos` | Lista y deja reenviar |
+| `admin_correos_fallidos` | Lista los `fallido` y deja reenviar: devuelve el correo a `pendiente` (intentos a 0, próximo intento ahora) |
 
 ## De tareas programadas
 
 | RPC | Hace |
 |---|---|
 | `encolar_recordatorios` | Para las inscripciones pendientes con ≥ 24 h desde `jugador.creado_en`, sin verificar y sin recordatorio, **pone `recordatorio_enviado_en` y encola C3** en una sola sentencia (envío único). Devuelve cuántos |
-| `reclamar_correos` | Devuelve hasta N correos `pendiente` o `fallido` con `proximo_intento_en` vencido y `reservado_hasta` vencido, con `FOR UPDATE SKIP LOCKED`, y los reserva unos minutos. Incluye lo necesario para construir el correo (destinatario, enlaces, concepto de pago) |
-| `marcar_correo` | `{ id, resultado: ok \| error(código) }`. Sube intentos con espera creciente; a los 5, `fallido` definitivo |
+| `reclamar_correos` | Devuelve hasta N correos `pendiente` con `proximo_intento_en` vencido y `reservado_hasta` vencido, con `FOR UPDATE SKIP LOCKED`, y los reserva unos minutos. Incluye lo necesario para construir el correo (destinatario, enlaces, concepto de pago) |
+| `marcar_correo` | `{ id, resultado: ok \| error(código) }`. Error reintentable: sigue `pendiente` con espera creciente y, a los 5 intentos, `fallido`. Error no reintentable: `fallido` directamente. `fallido` es final hasta que un webmaster lo reenvía desde el panel (`admin_correos_fallidos`), que lo devuelve a `pendiente`: `reclamar_correos` no lo coge y `marcar_correo` no lo toca |
 | `avisos_borrado_vencidos` | Para cada tipo de borrado cuya fecha ya llegó y no consta en `aviso_borrado`, devuelve los correos de los webmasters (de `auth.users`). **No lo marca**: es el único sitio que lee `auth.users` |
 | `marcar_aviso_borrado` | `{ tipo }`: anota en `aviso_borrado` que el aviso salió. La función programada la llama **después** de enviarlo; si el envío falla, en la siguiente pasada `avisos_borrado_vencidos` lo vuelve a devolver. El aviso no pasa por `correo_pendiente` |
 | `purgar_caducados` | La que ejecuta `pg_cron` cada 5 min: borra las inscripciones pendientes con ≥ 48 h desde `jugador.creado_en` (y anota cada token en `verificacion_cerrada` con motivo `caducado`), los correos enviados de más de 7 días y las filas de `verificacion_cerrada` de más de 7 días |

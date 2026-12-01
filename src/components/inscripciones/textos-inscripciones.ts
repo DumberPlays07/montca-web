@@ -80,6 +80,14 @@ export const textosInscripciones = {
 		comun_servicio_caido_titulo: 'Ara no es pot completar la inscripció',
 		comun_sin_javascript:
 			"Per a inscriure's cal tindre JavaScript activat. Active'l al navegador i torne a carregar la pàgina.",
+
+		// Resumen de errores (diseno.md §2) y unidades del tiempo de espera de `{espera}`.
+		comun_resumen_errores: 'Hi ha {n} coses per corregir',
+		comun_resumen_errores_uno: 'Hi ha 1 cosa per corregir',
+		comun_segundos: '{n} segons',
+		comun_segundos_uno: '1 segon',
+		comun_minutos: '{n} minuts',
+		comun_minutos_uno: '1 minut',
 	},
 	es: {
 		error_inscripciones_cerradas: 'Las inscripciones están cerradas.',
@@ -128,6 +136,14 @@ export const textosInscripciones = {
 		comun_servicio_caido_titulo: 'Ahora no se puede completar la inscripción',
 		comun_sin_javascript:
 			'Para inscribirse hace falta tener JavaScript activado. Actívelo en el navegador y vuelva a cargar la página.',
+
+		// Resumen de errores (diseno.md §2) y unidades del tiempo de espera de `{espera}`.
+		comun_resumen_errores: 'Hay {n} cosas que corregir',
+		comun_resumen_errores_uno: 'Hay 1 cosa que corregir',
+		comun_segundos: '{n} segundos',
+		comun_segundos_uno: '1 segundo',
+		comun_minutos: '{n} minutos',
+		comun_minutos_uno: '1 minuto',
 	},
 } as const;
 

@@ -316,7 +316,7 @@ function generarCapas(documento: string): Record<string, Capa> {
 // privacidad.md
 // ---------------------------------------------------------------------------------------------
 
-function leerVersionPrivacidad(documento: string): string {
+export function leerVersionPrivacidad(documento: string): string {
 	const es = /^Versión: (privacidad-v\d+) · Fecha: \d{2}\/\d{2}\/\d{4}\s*$/m.exec(documento);
 	if (!es) {
 		throw new Error('privacidad.md: falta la línea «Versión: privacidad-v1 · Fecha: dd/mm/aaaa» (o ha cambiado de forma).');
