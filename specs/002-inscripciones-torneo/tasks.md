@@ -191,7 +191,7 @@ description: "Tareas de la spec 002: inscripciones del Torneo de Navidad"
 
 - [x] T075 [P] [US4] Saúl · pgTAP `supabase/tests/11_estado_equipo.test.sql`: 4 → `creado`, 5.º → `inscrito`, máximo (10 o 12) → `completo`, un cambio de pago no lo cambia, un `pendiente_verificacion` no cuenta, al borrar un jugador baja (FR-006, FR-007)
 - [x] T076 [P] [US4] Saúl · Claves de los estados de equipo (`creat`, `inscrit`, `complet`) y de jugador en `src/components/inscripciones/textos-inscripciones.ts`, para `EtiquetaEstado` (FR-096)
-- [ ] T077 [US4] Saúl · E2E `pruebas/e2e/e7-estado-equipo.test.ts` (plan §4, E7)
+- [x] T077 [US4] Saúl · E2E `pruebas/e2e/e7-estado-equipo.test.ts` (plan §4, E7)
 
 ---
 
