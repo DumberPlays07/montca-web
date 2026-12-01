@@ -25,7 +25,13 @@
  * prueba en Node (`src/lib/inscripciones/inscripciones-cliente.test.ts`).
  */
 import type { Idioma } from '../components/textos-navegacion';
-import { rellenar, textosInscripciones } from '../components/inscripciones/textos-inscripciones.ts';
+import { mensajeCompartir } from '../components/inscripciones/textos-crear-equipo.ts';
+import { rellenar, t, textosInscripciones } from '../components/inscripciones/textos-inscripciones.ts';
+import { equiposPorCategoria, fechaEnMadrid, plazasCategoria } from '../lib/eventos/estado.ts';
+import type { FuentePlazas } from '../lib/eventos/fuente-plazas.ts';
+import { LIMITES_POR_DEFECTO, categoriaPorFecha } from '../lib/inscripciones/categoria.ts';
+import { LONGITUD_MAXIMA_NOMBRE, limpiarNombre } from '../lib/inscripciones/normalizar.ts';
+import { esCorreoValido, esFechaFutura, esFechaValida, esTelefonoValido } from '../lib/inscripciones/validaciones.ts';
 
 // ---------------------------------------------------------------------------------------------
 // Llamadas a la API
@@ -426,4 +432,591 @@ export function protegerDatosSinEnviar(
 			ventana.removeEventListener('beforeunload', alSalir);
 		},
 	};
+}
+
+// ---------------------------------------------------------------------------------------------
+// S1 · Crear equipo (T057, diseno.md S1, FR-012 a FR-019)
+// ---------------------------------------------------------------------------------------------
+
+export type VarianteCrearEquipo = 'juvenil-senior' | 'infantil-cadet';
+
+/** Lo que escribe la persona en las dos variantes (los campos que no son de una variante van vacíos). */
+export interface ValoresCrearEquipo {
+	/** Nombre y apellidos del capitán (solo juvenil/sénior). */
+	nombre: string;
+	correo: string;
+	telefono: string;
+	equipo: string;
+	emergenciaNombre: string;
+	emergenciaTelefono: string;
+	/** Casillas marcadas: `normas`, `aptitud`, `proteccionDatos`, `imagen`, `infoActividades` y `privacidadLeida`. */
+	casillas: Readonly<Record<string, boolean>>;
+}
+
+export interface PartesDeFecha {
+	dia: string;
+	mes: string;
+	anyo: string;
+}
+
+export type ResultadoFechaCapitan =
+	| { ok: true; fecha: string; anio: number }
+	| { ok: false; motivo: 'obligatorio' | 'formato' | 'futura' };
+
+/**
+ * La fecha de nacimiento escrita en tres campos (dia, mes, any) como `AAAA-MM-DD`. `hoy` es la fecha de
+ * hoy en Madrid (`fechaEnMadrid`): una fecha futura no vale. El año tiene que llevar cuatro cifras.
+ */
+export function leerFechaCapitan(partes: PartesDeFecha, hoy: string): ResultadoFechaCapitan {
+	const dia = partes.dia.trim();
+	const mes = partes.mes.trim();
+	const anyo = partes.anyo.trim();
+	if (dia === '' && mes === '' && anyo === '') {
+		return { ok: false, motivo: 'obligatorio' };
+	}
+	if (!/^\d{1,2}$/.test(dia) || !/^\d{1,2}$/.test(mes) || !/^\d{4}$/.test(anyo)) {
+		return { ok: false, motivo: 'formato' };
+	}
+	const fecha = `${anyo}-${mes.padStart(2, '0')}-${dia.padStart(2, '0')}`;
+	if (!esFechaValida(fecha)) {
+		return { ok: false, motivo: 'formato' };
+	}
+	if (esFechaFutura(fecha, hoy)) {
+		return { ok: false, motivo: 'futura' };
+	}
+	return { ok: true, fecha, anio: Number(anyo) };
+}
+
+/** `AAAA-MM-DD` como `DD/MM/AAAA` para el resumen de la fecha. */
+export function fechaParaMostrar(fecha: string): string {
+	const [anyo, mes, dia] = fecha.split('-');
+	return `${dia}/${mes}/${anyo}`;
+}
+
+const LONGITUD_MAXIMA_NOMBRE_CAMPO = LONGITUD_MAXIMA_NOMBRE;
+
+/**
+ * Valida lo escrito con las mismas reglas que el servidor (`crear-equipo.ts`) y devuelve un código por
+ * campo con la misma forma que `campos` de una respuesta `400`: así los errores locales y los del servidor
+ * se pintan con el mismo código. Vacío si todo está bien. No mira la fecha (la decide el paso anterior).
+ */
+export function validarCrearEquipo(variante: VarianteCrearEquipo, valores: ValoresCrearEquipo): Record<string, string> {
+	const campos: Record<string, string> = {};
+	const nombre = (ruta: string, texto: string) => {
+		const resultado = limpiarNombre(texto, LONGITUD_MAXIMA_NOMBRE_CAMPO);
+		if (!resultado.ok) {
+			campos[ruta] = resultado.motivo === 'vacio' ? 'obligatorio' : resultado.motivo === 'demasiado_largo' ? 'demasiado_largo' : 'formato';
+		}
+	};
+	const correo = (ruta: string, texto: string) => {
+		if (texto.trim() === '') {
+			campos[ruta] = 'obligatorio';
+		} else if (!esCorreoValido(texto)) {
+			campos[ruta] = 'formato';
+		}
+	};
+	const telefono = (ruta: string, texto: string) => {
+		if (texto.trim() === '') {
+			campos[ruta] = 'obligatorio';
+		} else if (!esTelefonoValido(texto)) {
+			campos[ruta] = 'formato';
+		}
+	};
+	nombre('equipo.nombre', valores.equipo);
+	if (variante === 'juvenil-senior') {
+		nombre('capitan.nombre', valores.nombre);
+		correo('capitan.correo', valores.correo);
+		telefono('capitan.telefono', valores.telefono);
+		// Con nombre de contacto de emergencia hace falta su teléfono; un teléfono solo se admite.
+		if (valores.emergenciaNombre.trim() !== '') {
+			nombre('capitan.contactoEmergencia.nombre', valores.emergenciaNombre);
+		}
+		if (valores.emergenciaNombre.trim() !== '' || valores.emergenciaTelefono.trim() !== '') {
+			telefono('capitan.contactoEmergencia.telefono', valores.emergenciaTelefono);
+		}
+		for (const casilla of CASILLAS_OBLIGATORIAS_ADULTO) {
+			if (valores.casillas[casilla] !== true) {
+				campos[`casillas.${casilla}`] = 'obligatoria';
+			}
+		}
+	} else {
+		correo('contacto.correo', valores.correo);
+		telefono('contacto.telefono', valores.telefono);
+		if (valores.casillas.privacidadLeida !== true) {
+			campos.privacidadLeida = 'obligatoria';
+		}
+	}
+	return campos;
+}
+
+const CASILLAS_OBLIGATORIAS_ADULTO = ['normas', 'aptitud', 'proteccionDatos'] as const;
+
+export interface DatosDePeticionCrearEquipo {
+	idioma: Idioma;
+	claveEnvio: string;
+	/** La que sale de la fecha de nacimiento. */
+	categoria: VarianteCrearEquipo;
+	/** `AAAA-MM-DD`. Solo viaja al servidor para decidir la categoría: en infantil/cadete no se guarda (FR-014). */
+	fechaNacimiento: string;
+}
+
+/** El cuerpo de `POST /api/equipos` de cada variante (contracts/api-publica.md). */
+export function construirPeticionCrearEquipo(
+	variante: VarianteCrearEquipo,
+	valores: ValoresCrearEquipo,
+	datos: DatosDePeticionCrearEquipo,
+): Record<string, unknown> {
+	const comun = { idioma: datos.idioma, claveEnvio: datos.claveEnvio, categoria: datos.categoria, equipo: { nombre: valores.equipo.trim() } };
+	if (variante === 'infantil-cadet') {
+		return {
+			...comun,
+			fechaNacimientoCapitan: datos.fechaNacimiento,
+			contacto: { correo: valores.correo.trim(), telefono: valores.telefono.trim() },
+			privacidadLeida: valores.casillas.privacidadLeida === true,
+		};
+	}
+	const emergencia = {
+		nombre: valores.emergenciaNombre.trim(),
+		telefono: valores.emergenciaTelefono.trim(),
+	};
+	return {
+		...comun,
+		capitan: {
+			nombre: valores.nombre.trim(),
+			fechaNacimiento: datos.fechaNacimiento,
+			correo: valores.correo.trim(),
+			telefono: valores.telefono.trim(),
+			...(emergencia.nombre === '' && emergencia.telefono === '' ? {} : { contactoEmergencia: emergencia }),
+		},
+		casillas: {
+			normas: valores.casillas.normas === true,
+			aptitud: valores.casillas.aptitud === true,
+			proteccionDatos: valores.casillas.proteccionDatos === true,
+			imagen: valores.casillas.imagen === true,
+			infoActividades: valores.casillas.infoActividades === true,
+		},
+	};
+}
+
+/** Los ids de cada campo de S1 (los de `FormularioCrearEquipo`) a partir de la ruta del campo en la petición. */
+export function idDeCampoCrearEquipo(variante: VarianteCrearEquipo, ruta: string): string | null {
+	const prefijo = variante === 'juvenil-senior' ? 'crear-juvenil-senior' : 'crear-infantil-cadet';
+	const rutas: Record<string, string> = {
+		'equipo.nombre': `${prefijo}-nombre-equipo`,
+		'capitan.nombre': `${prefijo}-nombre`,
+		'capitan.correo': `${prefijo}-correo`,
+		'capitan.telefono': `${prefijo}-telefono`,
+		'capitan.contactoEmergencia.nombre': `${prefijo}-emergencia-nombre`,
+		'capitan.contactoEmergencia.telefono': `${prefijo}-emergencia-telefono`,
+		'contacto.correo': `${prefijo}-correo`,
+		'contacto.telefono': `${prefijo}-telefono`,
+		privacidadLeida: `${prefijo}-privacidad-leida`,
+		'capitan.fechaNacimiento': 'crear-fecha-dia',
+		fechaNacimientoCapitan: 'crear-fecha-dia',
+	};
+	if (ruta.startsWith('casillas.')) {
+		return `${prefijo}-${ruta.slice('casillas.'.length)}`;
+	}
+	return rutas[ruta] ?? null;
+}
+
+/** El texto de un error de campo (código de `campos`) para el campo de esa ruta, en el idioma de la página. */
+export function textoDeErrorDeCampo(lang: Idioma, ruta: string, codigo: string): string {
+	const textos = diccionario(lang);
+	if (codigo === 'obligatoria') {
+		return textos.error_casilla_obligatoria;
+	}
+	if (codigo === 'formato') {
+		if (ruta.endsWith('correo')) {
+			return textos.campo_correo;
+		}
+		if (ruta.endsWith('telefono')) {
+			return textos.campo_telefono;
+		}
+		return ruta.toLowerCase().includes('fecha') ? textos.campo_fecha : textos.campo_formato;
+	}
+	const porCodigo: Record<string, string> = {
+		obligatorio: textos.campo_obligatorio,
+		futura: textos.campo_fecha_futura,
+		demasiado_largo: textos.campo_demasiado_largo,
+	};
+	return porCodigo[codigo] ?? textos.campo_formato;
+}
+
+/**
+ * Los `campos` de un error (locales o de una respuesta `400`) como lista para el resumen: cada uno con el id
+ * de su campo y su texto. Los campos que la página no conoce se saltan (no hay dónde pintarlos).
+ */
+export function erroresDeCamposCrearEquipo(
+	lang: Idioma,
+	variante: VarianteCrearEquipo,
+	campos: Readonly<Record<string, string>>,
+): ErrorDeCampo[] {
+	const errores: ErrorDeCampo[] = [];
+	for (const [ruta, codigo] of Object.entries(campos)) {
+		const campo = idDeCampoCrearEquipo(variante, ruta);
+		if (campo !== null) {
+			errores.push({ campo, texto: textoDeErrorDeCampo(lang, ruta, codigo) });
+		}
+	}
+	return errores;
+}
+
+/** Los errores del servidor que dicen cuál es el campo con el problema (diseno.md §2, «Errores del servidor»). */
+export const ERRORES_DE_CAMPO_DEL_EQUIPO: Readonly<Record<string, string>> = {
+	nombre_repetido: 'equipo.nombre',
+	nombre_ofensivo: 'equipo.nombre',
+};
+
+// ---------------------------------------------------------------------------------------------
+// S1 · Crear equipo: la página (T057, T073)
+// ---------------------------------------------------------------------------------------------
+
+export interface OpcionesCrearEquipoPagina {
+	cliente: ClienteApi;
+	/** Fuente de los recuentos de equipos, para avisar de una categoría completa antes de enseñar el formulario. */
+	plazas: FuentePlazas;
+	/** Solo para las pruebas. */
+	ahora?: () => Date;
+}
+
+const RUTA_EQUIPOS = '/api/equipos';
+const CATEGORIAS_DE_S1: readonly VarianteCrearEquipo[] = ['juvenil-senior', 'infantil-cadet'];
+
+function esVariante(valor: string | null): valor is VarianteCrearEquipo {
+	return CATEGORIAS_DE_S1.includes(valor as VarianteCrearEquipo);
+}
+
+function mostrar(elemento: Element | null | undefined, visible: boolean): void {
+	if (elemento instanceof HTMLElement) {
+		elemento.hidden = !visible;
+	}
+}
+
+function valorDe(formulario: ParentNode, nombre: string): string {
+	return formulario.querySelector<HTMLInputElement>(`[name="${nombre}"]`)?.value ?? '';
+}
+
+function marcadaEn(formulario: ParentNode, nombre: string): boolean {
+	return formulario.querySelector<HTMLInputElement>(`input[type="checkbox"][name="${nombre}"]`)?.checked === true;
+}
+
+function leerValores(formulario: ParentNode): ValoresCrearEquipo {
+	const casillas: Record<string, boolean> = {};
+	for (const nombre of ['normas', 'aptitud', 'proteccionDatos', 'imagen', 'infoActividades', 'privacidadLeida']) {
+		casillas[nombre] = marcadaEn(formulario, nombre);
+	}
+	return {
+		nombre: valorDe(formulario, 'nombre'),
+		correo: valorDe(formulario, 'correo'),
+		telefono: valorDe(formulario, 'telefono'),
+		equipo: valorDe(formulario, 'equipo'),
+		emergenciaNombre: valorDe(formulario, 'emergenciaNombre'),
+		emergenciaTelefono: valorDe(formulario, 'emergenciaTelefono'),
+		casillas,
+	};
+}
+
+function limpiarErrores(formulario: ParentNode): void {
+	formulario.querySelectorAll<HTMLElement>('[aria-invalid]').forEach((campo) => campo.removeAttribute('aria-invalid'));
+	formulario.querySelectorAll<HTMLElement>('[data-error]').forEach((error) => {
+		error.hidden = true;
+		const texto = error.querySelector('[data-texto-error]');
+		if (texto !== null) {
+			texto.textContent = '';
+		}
+	});
+	const resumen = formulario.querySelector<HTMLElement>('[data-resumen-errores]');
+	if (resumen !== null) {
+		ocultarResumenErrores(resumen);
+	}
+}
+
+/**
+ * Conecta la página «crear equipo»: paso de la fecha, las dos variantes, el envío a `POST /api/equipos`,
+ * los errores por campo y las pantallas de estado. Todo el texto sale del HTML (lo dejó el build en el
+ * idioma de la página) o del diccionario; aquí no hay frases. Nada de lo escrito se guarda en el navegador.
+ */
+export function iniciarCrearEquipo(pagina: HTMLElement, opciones: OpcionesCrearEquipoPagina): void {
+	const lang: Idioma = pagina.dataset.idioma === 'es' ? 'es' : 'ca';
+	const raiz = pagina.querySelector<HTMLElement>('[data-crear-equipo]');
+	const zonaFormulario = pagina.querySelector<HTMLElement>('[data-zona-formulario]');
+	const tituloPagina = pagina.querySelector<HTMLElement>('[data-titulo-pagina]');
+	const confirmacion = pagina.querySelector<HTMLElement>('#crear-confirmacion');
+	const formularioFecha = raiz?.querySelector<HTMLFormElement>('#crear-fecha-formulario') ?? null;
+	if (raiz === null || zonaFormulario === null || confirmacion === null || formularioFecha === null) {
+		return;
+	}
+	const variantes = new Map<VarianteCrearEquipo, HTMLFormElement>();
+	for (const variante of CATEGORIAS_DE_S1) {
+		const formulario = raiz.querySelector<HTMLFormElement>(`form[data-formulario="${variante}"]`);
+		if (formulario !== null) {
+			variantes.set(variante, formulario);
+		}
+	}
+	const categorias: { id: string; maxEquipos: number }[] = JSON.parse(pagina.dataset.categorias ?? '[]');
+	const ahora = opciones.ahora ?? (() => new Date());
+	const claveEnvio = crearClaveEnvio();
+	const proteccion = protegerDatosSinEnviar(window, [formularioFecha, ...variantes.values()]);
+
+	// Los textos con huecos los deja el HTML; el script solo rellena lo que sabe en cada momento.
+	const plantillaSinCategoria = raiz.querySelector('[data-aviso-sin-categoria] [data-texto-aviso]')?.textContent ?? '';
+	const plantillaPista = raiz.querySelector('[data-aviso-pista] [data-texto-aviso]')?.textContent ?? '';
+	const pantallaCompleta = raiz.querySelector<HTMLElement>('#crear-pantalla-categoria-completa');
+	const plantillaTituloCompleta = pantallaCompleta?.querySelector('h1')?.textContent ?? '';
+
+	let categoriaActual: VarianteCrearEquipo | null = null;
+	let fechaActual = '';
+
+	function nombreDeCategoria(variante: VarianteCrearEquipo): string {
+		return variantes.get(variante)?.dataset.nombreCategoria ?? variante;
+	}
+
+	function ocultarTodoMenosLaPantalla(): void {
+		mostrar(zonaFormulario, false);
+		mostrar(tituloPagina, false);
+	}
+
+	function mostrarPantalla(pantalla: HTMLElement | null): void {
+		if (pantalla === null) {
+			return;
+		}
+		// Un solo `h1` a la vez: la pantalla trae el suyo y el de la página se oculta.
+		mostrar(tituloPagina, false);
+		const formulariosEnPantalla = [formularioFecha, ...variantes.values()];
+		for (const formulario of formulariosEnPantalla) {
+			mostrar(formulario, false);
+		}
+		for (const selector of ['[data-resumen-fecha]', '[data-aviso-pista]', '[data-comprobando-plazas]']) {
+			mostrar(raiz?.querySelector(selector), false);
+		}
+		mostrar(pantalla, true);
+		pantalla.querySelector<HTMLElement>('h1')?.focus();
+	}
+
+	function mostrarCategoriaCompleta(variante: VarianteCrearEquipo): void {
+		const titulo = pantallaCompleta?.querySelector('h1');
+		if (titulo !== null && titulo !== undefined) {
+			titulo.textContent = rellenar(plantillaTituloCompleta, { categoria: nombreDeCategoria(variante).toLowerCase() });
+		}
+		mostrarPantalla(pantallaCompleta ?? null);
+	}
+
+	/** Verdadero si la fuente de plazas dice que la categoría no tiene hueco. Si no responde, el servidor lo comprobará. */
+	async function categoriaCompleta(variante: VarianteCrearEquipo): Promise<boolean> {
+		const resultado = await opciones.plazas.obtenerPlazas(pagina.dataset.torneo ?? '');
+		if (resultado.tipo !== 'ok') {
+			return false;
+		}
+		const maximo = categorias.find((categoria) => categoria.id === variante)?.maxEquipos;
+		const recuento = equiposPorCategoria(resultado.plazas, categorias.map((categoria) => categoria.id));
+		return maximo !== undefined && recuento[variante] !== undefined && plazasCategoria({ id: variante, maxEquipos: maximo }, recuento[variante]).completa;
+	}
+
+	function mostrarVariante(variante: VarianteCrearEquipo, fecha: string): void {
+		const formulario = variantes.get(variante);
+		if (formulario === undefined) {
+			return;
+		}
+		// Al cambiar de categoría se conserva lo común: el nombre del equipo.
+		const nombreEquipo = [...variantes.values()].map((otra) => valorDe(otra, 'equipo')).find((valor) => valor !== '') ?? '';
+		for (const [otra, formularioOtra] of variantes) {
+			mostrar(formularioOtra, otra === variante);
+		}
+		const campoEquipo = formulario.querySelector<HTMLInputElement>('[name="equipo"]');
+		if (campoEquipo !== null && campoEquipo.value === '') {
+			campoEquipo.value = nombreEquipo;
+		}
+		mostrar(raiz?.querySelector('#crear-fecha-tramo'), false);
+		mostrar(raiz?.querySelector('[data-aviso-sin-categoria]'), false);
+		const resumen = raiz?.querySelector<HTMLElement>('[data-resumen-fecha]');
+		mostrar(resumen, true);
+		resumen?.querySelector('[data-valor-fecha]')?.replaceChildren(fechaParaMostrar(fecha));
+		resumen?.querySelector('[data-valor-categoria]')?.replaceChildren(nombreDeCategoria(variante));
+		raiz?.querySelector('[data-anuncio-categoria]')?.replaceChildren(
+			`${t(lang, 'crear_resumen_categoria')}: ${nombreDeCategoria(variante)}`,
+		);
+
+		// La pista `?categoria=` solo informa: manda la fecha (FR-002).
+		const pista = new URLSearchParams(window.location.search).get('categoria');
+		const avisoPista = raiz?.querySelector<HTMLElement>('[data-aviso-pista]');
+		if (esVariante(pista) && pista !== variante) {
+			avisoPista?.querySelector('[data-texto-aviso]')?.replaceChildren(
+				rellenar(plantillaPista, {
+					categoriaCorrecta: nombreDeCategoria(variante).toLowerCase(),
+					categoriaPedida: nombreDeCategoria(pista).toLowerCase(),
+				}),
+			);
+			mostrar(avisoPista, true);
+		} else {
+			mostrar(avisoPista, false);
+		}
+		formulario.querySelector<HTMLElement>('[data-titulo-tramo]')?.focus();
+	}
+
+	async function continuar(): Promise<void> {
+		const resultado = leerFechaCapitan(
+			{ dia: valorDe(formularioFecha!, 'fecha-dia'), mes: valorDe(formularioFecha!, 'fecha-mes'), anyo: valorDe(formularioFecha!, 'fecha-anyo') },
+			fechaEnMadrid(ahora()),
+		);
+		if (!resultado.ok) {
+			pintarErrorCampo(formularioFecha!, 'crear-fecha-dia', textoDeErrorDeCampo(lang, 'fechaNacimientoCapitan', resultado.motivo === 'obligatorio' ? 'obligatorio' : resultado.motivo === 'futura' ? 'futura' : 'formato'), 'crear-fecha-error');
+			formularioFecha!.querySelector<HTMLElement>('#crear-fecha-dia')?.focus();
+			return;
+		}
+		pintarErrorCampo(formularioFecha!, 'crear-fecha-dia', null, 'crear-fecha-error');
+		const categoria = categoriaPorFecha(resultado.fecha);
+		const avisoSinCategoria = raiz!.querySelector<HTMLElement>('[data-aviso-sin-categoria]');
+		if (categoria === 'sin-categoria' || categoria === null) {
+			avisoSinCategoria?.querySelector('[data-texto-aviso]')?.replaceChildren(
+				rellenar(plantillaSinCategoria, { anyo: LIMITES_POR_DEFECTO.infantilHasta }),
+			);
+			mostrar(avisoSinCategoria, true);
+			return;
+		}
+		mostrar(avisoSinCategoria, false);
+		const comprobando = raiz!.querySelector('[data-comprobando-plazas]');
+		mostrar(comprobando, true);
+		const completa = await categoriaCompleta(categoria);
+		mostrar(comprobando, false);
+		if (completa) {
+			mostrarCategoriaCompleta(categoria);
+			return;
+		}
+		categoriaActual = categoria;
+		fechaActual = resultado.fecha;
+		mostrarVariante(categoria, resultado.fecha);
+	}
+
+	formularioFecha.addEventListener('submit', (evento) => {
+		evento.preventDefault();
+		const boton = formularioFecha.querySelector<HTMLElement>('[data-boton-enviar]');
+		if (boton !== null) {
+			void ejecutarOcupado(boton, continuar);
+		}
+	});
+
+	raiz.querySelector('[data-cambiar]')?.addEventListener('click', () => {
+		categoriaActual = null;
+		for (const formulario of variantes.values()) {
+			mostrar(formulario, false);
+		}
+		mostrar(raiz.querySelector('[data-resumen-fecha]'), false);
+		mostrar(raiz.querySelector('[data-aviso-pista]'), false);
+		mostrar(raiz.querySelector('#crear-fecha-tramo'), true);
+		raiz.querySelector<HTMLElement>('#crear-fecha-dia')?.focus();
+	});
+
+	function pintarErrores(variante: VarianteCrearEquipo, formulario: HTMLFormElement, campos: Record<string, string>): void {
+		const errores = erroresDeCamposCrearEquipo(lang, variante, campos).filter((error) => error.campo !== 'crear-fecha-dia');
+		for (const error of errores) {
+			pintarErrorCampo(formulario, error.campo, error.texto);
+		}
+		const resumen = formulario.querySelector<HTMLElement>('[data-resumen-errores]');
+		if (resumen !== null && errores.length > 0) {
+			mostrarResumenErrores(resumen, tituloResumenErrores(lang, errores.length), errores);
+		}
+	}
+
+	function avisoDeEnvio(formulario: HTMLFormElement, texto: string): void {
+		const aviso = formulario.querySelector<HTMLElement>('[data-aviso-envio]');
+		aviso?.querySelector('[data-texto-aviso]')?.replaceChildren(texto);
+		mostrar(aviso, true);
+	}
+
+	function mostrarConfirmacion(respuesta: Record<string, unknown>, variante: VarianteCrearEquipo): void {
+		const equipo = (respuesta.equipo ?? {}) as { nombre?: string; categoria?: string };
+		const nombre = equipo.nombre ?? '';
+		const codigo = String(respuesta.codigo ?? '');
+		const enlace = new URL(String(respuesta.enlaceInvitacion ?? ''), window.location.origin).href;
+		const gestion = new URL(String(respuesta.enlaceGestion ?? ''), window.location.origin).href;
+		const categoria = esVariante(equipo.categoria ?? null) ? (equipo.categoria as VarianteCrearEquipo) : variante;
+
+		confirmacion!.querySelector('[data-equipo-nombre]')?.replaceChildren(nombre);
+		confirmacion!.querySelector('[data-equipo-categoria]')?.replaceChildren(nombreDeCategoria(categoria));
+		confirmacion!.querySelectorAll<HTMLElement>('[data-que-pasa]').forEach((lista) => {
+			lista.hidden = lista.dataset.quePasa !== categoria;
+		});
+		mostrar(confirmacion!.querySelector('[data-aviso-correo]'), respuesta.avisoCorreo === true);
+		confirmacion!.querySelector('[data-enlace-gestion]')?.setAttribute('href', gestion);
+		confirmacion!.querySelector('[data-enlace-invitacion]')?.replaceChildren(enlace);
+		confirmacion!.querySelector('[data-codigo-grupo="1"]')?.replaceChildren(codigo.slice(0, 3));
+		confirmacion!.querySelector('[data-codigo-grupo="2"]')?.replaceChildren(codigo.slice(3));
+		confirmacion!
+			.querySelector('[data-bloque-compartir]')
+			?.setAttribute('data-mensaje-compartir', mensajeCompartir(lang, { equipo: nombre, torneo: pagina.dataset.nombreEvento ?? '', enlace, codigo }));
+
+		proteccion.marcarEnviado();
+		ocultarTodoMenosLaPantalla();
+		mostrar(confirmacion, true);
+		confirmacion!.querySelector<HTMLElement>('h1')?.focus();
+	}
+
+	async function enviar(variante: VarianteCrearEquipo, formulario: HTMLFormElement): Promise<void> {
+		mostrar(formulario.querySelector('[data-aviso-envio]'), false);
+		limpiarErrores(formulario);
+		const valores = leerValores(formulario);
+		const locales = validarCrearEquipo(variante, valores);
+		if (Object.keys(locales).length > 0) {
+			pintarErrores(variante, formulario, locales);
+			return;
+		}
+		const respuesta = await opciones.cliente.llamar(
+			RUTA_EQUIPOS,
+			construirPeticionCrearEquipo(variante, valores, { idioma: lang, claveEnvio, categoria: variante, fechaNacimiento: fechaActual }),
+		);
+		if (respuesta.ok) {
+			mostrarConfirmacion(respuesta, variante);
+			return;
+		}
+		switch (respuesta.error) {
+			case 'inscripciones_cerradas':
+				mostrarPantalla(raiz!.querySelector<HTMLElement>('#crear-pantalla-cerradas'));
+				return;
+			case 'categoria_completa':
+				mostrarCategoriaCompleta(variante);
+				return;
+			case 'nombre_repetido':
+			case 'nombre_ofensivo': {
+				const campo = idDeCampoCrearEquipo(variante, ERRORES_DE_CAMPO_DEL_EQUIPO[respuesta.error]);
+				const texto = textoDeError(lang, respuesta, { formulario: 'crear_equipo' });
+				pintarErrorCampo(formulario, campo ?? '', texto);
+				const resumen = formulario.querySelector<HTMLElement>('[data-resumen-errores]');
+				if (resumen !== null && campo !== null) {
+					mostrarResumenErrores(resumen, tituloResumenErrores(lang, 1), [{ campo, texto }]);
+				}
+				return;
+			}
+			case 'jugador_duplicado': {
+				const campo = idDeCampoCrearEquipo(variante, 'capitan.nombre') ?? '';
+				const resumen = formulario.querySelector<HTMLElement>('[data-resumen-errores]');
+				if (resumen !== null) {
+					mostrarResumenErrores(resumen, tituloResumenErrores(lang, 1), [{ campo, texto: textoDeError(lang, respuesta, { formulario: 'crear_equipo' }) }]);
+				}
+				return;
+			}
+			default:
+				if (respuesta.campos !== undefined && Object.keys(respuesta.campos).length > 0) {
+					pintarErrores(variante, formulario, respuesta.campos);
+					return;
+				}
+				avisoDeEnvio(
+					formulario,
+					textoDeError(lang, respuesta, {
+						formulario: 'crear_equipo',
+						huecos: { categoriaCorrecta: String(respuesta.categoriaCorrecta ?? ''), categoriaPedida: nombreDeCategoria(variante) },
+					}),
+				);
+		}
+	}
+
+	for (const [variante, formulario] of variantes) {
+		formulario.addEventListener('submit', (evento) => {
+			evento.preventDefault();
+			const boton = formulario.querySelector<HTMLElement>('[data-boton-enviar]');
+			if (boton !== null && categoriaActual === variante) {
+				void ejecutarOcupado(boton, () => enviar(variante, formulario));
+			}
+		});
+	}
 }
