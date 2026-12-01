@@ -3,6 +3,8 @@ import { afterEach, beforeEach, describe, it } from 'node:test';
 import apiAdmin, { config as configAdmin } from '../../../netlify/functions/api-admin.mts';
 import apiPublica, { config as configPublica } from '../../../netlify/functions/api-publica.mts';
 import tareasProgramadas, { config as configTareas } from '../../../netlify/functions/tareas-programadas.mts';
+import { RUTAS_ADMIN } from './api-admin.ts';
+import { RUTAS_PUBLICAS } from './api-publica.ts';
 import type { Context } from './netlify-tipos.ts';
 
 /** Solo lo que usan las Functions; el resto del `Context` no hace falta en la prueba. */
@@ -114,5 +116,54 @@ describe('tareas-programadas.mts', () => {
 		await assert.doesNotReject(async () => {
 			await tareasProgramadas(peticion);
 		});
+	});
+});
+
+describe('rutas que todavía responden no_implementado', () => {
+	// ESTE TEST TIENE QUE QUEDAR VACÍO ANTES DE ABRIR LAS INSCRIPCIONES. Cada tarea que añade el caso
+	// de uso de un endpoint lo quita de esta lista; mientras una ruta siga aquí, responde 501 y la
+	// interfaz mostraría «servicio caído». Con la lista vacía, se puede borrar el 501 de `http.ts`.
+	const PENDIENTES_DE_CASO_DE_USO = [
+		'/api/equipos',
+		'/api/acceso',
+		'/api/jugadores/adulto',
+		'/api/inscripciones/menor',
+		'/api/inscripciones/menor/verificar',
+		'/api/inscripciones/menor/reenviar',
+		'/api/inscripciones/menor/estado',
+		'/api/gestion/panel',
+		'/api/gestion/recuperar',
+		'/api/admin/sesion',
+		'/api/admin/sesion/mfa/alta',
+		'/api/admin/sesion/mfa',
+		'/api/admin/panel',
+		'/api/admin/jugador',
+		'/api/admin/sin-imagen',
+		'/api/admin/pago',
+		'/api/admin/equipo/renombrar',
+		'/api/admin/jugador/sacar',
+		'/api/admin/equipo/borrar',
+		'/api/admin/inscripciones',
+		'/api/admin/correos',
+		'/api/admin/borrado',
+	];
+
+	it('lasRutasDeLasFunctionsQueDan501SonLasDeLaLista', async () => {
+		process.env.SUPABASE_URL = 'https://ejemplo.supabase.co';
+		process.env.SUPABASE_SERVICE_ROLE_KEY = 'clave-falsa';
+		process.env.IP_HASH_PEPPER = 'pepper-ip-falso';
+		process.env.CODIGO_HASH_PEPPER = 'pepper-codigo-falso';
+		process.env.IBAN_ASOCIACION = 'IBAN-DE-PRUEBA';
+		process.env.CORREO_PROVEEDOR = 'memoria';
+		const todas = [...Object.keys(RUTAS_PUBLICAS).map((ruta) => `/api/${ruta}`), ...Object.keys(RUTAS_ADMIN).map((ruta) => `/api/admin/${ruta}`)];
+		const conNoImplementado: string[] = [];
+		for (const ruta of todas) {
+			const admin = ruta.startsWith('/api/admin/');
+			const respuesta = await (admin ? apiAdmin : apiPublica)(post(ruta, admin ? { 'x-montca-panel': '1' } : {}), CONTEXTO);
+			if (respuesta.status === 501) {
+				conNoImplementado.push(ruta);
+			}
+		}
+		assert.deepEqual(conNoImplementado.sort(), [...PENDIENTES_DE_CASO_DE_USO].sort());
 	});
 });
