@@ -32,6 +32,7 @@ import type { FuentePlazas } from '../lib/eventos/fuente-plazas.ts';
 import { LIMITES_POR_DEFECTO, categoriaPorFecha } from '../lib/inscripciones/categoria.ts';
 import { LONGITUD_MAXIMA_NOMBRE, limpiarNombre } from '../lib/inscripciones/normalizar.ts';
 import { esCorreoValido, esFechaFutura, esFechaValida, esTelefonoValido } from '../lib/inscripciones/validaciones.ts';
+import { limitarTiempo } from '../lib/tiempo-maximo.ts';
 
 // ---------------------------------------------------------------------------------------------
 // Llamadas a la API
@@ -98,6 +99,7 @@ export function crearClienteApi(opciones: OpcionesClienteApi = {}): ClienteApi {
 			}
 			// Variable local: llamar a `fetch` como método de otro objeto da «Illegal invocation» en el navegador.
 			const peticion = opciones.peticion ?? fetch;
+			const tiempo = limitarTiempo(tiempoMaximoMs);
 			try {
 				const respuesta = await peticion(ruta, {
 					method: 'POST',
@@ -105,13 +107,15 @@ export function crearClienteApi(opciones: OpcionesClienteApi = {}): ClienteApi {
 					body: JSON.stringify(cuerpo),
 					cache: 'no-store',
 					credentials: 'same-origin',
-					signal: AbortSignal.timeout(tiempoMaximoMs),
+					signal: tiempo.signal,
 				});
 				const datos: unknown = await respuesta.json();
 				return esRespuestaApi(datos) ? datos : NO_DISPONIBLE;
 			} catch {
 				// Sin red, tiempo agotado o una respuesta que no es JSON: la persona ve «no disponible» y sus datos siguen ahí.
 				return NO_DISPONIBLE;
+			} finally {
+				tiempo.cancelar();
 			}
 		},
 	};
