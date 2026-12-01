@@ -10,13 +10,7 @@ import { manejarApiPublica, type CasoDeUso } from '../../src/lib/inscripciones/a
 import { casoCrearEquipo } from '../../src/lib/inscripciones/casos-de-uso/crear-equipo.ts';
 import type { Config, Context } from '../../src/lib/inscripciones/netlify-tipos.ts';
 import { leerTextosLegales } from '../../src/lib/inscripciones/textos-legales.ts';
-
-/**
- * El torneo de esta edición: es el `id` del YAML del evento y la clave de `datosEvento` en el JSON legal.
- * Las Functions no leen el YAML (`yaml` es una `devDependency`), así que el identificador se escribe aquí.
- * Una edición nueva cambia este valor y la semilla del torneo a la vez.
- */
-const TORNEO = 'torneig-nadal-2026';
+import { TORNEO_ACTUAL } from '../../src/lib/inscripciones/torneo-actual.ts';
 
 let casoEquipos: CasoDeUso | undefined;
 
@@ -27,10 +21,8 @@ let casoEquipos: CasoDeUso | undefined;
 const equipos: CasoDeUso = (peticion) => {
 	casoEquipos ??= casoCrearEquipo({
 		textosLegales: leerTextosLegales(textosLegalesGenerados),
-		torneo: TORNEO,
+		torneo: TORNEO_ACTUAL,
 		origen: (process.env.URL ?? '').trim(),
-		// TODO: C1 llega con la plantilla de la US3 (T069) y C4 con la de la US13; hasta entonces las filas quedan `pendiente`.
-		construirCorreo: {},
 	});
 	return casoEquipos(peticion);
 };

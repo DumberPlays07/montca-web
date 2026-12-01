@@ -24,7 +24,9 @@ import { createHash } from 'node:crypto';
 import type { CasoDeUso, PeticionApi } from '../api-publica.ts';
 import { categoriaPorFecha, type Categoria, type CategoriaOSinCategoria, type LimitesCategoria } from '../categoria.ts';
 import { crearProveedorCorreo, type CorreoSaliente, type ProveedorCorreo } from '../correo/proveedor.ts';
+import { correoC1 } from '../correo/c1.ts';
 import { despachar } from '../correo/despachar.ts';
+import { enlacesDelEquipo } from '../enlaces-equipo.ts';
 import { datosMalFormados, errorDeNegocio, exito, noDisponible } from '../http.ts';
 import { identidadNormalizada, limpiarNombre, normalizarCorreo, normalizarNombre } from '../normalizar.ts';
 import { repositorioSupabase, type Repositorio, type ResultadoRpc } from '../repositorio.ts';
@@ -347,20 +349,16 @@ function buscarCasilla(textos: TextosLegales, codigo: string): Casilla {
 	return casilla;
 }
 
-function enlaces(dependencias: DependenciasCrearEquipo, idioma: IdiomaPeticion, tokenInvitacion: string, tokenGestion: string) {
-	const origen = dependencias.origen.replace(/\/+$/, '');
-	const prefijo = idioma === 'es' ? '/es' : '';
-	return {
-		enlaceInvitacion: `${origen}${prefijo}/inscripcio/equip/#t=${tokenInvitacion}`,
-		enlaceGestion: `${origen}${prefijo}/inscripcio/gestio/#g=${tokenGestion}`,
-	};
-}
-
 function cadena(valor: unknown): string {
 	return typeof valor === 'string' ? valor : '';
 }
 
-/** Despacha C1 y C4 en orden. Verdadero si alguno no salió (sin plantilla o fallo del proveedor). */
+/**
+ * Despacha C1 y C4 en orden. Verdadero si hay que avisar a la persona (`avisoCorreo`): un correo con
+ * plantilla que no salió (fallo del proveedor o de construcción) o un C1 sin plantilla. C1 es el que lleva
+ * el enlace y el código que la pantalla ya muestra (FR-023). Un C4 sin plantilla (llega con US13) no ha
+ * fallado: queda `pendiente` y no se avisa, para que un capitán cuyo C1 sí salió no vea un aviso falso.
+ */
 async function despacharCorreos(
 	rpc: Record<string, unknown>,
 	datos: DatosValidos,
@@ -375,7 +373,7 @@ async function despacharCorreos(
 		const constructor = tipo === null ? undefined : dependencias.construirCorreo[tipo];
 		if (tipo === null || constructor === undefined || typeof fila.id !== 'string') {
 			// Sin plantilla no se inventa un texto: la fila queda pendiente para cuando exista.
-			faltaAlguno = true;
+			faltaAlguno = faltaAlguno || tipo !== 'C4';
 			continue;
 		}
 		const resultado = await despachar({
@@ -444,7 +442,7 @@ export async function crearEquipo(entrada: EntradaCrearEquipo, dependencias: Dep
 		await dependencias.repositorio.registrar_intento({ p_ip_hash: entrada.ipHash, p_accion: ACCION_LIMITE, p_contar: true });
 	}
 
-	const enlace = enlaces(dependencias, datos.idioma, cadena(rpc.token_invitacion), cadena(rpc.token_gestion));
+	const enlace = enlacesDelEquipo(dependencias.origen, datos.idioma, cadena(rpc.token_invitacion), cadena(rpc.token_gestion));
 	const avisoCorreo = await despacharCorreos(rpc, datos, enlace, dependencias);
 	return exito({
 		equipo: rpc.equipo,
@@ -453,6 +451,31 @@ export async function crearEquipo(entrada: EntradaCrearEquipo, dependencias: Dep
 		reutilizado,
 		...(avisoCorreo ? { avisoCorreo: true } : {}),
 	});
+}
+
+/**
+ * Las plantillas que ya existen: C1 (T069). C4 llega con la historia del pago (US13); hasta entonces su fila
+ * queda `pendiente` y la función programada no la coge (solo pide los tipos que sabe construir).
+ */
+function plantillasPorDefecto(opciones: OpcionesCasoCrearEquipo, responderA: string): DependenciasCrearEquipo['construirCorreo'] {
+	const datosEvento = opciones.textosLegales.datosEvento[opciones.torneo];
+	if (datosEvento === undefined) {
+		throw new Error(`El JSON legal no tiene datos del evento «${opciones.torneo}».`);
+	}
+	return {
+		C1: (datos) =>
+			correoC1({
+				para: datos.para,
+				idioma: datos.idioma,
+				evento: datosEvento[datos.idioma].evento,
+				equipo: datos.equipo,
+				codigo: datos.codigo,
+				enlaceInvitacion: datos.enlaceInvitacion,
+				enlaceGestion: datos.enlaceGestion,
+				urlBase: opciones.origen,
+				responderA,
+			}),
+	};
 }
 
 export interface OpcionesCasoCrearEquipo {
@@ -481,7 +504,7 @@ export function casoCrearEquipo(opciones: OpcionesCasoCrearEquipo): CasoDeUso {
 				torneo: opciones.torneo,
 				origen: opciones.origen,
 				hoy: opciones.hoy ?? (() => new Date()),
-				construirCorreo: opciones.construirCorreo ?? {},
+				construirCorreo: opciones.construirCorreo ?? plantillasPorDefecto(opciones, configuracion.correo.responderA),
 			},
 		);
 	};
