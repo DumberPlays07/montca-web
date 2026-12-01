@@ -36,6 +36,14 @@ Frontera entre la interfaz (formularios de Pablo) y la lógica de servidor (de S
 | `casilla_obligatoria` | 400 | Falta una casilla obligatoria (`campos` dice cuál) | — |
 | `no_disponible` | 503 | Falta configuración (también el IBAN) o la base no está disponible. No se ha guardado nada | — |
 
+### Códigos que solo salen del servidor (sin texto en la interfaz)
+
+No van en la tabla de arriba porque la interfaz no les da un texto propio: el cliente los trata como el error genérico de servicio caído (`comun_servicio_caido_*`). El test de diccionarios solo exige texto para los de la tabla.
+
+- `cuerpo_demasiado_grande` (**400**): el cuerpo pasa de 32 KB. También `cuerpo_no_valido` (400) si no es un objeto JSON y, en `/api/admin/`, `peticion_no_valida` (400) si falta `X-Montca-Panel: 1`. Los formularios reales no llegan a esto.
+- `no_encontrado` (**404**) y `metodo_no_permitido` (**405**, con `Allow: POST`): ruta desconocida o método que no es `POST`.
+- `no_implementado` (**501**, **temporal**): la ruta existe pero todavía no tiene caso de uso. Desaparece cuando se implemente cada endpoint; un test lista las rutas que aún lo devuelven y tiene que quedar vacío antes de abrir las inscripciones.
+
 ---
 
 ## Endpoints
