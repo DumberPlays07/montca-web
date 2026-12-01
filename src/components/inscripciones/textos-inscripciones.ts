@@ -204,6 +204,9 @@ export const textosInscripciones = {
 		unirse_completo_titulo: '{equipo} ja està complet',
 		unirse_completo_frase: 'Té el màxim de {max} jugadors.',
 		unirse_volver_inscripcion: 'Tornar a la inscripció',
+		// Entrada por código (US6, diseno.md S3). «Codi no vàlid» y el aviso del límite son `error_codigo_no_valido` y
+		// `error_limite_intentos`.
+		codigo_error_formato: 'El codi té 6 números',
 	},
 	es: {
 		error_inscripciones_cerradas: 'Las inscripciones están cerradas.',
@@ -367,6 +370,7 @@ export const textosInscripciones = {
 		unirse_completo_titulo: '{equipo} ya está completo',
 		unirse_completo_frase: 'Tiene el máximo de {max} jugadores.',
 		unirse_volver_inscripcion: 'Volver a la inscripción',
+		codigo_error_formato: 'El código tiene 6 números',
 	},
 } as const;
 

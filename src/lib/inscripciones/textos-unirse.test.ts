@@ -1,5 +1,6 @@
 /**
- * Los textos de la página de unirse (T082, US5, diseno.md S3 «Página de unirse», FR-025 y FR-026). `diccionarios.test.ts` ya comprueba de `textos-inscripciones.ts` la
+ * Los textos de la página de unirse (T082, US5, diseno.md S3 «Página de unirse», FR-025 y FR-026) y los de la
+ * entrada por código (T090, US6, diseno.md S3, FR-027 y FR-028). `diccionarios.test.ts` ya comprueba de `textos-inscripciones.ts` la
  * paridad de claves, los huecos y el trato de usted; aquí, que cada pantalla tiene su texto, que dice lo que
  * diseno.md escribe y que lo que nadie ha redactado está aparte y marcado.
  */
@@ -19,6 +20,9 @@ const DE_DISENO: ReadonlyArray<[ClaveTextoInscripcion, string]> = [
 	['unirse_completo_titulo', '{equipo} ja està complet'],
 	['unirse_completo_frase', 'Té el màxim de {max} jugadors.'],
 	['unirse_volver_inscripcion', 'Tornar a la inscripció'],
+	['codigo_error_formato', 'El codi té 6 números'],
+	['error_codigo_no_valido', 'Codi no vàlid'],
+	['error_limite_intentos', "Massa intents seguits. Torne-ho a provar d'ací a {espera}."],
 ];
 
 describe('página de unirse · textos (T082)', () => {
@@ -56,5 +60,24 @@ describe('página de unirse · lo que nadie ha redactado está aparte y marcado 
 
 	it('los dos idiomas tienen las mismas claves pendientes', () => {
 		assert.deepEqual(Object.keys(textosUnirsePendientes.ca).sort(), Object.keys(textosUnirsePendientes.es).sort());
+	});
+});
+
+describe('entrada por código · textos de S3 (T090)', () => {
+	it('«Código no válido» es la frase literal de la historia en castellano, sin punto final', () => {
+		assert.equal(t('es', 'error_codigo_no_valido'), 'Código no válido');
+	});
+
+	it('el campo dice que son 6 números en los dos idiomas', () => {
+		for (const idioma of IDIOMAS) {
+			assert.match(t(idioma, 'codigo_error_formato'), /6/);
+		}
+	});
+
+	it('el aviso del límite lleva el hueco {espera} y no dice si algún código existe', () => {
+		for (const idioma of IDIOMAS) {
+			assert.match(t(idioma, 'error_limite_intentos'), /\{espera\}/);
+			assert.doesNotMatch(t(idioma, 'error_limite_intentos'), /existe|existeix|válido|vàlid/i);
+		}
 	});
 });
