@@ -307,7 +307,7 @@ description: "Tareas de la spec 002: inscripciones del Torneo de Navidad"
 ### Tests de US10
 
 - [ ] T116 [P] [US10] Saúl · En `casos-de-uso/inscribir-menor.test.ts`, matriz de salud: sin campos → sin `salud` y sin exigir A4; con un campo y sin A4 → `salud_sin_consentimiento`; solo espacios cuenta como vacío; A1, A2, A3 y A5 obligatorias; A6 y A7 opcionales (FR-039, FR-040, SC-008)
-- [ ] T117 [P] [US10] Saúl · pgTAP `supabase/tests/17_salud.test.sql`: la RPC rechaza salud sin A4; el `CHECK` de `autorizacion_pendiente` impide salud sin A4; el disparador impide insertar `datos_salud` sin un registro con A4 aunque se salte la RPC; y una inscripción pendiente no tiene ninguna fila en `datos_salud` (data-model §4, FR-089)
+- [x] T117 [P] [US10] Saúl · pgTAP `supabase/tests/17_salud.test.sql`: la RPC rechaza salud sin A4; el `CHECK` de `autorizacion_pendiente` impide salud sin A4; el disparador impide insertar `datos_salud` sin un registro con A4 aunque se salte la RPC; y una inscripción pendiente no tiene ninguna fila en `datos_salud` (data-model §4, FR-089)
 
 ### Implementación de US10
 

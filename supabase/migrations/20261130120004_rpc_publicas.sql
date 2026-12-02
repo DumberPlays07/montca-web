@@ -799,6 +799,8 @@ grant execute on function public.inscribir_jugador_adulto(text, text, uuid, json
 --                 contacto2_telefono, contacto2_relacion}
 --   p_casillas   las siete casillas A1 a A7, marcadas o no (la hora `en` la pone la base)
 --   p_codigo_hash  HMAC del código de verificación: la base nunca ve el código
+--   p_salud      {alergias, lesiones, enfermedad, medicacion, observaciones} o nulo. Sin ningún texto no se guarda
+--                nada; con alguno hace falta A4 (`salud_sin_consentimiento`). Espera en `autorizacion_pendiente`.
 -- Sale {ok: true, token_reanudacion, caduca_codigo, caduca_inscripcion, sustituida, reutilizado,
 -- equipo: {nombre}, correos: [{id, tipo}]} o {ok: false, error}. El nombre del equipo es solo para el correo C2.
 create function public.inscribir_menor(
@@ -810,7 +812,8 @@ create function public.inscribir_menor(
   p_version_privacidad text,
   p_codigo_hash text,
   p_token text default null,
-  p_token_reanudacion text default null
+  p_token_reanudacion text default null,
+  p_salud jsonb default null
 )
 returns jsonb
 language plpgsql
@@ -839,6 +842,7 @@ declare
   v_caduca           timestamptz;
   v_correo_id        uuid;
   v_ahora            timestamptz := inscripciones.ahora_madrid();
+  v_salud            jsonb;
 begin
   -- 1 · El equipo. Con las dos entradas o con ninguna no se sabe cuál manda. Un `token_reanudacion` ya cerrado
   -- por una sustitución solo sirve para reconocer el reenvío de ese mismo envío (paso 3).
@@ -897,7 +901,19 @@ begin
     return jsonb_build_object('ok', false, 'error', 'inscripciones_cerradas');
   end if;
 
-  -- 6 · Casillas obligatorias de menores (FR-039). A4 no está aquí: solo se exige con datos de salud.
+  -- 6 · Casillas. Primero A4, con su comprobación propia (FR-040): solo se exige si algún campo de salud tiene algo
+  -- más que espacios; sin ninguno, no se guarda nada. El `case` evita recorrer lo que no es un objeto.
+  if jsonb_typeof(p_salud) = 'object' then
+    if exists (select 1 from jsonb_each_text(p_salud) d where d.value ~ '[^[:space:]]') then
+      v_salud := p_salud;
+    end if;
+  end if;
+  if v_salud is not null and not coalesce(
+       jsonb_path_exists(p_casillas, '$[*] ? (@.codigo == "A4" && @.aceptada == true)'), false) then
+    return jsonb_build_object('ok', false, 'error', 'salud_sin_consentimiento');
+  end if;
+
+  -- Las obligatorias de menores (FR-039). A4 no va en la lista.
   if not inscripciones.casillas_obligatorias_aceptadas(p_casillas, array['A1', 'A2', 'A3', 'A5']) then
     return jsonb_build_object('ok', false, 'error', 'casilla_obligatoria');
   end if;
@@ -968,8 +984,9 @@ begin
      intentos_totales)
   values (v_jugador, v_nuevo_token, p_codigo_hash, v_ahora, v_ahora, v_caduca, 1, 0);
 
-  insert into inscripciones.autorizacion_pendiente (jugador_id, casillas, version_privacidad)
-  select v_jugador, jsonb_agg(c.casilla || jsonb_build_object('en', v_ahora) order by c.orden), p_version_privacidad
+  insert into inscripciones.autorizacion_pendiente (jugador_id, casillas, version_privacidad, salud)
+  select v_jugador, jsonb_agg(c.casilla || jsonb_build_object('en', v_ahora) order by c.orden), p_version_privacidad,
+         v_salud
     from jsonb_array_elements(p_casillas) with ordinality as c (casilla, orden);
 
   insert into inscripciones.correo_pendiente (tipo, jugador_id)
@@ -988,7 +1005,7 @@ begin
 end;
 $$;
 
-revoke all on function public.inscribir_menor(text, uuid, jsonb, jsonb, jsonb, text, text, text, text)
+revoke all on function public.inscribir_menor(text, uuid, jsonb, jsonb, jsonb, text, text, text, text, jsonb)
   from public, anon, authenticated;
-grant execute on function public.inscribir_menor(text, uuid, jsonb, jsonb, jsonb, text, text, text, text)
+grant execute on function public.inscribir_menor(text, uuid, jsonb, jsonb, jsonb, text, text, text, text, jsonb)
   to service_role;
