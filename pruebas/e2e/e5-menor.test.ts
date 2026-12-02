@@ -1,5 +1,7 @@
 /**
- * E5, parte del formulario (T115, plan §4, US9): un tutor inscribe a un menor contra la base local. Sin navegador.
+ * E5, parte del formulario (T115 y T122, plan §4, US9 y US10): un tutor inscribe a un menor contra la base local.
+ * Sin navegador. La segunda parte es la matriz de salud y A4: sin A4 no se guarda salud, y mientras la inscripción está
+ * pendiente no hay ninguna fila en `datos_salud` (FR-040, FR-089, FR-105).
  *
  * El handler real de `netlify/functions/api-publica.mts` monta un proveedor de correo nuevo en cada petición, que la
  * prueba no puede leer: el alta va por el mismo reparto (`manejarApiPublica`) y el mismo caso de uso con un proveedor
@@ -234,4 +236,129 @@ describe('E5 · el tutor envía el formulario (US9)', () => {
 			);
 		});
 	}
+});
+
+const CAMPOS_DE_SALUD = ['alergias', 'lesiones', 'enfermedad', 'medicacion', 'observaciones'] as const;
+const CON_A4 = { ...CASILLAS, a4: true };
+/** Un texto que se reconoce si aparece donde no debe. No es un dato de salud. */
+const TEXTO_DE_SALUD = 'TEXTO-DE-SALUD-DE-PRUEBA';
+
+/** La salud que espera a la verificación (JSON, o vacío si es nula) y si A4 quedó marcada. */
+function saludPendiente(menor: string): { salud: Record<string, string | null> | null; a4: boolean } {
+	return JSON.parse(
+		ejecutarSql(
+			`select json_build_object('salud', a.salud,
+			          'a4', jsonb_path_exists(a.casillas, '$[*] ? (@.codigo == "A4" && @.aceptada == true)'))
+			   from inscripciones.autorizacion_pendiente a join inscripciones.jugador j on j.id = a.jugador_id
+			  where j.nombre_completo = :'menor'`,
+			{ menor },
+		),
+	);
+}
+
+function filasDeSalud(): string {
+	return ejecutarSql('select count(*) from inscripciones.datos_salud');
+}
+
+/** Cuántas filas hay en cada tabla en la que escribe el formulario del tutor. */
+function totales(): string {
+	return ejecutarSql(
+		`select concat_ws(',',
+		   (select count(*) from inscripciones.jugador),
+		   (select count(*) from inscripciones.tutor),
+		   (select count(*) from inscripciones.verificacion),
+		   (select count(*) from inscripciones.verificacion_cerrada),
+		   (select count(*) from inscripciones.autorizacion_pendiente),
+		   (select count(*) from inscripciones.datos_salud),
+		   (select count(*) from inscripciones.correo_pendiente))`,
+	);
+}
+
+describe('E5 · salud y A4 (US10)', () => {
+	for (const [indice, [caso, cambios]] of (
+		[
+			['sin la clave `salud`', {}],
+			['con los cinco campos vacíos', { salud: Object.fromEntries(CAMPOS_DE_SALUD.map((campo) => [campo, ''])) }],
+			['con solo espacios y saltos de línea', { salud: Object.fromEntries(CAMPOS_DE_SALUD.map((campo) => [campo, ' \n\t '])) }],
+		] as const
+	).entries()) {
+		it(`${caso} no hace falta A4 y no se guarda nada de salud`, async () => {
+			const menor = `Menor Sin Salud ${indice} Prueba`;
+			const { estado, datos } = await enviar(formulario(menuts.token, menor, `tutora.sinsalud${indice}.e5@example.test`, cambios), '203.0.113.151');
+			assert.equal(estado, 200, JSON.stringify(datos));
+			assert.deepEqual(saludPendiente(menor), { salud: null, a4: false });
+			assert.equal(filasDeSalud(), '0');
+		});
+	}
+
+	it('con A4 marcada pero sin ningún dato no se guarda nada de salud', async () => {
+		const menor = 'Menor Solo A4 Prueba';
+		const cuerpo = formulario(menuts.token, menor, 'tutora.soloa4.e5@example.test', { casillas: CON_A4, salud: { alergias: '   ' } });
+		assert.equal((await enviar(cuerpo, '203.0.113.152')).estado, 200);
+		assert.deepEqual(saludPendiente(menor), { salud: null, a4: true });
+		assert.equal(filasDeSalud(), '0');
+	});
+
+	for (const campo of CAMPOS_DE_SALUD) {
+		it(`con «${campo}» relleno y sin A4: salud_sin_consentimiento y no se guarda nada`, async () => {
+			const antes = totales();
+			const cuerpo = formulario(menuts.token, `Menor Sin A4 ${campo} Prueba`, 'tutora.sina4.e5@example.test', {
+				salud: { [campo]: TEXTO_DE_SALUD },
+			});
+			const { estado, datos, correos } = await enviar(cuerpo, '203.0.113.153');
+			assert.equal(estado, 400, JSON.stringify(datos));
+			assert.deepEqual(datos, { ok: false, error: 'salud_sin_consentimiento', campos: { 'casillas.a4': 'obligatoria' } });
+			assert.equal(correos.length, 0);
+			assert.equal(totales(), antes);
+		});
+	}
+
+	it('con salud y A4 espera en autorizacion_pendiente, sin ninguna fila en datos_salud ni rastro en la respuesta o en C2', async () => {
+		const menor = 'Menor Con Salud Prueba';
+		const salud = { alergias: `  ${TEXTO_DE_SALUD}  `, observaciones: '   ' };
+		const cuerpo = formulario(menuts.token, menor, 'tutora.consalud.e5@example.test', { casillas: CON_A4, salud });
+		const { estado, datos, correos } = await enviar(cuerpo, '203.0.113.154');
+		assert.equal(estado, 200, JSON.stringify(datos));
+		assert.deepEqual(saludPendiente(menor), {
+			salud: { alergias: TEXTO_DE_SALUD, lesiones: null, enfermedad: null, medicacion: null, observaciones: null },
+			a4: true,
+		});
+		assert.equal(inscripcionesDe(menor).split(',')[1], 'pendiente_verificacion');
+		assert.equal(filasDeSalud(), '0');
+		assert.equal(correos.length, 1);
+		for (const lugar of [JSON.stringify(datos), correos[0].asunto, correos[0].texto, correos[0].html]) {
+			assert.ok(!lugar.includes(TEXTO_DE_SALUD));
+		}
+	});
+
+	it('peticiones manipuladas con salud y sin A4 no guardan nada ni tocan la inscripción pendiente del menor', async () => {
+		const menor = 'Menor Manipulado Prueba';
+		const correo = 'tutora.manipulada.e5@example.test';
+		const ip = '203.0.113.155';
+		const previo = await enviar(formulario(menuts.token, menor, correo), ip);
+		assert.equal(previo.estado, 200, JSON.stringify(previo.datos));
+		const antes = totales();
+		const salud = { medicacion: TEXTO_DE_SALUD };
+
+		// A4 «marcada» de cualquier forma que no sea el booleano `true`, o con otro nombre.
+		const casillasFalsas = [{ ...CASILLAS, a4: 'true' }, { ...CASILLAS, a4: 1 }, { ...CASILLAS, A4: true }];
+		for (const casillas of casillasFalsas) {
+			const { estado, datos } = await enviar(formulario(menuts.token, menor, correo, { casillas, salud }), ip);
+			assert.equal(estado, 400, JSON.stringify(casillas));
+			assert.equal(datos.error, 'salud_sin_consentimiento', JSON.stringify(casillas));
+		}
+		// La salud en una forma que no es la del formulario: no pasa de la validación.
+		for (const forma of [TEXTO_DE_SALUD, [TEXTO_DE_SALUD], { alergias: [TEXTO_DE_SALUD] }]) {
+			const { estado, datos } = await enviar(formulario(menuts.token, menor, correo, { salud: forma }), ip);
+			assert.equal(estado, 400, JSON.stringify(forma));
+			assert.equal(datos.error, 'datos_no_validos', JSON.stringify(forma));
+		}
+
+		assert.equal(totales(), antes, 'no se guarda nada: ni sustitución ni correo nuevo');
+		assert.deepEqual(saludPendiente(menor), { salud: null, a4: false });
+		assert.equal(
+			ejecutarSql('select count(*) from inscripciones.verificacion where token_reanudacion = :\'token\'', { token: previo.datos.tokenReanudacion }),
+			'1',
+		);
+	});
 });
