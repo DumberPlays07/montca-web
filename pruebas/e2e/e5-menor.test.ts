@@ -1,0 +1,364 @@
+/**
+ * E5, parte del formulario (T115 y T122, plan §4, US9 y US10): un tutor inscribe a un menor contra la base local.
+ * Sin navegador. La segunda parte es la matriz de salud y A4: sin A4 no se guarda salud, y mientras la inscripción está
+ * pendiente no hay ninguna fila en `datos_salud` (FR-040, FR-089, FR-105).
+ *
+ * El handler real de `netlify/functions/api-publica.mts` monta un proveedor de correo nuevo en cada petición, que la
+ * prueba no puede leer: el alta va por el mismo reparto (`manejarApiPublica`) y el mismo caso de uso con un proveedor
+ * en memoria, para leer C2. Una prueba pasa por el handler real para comprobar que la ruta está enchufada.
+ *
+ * La verificación del código (US11) y lo que viene después todavía no se prueban aquí.
+ */
+import assert from 'node:assert/strict';
+import { randomUUID } from 'node:crypto';
+import { after, before, describe, it } from 'node:test';
+import apiPublica from '../../netlify/functions/api-publica.mts';
+import textosLegalesGenerados from '../../src/content/legal/textos-legales.generated.json' with { type: 'json' };
+import { manejarApiPublica } from '../../src/lib/inscripciones/api-publica.ts';
+import { casoInscribirMenor } from '../../src/lib/inscripciones/casos-de-uso/inscribir-menor.ts';
+import { hashearCodigoVerificacion } from '../../src/lib/inscripciones/codigos.ts';
+import type { CorreoSaliente } from '../../src/lib/inscripciones/correo/proveedor.ts';
+import type { Context } from '../../src/lib/inscripciones/netlify-tipos.ts';
+import { leerTextosLegales } from '../../src/lib/inscripciones/textos-legales.ts';
+import { TORNEO_ACTUAL } from '../../src/lib/inscripciones/torneo-actual.ts';
+import { crearPeticion, ejecutarSql, entornoDeFunciones, entornoLocal, proveedorMemoria, reiniciarBase } from '../utilidades.ts';
+
+const RUTA = '/api/inscripciones/menor';
+const CASILLAS = { a1: true, a2: true, a3: true, a4: false, a5: true, a6: false, a7: false };
+
+let variablesGuardadas: Record<string, string | undefined> = {};
+
+interface Equipo {
+	nombre: string;
+	token: string;
+}
+
+let menuts: Equipo;
+let altres: Equipo;
+
+async function crearEquipo(nombre: string, ip: string): Promise<Equipo> {
+	const cuerpo = {
+		idioma: 'ca',
+		claveEnvio: randomUUID(),
+		categoria: 'infantil-cadet',
+		fechaNacimientoCapitan: '2012-03-14',
+		equipo: { nombre },
+		contacto: { correo: 'contacte.e5@example.test', telefono: '600111222' },
+		privacidadLeida: true,
+	};
+	const respuesta = await apiPublica(crearPeticion('/api/equipos', cuerpo), { ip } as Context);
+	const datos = (await respuesta.json()) as Record<string, any>;
+	assert.equal(respuesta.status, 200, JSON.stringify(datos));
+	const token = /#t=([\w-]{22})$/.exec(datos.enlaceInvitacion)?.[1];
+	assert.ok(token, datos.enlaceInvitacion);
+	return { nombre, token };
+}
+
+/** Una petición de `POST /api/inscripciones/menor` como la del formulario S5, con el tutor inventado. */
+function formulario(token: string, menor: string, correo: string, cambios: Record<string, unknown> = {}) {
+	return {
+		idioma: 'es',
+		claveEnvio: randomUUID(),
+		token,
+		menor: { nombre: menor, fechaNacimiento: '2013-04-05' },
+		tutor: {
+			nombre: 'Tutora Inventada Prueba',
+			dni: '12345678Z',
+			fechaNacimiento: '1985-04-02',
+			correo,
+			telefono: '600999888',
+			relacion: 'madre',
+		},
+		casillas: CASILLAS,
+		...cambios,
+	};
+}
+
+interface Envio {
+	estado: number;
+	datos: Record<string, any>;
+	correos: CorreoSaliente[];
+}
+
+async function enviar(cuerpo: object, ip: string): Promise<Envio> {
+	const proveedor = proveedorMemoria();
+	const caso = casoInscribirMenor({
+		textosLegales: leerTextosLegales(textosLegalesGenerados),
+		torneo: TORNEO_ACTUAL,
+		origen: 'https://montca.test',
+		proveedor,
+	});
+	const respuesta = await manejarApiPublica(crearPeticion(RUTA, cuerpo), { ip }, { entorno: process.env, casos: { 'inscripciones/menor': caso } });
+	return { estado: respuesta.status, datos: (await respuesta.json()) as Record<string, any>, correos: proveedor.enviados };
+}
+
+/** Todo lo de las inscripciones de un menor, por su nombre: cuántas filas y de qué equipo. */
+function inscripcionesDe(menor: string): string {
+	return ejecutarSql(
+		`select coalesce(string_agg(concat_ws(',', e.nombre, j.estado,
+		          (select count(*) from inscripciones.tutor t where t.jugador_id = j.id),
+		          (select count(*) from inscripciones.verificacion v where v.jugador_id = j.id),
+		          (select count(*) from inscripciones.autorizacion_pendiente a where a.jugador_id = j.id),
+		          (select string_agg(c.tipo || ':' || c.estado, '+') from inscripciones.correo_pendiente c where c.jugador_id = j.id)), ';'), '')
+		   from inscripciones.jugador j join inscripciones.equipo e on e.id = j.equipo_id where j.nombre_completo = :'menor'`,
+		{ menor },
+	);
+}
+
+function estadoDelEquipo(nombre: string): string {
+	return ejecutarSql(`select inscripciones.estado_equipo(id) from inscripciones.equipo where nombre = :'nombre'`, { nombre });
+}
+
+/** Jugadores de relleno ya inscritos, con correo (así no piden registro de autorización). */
+function llenar(nombre: string, cantidad: number): void {
+	ejecutarSql(
+		`insert into inscripciones.jugador
+		   (equipo_id, torneo, nombre_completo, fecha_nacimiento, identidad_norm, correo, correo_norm, estado, idioma, clave_envio)
+		 select e.id, e.torneo, 'Relleno ' || n, date '2012-01-01', 'relleno ' || n || '|' || e.id, 'relleno' || n || '.' || e.id || '@example.test',
+		        'relleno' || n || '.' || e.id || '@example.test', 'inscrito_pendiente_pago', 'es', gen_random_uuid()
+		   from inscripciones.equipo e, generate_series(1, :cantidad) n
+		  where e.nombre = :'nombre'`,
+		{ nombre, cantidad: String(cantidad) },
+	);
+}
+
+/** El código de 6 cifras de C2, que el correo escribe en dos grupos de tres. */
+function codigoDe(correo: CorreoSaliente): string {
+	const coincidencia = /\b(\d{3}) (\d{3})\b/.exec(correo.texto);
+	assert.ok(coincidencia, 'C2 lleva el código');
+	return coincidencia[1] + coincidencia[2];
+}
+
+function tokenDeVerificacion(correo: CorreoSaliente): string | undefined {
+	return /\/inscripcio\/verificar\/#v=([\w-]+)/.exec(correo.texto)?.[1];
+}
+
+before(async () => {
+	await reiniciarBase();
+	variablesGuardadas = { ...process.env };
+	Object.assign(process.env, entornoDeFunciones(entornoLocal(), { URL: 'https://montca.test' }));
+	menuts = await crearEquipo('Els Menuts E5', '203.0.113.141');
+	altres = await crearEquipo('Els Altres E5', '203.0.113.142');
+});
+
+after(() => {
+	for (const clave of Object.keys(process.env)) {
+		if (!(clave in variablesGuardadas)) {
+			delete process.env[clave];
+		}
+	}
+	Object.assign(process.env, variablesGuardadas);
+});
+
+describe('E5 · el tutor envía el formulario (US9)', () => {
+	it('el handler real deja al menor pendiente de verificación, con tutor, verificación, casillas y C2', async () => {
+		const menor = 'Menor Handler Prueba';
+		const cuerpo = formulario(menuts.token, menor, 'tutora.handler.e5@example.test');
+		const respuesta = await apiPublica(crearPeticion(RUTA, cuerpo), { ip: '203.0.113.143' } as Context);
+		const datos = (await respuesta.json()) as Record<string, any>;
+		assert.equal(respuesta.status, 200, JSON.stringify(datos));
+		assert.deepEqual(Object.keys(datos).sort(), ['caduca', 'ok', 'reutilizado', 'sustituida', 'tokenReanudacion']);
+		assert.equal(datos.reutilizado, false);
+		assert.equal(datos.sustituida, false);
+		assert.equal(inscripcionesDe(menor), 'Els Menuts E5,pendiente_verificacion,1,1,1,C2:enviado');
+	});
+
+	it('el menor pendiente no cuenta para el equipo: con 4 inscritos y 1 pendiente sigue «creado»', async () => {
+		llenar('Els Altres E5', 4);
+		const { estado } = await enviar(formulario(altres.token, 'Menor Cupo Prueba', 'tutora.cupo.e5@example.test'), '203.0.113.144');
+		assert.equal(estado, 200);
+		assert.equal(inscripcionesDe('Menor Cupo Prueba').split(',')[1], 'pendiente_verificacion');
+		// El mínimo es 5: si el pendiente contara, el equipo estaría «inscrito».
+		assert.equal(estadoDelEquipo('Els Altres E5'), 'creado');
+	});
+
+	for (const idioma of ['ca', 'es'] as const) {
+		it(`C2 va al tutor, con el código fuera del asunto y de la vista previa y sin datos del menor · ${idioma}`, async () => {
+			const menor = `Xènia Menorsecreta ${idioma}`;
+			const correo = `tutora.c2.${idioma}.e5@example.test`;
+			const { estado, datos, correos } = await enviar(formulario(menuts.token, menor, correo, { idioma }), '203.0.113.145');
+			assert.equal(estado, 200, JSON.stringify(datos));
+			assert.equal(datos.avisoCorreo, undefined);
+			assert.equal(correos.length, 1, 'solo C2');
+			const [c2] = correos;
+			assert.equal(c2.para, correo);
+			assert.equal(tokenDeVerificacion(c2), datos.tokenReanudacion);
+
+			// El código del correo es el de esta inscripción: la base guarda su HMAC, no el código.
+			const codigo = codigoDe(c2);
+			assert.equal(
+				ejecutarSql('select codigo_hash from inscripciones.verificacion where token_reanudacion = :\'token\'', { token: datos.tokenReanudacion }),
+				hashearCodigoVerificacion(codigo, process.env),
+			);
+			assert.ok(!JSON.stringify(datos).includes(codigo), 'la respuesta no lleva el código');
+
+			// Lo que se ve en la bandeja de entrada: el asunto y el principio del cuerpo, también el oculto.
+			const principioDelHtml = c2.html.slice(c2.html.indexOf('<body')).replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').slice(0, 200);
+			for (const lugar of [c2.asunto, principioDelHtml, c2.texto.slice(0, 200)]) {
+				assert.ok(!lugar.replace(/\s/g, '').includes(codigo), lugar);
+			}
+			for (const cuerpo of [c2.asunto, c2.texto, c2.html]) {
+				for (const dato of [menor, 'Menorsecreta', '2013-04-05', '05/04/2013']) {
+					assert.ok(!cuerpo.includes(dato), `C2 no dice «${dato}»`);
+				}
+			}
+		});
+	}
+
+	for (const [donde, destino, sufijo] of [
+		['en el mismo equipo', () => menuts, 'mismo'],
+		['en otro equipo', () => altres, 'otro'],
+	] as const) {
+		it(`un segundo envío del mismo menor ${donde} sustituye al primero: queda una sola inscripción pendiente`, async () => {
+			const menor = `Menor Sustituido ${donde} Prueba`;
+			const correo = `tutora.sustituye.${sufijo}.e5@example.test`;
+			const ip = '203.0.113.146';
+			const primero = await enviar(formulario(menuts.token, menor, correo), ip);
+			assert.equal(primero.estado, 200, JSON.stringify(primero.datos));
+
+			const segundo = await enviar(formulario(destino().token, menor, correo), ip);
+			assert.equal(segundo.estado, 200, JSON.stringify(segundo.datos));
+			assert.equal(segundo.datos.sustituida, true);
+			assert.equal(segundo.datos.reutilizado, false);
+			assert.notEqual(segundo.datos.tokenReanudacion, primero.datos.tokenReanudacion);
+			assert.equal(segundo.correos.length, 1, 'sale un C2 nuevo');
+			assert.equal(inscripcionesDe(menor), `${destino().nombre},pendiente_verificacion,1,1,1,C2:enviado`);
+
+			// El enlace del primer envío ya no vale, y queda anotado como sustituido.
+			const anterior = primero.datos.tokenReanudacion;
+			const { token: _, ...sinToken } = formulario(destino().token, menor, correo);
+			const conAnterior = await enviar({ ...sinToken, tokenReanudacion: anterior }, ip);
+			assert.equal(conAnterior.estado, 409);
+			assert.deepEqual(conAnterior.datos, { ok: false, error: 'enlace_no_valido' });
+			assert.equal(
+				ejecutarSql('select motivo from inscripciones.verificacion_cerrada where token_reanudacion = :\'token\'', { token: anterior }),
+				'sustituido',
+			);
+		});
+	}
+});
+
+const CAMPOS_DE_SALUD = ['alergias', 'lesiones', 'enfermedad', 'medicacion', 'observaciones'] as const;
+const CON_A4 = { ...CASILLAS, a4: true };
+/** Un texto que se reconoce si aparece donde no debe. No es un dato de salud. */
+const TEXTO_DE_SALUD = 'TEXTO-DE-SALUD-DE-PRUEBA';
+
+/** La salud que espera a la verificación (JSON, o vacío si es nula) y si A4 quedó marcada. */
+function saludPendiente(menor: string): { salud: Record<string, string | null> | null; a4: boolean } {
+	return JSON.parse(
+		ejecutarSql(
+			`select json_build_object('salud', a.salud,
+			          'a4', jsonb_path_exists(a.casillas, '$[*] ? (@.codigo == "A4" && @.aceptada == true)'))
+			   from inscripciones.autorizacion_pendiente a join inscripciones.jugador j on j.id = a.jugador_id
+			  where j.nombre_completo = :'menor'`,
+			{ menor },
+		),
+	);
+}
+
+function filasDeSalud(): string {
+	return ejecutarSql('select count(*) from inscripciones.datos_salud');
+}
+
+/** Cuántas filas hay en cada tabla en la que escribe el formulario del tutor. */
+function totales(): string {
+	return ejecutarSql(
+		`select concat_ws(',',
+		   (select count(*) from inscripciones.jugador),
+		   (select count(*) from inscripciones.tutor),
+		   (select count(*) from inscripciones.verificacion),
+		   (select count(*) from inscripciones.verificacion_cerrada),
+		   (select count(*) from inscripciones.autorizacion_pendiente),
+		   (select count(*) from inscripciones.datos_salud),
+		   (select count(*) from inscripciones.correo_pendiente))`,
+	);
+}
+
+describe('E5 · salud y A4 (US10)', () => {
+	for (const [indice, [caso, cambios]] of (
+		[
+			['sin la clave `salud`', {}],
+			['con los cinco campos vacíos', { salud: Object.fromEntries(CAMPOS_DE_SALUD.map((campo) => [campo, ''])) }],
+			['con solo espacios y saltos de línea', { salud: Object.fromEntries(CAMPOS_DE_SALUD.map((campo) => [campo, ' \n\t '])) }],
+		] as const
+	).entries()) {
+		it(`${caso} no hace falta A4 y no se guarda nada de salud`, async () => {
+			const menor = `Menor Sin Salud ${indice} Prueba`;
+			const { estado, datos } = await enviar(formulario(menuts.token, menor, `tutora.sinsalud${indice}.e5@example.test`, cambios), '203.0.113.151');
+			assert.equal(estado, 200, JSON.stringify(datos));
+			assert.deepEqual(saludPendiente(menor), { salud: null, a4: false });
+			assert.equal(filasDeSalud(), '0');
+		});
+	}
+
+	it('con A4 marcada pero sin ningún dato no se guarda nada de salud', async () => {
+		const menor = 'Menor Solo A4 Prueba';
+		const cuerpo = formulario(menuts.token, menor, 'tutora.soloa4.e5@example.test', { casillas: CON_A4, salud: { alergias: '   ' } });
+		assert.equal((await enviar(cuerpo, '203.0.113.152')).estado, 200);
+		assert.deepEqual(saludPendiente(menor), { salud: null, a4: true });
+		assert.equal(filasDeSalud(), '0');
+	});
+
+	for (const campo of CAMPOS_DE_SALUD) {
+		it(`con «${campo}» relleno y sin A4: salud_sin_consentimiento y no se guarda nada`, async () => {
+			const antes = totales();
+			const cuerpo = formulario(menuts.token, `Menor Sin A4 ${campo} Prueba`, 'tutora.sina4.e5@example.test', {
+				salud: { [campo]: TEXTO_DE_SALUD },
+			});
+			const { estado, datos, correos } = await enviar(cuerpo, '203.0.113.153');
+			assert.equal(estado, 400, JSON.stringify(datos));
+			assert.deepEqual(datos, { ok: false, error: 'salud_sin_consentimiento', campos: { 'casillas.a4': 'obligatoria' } });
+			assert.equal(correos.length, 0);
+			assert.equal(totales(), antes);
+		});
+	}
+
+	it('con salud y A4 espera en autorizacion_pendiente, sin ninguna fila en datos_salud ni rastro en la respuesta o en C2', async () => {
+		const menor = 'Menor Con Salud Prueba';
+		const salud = { alergias: `  ${TEXTO_DE_SALUD}  `, observaciones: '   ' };
+		const cuerpo = formulario(menuts.token, menor, 'tutora.consalud.e5@example.test', { casillas: CON_A4, salud });
+		const { estado, datos, correos } = await enviar(cuerpo, '203.0.113.154');
+		assert.equal(estado, 200, JSON.stringify(datos));
+		assert.deepEqual(saludPendiente(menor), {
+			salud: { alergias: TEXTO_DE_SALUD, lesiones: null, enfermedad: null, medicacion: null, observaciones: null },
+			a4: true,
+		});
+		assert.equal(inscripcionesDe(menor).split(',')[1], 'pendiente_verificacion');
+		assert.equal(filasDeSalud(), '0');
+		assert.equal(correos.length, 1);
+		for (const lugar of [JSON.stringify(datos), correos[0].asunto, correos[0].texto, correos[0].html]) {
+			assert.ok(!lugar.includes(TEXTO_DE_SALUD));
+		}
+	});
+
+	it('peticiones manipuladas con salud y sin A4 no guardan nada ni tocan la inscripción pendiente del menor', async () => {
+		const menor = 'Menor Manipulado Prueba';
+		const correo = 'tutora.manipulada.e5@example.test';
+		const ip = '203.0.113.155';
+		const previo = await enviar(formulario(menuts.token, menor, correo), ip);
+		assert.equal(previo.estado, 200, JSON.stringify(previo.datos));
+		const antes = totales();
+		const salud = { medicacion: TEXTO_DE_SALUD };
+
+		// A4 «marcada» de cualquier forma que no sea el booleano `true`, o con otro nombre.
+		const casillasFalsas = [{ ...CASILLAS, a4: 'true' }, { ...CASILLAS, a4: 1 }, { ...CASILLAS, A4: true }];
+		for (const casillas of casillasFalsas) {
+			const { estado, datos } = await enviar(formulario(menuts.token, menor, correo, { casillas, salud }), ip);
+			assert.equal(estado, 400, JSON.stringify(casillas));
+			assert.equal(datos.error, 'salud_sin_consentimiento', JSON.stringify(casillas));
+		}
+		// La salud en una forma que no es la del formulario: no pasa de la validación.
+		for (const forma of [TEXTO_DE_SALUD, [TEXTO_DE_SALUD], { alergias: [TEXTO_DE_SALUD] }]) {
+			const { estado, datos } = await enviar(formulario(menuts.token, menor, correo, { salud: forma }), ip);
+			assert.equal(estado, 400, JSON.stringify(forma));
+			assert.equal(datos.error, 'datos_no_validos', JSON.stringify(forma));
+		}
+
+		assert.equal(totales(), antes, 'no se guarda nada: ni sustitución ni correo nuevo');
+		assert.deepEqual(saludPendiente(menor), { salud: null, a4: false });
+		assert.equal(
+			ejecutarSql('select count(*) from inscripciones.verificacion where token_reanudacion = :\'token\'', { token: previo.datos.tokenReanudacion }),
+			'1',
+		);
+	});
+});

@@ -271,7 +271,7 @@ description: "Tareas de la spec 002: inscripciones del Torneo de Navidad"
 - [ ] T103 [P] [US8] Pablo · `src/components/inscripciones/FormularioAdulto.astro` (S4): nombre del equipo arriba, datos, contacto de emergencia opcional, 5 casillas y capa `inscripcion-juvenil-senior` (diseno.md S4, FR-032, FR-041)
 - [ ] T104 [US8] Saúl · En `src/scripts/inscripciones-cliente.ts`: envío de S4, año fuera de categoría al salir del campo, equipo lleno → pantalla de estado y pantalla de éxito (diseno.md S4)
 - [x] T105 [US8] Saúl · En `pruebas/concurrencia/ultima-plaza.test.ts`: 20 `inscribir_jugador_adulto` con 1 plaza → 1 éxito y 19 `equipo_completo` (SC-003)
-- [ ] T106 [US8] Saúl · E2E `pruebas/e2e/e4-adulto.test.ts`, incluidas peticiones manipuladas (año de otra categoría, jugador ya inscrito, `codigo` en lugar de token) y un jugador de 16 y otro de 17 años que se inscriben sin tutor (plan §4, E4; US7 crit. 4; FR-011, FR-028)
+- [x] T106 [US8] Saúl · E2E `pruebas/e2e/e4-adulto.test.ts`, incluidas peticiones manipuladas (año de otra categoría, jugador ya inscrito, `codigo` en lugar de token) y un jugador de 16 y otro de 17 años que se inscriben sin tutor (plan §4, E4; US7 crit. 4; FR-011, FR-028)
 
 ---
 
@@ -294,7 +294,7 @@ description: "Tareas de la spec 002: inscripciones del Torneo de Navidad"
 - [x] T112 [P] [US9] Saúl · Claves de S5, tramos 1 a 3 (aviso para el tutor, índice, DNI, relación, segundo contacto, errores) en `textos-inscripciones.ts` (diseno.md S5)
 - [ ] T113 [P] [US9] Pablo · `src/components/inscripciones/DesplegableOpcional.astro` («Afegir…» con `aria-expanded`, contador de campos y «Llevar/Esborrar» que vacía) y `src/components/inscripciones/FormularioTutor.astro` con el aviso, el índice y los tramos 1 (tutor), 2 (menor) y 3 (contactos de emergencia, con el segundo contacto plegado) (diseno.md S5, FR-035 a FR-037)
 - [ ] T114 [US9] Saúl · En `src/scripts/inscripciones-cliente.ts`: DNI en mayúsculas y validado al salir del campo, tutor menor de 18, envío de S5 y paso a S6 con el correo escrito (diseno.md S5)
-- [ ] T115 [US9] Saúl · E2E `pruebas/e2e/e5-menor.test.ts` (parte del formulario): `pendiente_verificacion` que no cuenta, C2 al tutor y sustitución (plan §4, E5)
+- [x] T115 [US9] Saúl · E2E `pruebas/e2e/e5-menor.test.ts` (parte del formulario): `pendiente_verificacion` que no cuenta, C2 al tutor y sustitución (plan §4, E5)
 
 ---
 
@@ -315,7 +315,7 @@ description: "Tareas de la spec 002: inscripciones del Torneo de Navidad"
 - [x] T119 [P] [US10] Saúl · Claves de los tramos 4 y 5 (salud, aviso de A4 en `role="status"`, error de A4 con las dos salidas) en `textos-inscripciones.ts` (diseno.md S5)
 - [ ] T120 [P] [US10] Pablo · En `FormularioTutor.astro`: tramo 4 (cinco áreas de texto plegadas con `DesplegableOpcional` y «Esborrar la informació de salut») y tramo 5 (A1 a A7 con `CasillaLegal` en el orden del Anexo A, A4 en su sitio entre A3 y A5) y la capa `inscripcion-infantil-cadet` entera (diseno.md S5, FR-039, FR-043)
 - [ ] T121 [US10] Saúl · En `src/scripts/inscripciones-cliente.ts`: A4 aparece con el primer dato de salud, se quita y se **desmarca** al vaciarlos, y plegar el tramo no borra (diseno.md S5)
-- [ ] T122 [US10] Saúl · En `pruebas/e2e/e5-menor.test.ts`: matriz de salud y A4 y petición manipulada con salud sin A4 (plan §4, E5)
+- [x] T122 [US10] Saúl · En `pruebas/e2e/e5-menor.test.ts`: matriz de salud y A4 y petición manipulada con salud sin A4 (plan §4, E5)
 
 ---
 
