@@ -365,8 +365,8 @@ description: "Tareas de la spec 002: inscripciones del Torneo de Navidad"
 
 **Independent Test**: completar una inscripción de cada tipo y comprobar C4 y C5 con importe, método, IBAN, concepto «Los Rayos - Marta García» y aviso de validez, sin fecha límite; sin `IBAN_ASOCIACION` no sale ningún correo de pago.
 
-- [ ] T140 [P] [US13] Saúl · En `correo/plantillas.test.ts`: C4 y C5 con importe de `torneo.importe_centimos`, transferencia, IBAN de `IBAN_ASOCIACION`, **concepto exacto** «Nombre equipo - Nombre jugador» (C5 con el nombre del menor) y aviso de validez; **ninguna** plantilla ni diccionario contiene una fecha límite de pago (FR-057 a FR-059)
-- [ ] T141 [US13] Saúl · Plantillas C4 y C5 en `correo/plantillas.ts` y sus textos en `correo/textos-correos.ts` (diseno.md pieza 10)
+- [x] T140 [P] [US13] Saúl · En `correo/plantillas.test.ts`: C4 y C5 con importe de `torneo.importe_centimos`, transferencia, IBAN de `IBAN_ASOCIACION`, **concepto exacto** «Nombre equipo - Nombre jugador» (C5 con el nombre del menor) y aviso de validez; **ninguna** plantilla ni diccionario contiene una fecha límite de pago (FR-057 a FR-059)
+- [x] T141 [US13] Saúl · Plantillas C4 y C5 en `correo/plantillas.ts` y sus textos en `correo/textos-correos.ts` (diseno.md pieza 10)
 - [ ] T142 [US13] Saúl · Despachar C4 en `casos-de-uso/crear-equipo.ts` (adulto) y `inscribir-adulto.ts`, y C5 en `verificar.ts`; construirlos también en el reintento de `tareas-programadas.mts`, que **no** envía C4 ni C5 sin IBAN (los deja pendientes). Defensa: sin `IBAN_ASOCIACION`, `crear-equipo`, `inscribir-adulto`, `inscribir-menor` y `verificar` responden `503 no_disponible` **antes** de llamar a la RPC, sin guardar nada, con su test en cada `*.test.ts` (FR-060, research R11, contracts/api-publica.md)
 - [ ] T143 [US13] Saúl · En `pruebas/e2e/e1-e2-crear-equipo.test.ts`, `e4-adulto.test.ts` y `e5-menor.test.ts`: C4 y C5 con el concepto exacto, C5 nunca antes de verificar (plan §4, E1, E4 y E5)
 

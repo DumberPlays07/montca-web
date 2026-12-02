@@ -62,6 +62,14 @@ export const textosCorreos = {
 		c2_aviso:
 			"El codi caduca en 30 minuts. Si vosté no ha emplenat cap inscripció, pot ignorar aquest correu: sense aquest codi no s'inscriu ningú.",
 
+		// --- C4 i C5 · com pagar (FR-058). Rètols de les dades i avís de validesa (diseno.md pieza 10) ---
+		pago_metodo: 'Mètode',
+		pago_transferencia: 'Transferència bancària',
+		pago_importe: 'Import',
+		pago_iban: 'IBAN',
+		pago_concepto: 'Concepte',
+		pago_aviso: 'La plaça només és vàlida quan Montca confirma el pagament. Quan el confirme, rebrà un correu.',
+
 		// --- Pie: por qué lo recibe ---
 		pie_motivo_c1:
 			"Rep aquest correu perquè ha creat l'equip {equipo} a la web de Montca Actiu.",
@@ -119,6 +127,13 @@ export const textosCorreos = {
 		c2_enlace_verificacion: 'Volver a la verificación',
 		c2_aviso:
 			'El código caduca en 30 minutos. Si usted no ha rellenado ninguna inscripción, puede ignorar este correo: sin este código no se inscribe a nadie.',
+
+		pago_metodo: 'Método',
+		pago_transferencia: 'Transferencia bancaria',
+		pago_importe: 'Importe',
+		pago_iban: 'IBAN',
+		pago_concepto: 'Concepto',
+		pago_aviso: 'La plaza solo es válida cuando Montca confirma el pago. Cuando lo confirme, recibirá un correo.',
 
 		pie_motivo_c1:
 			'Recibe este correo porque ha creado el equipo {equipo} en la web de Montca Actiu.',

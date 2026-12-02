@@ -1,6 +1,9 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { construirC1, construirC2, construirCorreo, type ContenidoCorreo, type DatosC1, type DatosC2 } from './plantillas.ts';
+import { fileURLToPath, pathToFileURL } from 'node:url';
+import { listarArchivosDeTextos } from '../../../../scripts/comprobar-textos-pendientes.ts';
+import * as plantillas from './plantillas.ts';
+import { construirC1, construirC2, construirC4, construirC5, construirCorreo, type ContenidoCorreo, type DatosC1, type DatosC2, type DatosPago } from './plantillas.ts';
 import { rellenar, textosCorreos } from './textos-correos.ts';
 
 const BASE: ContenidoCorreo = {
@@ -478,5 +481,163 @@ describe('construirC2 · código de verificación (contracts/correos.md, diseno.
 
 	it('rechazaUnEnlaceRelativo', () => {
 		assert.throws(() => construirC2({ ...C2, enlaceReanudacion: '/inscripcio/verificar/#v=abc' }), /enlace/i);
+	});
+});
+
+// --- C4 y C5 · cómo pagar (T140, FR-057 a FR-059) -----------------------------------------------
+
+/** Inventado y a la vista de que no es real: el de Montca no está en el repositorio (FR-060). */
+const IBAN_DE_PRUEBA = 'ES00 PRUEBA NO REAL 0000';
+
+const PAGO: DatosPago = {
+	idioma: 'ca',
+	evento: 'Torneig de Nadal',
+	equipo: { nombre: 'Los Rayos' },
+	jugador: { nombre: 'Marta García' },
+	importeCentimos: 1000,
+	iban: IBAN_DE_PRUEBA,
+	urlBase: 'https://montca.example',
+	responderA: 'contacto@montca.example',
+};
+
+const AVISO_DE_VALIDEZ = {
+	ca: 'La plaça només és vàlida quan Montca confirma el pagament. Quan el confirme, rebrà un correu.',
+	es: 'La plaza solo es válida cuando Montca confirma el pago. Cuando lo confirme, recibirá un correo.',
+};
+
+const DATOS_DEL_PAGO = {
+	ca: { metodo: ['Mètode', 'Transferència bancària'], importe: 'Import', concepto: 'Concepte' },
+	es: { metodo: ['Método', 'Transferencia bancaria'], importe: 'Importe', concepto: 'Concepto' },
+};
+
+for (const [tipo, construir] of [['C4', construirC4], ['C5', construirC5]] as const) {
+	describe(`construir${tipo} · cómo pagar (contracts/correos.md, diseno.md pieza 10)`, () => {
+		for (const idioma of ['ca', 'es'] as const) {
+			it(`llevaImporteMetodoIbanYConceptoExacto_cadaDatoSoloEnSuLinea · ${idioma}`, () => {
+				const { asunto, texto, html } = construir({ ...PAGO, idioma });
+				const rotulos = DATOS_DEL_PAGO[idioma];
+				assert.equal(asunto, textosCorreos[idioma].titulo_c4_c5);
+				// Cada valor solo en su línea: se selecciona sin arrastrar el rótulo.
+				const lineas = texto.split('\n');
+				for (const valor of ['10 €', IBAN_DE_PRUEBA, 'Los Rayos - Marta García', rotulos.metodo[1]]) {
+					assert.ok(lineas.includes(valor), `${valor} en texto plano`);
+					assert.match(html, new RegExp(`(<br>|>)${valor}(<br>|<)`), `${valor} en html`);
+				}
+				for (const rotulo of [rotulos.metodo[0], rotulos.importe, 'IBAN', rotulos.concepto]) {
+					assert.ok(lineas.includes(rotulo), rotulo);
+				}
+				assert.ok(!html.includes('data-boton'), 'C4 y C5 no tienen acción principal');
+			});
+
+			it(`avisaDeQueLaPlazaValeCuandoMontcaConfirmaElPagoYDeQueLlegaraUnCorreo · ${idioma}`, () => {
+				assert.ok(construir({ ...PAGO, idioma }).texto.includes(AVISO_DE_VALIDEZ[idioma]));
+			});
+		}
+
+		it('elImporteSaleDeLosCentimosQueSeLePasan', () => {
+			assert.ok(construir({ ...PAGO, importeCentimos: 1250 }).texto.split('\n').includes('12,50 €'));
+			assert.ok(construir({ ...PAGO, importeCentimos: 1200 }).texto.split('\n').includes('12 €'));
+		});
+
+		it('elConceptoUsaLosNombresTalCualEstan_escapadosEnElHtml', () => {
+			const { texto, html } = construir({ ...PAGO, equipo: { nombre: 'Els "Llamps" & Co' }, jugador: { nombre: "Pau d'Alòs" } });
+			assert.ok(texto.split('\n').includes(`Els "Llamps" & Co - Pau d'Alòs`));
+			assert.ok(html.includes('Els &quot;Llamps&quot; &amp; Co - Pau d&#39;Alòs'));
+		});
+
+		it('sinIbanOSinImporteNoSeConstruye_yElMensajeNoRepiteElIban', () => {
+			for (const iban of ['', '   ']) {
+				assert.throws(() => construir({ ...PAGO, iban }), /IBAN/);
+			}
+			for (const importeCentimos of [0, -100, 10.5, Number.NaN]) {
+				assert.throws(
+					() => construir({ ...PAGO, importeCentimos }),
+					(error: Error) => /importe/i.test(error.message) && !error.message.includes(IBAN_DE_PRUEBA),
+				);
+			}
+		});
+
+		it('elAsuntoYLaVistaPreviaNoLlevanNiElIbanNiElNombreDelJugador', () => {
+			const { asunto, html } = construir(PAGO);
+			for (const lugar of [asunto, vistaPreviaDelHtml(html)]) {
+				assert.ok(!lugar.includes('PRUEBA') && !lugar.includes('Marta'), lugar);
+			}
+		});
+	});
+}
+
+describe('C4 y C5 · el motivo del pie los distingue', () => {
+	it('c4AlJugadorYC5AlTutorTrasVerificar', () => {
+		const motivo = (clave: 'pie_motivo_c4' | 'pie_motivo_c5') => rellenar(textosCorreos.es[clave], { equipo: 'Los Rayos' });
+		assert.ok(construirC4({ ...PAGO, idioma: 'es' }).texto.includes(motivo('pie_motivo_c4')));
+		assert.ok(construirC5({ ...PAGO, idioma: 'es' }).texto.includes(motivo('pie_motivo_c5')));
+	});
+});
+
+// --- Ninguna fecha límite de pago (FR-059) -------------------------------------------------------
+
+const HABLA_DEL_PAGO = /pagar|pago|pagament|pague|transfer/i;
+const FECHA_O_PLAZO =
+	/antes del?\s|abans d|hasta el|fins (al|el)|l[ií]mit|plazo|termini|venc|venç|m[àá]xim|\d{1,2}\/\d{1,2}|\b(gener|febrer|març|abril|maig|juny|juliol|agost|setembre|octubre|novembre|desembre|enero|febrero|marzo|mayo|junio|julio|agosto|septiembre|noviembre|diciembre)\b|\d+\s*(h\b|hor|d[ií]as?\b|di(es|a)\b)/i;
+
+/** Todas las cadenas de un diccionario, estén a la profundidad que estén. */
+function cadenas(valor: unknown): string[] {
+	if (typeof valor === 'string') {
+		return [valor];
+	}
+	return typeof valor === 'object' && valor !== null ? Object.values(valor).flatMap(cadenas) : [];
+}
+
+describe('FR-059 · ninguna fecha límite de pago', () => {
+	it('enNingunDiccionarioDeLasInscripciones', async () => {
+		const raiz = fileURLToPath(new URL('../../../../', import.meta.url));
+		const archivos = listarArchivosDeTextos(raiz).filter((archivo) => !archivo.endsWith('.test.ts'));
+		assert.ok(archivos.length >= 3, 'se recorren los diccionarios de verdad');
+		for (const archivo of archivos) {
+			const modulo = await import(pathToFileURL(archivo).href);
+			for (const cadena of cadenas({ ...modulo })) {
+				assert.ok(!/(data|fecha) l[ií]mit|termini de pagament|plazo de pago/i.test(cadena), `${archivo}: ${cadena}`);
+				// Frase a frase: el plazo de 48 h de la verificación no es un plazo de pago.
+				for (const frase of cadena.split(/(?<=[.!?])\s+/).filter((trozo) => HABLA_DEL_PAGO.test(trozo))) {
+					assert.doesNotMatch(frase, FECHA_O_PLAZO, `${archivo}: ${frase}`);
+				}
+			}
+		}
+	});
+
+	// Una plantilla nueva sin su muestra aquí hace fallar la prueba: ninguna se queda sin mirar.
+	const MUESTRAS: Record<string, (idioma: 'ca' | 'es') => { asunto: string; texto: string; html: string }> = {
+		construirC1: (idioma) => construirC1({ ...C1_JUVENIL, idioma }),
+		construirC2: (idioma) => construirC2({ ...C2, idioma }),
+		construirC4: (idioma) => construirC4({ ...PAGO, idioma }),
+		construirC5: (idioma) => construirC5({ ...PAGO, idioma }),
+	};
+
+	it('hayUnaMuestraDeCadaPlantilla', () => {
+		const exportadas = Object.keys(plantillas).filter((nombre) => /^construirC\d$/.test(nombre));
+		assert.deepEqual(Object.keys(MUESTRAS).sort(), exportadas.sort());
+	});
+
+	it('enNingunaPlantilla', () => {
+		for (const [nombre, construir] of Object.entries(MUESTRAS)) {
+			for (const idioma of ['ca', 'es'] as const) {
+				const { asunto, texto } = construir(idioma);
+				for (const frase of `${asunto}\n${texto}`.replace(/https?:\/\/\S+/g, '').split(/\n|(?<=[.!?])\s+/)) {
+					assert.doesNotMatch(frase, /(data|fecha|termini|plazo)\s+(de\s+|l[ií]mit)/i, `${nombre} ${idioma}: ${frase}`);
+					if (HABLA_DEL_PAGO.test(frase)) {
+						assert.doesNotMatch(frase, FECHA_O_PLAZO, `${nombre} ${idioma}: ${frase}`);
+					}
+				}
+			}
+		}
+	});
+
+	it('losCorreosDePagoNoLlevanNingunaFecha', () => {
+		for (const nombre of ['construirC4', 'construirC5']) {
+			for (const idioma of ['ca', 'es'] as const) {
+				const { texto } = MUESTRAS[nombre](idioma);
+				assert.doesNotMatch(texto.replace(/https?:\/\/\S+/g, ''), FECHA_O_PLAZO, `${nombre} ${idioma}`);
+			}
+		}
 	});
 });
