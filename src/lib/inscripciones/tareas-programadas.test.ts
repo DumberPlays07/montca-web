@@ -64,6 +64,25 @@ function montar(entorno: Record<string, string | undefined> = ENTORNO, reclamar:
 	return { ejecutar, llamadas, proveedor, registros };
 }
 
+describe('reintentarCorreosPendientes · IBAN de la configuración (T142, FR-060)', () => {
+	const tiposPedidos = (llamadas: ReturnType<typeof montar>['llamadas']) =>
+		llamadas.find((llamada) => llamada.nombre === 'reclamar_correos')?.parametros.p_tipos;
+
+	it('conIban_pideTambienLosCorreosDePago', async () => {
+		const { ejecutar, llamadas } = montar({ ...ENTORNO, IBAN_ASOCIACION: 'ES00 PRUEBA NO REAL 0000' });
+		await ejecutar();
+		assert.deepEqual(tiposPedidos(llamadas), ['C1', 'C4', 'C5']);
+	});
+
+	it('sinIban_losDejaPendientesYSigueConLosDemas', async () => {
+		const { ejecutar, llamadas, registros } = montar();
+		const resumen = await ejecutar();
+		assert.deepEqual(tiposPedidos(llamadas), ['C1']);
+		assert.equal(resumen?.enviados, 1);
+		assert.equal(registros[0].error, null);
+	});
+});
+
 describe('reintentarCorreosPendientes', () => {
 	it('reclamaEnviaYMarca_yRegistraSoloEndpointErrorYDuracion', async () => {
 		const { ejecutar, proveedor, registros, llamadas } = montar();

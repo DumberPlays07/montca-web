@@ -39,6 +39,7 @@ const jugadoresAdulto: CasoDeUso = (peticion) => {
 	casoAdulto ??= casoInscribirAdulto({
 		textosLegales: leerTextosLegales(textosLegalesGenerados),
 		torneo: TORNEO_ACTUAL,
+		origen: (process.env.URL ?? '').trim(),
 	});
 	return casoAdulto(peticion);
 };

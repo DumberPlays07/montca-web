@@ -6,7 +6,7 @@
 -- El bloqueo FOR UPDATE del equipo se prueba con 20 llamadas a la vez en pruebas/concurrencia/ultima-plaza.test.ts.
 -- El reloj no se falsea (data-model §8, principio 4): lo cerrado se prepara con `cerrada_a_mano`.
 begin;
-select plan(52);
+select plan(53);
 
 delete from inscripciones.equipo;
 delete from inscripciones.consentimiento_imagen;
@@ -114,8 +114,13 @@ select results_eq(
 select is((select r -> 'correos' -> 0 ->> 'tipo' from r1), 'C4', 'la respuesta dice qué correo hay que despachar');
 select is(
   (select array_agg(k order by k) from jsonb_object_keys((select r from r1)) k),
-  array['correos', 'equipo', 'jugador', 'ok', 'reutilizado'],
-  'la salida solo lleva ok, jugador, equipo, reutilizado y correos');
+  array['correos', 'equipo', 'importe_centimos', 'jugador', 'ok', 'reutilizado'],
+  'la salida solo lleva ok, jugador, equipo, reutilizado, correos y el importe');
+select is(
+  (select r ->> 'importe_centimos' from r1),
+  (select t.importe_centimos::text from inscripciones.torneo t
+     join inscripciones.jugador j on j.torneo = t.id where j.nombre_completo = 'Ana Pérez'),
+  'el importe es el del torneo (T142)');
 select is(
   (select array_agg(k order by k) from jsonb_object_keys((select r -> 'equipo' from r1)) k),
   array['nombre'], 'del equipo solo sale el nombre: ni código ni tokens');

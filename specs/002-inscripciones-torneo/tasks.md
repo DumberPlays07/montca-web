@@ -329,7 +329,7 @@ description: "Tareas de la spec 002: inscripciones del Torneo de Navidad"
 
 - [ ] T123 [P] [US11] Saúl · pgTAP `supabase/tests/18_verificacion.test.sql`: orden de comprobaciones de `verificar_inscripcion` (pasos 0 a 5), el fallo de código se confirma y no se deshace, anulación a los 5, caducidad a los 30 min, ≥ 48 h → `inscripcion_caducada` y `caducado`, equipo completo → borra al menor sin rastro (tampoco su `autorizacion_pendiente`), tras verificar hay `datos_salud` si dio salud y no queda `autorizacion_pendiente`, verifica con las inscripciones cerradas, `renovar_codigo` (1 por minuto, intentos del código a 0, +30 min), el tope por inscripción (el 6.º código y el intento 25 → `bloqueada_en` e `inscripcion_bloqueada`, también con el código bueno; contrato RPC, prueba 8), las 24 h y 48 h contadas desde `jugador.creado_en` aunque se reenvíe el código, `estado_verificacion` en sus cinco estados (con `bloqueado`) y `enlace_no_valido` (contrato RPC, prueba 7), y ningún código vale después de 48 h aunque no haya corrido el *cron* (FR-044 a FR-052, FR-104, FR-107)
 - [ ] T124 [P] [US11] Saúl · `src/lib/inscripciones/casos-de-uso/verificar.test.ts`, `reenviar.test.ts` y `estado-verificacion.test.ts`: traducción de errores y HTTP (`410` para `inscripcion_caducada`, `429` para `reenvio_demasiado_pronto` y `limite_intentos`), `409` para `inscripcion_bloqueada`; límites por IP de 10 por 10 min (`estado_verificacion`), 20 por 10 min (`verificar_codigo`) y 10 por hora (`reenviar_codigo`) (FR-107)
-- [ ] T125 [P] [US11] Saúl · Plantilla C3 en `correo/plantillas.ts` y su test: enlace de reanudación, fecha y hora del borrado y aviso de las 48 h (FR-049)
+- [x] T125 [P] [US11] Saúl · Plantilla C3 en `correo/plantillas.ts` y su test: enlace de reanudación, fecha y hora del borrado y aviso de las 48 h (FR-049)
 
 ### Implementación de US11
 
@@ -365,10 +365,12 @@ description: "Tareas de la spec 002: inscripciones del Torneo de Navidad"
 
 **Independent Test**: completar una inscripción de cada tipo y comprobar C4 y C5 con importe, método, IBAN, concepto «Los Rayos - Marta García» y aviso de validez, sin fecha límite; sin `IBAN_ASOCIACION` no sale ningún correo de pago.
 
-- [ ] T140 [P] [US13] Saúl · En `correo/plantillas.test.ts`: C4 y C5 con importe de `torneo.importe_centimos`, transferencia, IBAN de `IBAN_ASOCIACION`, **concepto exacto** «Nombre equipo - Nombre jugador» (C5 con el nombre del menor) y aviso de validez; **ninguna** plantilla ni diccionario contiene una fecha límite de pago (FR-057 a FR-059)
-- [ ] T141 [US13] Saúl · Plantillas C4 y C5 en `correo/plantillas.ts` y sus textos en `correo/textos-correos.ts` (diseno.md pieza 10)
+- [x] T140 [P] [US13] Saúl · En `correo/plantillas.test.ts`: C4 y C5 con importe de `torneo.importe_centimos`, transferencia, IBAN de `IBAN_ASOCIACION`, **concepto exacto** «Nombre equipo - Nombre jugador» (C5 con el nombre del menor) y aviso de validez; **ninguna** plantilla ni diccionario contiene una fecha límite de pago (FR-057 a FR-059)
+- [x] T141 [US13] Saúl · Plantillas C4 y C5 en `correo/plantillas.ts` y sus textos en `correo/textos-correos.ts` (diseno.md pieza 10)
 - [ ] T142 [US13] Saúl · Despachar C4 en `casos-de-uso/crear-equipo.ts` (adulto) y `inscribir-adulto.ts`, y C5 en `verificar.ts`; construirlos también en el reintento de `tareas-programadas.mts`, que **no** envía C4 ni C5 sin IBAN (los deja pendientes). Defensa: sin `IBAN_ASOCIACION`, `crear-equipo`, `inscribir-adulto`, `inscribir-menor` y `verificar` responden `503 no_disponible` **antes** de llamar a la RPC, sin guardar nada, con su test en cada `*.test.ts` (FR-060, research R11, contracts/api-publica.md)
+  - Hecho: C4 en `crear-equipo.ts` e `inscribir-adulto.ts`, C4 y C5 en el reintento (sin IBAN quedan pendientes) y el 503 sin IBAN en equipos, adulto y menor. **Queda, con US11**: despachar C5 en `verificar.ts` y su 503 sin IBAN con test en `verificar.test.ts`.
 - [ ] T143 [US13] Saúl · En `pruebas/e2e/e1-e2-crear-equipo.test.ts`, `e4-adulto.test.ts` y `e5-menor.test.ts`: C4 y C5 con el concepto exacto, C5 nunca antes de verificar (plan §4, E1, E4 y E5)
+  - Hecho: C4 en E1 y E4. **Queda, con US11**: E5 (C5 con el nombre del menor y nunca antes de verificar).
 
 ---
 

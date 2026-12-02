@@ -16,9 +16,8 @@
  *      Las opcionales sin marcar se guardan como no aceptadas.
  *   5. Llama a `inscribir_jugador_adulto`, que bloquea el equipo y repite lo que protege un máximo (abiertas, cupo,
  *      categoría, jugador único).
- *   6. Despacha el C4 que la RPC dejó en cola. Si un correo con plantilla no sale, el jugador sigue inscrito y la
- *      respuesta lleva `avisoCorreo: true` (FR-024). Sin plantilla (C4 llega con US13) la fila queda `pendiente` y
- *      no se avisa: no es un fallo del proveedor.
+ *   6. Despacha el C4 que la RPC dejó en cola. Si no sale, el jugador sigue inscrito, la respuesta lleva
+ *      `avisoCorreo: true` (FR-024) y la fila queda para el reintento.
  *
  * Este endpoint no usa la IP: no tiene límite por IP (api-publica.md), así que `ipHash` no llega aquí. La respuesta
  * es una lista blanca (`jugador.estado`, `equipo.nombre`, `reutilizado`): nunca lleva datos del jugador, tokens ni el
@@ -28,6 +27,7 @@ import type { CasoDeUso, PeticionApi } from '../api-publica.ts';
 import { categoriaPorFecha, type LimitesCategoria } from '../categoria.ts';
 import { crearProveedorCorreo, type CorreoSaliente, type ProveedorCorreo } from '../correo/proveedor.ts';
 import { despachar } from '../correo/despachar.ts';
+import { correoDePago } from '../correo/pago.ts';
 import { CASILLAS_ADULTO, FORMATO_UUID, IDIOMAS, esObjeto, hoyEnMadrid, leerCasillas, leerCorreo, leerNombre, leerTelefono, leerToken, texto, type Campos, type CasillaGuardada, type IdiomaPeticion } from '../lectura-peticion.ts';
 import { datosMalFormados, errorDeNegocio, exito, noDisponible } from '../http.ts';
 import { identidadNormalizada } from '../normalizar.ts';
@@ -38,7 +38,7 @@ import { comprobarCategoriaDelJugador, errorDeCategoriaARespuesta, traducirViola
 
 export type { IdiomaPeticion };
 
-/** Lo que necesita la plantilla de C4 (cómo pagar). La plantilla concreta llega con US13. */
+/** Lo que necesita la plantilla de C4 (cómo pagar). */
 export interface DatosCorreoJugador {
 	tipo: 'C4';
 	idioma: IdiomaPeticion;
@@ -46,6 +46,8 @@ export interface DatosCorreoJugador {
 	para: string;
 	nombre: string;
 	equipo: { nombre: string };
+	/** `torneo.importe_centimos`, tal como lo devuelve la RPC. */
+	importeCentimos: number;
 }
 
 export type ConstructorDeCorreoJugador = (datos: DatosCorreoJugador) => CorreoSaliente | Promise<CorreoSaliente>;
@@ -208,6 +210,7 @@ function casillasDelAdulto(valor: unknown, idioma: IdiomaPeticion, campos: Campo
  * plantilla que no salió. Un C4 sin plantilla no ha fallado: queda `pendiente` (llega con US13).
  */
 async function despacharC4(rpc: Record<string, unknown>, datos: DatosValidos, equipo: string, dependencias: DependenciasInscribirAdulto): Promise<boolean> {
+	// `Number(undefined)` es NaN y la plantilla lo rechaza: nunca sale un correo con un importe inventado.
 	const constructor = dependencias.construirCorreo.C4;
 	const filas = Array.isArray(rpc.correos) ? (rpc.correos as { id?: unknown; tipo?: unknown }[]) : [];
 	let fallo = false;
@@ -226,6 +229,7 @@ async function despacharC4(rpc: Record<string, unknown>, datos: DatosValidos, eq
 					para: datos.jugador.correo,
 					nombre: datos.jugador.nombre,
 					equipo: { nombre: equipo },
+					importeCentimos: Number(rpc.importe_centimos),
 				}),
 		});
 		fallo = fallo || !resultado.enviado;
@@ -281,12 +285,39 @@ export async function inscribirAdulto(entrada: EntradaInscribirAdulto, dependenc
 export interface OpcionesCasoInscribirAdulto {
 	textosLegales: TextosLegales;
 	torneo: string;
+	/** Origen público de la web (`URL` de Netlify), para el enlace a la política en el pie de C4. */
+	origen: string;
 	/** Solo para las pruebas (E2E): un proveedor que la prueba puede leer. Por defecto, el que dice `CORREO_PROVEEDOR`. */
 	proveedor?: ProveedorCorreo;
 	/** Solo para las pruebas. */
 	hoy?: () => Date;
-	/** Hasta que exista la plantilla de C4 (US13), ninguna: la fila queda pendiente. */
+	/** Solo para las pruebas. Por defecto, la plantilla de C4. */
 	construirCorreo?: DependenciasInscribirAdulto['construirCorreo'];
+}
+
+/** La plantilla de C4. Sin IBAN no hay: la fila queda `pendiente` (FR-060). */
+function plantillasPorDefecto(opciones: OpcionesCasoInscribirAdulto, responderA: string, iban: string | null): DependenciasInscribirAdulto['construirCorreo'] {
+	const datosEvento = opciones.textosLegales.datosEvento[opciones.torneo];
+	if (datosEvento === undefined) {
+		throw new Error(`El JSON legal no tiene datos del evento «${opciones.torneo}».`);
+	}
+	if (iban === null) {
+		return {};
+	}
+	return {
+		C4: (datos) =>
+			correoDePago('C4', {
+				para: datos.para,
+				idioma: datos.idioma,
+				evento: datosEvento[datos.idioma].evento,
+				equipo: datos.equipo,
+				jugador: { nombre: datos.nombre },
+				importeCentimos: datos.importeCentimos,
+				iban,
+				urlBase: opciones.origen,
+				responderA,
+			}),
+	};
 }
 
 /** El caso de uso listo para `manejarApiPublica`: monta el repositorio y el proveedor con la configuración de la petición. */
@@ -304,7 +335,7 @@ export function casoInscribirAdulto(opciones: OpcionesCasoInscribirAdulto): Caso
 				textosLegales: opciones.textosLegales,
 				torneo: opciones.torneo,
 				hoy: opciones.hoy ?? (() => new Date()),
-				construirCorreo: opciones.construirCorreo ?? {},
+				construirCorreo: opciones.construirCorreo ?? plantillasPorDefecto(opciones, configuracion.correo.responderA, configuracion.iban),
 			},
 		);
 	};

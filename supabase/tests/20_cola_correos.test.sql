@@ -6,7 +6,7 @@
 -- El reloj no se falsea (data-model §8, principio 4): lo vencido y lo reservado se preparan moviendo las
 -- fechas de las filas; dentro de la transacción `now()` no avanza.
 begin;
-select plan(40);
+select plan(43);
 
 -- Un torneo, dos equipos y un jugador para colgar los correos.
 insert into inscripciones.torneo (id, nombre, ultimo_dia, cierre_automatico, cierre_efectivo, importe_centimos)
@@ -113,7 +113,7 @@ select ok(
   (select not (fila::text ~* 'fecha_nacimiento|telefono|clave_envio') from respuesta_c1),
   'no arrastra datos que el correo no necesita (teléfono, clave de envío, fecha de nacimiento)');
 
--- 14 a 15 · Un correo de jugador lleva el equipo del jugador y el jugador
+-- 14 a 15 · Un correo de jugador lleva el equipo del jugador, el jugador y el importe del torneo
 delete from inscripciones.correo_pendiente;
 select pg_temp.correo('00000000-0000-0000-0000-000000000a03', 'C4', 'pendiente', interval '-1 minute', null,
                       null, '00000000-0000-0000-0000-0000000000a1');
@@ -121,8 +121,29 @@ create temp table respuesta_c4 as select public.reclamar_correos() -> 'correos' 
 select is((select fila #>> '{equipo,nombre}' from respuesta_c4), 'Els Xicotets', 'un correo de jugador lleva el equipo del jugador');
 select is(
   (select fila -> 'jugador' from respuesta_c4),
-  jsonb_build_object('id', '00000000-0000-0000-0000-0000000000a1', 'nombre', 'Marta Soler'),
-  'y el jugador: solo su id y su nombre');
+  jsonb_build_object('id', '00000000-0000-0000-0000-0000000000a1', 'nombre', 'Marta Soler',
+                     'correo', 'marta@ejemplo.test', 'idioma', 'ca'),
+  'y el jugador: su id, su nombre, su correo y su idioma, para C4 (T142)');
+select is((select fila ->> 'importe_centimos' from respuesta_c4), '1000', 'con el importe del torneo');
+select is((select fila -> 'importe_centimos' from respuesta_c1), null, 'un correo de equipo no lleva importe');
+
+-- En un menor (sin correo propio), el destinatario y el idioma son los de su tutor (C5).
+insert into inscripciones.jugador (id, equipo_id, torneo, nombre_completo, fecha_nacimiento, identidad_norm,
+                                   estado, idioma, clave_envio)
+values ('00000000-0000-0000-0000-0000000000a2', '00000000-0000-0000-0000-0000000000e1', 'torneo-cola',
+        'Pau Gil', date '2012-05-01', 'pau gil|2012-05-01', 'pendiente_verificacion', 'es',
+        '00000000-0000-0000-0000-0000000000c4');
+insert into inscripciones.tutor (jugador_id, nombre_completo, dni, fecha_nacimiento, correo, telefono, relacion)
+values ('00000000-0000-0000-0000-0000000000a2', 'Rosa Gil', '00000000T', date '1980-01-01',
+        'rosa.tutora@ejemplo.test', '600000003', 'madre');
+delete from inscripciones.correo_pendiente;
+select pg_temp.correo('00000000-0000-0000-0000-000000000a12', 'C5', 'pendiente', interval '-1 minute', null,
+                      null, '00000000-0000-0000-0000-0000000000a2');
+select is(
+  public.reclamar_correos() -> 'correos' -> 0 -> 'jugador',
+  jsonb_build_object('id', '00000000-0000-0000-0000-0000000000a2', 'nombre', 'Pau Gil',
+                     'correo', 'rosa.tutora@ejemplo.test', 'idioma', 'es'),
+  'C5: el correo es el del tutor, y no viaja ningún otro dato suyo (ni DNI ni teléfono)');
 
 -- 16 a 19 · Lo que no se reclama: futuro, fallido, enviado
 delete from inscripciones.correo_pendiente;

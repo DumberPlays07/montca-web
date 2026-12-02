@@ -128,8 +128,9 @@ grant execute on function public.marcar_correo(uuid, text, text, boolean) to ser
 --   · `p_limite` se queda entre 1 y 100; nulo, 20.
 -- Cada correo lleva lo necesario para construirlo al enviar (la cola no guarda nada personal,
 -- research R7): su tipo, los intentos y el equipo (el propio, o el del jugador) con el destinatario
--- del equipo, el código y los dos tokens; si es de un jugador, también su id y su nombre.
--- Nada más: ni teléfonos, ni fechas de nacimiento, ni claves de envío.
+-- del equipo, el código y los dos tokens. Si es de un jugador, también su id, su nombre, el correo y el
+-- idioma de quien lo recibe (el suyo o, en un menor, los de su tutor) y el importe del torneo (C4 y C5).
+-- Nada más: ni teléfonos, ni DNI, ni fechas de nacimiento, ni claves de envío. El IBAN no está en la base.
 create function public.reclamar_correos(
   p_limite integer default 20,
   p_tipos text[] default null
@@ -184,7 +185,15 @@ begin
                  'contacto_correo', e.contacto_correo
                )
              ) || case
-               when j.id is not null then jsonb_build_object('jugador', jsonb_build_object('id', j.id, 'nombre', j.nombre_completo))
+               when j.id is not null then jsonb_build_object(
+                 'jugador', jsonb_build_object(
+                   'id', j.id,
+                   'nombre', j.nombre_completo,
+                   -- Un menor no tiene correo propio: el destinatario es su tutor.
+                   'correo', coalesce(j.correo, t.correo),
+                   'idioma', j.idioma
+                 ),
+                 'importe_centimos', tn.importe_centimos)
                else '{}'::jsonb
              end
              order by r.proximo_intento_en, r.creado_en, r.id
@@ -194,7 +203,9 @@ begin
     into v_correos
     from reservados r
     left join inscripciones.jugador j on j.id = r.jugador_id
-    join inscripciones.equipo e on e.id = coalesce(r.equipo_id, j.equipo_id);
+    left join inscripciones.tutor t on t.jugador_id = j.id
+    join inscripciones.equipo e on e.id = coalesce(r.equipo_id, j.equipo_id)
+    join inscripciones.torneo tn on tn.id = e.torneo;
 
   return jsonb_build_object('ok', true, 'correos', v_correos);
 end;

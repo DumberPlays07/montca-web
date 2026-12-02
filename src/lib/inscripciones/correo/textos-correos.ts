@@ -27,6 +27,7 @@ export const textosCorreos = {
 		titulo_aviso: 'Avís',
 		detalle_equipo: 'Equip',
 		detalle_categoria: 'Categoria',
+		detalle_menor: 'Menor',
 		// C6: cada autorización va con su palabra, no solo con una marca de color (diseno.md pieza 10).
 		autorizacion_aceptada: 'Acceptada',
 		autorizacion_no_aceptada: 'No acceptada',
@@ -39,7 +40,8 @@ export const textosCorreos = {
 		// --- Títulos de la tabla de la pieza 10 --------------------------------------------------
 		titulo_c1: 'Equip creat: {equipo}',
 		titulo_c2: 'Codi de verificació',
-		titulo_c3: 'Falta verificar la inscripció de {menor}',
+		// Sense el nom del menor: és l'assumpte, i el correu va a una adreça encara sense verificar.
+		titulo_c3: 'Falta verificar la inscripció',
 		titulo_c4_c5: 'Com pagar la inscripció',
 		titulo_c6: 'Inscripció confirmada: {menor}',
 		titulo_c7: 'Inscripció confirmada',
@@ -61,6 +63,18 @@ export const textosCorreos = {
 		c2_enlace_verificacion: 'Tornar a la verificació',
 		c2_aviso:
 			"El codi caduca en 30 minuts. Si vosté no ha emplenat cap inscripció, pot ignorar aquest correu: sense aquest codi no s'inscriu ningú.",
+
+		// --- C3 · recordatori a les 24 h (FR-049). Avís aprovat el 02/12/2026 ------
+		c3_borrado_el: "La inscripció s'esborrarà el",
+		c3_aviso: "Si no verifica el seu correu abans d'aquesta hora, esborrarem la inscripció i totes les dades que va enviar.",
+
+		// --- C4 i C5 · com pagar (FR-058). Rètols de les dades i avís de validesa (diseno.md pieza 10) ---
+		pago_metodo: 'Mètode',
+		pago_transferencia: 'Transferència bancària',
+		pago_importe: 'Import',
+		pago_iban: 'IBAN',
+		pago_concepto: 'Concepte',
+		pago_aviso: 'La plaça només és vàlida quan Montca confirma el pagament. Quan el confirme, rebrà un correu.',
 
 		// --- Pie: por qué lo recibe ---
 		pie_motivo_c1:
@@ -90,6 +104,7 @@ export const textosCorreos = {
 		titulo_aviso: 'Aviso',
 		detalle_equipo: 'Equipo',
 		detalle_categoria: 'Categoría',
+		detalle_menor: 'Menor',
 		autorizacion_aceptada: 'Aceptada',
 		autorizacion_no_aceptada: 'No aceptada',
 
@@ -99,7 +114,7 @@ export const textosCorreos = {
 
 		titulo_c1: 'Equipo creado: {equipo}',
 		titulo_c2: 'Código de verificación',
-		titulo_c3: 'Falta verificar la inscripción de {menor}',
+		titulo_c3: 'Falta verificar la inscripción',
 		titulo_c4_c5: 'Cómo pagar la inscripción',
 		titulo_c6: 'Inscripción confirmada: {menor}',
 		titulo_c7: 'Inscripción confirmada',
@@ -119,6 +134,16 @@ export const textosCorreos = {
 		c2_enlace_verificacion: 'Volver a la verificación',
 		c2_aviso:
 			'El código caduca en 30 minutos. Si usted no ha rellenado ninguna inscripción, puede ignorar este correo: sin este código no se inscribe a nadie.',
+
+		c3_borrado_el: 'La inscripción se borrará el',
+		c3_aviso: 'Si no verifica su correo antes de esa hora, borraremos la inscripción y todos los datos que envió.',
+
+		pago_metodo: 'Método',
+		pago_transferencia: 'Transferencia bancaria',
+		pago_importe: 'Importe',
+		pago_iban: 'IBAN',
+		pago_concepto: 'Concepto',
+		pago_aviso: 'La plaza solo es válida cuando Montca confirma el pago. Cuando lo confirme, recibirá un correo.',
 
 		pie_motivo_c1:
 			'Recibe este correo porque ha creado el equipo {equipo} en la web de Montca Actiu.',

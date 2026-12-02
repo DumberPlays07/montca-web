@@ -25,6 +25,7 @@ import type { Categoria, LimitesCategoria } from '../categoria.ts';
 import { crearProveedorCorreo, type CorreoSaliente, type ProveedorCorreo } from '../correo/proveedor.ts';
 import { correoC1 } from '../correo/c1.ts';
 import { despachar } from '../correo/despachar.ts';
+import { correoDePago } from '../correo/pago.ts';
 import { enlacesDelEquipo } from '../enlaces-equipo.ts';
 import { CASILLAS_ADULTO, FORMATO_UUID, IDIOMAS, cadena, esObjeto, hoyEnMadrid, leerCasillas, leerCorreo, leerNombre, leerTelefono, texto, type Campos, type CasillaGuardada, type IdiomaPeticion } from '../lectura-peticion.ts';
 import { datosMalFormados, errorDeNegocio, exito, noDisponible } from '../http.ts';
@@ -47,6 +48,10 @@ export interface DatosCorreoEquipo {
 	codigo: string;
 	enlaceInvitacion: string;
 	enlaceGestion: string;
+	/** El capitán juvenil/sénior, que es quien paga (C4). `null` en infantil/cadete. */
+	jugador: { nombre: string } | null;
+	/** `torneo.importe_centimos`, tal como lo devuelve la RPC (C4). */
+	importeCentimos: number;
 }
 
 export type ConstructorDeCorreo = (datos: DatosCorreoEquipo) => CorreoSaliente | Promise<CorreoSaliente>;
@@ -240,10 +245,10 @@ function casillasDelAdulto(valor: unknown, idioma: IdiomaPeticion, campos: Campo
 }
 
 /**
- * Despacha C1 y C4 en orden. Verdadero si hay que avisar a la persona (`avisoCorreo`): un correo con
+ * Despacha C1 y C4 a la vez, para que la respuesta no sume las dos esperas. Verdadero si hay que avisar a la persona (`avisoCorreo`): un correo con
  * plantilla que no salió (fallo del proveedor o de construcción) o un C1 sin plantilla. C1 es el que lleva
- * el enlace y el código que la pantalla ya muestra (FR-023). Un C4 sin plantilla (llega con US13) no ha
- * fallado: queda `pendiente` y no se avisa, para que un capitán cuyo C1 sí salió no vea un aviso falso.
+ * el enlace y el código que la pantalla ya muestra (FR-023). Un C4 sin plantilla (solo pasaría sin IBAN, y
+ * entonces la API ya responde 503) no ha fallado: queda `pendiente` y no se avisa.
  */
 async function despacharCorreos(
 	rpc: Record<string, unknown>,
@@ -253,14 +258,12 @@ async function despacharCorreos(
 ): Promise<boolean> {
 	const filas = Array.isArray(rpc.correos) ? (rpc.correos as { id?: unknown; tipo?: unknown }[]) : [];
 	const equipo = esObjeto(rpc.equipo) ? rpc.equipo : {};
-	let faltaAlguno = false;
-	for (const fila of filas) {
+	const envios = await Promise.allSettled(filas.map(async (fila) => {
 		const tipo = fila.tipo === 'C1' || fila.tipo === 'C4' ? fila.tipo : null;
 		const constructor = tipo === null ? undefined : dependencias.construirCorreo[tipo];
 		if (tipo === null || constructor === undefined || typeof fila.id !== 'string') {
 			// Sin plantilla no se inventa un texto: la fila queda pendiente para cuando exista.
-			faltaAlguno = faltaAlguno || tipo !== 'C4';
-			continue;
+			return tipo !== 'C4';
 		}
 		const resultado = await despachar({
 			repositorio: dependencias.repositorio,
@@ -274,13 +277,14 @@ async function despacharCorreos(
 					equipo: { nombre: cadena(equipo.nombre), categoria: cadena(equipo.categoria) },
 					codigo: cadena(rpc.codigo),
 					...enlace,
+					jugador: datos.capitan === null ? null : { nombre: datos.capitan.nombre },
+					importeCentimos: Number(rpc.importe_centimos),
 				}),
 		});
-		if (!resultado.enviado) {
-			faltaAlguno = true;
-		}
-	}
-	return faltaAlguno;
+		return !resultado.enviado;
+	}));
+	// `despachar` no lanza; si algo lo hiciera, también cuenta como correo que no ha salido.
+	return envios.some((envio) => envio.status === 'rejected' || envio.value);
 }
 
 function errorDeLaRpc(resultado: Extract<ResultadoRpc, { ok: false }>): Response {
@@ -341,11 +345,8 @@ export async function crearEquipo(entrada: EntradaCrearEquipo, dependencias: Dep
 	});
 }
 
-/**
- * Las plantillas que ya existen: C1 (T069). C4 llega con la historia del pago (US13); hasta entonces su fila
- * queda `pendiente` y la función programada no la coge (solo pide los tipos que sabe construir).
- */
-function plantillasPorDefecto(opciones: OpcionesCasoCrearEquipo, responderA: string): DependenciasCrearEquipo['construirCorreo'] {
+/** Las plantillas de C1 y C4. Sin IBAN no hay C4: su fila queda `pendiente` (FR-060). */
+function plantillasPorDefecto(opciones: OpcionesCasoCrearEquipo, responderA: string, iban: string | null): DependenciasCrearEquipo['construirCorreo'] {
 	const datosEvento = opciones.textosLegales.datosEvento[opciones.torneo];
 	if (datosEvento === undefined) {
 		throw new Error(`El JSON legal no tiene datos del evento «${opciones.torneo}».`);
@@ -363,6 +364,25 @@ function plantillasPorDefecto(opciones: OpcionesCasoCrearEquipo, responderA: str
 				urlBase: opciones.origen,
 				responderA,
 			}),
+		C4:
+			iban === null
+				? undefined
+				: (datos) => {
+						if (datos.jugador === null) {
+							throw new Error('C4 sin jugador: no hay quien pague.');
+						}
+						return correoDePago('C4', {
+							para: datos.para,
+							idioma: datos.idioma,
+							evento: datosEvento[datos.idioma].evento,
+							equipo: datos.equipo,
+							jugador: datos.jugador,
+							importeCentimos: datos.importeCentimos,
+							iban,
+							urlBase: opciones.origen,
+							responderA,
+						});
+					},
 	};
 }
 
@@ -394,7 +414,7 @@ export function casoCrearEquipo(opciones: OpcionesCasoCrearEquipo): CasoDeUso {
 				torneo: opciones.torneo,
 				origen: opciones.origen,
 				hoy: opciones.hoy ?? (() => new Date()),
-				construirCorreo: opciones.construirCorreo ?? plantillasPorDefecto(opciones, configuracion.correo.responderA),
+				construirCorreo: opciones.construirCorreo ?? plantillasPorDefecto(opciones, configuracion.correo.responderA, configuracion.iban),
 			},
 		);
 	};

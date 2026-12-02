@@ -3,20 +3,22 @@
  * de `netlify/functions/api-publica.mts` con una `Request`. Sin navegador.
  *
  * Comprueba el alta (`inscrito_pendiente_pago`), la prueba de las cinco casillas con su versión y su texto, las filas
- * que sobreviven al torneo (imagen y actividades) solo si se marcaron, C4 en la cola, que con 16 y 17 años no hace
+ * que sobreviven al torneo (imagen y actividades) solo si se marcaron, C4 enviado (con el concepto exacto y el importe), que con 16 y 17 años no hace
  * falta tutor (FR-011) y que las peticiones manipuladas no guardan nada (FR-028, FR-030).
  *
- * C4 todavía no tiene plantilla (US13): su fila queda `pendiente` y la respuesta no lleva `avisoCorreo`.
+ * Con el handler real C4 sale al momento; su contenido se lee con el mismo caso de uso y un proveedor en memoria.
  */
 import assert from 'node:assert/strict';
 import { createHash, randomUUID } from 'node:crypto';
 import { after, before, describe, it } from 'node:test';
 import apiPublica from '../../netlify/functions/api-publica.mts';
 import textosLegalesGenerados from '../../src/content/legal/textos-legales.generated.json' with { type: 'json' };
+import { manejarApiPublica } from '../../src/lib/inscripciones/api-publica.ts';
+import { casoInscribirAdulto } from '../../src/lib/inscripciones/casos-de-uso/inscribir-adulto.ts';
 import type { Context } from '../../src/lib/inscripciones/netlify-tipos.ts';
 import { leerTextosLegales, renderizarCasilla } from '../../src/lib/inscripciones/textos-legales.ts';
 import { TORNEO_ACTUAL } from '../../src/lib/inscripciones/torneo-actual.ts';
-import { crearPeticion, ejecutarSql, entornoDeFunciones, entornoLocal, reiniciarBase } from '../utilidades.ts';
+import { crearPeticion, ejecutarSql, entornoDeFunciones, entornoLocal, proveedorMemoria, reiniciarBase } from '../utilidades.ts';
 
 const TEXTOS = leerTextosLegales(textosLegalesGenerados);
 const SIN_OPCIONALES = { normas: true, aptitud: true, proteccionDatos: true, imagen: false, infoActividades: false };
@@ -172,7 +174,7 @@ after(() => {
 describe('E4 · un adulto se une a un equipo (US8)', () => {
 	const IP = '203.0.113.124';
 
-	it('queda inscrito y pendiente de pago en el equipo del enlace, con C4 en la cola', async () => {
+	it('queda inscrito y pendiente de pago en el equipo del enlace, con C4 enviado', async () => {
 		const correo = 'bea.e4@example.test';
 		const { estado, datos } = await unirse(alta(juvenil.token, 'Bea Jugadora Prueba', '2000-02-02', correo), IP);
 		assert.equal(estado, 200, JSON.stringify(datos));
@@ -183,7 +185,28 @@ describe('E4 · un adulto se une a un equipo (US8)', () => {
 			reutilizado: false,
 		});
 		assert.equal(jugador(correo), 'Los Cometas E4,inscrito_pendiente_pago,false,false');
-		assert.equal(correosEnCola(correo), 'C4:pendiente');
+		assert.equal(correosEnCola(correo), 'C4:enviado');
+	});
+
+	it('C4 llega al jugador con el concepto exacto, el importe del torneo y el IBAN de la configuración (T143, US13)', async () => {
+		const proveedor = proveedorMemoria();
+		const caso = casoInscribirAdulto({ textosLegales: TEXTOS, torneo: TORNEO_ACTUAL, origen: 'https://montca.test', proveedor });
+		const respuesta = await manejarApiPublica(
+			crearPeticion('/api/jugadores/adulto', alta(juvenil.token, 'Marta García Prueba', '2001-03-03', 'marta.c4.e4@example.test')),
+			{ ip: IP },
+			{ entorno: process.env, casos: { 'jugadores/adulto': caso } },
+		);
+		assert.equal(respuesta.status, 200);
+		assert.equal(proveedor.enviados.length, 1);
+		const [c4] = proveedor.enviados;
+		assert.equal(c4.para, 'marta.c4.e4@example.test');
+		assert.equal(c4.asunto, 'Cómo pagar la inscripción');
+		const centimos = Number(ejecutarSql("select importe_centimos from inscripciones.torneo where id = :'torneo'", { torneo: TORNEO_ACTUAL }));
+		const lineas = c4.texto.split('\n');
+		for (const dato of ['Los Cometas E4 - Marta García Prueba', `${centimos / 100} €`, 'IBAN-DE-PRUEBA']) {
+			assert.ok(lineas.includes(dato), dato);
+		}
+		assert.equal(correosEnCola('marta.c4.e4@example.test'), 'C4:enviado');
 	});
 
 	for (const idioma of ['ca', 'es'] as const) {

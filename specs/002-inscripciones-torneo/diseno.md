@@ -770,12 +770,14 @@ Read. Estructura y jerarquía; el texto va en `textos-correos.ts`. Vosté.
 | C1 juvenil/sénior | Equip creat: [nom] | Código y enlace de invitación | — (dos enlaces de texto: invitación y panel) | Panel privado: no pasarlo al grupo. Recordatorio de que el pago llega en otro correo (C4) |
 | C1 infantil/cadete | Equip creat: [nom] | Código y enlace de invitación | **Inscriure el capità** (formulario del tutor) | El capitán aún no está inscrito. Panel privado |
 | C2 | Codi de verificació | Código en grande | — (enlace «Tornar a la verificació») | Caduca en 30 min; si no lo ha pedido, ignorar |
-| C3 | Falta verificar la inscripció de [menor] | Fecha y hora del borrado | **Verificar ara** | Se borra a las 48 h |
+| C3 | Falta verificar la inscripció | Fecha y hora del borrado | **Verificar ara** | Se borra a las 48 h |
 | C4 / C5 | Com pagar la inscripció | Importe, IBAN y concepto exacto, cada uno en su línea y fácil de seleccionar | — | La plaza es válida cuando Montca confirma el pago; llegará un correo. **Sin fecha límite** |
 | C6 | Inscripció confirmada: [menor] | Justificante: menor, equipo, fecha y hora con zona, correo verificado, versión de la política | — | — (tras el bloque, cada autorización con «Acceptada» o «No acceptada» y su **texto completo**, del registro) |
 | C7 | Inscripció confirmada | Equipo, categoría, fechas y lugar del torneo | — | Resumen de lo aceptado (normas, aptitud, protección de datos y las opcionales marcadas) |
 | C8 | Enllaç del panell de l'equip | — | **Obrir el panell** | Privado: no pasarlo al grupo |
 | Aviso de borrado (webmasters) | Ja es poden esborrar [tipus de dades] | Qué botón del panel toca y desde cuándo | **Obrir el panell** | Borrar también las exportaciones fuera de la web |
+
+En C3 el nombre del menor va solo en los detalles, nunca en el asunto: como en C2, el correo del tutor puede estar mal escrito.
 
 En C6 el estado de cada autorización va con su palabra («Acceptada», «No acceptada») y no con una marca de color ni un ✓ solo.
 

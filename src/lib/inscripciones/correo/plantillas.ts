@@ -409,3 +409,131 @@ export function construirC2(datos: DatosC2): CorreoConstruido {
 		responderA: datos.responderA,
 	});
 }
+
+// --- C3 · recordatorio de verificación a las 24 h (T125, FR-049) ----------------------------------------
+
+export interface DatosC3 {
+	idioma: IdiomaCorreo;
+	/** Nombre del evento para la marca («Torneig de Nadal»). */
+	evento: string;
+	equipo: { nombre: string };
+	/** Solo sale en los detalles del cuerpo: nunca en el asunto ni en la vista previa. */
+	menor: { nombre: string };
+	/** Absoluto, con el token en el fragmento (`#v=`). */
+	enlaceReanudacion: string;
+	/** El instante en que se borra: 48 horas después del envío del formulario. */
+	borradoEn: Date;
+	urlBase: string;
+	responderA: string;
+}
+
+/** Fecha y hora de Madrid con la zona escrita («18:30 CET»), sea cual sea la del servidor. */
+function fechaYHora(instante: Date, idioma: IdiomaCorreo): string {
+	return new Intl.DateTimeFormat(idioma === 'ca' ? 'ca-ES' : 'es-ES', {
+		timeZone: 'Europe/Madrid',
+		day: 'numeric',
+		month: 'long',
+		year: 'numeric',
+		hour: '2-digit',
+		minute: '2-digit',
+		timeZoneName: 'short',
+	}).format(instante);
+}
+
+/**
+ * C3: al tutor, a las 24 h sin verificar. Como C2, va a un correo escrito a mano y sin verificar: el asunto y la
+ * vista previa (que es el aviso) no dicen nada del menor. Su nombre sale solo en los detalles, bajo el botón.
+ */
+export function construirC3(datos: DatosC3): CorreoConstruido {
+	const textos = textosCorreos[datos.idioma];
+	if (Number.isNaN(datos.borradoEn.getTime())) {
+		throw new Error('C3: la fecha del borrado no es válida.');
+	}
+	return construirCorreo({
+		idioma: datos.idioma,
+		evento: datos.evento,
+		titulo: textos.titulo_c3,
+		vistaPrevia: textos.c3_aviso,
+		bloqueClave: [textos.c3_borrado_el, fechaYHora(datos.borradoEn, datos.idioma)],
+		accionPrincipal: { texto: textos.boton_verificar_ahora, url: datos.enlaceReanudacion },
+		detalles: [
+			{ etiqueta: textos.detalle_equipo, valor: datos.equipo.nombre },
+			{ etiqueta: textos.detalle_menor, valor: datos.menor.nombre },
+		],
+		aviso: textos.c3_aviso,
+		motivoPie: rellenar(textos.pie_motivo_c3, { equipo: datos.equipo.nombre }),
+		urlBase: datos.urlBase,
+		responderA: datos.responderA,
+	});
+}
+
+// --- C4 y C5 · cómo pagar (T141, FR-057 a FR-060, contracts/correos.md, diseno.md pieza 10) ----------
+
+export interface DatosPago {
+	idioma: IdiomaCorreo;
+	/** Nombre del evento para la marca («Torneig de Nadal»). */
+	evento: string;
+	equipo: { nombre: string };
+	/** C4: el jugador que paga. C5: el menor. */
+	jugador: { nombre: string };
+	/** `torneo.importe_centimos`. */
+	importeCentimos: number;
+	/** De `IBAN_ASOCIACION`: nunca escrito en el repositorio (FR-060). */
+	iban: string;
+	urlBase: string;
+	responderA: string;
+}
+
+const CENTIMOS_POR_EURO = 100;
+
+/** «10 €», o «12,50 €» si hay céntimos. */
+function enEuros(centimos: number): string {
+	const euros = centimos / CENTIMOS_POR_EURO;
+	return `${Number.isInteger(euros) ? String(euros) : euros.toFixed(2).replace('.', ',')} €`;
+}
+
+/** C4: al jugador juvenil/sénior, al enviar su formulario (también el capitán). */
+export function construirC4(datos: DatosPago): CorreoConstruido {
+	return construirCorreoDePago(datos, 'pie_motivo_c4');
+}
+
+/** C5: al tutor, y solo después de verificar el código. */
+export function construirC5(datos: DatosPago): CorreoConstruido {
+	return construirCorreoDePago(datos, 'pie_motivo_c5');
+}
+
+/**
+ * Cada valor va solo en su línea, con el rótulo encima: así se selecciona y se copia a la aplicación del banco sin
+ * arrastrar nada más. Sin fecha límite (FR-059). El concepto no se traduce ni se recorta: «Equipo - Jugador».
+ * Los mensajes de error no repiten ningún dato.
+ */
+function construirCorreoDePago(datos: DatosPago, motivo: 'pie_motivo_c4' | 'pie_motivo_c5'): CorreoConstruido {
+	const textos = textosCorreos[datos.idioma];
+	const iban = datos.iban.trim();
+	if (iban === '') {
+		throw new Error('Correo de pago: falta el IBAN.');
+	}
+	if (!Number.isInteger(datos.importeCentimos) || datos.importeCentimos <= 0) {
+		throw new Error('Correo de pago: el importe no es válido.');
+	}
+	return construirCorreo({
+		idioma: datos.idioma,
+		evento: datos.evento,
+		titulo: textos.titulo_c4_c5,
+		vistaPrevia: textos.pago_aviso,
+		bloqueClave: [
+			textos.pago_metodo,
+			textos.pago_transferencia,
+			textos.pago_importe,
+			enEuros(datos.importeCentimos),
+			textos.pago_iban,
+			iban,
+			textos.pago_concepto,
+			`${datos.equipo.nombre} - ${datos.jugador.nombre}`,
+		],
+		aviso: textos.pago_aviso,
+		motivoPie: rellenar(textos[motivo], { equipo: datos.equipo.nombre }),
+		urlBase: datos.urlBase,
+		responderA: datos.responderA,
+	});
+}
