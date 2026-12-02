@@ -1,6 +1,7 @@
 /**
  * Función programada: recordatorios C3, reintentos de correo y avisos de borrado (research R5).
- * Hoy solo reintenta los correos pendientes (T070, research R7): lo que no salió al momento al crear el equipo.
+ * Primero encola los recordatorios que tocan (T129) y después reintenta los correos pendientes (T070, research R7),
+ * entre ellos esos C3.
  * La lógica está en `src/lib/inscripciones/tareas-programadas.ts`, donde se prueba sin Netlify.
  *
  * Punto abierto O6: la documentación de Netlify no dice cuál es la frecuencia mínima de una
@@ -10,12 +11,14 @@
  */
 import textosLegalesGenerados from '../../src/content/legal/textos-legales.generated.json' with { type: 'json' };
 import type { Config } from '../../src/lib/inscripciones/netlify-tipos.ts';
-import { reintentarCorreosPendientes } from '../../src/lib/inscripciones/tareas-programadas.ts';
+import { encolarRecordatorios, reintentarCorreosPendientes } from '../../src/lib/inscripciones/tareas-programadas.ts';
 import { leerTextosLegales } from '../../src/lib/inscripciones/textos-legales.ts';
 import { TORNEO_ACTUAL } from '../../src/lib/inscripciones/torneo-actual.ts';
 
 export default async (_peticion: Request): Promise<void> => {
-	// Las demás tareas (encolar_recordatorios, avisos_borrado_vencidos…) se añaden aquí con su historia.
+	// Antes que los reintentos, para que los C3 de esta pasada salgan ya. Las demás tareas (avisos_borrado_vencidos…)
+	// se añaden aquí con su historia.
+	await encolarRecordatorios(process.env);
 	await reintentarCorreosPendientes(process.env, {
 		textosLegales: () => leerTextosLegales(textosLegalesGenerados),
 		torneo: TORNEO_ACTUAL,

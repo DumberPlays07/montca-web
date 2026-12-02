@@ -63,7 +63,7 @@ describe('reintentarCorreos · qué se reclama', () => {
 		const { dependencias, llamadas } = montar([]);
 		await reintentarCorreos(dependencias);
 		const [reclamo] = llamadasA(llamadas, 'reclamar_correos');
-		assert.deepEqual(reclamo.parametros.p_tipos, ['C1', 'C4', 'C5']);
+		assert.deepEqual(reclamo.parametros.p_tipos, ['C1', 'C3', 'C4', 'C5']);
 		assert.ok(!tiposQueSeReintentan(IBAN_DE_PRUEBA).includes('C2'), 'el código de C2 no se guarda: no se puede volver a construir (research R7)');
 		assert.equal(typeof reclamo.parametros.p_limite, 'number');
 	});
@@ -247,7 +247,7 @@ describe('reintentarCorreos · C4 y C5 (T142, FR-057, FR-060)', () => {
 			// Aunque la base los devolviera, no se envían ni se marcan: siguen pendientes.
 			const { dependencias, llamadas, proveedor } = montar([filaDePago(ID_1, 'C4'), filaDePago(ID_2, 'C5')], iban);
 			const resumen = await reintentarCorreos(dependencias);
-			assert.deepEqual(llamadasA(llamadas, 'reclamar_correos')[0].parametros.p_tipos, ['C1']);
+			assert.deepEqual(llamadasA(llamadas, 'reclamar_correos')[0].parametros.p_tipos, ['C1', 'C3']);
 			assert.equal(proveedor.enviados.length, 0);
 			assert.equal(llamadasA(llamadas, 'marcar_correo').length, 0);
 			assert.equal(resumen.noEnviados, 0);
@@ -266,5 +266,46 @@ describe('reintentarCorreos · C4 y C5 (T142, FR-057, FR-060)', () => {
 		const marcas = llamadasA(llamadas, 'marcar_correo').map((l) => l.parametros);
 		assert.deepEqual(marcas.map((m) => m.p_error), ['no_se_pudo_construir', 'no_se_pudo_construir']);
 		assert.ok(!JSON.stringify([marcas, resumen]).includes('PRUEBA'));
+	});
+});
+
+describe('reintentarCorreos · C3, el recordatorio a las 24 h (T129, FR-049)', () => {
+	const REANUDACION = 'TokenReanudacion000001';
+	const filaC3 = (cambios: Record<string, unknown> = {}) => ({
+		...fila(ID_1, { tipo: 'C3' }),
+		jugador: { id: ID_2, nombre: 'Menor de Prueba', correo: 'tutora@example.test', idioma: 'ca' },
+		importe_centimos: 1000,
+		verificacion: { token_reanudacion: REANUDACION, borrado_en: '2026-12-04T10:00:00+00:00' },
+		...cambios,
+	});
+
+	it('vaAlTutorEnSuIdiomaConElEnlaceDeReanudacionYLaFechaDelBorrado', async () => {
+		const { dependencias, proveedor } = montar([filaC3()]);
+		const resumen = await reintentarCorreos(dependencias);
+		assert.equal(resumen.enviados, 1);
+		const [c3] = proveedor.enviados;
+		assert.equal(c3.para, 'tutora@example.test');
+		assert.equal(c3.responderA, 'contacto@montca.example');
+		assert.ok(c3.texto.includes(`https://montca.example/inscripcio/verificar/#v=${REANUDACION}`), c3.texto);
+		assert.ok(c3.texto.includes("La inscripció s'esborrarà el"), c3.texto);
+		assert.match(c3.texto, /4 de desembre.*11:00/s);
+		assert.ok(!c3.asunto.includes('Menor de Prueba'), 'el nombre del menor no va en el asunto');
+	});
+
+	it('saleTambienSinIban', async () => {
+		const { dependencias, proveedor, llamadas } = montar([filaC3()], null);
+		await reintentarCorreos(dependencias);
+		assert.deepEqual(llamadasA(llamadas, 'reclamar_correos')[0].parametros.p_tipos, ['C1', 'C3']);
+		assert.equal(proveedor.enviados.length, 1);
+	});
+
+	it('sinEnlaceOSinFecha_noSeEnviaYSeMarca', async () => {
+		for (const verificacion of [undefined, { token_reanudacion: REANUDACION }, { borrado_en: '2026-12-04T10:00:00+00:00' }]) {
+			const { dependencias, proveedor, llamadas } = montar([filaC3({ verificacion })]);
+			const resumen = await reintentarCorreos(dependencias);
+			assert.equal(resumen.noEnviados, 1);
+			assert.equal(proveedor.enviados.length, 0);
+			assert.equal(llamadasA(llamadas, 'marcar_correo')[0].parametros.p_resultado, 'error');
+		}
 	});
 });

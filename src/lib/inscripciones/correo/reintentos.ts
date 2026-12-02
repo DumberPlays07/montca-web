@@ -13,12 +13,12 @@
  *
  * El resumen que devuelve solo lleva números y un código: ni destinatarios, ni nombres, ni códigos.
  */
-import { enlacesDelEquipo } from '../enlaces-equipo.ts';
+import { enlaceDeVerificacion, enlacesDelEquipo } from '../enlaces-equipo.ts';
 import type { Repositorio } from '../repositorio.ts';
 import { correoC1 } from './c1.ts';
 import { despachar } from './despachar.ts';
 import { correoDePago } from './pago.ts';
-import type { IdiomaCorreo } from './plantillas.ts';
+import { construirC3, type IdiomaCorreo } from './plantillas.ts';
 import type { CorreoSaliente, ProveedorCorreo } from './proveedor.ts';
 
 /**
@@ -60,9 +60,10 @@ export interface ResumenReintentos {
 type Fila = Record<string, unknown>;
 type Constructor = (fila: Fila, dependencias: DependenciasReintentos) => CorreoSaliente;
 
-/** Una entrada por tipo con plantilla y datos para montarlo. C3 y C6 a C8 se añaden con la tarea de cada uno. */
+/** Una entrada por tipo con plantilla y datos para montarlo. C6 a C8 se añaden con la tarea de cada uno. */
 const CONSTRUCTORES: Readonly<Record<string, Constructor>> = {
 	C1: construirC1DesdeLaFila,
+	C3: construirC3DesdeLaFila,
 	C4: (fila, dependencias) => construirPagoDesdeLaFila('C4', fila, dependencias),
 	C5: (fila, dependencias) => construirPagoDesdeLaFila('C5', fila, dependencias),
 };
@@ -171,4 +172,25 @@ function construirC1DesdeLaFila(fila: Fila, dependencias: DependenciasReintentos
 		urlBase: dependencias.origen,
 		responderA: dependencias.responderA,
 	});
+}
+
+/** C3: el recordatorio al tutor, con el enlace para verificar y cuándo se borrará la inscripción (FR-049). */
+function construirC3DesdeLaFila(fila: Fila, dependencias: DependenciasReintentos): CorreoSaliente {
+	if (!esFila(fila.equipo) || !esFila(fila.jugador) || !esFila(fila.verificacion)) {
+		throw new Error('Faltan datos para el recordatorio.');
+	}
+	const jugador = fila.jugador;
+	const idioma = idiomaDe(jugador.idioma);
+	const para = texto(jugador.correo, 'correo');
+	const { asunto, texto: cuerpo, html } = construirC3({
+		idioma,
+		evento: dependencias.eventos[idioma],
+		equipo: { nombre: texto(fila.equipo.nombre, 'nombre') },
+		menor: { nombre: texto(jugador.nombre, 'nombre') },
+		enlaceReanudacion: enlaceDeVerificacion(dependencias.origen, idioma, texto(fila.verificacion.token_reanudacion, 'token_reanudacion')),
+		borradoEn: new Date(texto(fila.verificacion.borrado_en, 'borrado_en')),
+		urlBase: dependencias.origen,
+		responderA: dependencias.responderA,
+	});
+	return { para, asunto, texto: cuerpo, html, responderA: dependencias.responderA };
 }

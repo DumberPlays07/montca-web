@@ -7,7 +7,7 @@ import { describe, it } from 'node:test';
 import { proveedorMemoria } from './correo/memoria.ts';
 import type { RegistroTecnico } from './http.ts';
 import { repositorioEnMemoria } from './repositorio-memoria.ts';
-import { ENDPOINT_REINTENTOS, reintentarCorreosPendientes } from './tareas-programadas.ts';
+import { ENDPOINT_RECORDATORIOS, ENDPOINT_REINTENTOS, encolarRecordatorios, reintentarCorreosPendientes } from './tareas-programadas.ts';
 import type { TextosLegales } from './textos-legales.ts';
 
 const ENTORNO = {
@@ -71,13 +71,13 @@ describe('reintentarCorreosPendientes · IBAN de la configuración (T142, FR-060
 	it('conIban_pideTambienLosCorreosDePago', async () => {
 		const { ejecutar, llamadas } = montar({ ...ENTORNO, IBAN_ASOCIACION: 'ES00 PRUEBA NO REAL 0000' });
 		await ejecutar();
-		assert.deepEqual(tiposPedidos(llamadas), ['C1', 'C4', 'C5']);
+		assert.deepEqual(tiposPedidos(llamadas), ['C1', 'C3', 'C4', 'C5']);
 	});
 
 	it('sinIban_losDejaPendientesYSigueConLosDemas', async () => {
 		const { ejecutar, llamadas, registros } = montar();
 		const resumen = await ejecutar();
-		assert.deepEqual(tiposPedidos(llamadas), ['C1']);
+		assert.deepEqual(tiposPedidos(llamadas), ['C1', 'C3']);
 		assert.equal(resumen?.enviados, 1);
 		assert.equal(registros[0].error, null);
 	});
@@ -148,5 +148,41 @@ describe('reintentarCorreosPendientes', () => {
 		});
 		assert.equal(resumen, null);
 		assert.equal(registros[0].error, 'error_interno');
+	});
+});
+
+describe('encolarRecordatorios (T129, FR-049)', () => {
+	function preparar(respuesta: Parameters<typeof repositorioEnMemoria>[0]['encolar_recordatorios'], entorno: Record<string, string> = ENTORNO) {
+		const { repositorio, llamadas } = repositorioEnMemoria({ encolar_recordatorios: respuesta });
+		const registros: RegistroTecnico[] = [];
+		const ejecutar = () => encolarRecordatorios(entorno, { repositorio, registrar: (linea) => registros.push(linea) });
+		return { ejecutar, llamadas, registros };
+	}
+
+	it('llamaALaRpcYRegistraSoloEndpointErrorYDuracion', async () => {
+		const { ejecutar, llamadas, registros } = preparar({ ok: true, encolados: 2 });
+		await ejecutar();
+		assert.deepEqual(llamadas, [{ nombre: 'encolar_recordatorios', parametros: {} }]);
+		assert.deepEqual(Object.keys(registros[0]).sort(), ['duracionMs', 'endpoint', 'error']);
+		assert.equal(registros[0].endpoint, ENDPOINT_RECORDATORIOS);
+		assert.equal(registros[0].error, null);
+	});
+
+	it('siLaBaseFalla_registraElCodigoYNoLanza', async () => {
+		const { ejecutar, registros } = preparar({ ok: false, error: 'no_disponible' });
+		await ejecutar();
+		assert.equal(registros[0].error, 'no_disponible');
+	});
+
+	it('sinConfiguracionONoEsperado_noLanza', async () => {
+		const sin = preparar({ ok: true }, { ...ENTORNO, SUPABASE_URL: '' });
+		await sin.ejecutar();
+		assert.deepEqual(sin.llamadas, []);
+		assert.equal(sin.registros[0].error, 'no_disponible');
+		const rota = preparar(() => {
+			throw new Error('Se cayó con tutora@example.test');
+		});
+		await rota.ejecutar();
+		assert.equal(rota.registros[0].error, 'error_interno');
 	});
 });

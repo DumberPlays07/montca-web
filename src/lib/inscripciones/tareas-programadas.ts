@@ -1,7 +1,7 @@
 /**
  * Tareas de la función programada (`netlify/functions/tareas-programadas.mts`), escritas aquí para probarlas
- * sin Netlify. Por ahora, el reintento de correos (T070, research R7); los recordatorios C3 y los avisos de
- * borrado se añadirán con sus historias.
+ * sin Netlify: encolar los recordatorios C3 (T129, FR-049) y reintentar los correos (T070, research R7). Los
+ * avisos de borrado se añadirán con su historia.
  *
  * SOLO DE SERVIDOR. Una tarea nunca lanza: la función programada no tiene a quién responder, y una excepción
  * sin control solo dejaría una traza con datos personales. Deja una línea de registro con los tres campos de
@@ -16,6 +16,34 @@ import { repositorioSupabase, type Repositorio } from './repositorio.ts';
 import type { TextosLegales } from './textos-legales.ts';
 
 export const ENDPOINT_REINTENTOS = 'tarea:reintentar_correos';
+export const ENDPOINT_RECORDATORIOS = 'tarea:encolar_recordatorios';
+
+export interface OpcionesRecordatorios {
+	/** Solo para las pruebas: por defecto, el de Supabase con la configuración del entorno. */
+	repositorio?: Repositorio;
+	registrar?: (linea: RegistroTecnico) => void;
+}
+
+/** Encola un C3 por cada inscripción que lleva 24 horas sin verificar. Quién lo recibe lo decide la base. */
+export async function encolarRecordatorios(entorno: Entorno, opciones: OpcionesRecordatorios = {}): Promise<void> {
+	const registrar = opciones.registrar ?? escribirRegistro;
+	const inicio = performance.now();
+	let error: string | null = null;
+	try {
+		const lectura = leerConfiguracion(entorno, {});
+		if (!lectura.ok) {
+			error = 'no_disponible';
+		} else {
+			const { configuracion } = lectura;
+			const repositorio = opciones.repositorio ?? repositorioSupabase({ url: configuracion.supabaseUrl, claveServicio: configuracion.claveServicio });
+			const resultado = await repositorio.encolar_recordatorios({});
+			error = resultado.ok ? null : resultado.error;
+		}
+	} catch {
+		error = 'error_interno';
+	}
+	registrar({ endpoint: ENDPOINT_RECORDATORIOS, error, duracionMs: Math.round(performance.now() - inicio) });
+}
 
 export interface OpcionesReintentoPendientes {
 	/** Perezoso: un JSON legal roto lanza al leerlo y la tarea lo registra en vez de lanzar. */
