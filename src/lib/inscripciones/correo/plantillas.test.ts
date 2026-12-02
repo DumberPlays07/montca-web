@@ -443,11 +443,21 @@ describe('construirC2 · código de verificación (contracts/correos.md, diseno.
 		}
 	});
 
-	it('elCodigoNuncaVaEnElAsuntoNiHayVistaPrevia', () => {
+	it('elCodigoNoVaEnElAsuntoNiEnLaVistaPrevia_queEsElAviso', () => {
+		// Sin vista previa propia, los programas de correo enseñan el principio del cuerpo, donde está el código.
 		for (const idioma of ['ca', 'es'] as const) {
-			const { asunto, html } = construirC2({ ...C2, idioma });
-			assert.doesNotMatch(asunto.replace(/\D/g, ''), /048213/);
-			assert.doesNotMatch(html, /display:none/);
+			const { asunto, texto, html } = construirC2({ ...C2, idioma });
+			const aviso = textosCorreos[idioma].c2_aviso;
+			const vistaPrevia = vistaPreviaDelHtml(html).replaceAll('&#39;', "'");
+			assert.equal(vistaPrevia, aviso, idioma);
+			assert.ok(html.indexOf('display:none') < html.indexOf('<table'), 'la vista previa va al principio del cuerpo');
+			// Lo que un programa lee para la bandeja: todo el texto del cuerpo en orden, también el oculto.
+			const principioDelHtml = html.slice(html.indexOf('<body')).replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').slice(0, 200);
+			for (const lugar of [asunto, vistaPrevia, principioDelHtml, texto.slice(0, 200)]) {
+				assert.doesNotMatch(lugar, /048\s?213/, `${idioma}: ${lugar}`);
+			}
+			assert.ok(texto.indexOf(aviso) < texto.indexOf('048 213'), 'en texto plano, el aviso antes del código');
+			assert.equal(texto.split(aviso).length, 2, 'el aviso sale una sola vez en el texto plano');
 		}
 	});
 
