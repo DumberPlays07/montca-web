@@ -3,7 +3,7 @@ import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { afterEach, describe, it } from 'node:test';
 import { proveedorMemoria } from '../correo/memoria.ts';
-import type { CorreoSaliente } from '../correo/proveedor.ts';
+import type { CorreoSaliente, ProveedorCorreo } from '../correo/proveedor.ts';
 import type { ParametrosRpc, ResultadoRpc } from '../repositorio.ts';
 import { repositorioEnMemoria, type LlamadaRegistrada } from '../repositorio-memoria.ts';
 import { leerTextosLegales } from '../textos-legales.ts';
@@ -480,6 +480,44 @@ describe('crearEquipo · respuesta y correos (FR-022 a FR-024)', () => {
 		assert.equal(proveedor.enviados.length, 0);
 		assert.equal(llamadasA(llamadas, 'marcar_correo').length, 0, 'la fila queda pendiente, sin sumar un intento');
 	});
+
+	/**
+	 * No responde a ningún envío hasta tener los dos en marcha: si C4 esperase a que acabase C1, C1 se quedaría sin
+	 * respuesta y saldría por tiempo agotado.
+	 */
+	function proveedorQueEsperaALosDos(fallan: readonly string[]): ProveedorCorreo {
+		const enEspera: (() => void)[] = [];
+		return {
+			enviar: (correo) =>
+				new Promise((resolver) => {
+					enEspera.push(() => resolver(fallan.includes(correo.asunto) ? { ok: false, codigo: 'proveedor_fallo', reintentable: true } : { ok: true }));
+					if (enEspera.length === 2) {
+						enEspera.forEach((responder) => responder());
+					}
+				}),
+		};
+	}
+
+	for (const [caso, fallan] of [
+		['soloFallaC1', ['C1']],
+		['soloFallaC4', ['C4']],
+		['fallanLosDos', ['C1', 'C4']],
+	] as const) {
+		it(`crearEquipo_enviaC1YC4ALaVez_${caso}_avisaYElQueFalloQuedaParaElReintento`, async () => {
+			const { dependencias, llamadas } = montar({}, { conCorreos: true });
+			dependencias.proveedor = proveedorQueEsperaALosDos(fallan);
+			const respuesta = await crearEquipo({ cuerpo: cuerpoJuvenil(), ipHash: IP_HASH }, dependencias);
+			assert.equal(respuesta.status, 200);
+			assert.equal((await leer(respuesta)).avisoCorreo, true);
+			const marcas = Object.fromEntries(llamadasA(llamadas, 'marcar_correo').map((l) => [l.parametros.p_id, l.parametros]));
+			for (const [tipo, id] of [['C1', 'c1-id'], ['C4', 'c4-id']]) {
+				const esperada = (fallan as readonly string[]).includes(tipo)
+					? { p_id: id, p_resultado: 'error', p_error: 'proveedor_fallo', p_reintentable: true }
+					: { p_id: id, p_resultado: 'ok' };
+				assert.deepEqual(marcas[id], esperada, tipo);
+			}
+		});
+	}
 
 	it('crearEquipo_infantil_despachaSoloC1', async () => {
 		const { dependencias, proveedor } = montar({ crear_equipo: RPC_OK_INFANTIL }, { conCorreos: true });

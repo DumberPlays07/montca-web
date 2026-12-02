@@ -245,7 +245,7 @@ function casillasDelAdulto(valor: unknown, idioma: IdiomaPeticion, campos: Campo
 }
 
 /**
- * Despacha C1 y C4 en orden. Verdadero si hay que avisar a la persona (`avisoCorreo`): un correo con
+ * Despacha C1 y C4 a la vez, para que la respuesta no sume las dos esperas. Verdadero si hay que avisar a la persona (`avisoCorreo`): un correo con
  * plantilla que no salió (fallo del proveedor o de construcción) o un C1 sin plantilla. C1 es el que lleva
  * el enlace y el código que la pantalla ya muestra (FR-023). Un C4 sin plantilla (solo pasaría sin IBAN, y
  * entonces la API ya responde 503) no ha fallado: queda `pendiente` y no se avisa.
@@ -258,14 +258,12 @@ async function despacharCorreos(
 ): Promise<boolean> {
 	const filas = Array.isArray(rpc.correos) ? (rpc.correos as { id?: unknown; tipo?: unknown }[]) : [];
 	const equipo = esObjeto(rpc.equipo) ? rpc.equipo : {};
-	let faltaAlguno = false;
-	for (const fila of filas) {
+	const envios = await Promise.allSettled(filas.map(async (fila) => {
 		const tipo = fila.tipo === 'C1' || fila.tipo === 'C4' ? fila.tipo : null;
 		const constructor = tipo === null ? undefined : dependencias.construirCorreo[tipo];
 		if (tipo === null || constructor === undefined || typeof fila.id !== 'string') {
 			// Sin plantilla no se inventa un texto: la fila queda pendiente para cuando exista.
-			faltaAlguno = faltaAlguno || tipo !== 'C4';
-			continue;
+			return tipo !== 'C4';
 		}
 		const resultado = await despachar({
 			repositorio: dependencias.repositorio,
@@ -283,11 +281,10 @@ async function despacharCorreos(
 					importeCentimos: Number(rpc.importe_centimos),
 				}),
 		});
-		if (!resultado.enviado) {
-			faltaAlguno = true;
-		}
-	}
-	return faltaAlguno;
+		return !resultado.enviado;
+	}));
+	// `despachar` no lanza; si algo lo hiciera, también cuenta como correo que no ha salido.
+	return envios.some((envio) => envio.status === 'rejected' || envio.value);
 }
 
 function errorDeLaRpc(resultado: Extract<ResultadoRpc, { ok: false }>): Response {
