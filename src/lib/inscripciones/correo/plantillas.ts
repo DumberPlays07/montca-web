@@ -296,6 +296,11 @@ const NOMBRE_DE_CATEGORIA = {
 const CATEGORIA_INFANTIL = 'infantil-cadet';
 const CIFRAS_POR_GRUPO_DEL_CODIGO = 3;
 
+/** «048 213», como en la pantalla donde se escribe. */
+function enGrupos(codigo: string): string {
+	return `${codigo.slice(0, CIFRAS_POR_GRUPO_DEL_CODIGO)} ${codigo.slice(CIFRAS_POR_GRUPO_DEL_CODIGO)}`;
+}
+
 /**
  * C1: al crear el equipo, al capitán (juvenil/sénior) o al tutor (infantil/cadete). Lleva el código, el
  * enlace de invitación y el de gestión. En infantil/cadete añade el aviso de que el capitán aún no está
@@ -312,7 +317,7 @@ export function construirC1(datos: DatosC1): CorreoConstruido {
 		throw new Error(`C1: la categoría «${datos.equipo.categoria}» no tiene nombre en el diccionario de correos.`);
 	}
 	const esInfantil = datos.equipo.categoria === CATEGORIA_INFANTIL;
-	const codigoEnGrupos = `${datos.codigo.slice(0, CIFRAS_POR_GRUPO_DEL_CODIGO)} ${datos.codigo.slice(CIFRAS_POR_GRUPO_DEL_CODIGO)}`;
+	const codigoEnGrupos = enGrupos(datos.codigo);
 
 	const aviso = [
 		esInfantil ? textos.c1_aviso_capitan_no_inscrito : null,
@@ -342,6 +347,45 @@ export function construirC1(datos: DatosC1): CorreoConstruido {
 		],
 		aviso,
 		motivoPie: rellenar(textos.pie_motivo_c1, { equipo: datos.equipo.nombre }),
+		urlBase: datos.urlBase,
+		responderA: datos.responderA,
+	});
+}
+
+// --- C2 · código de verificación del tutor (T109, FR-045, contracts/correos.md, diseno.md pieza 10) ---
+
+export interface DatosC2 {
+	idioma: IdiomaCorreo;
+	/** Nombre del evento para la marca («Torneig de Nadal»). */
+	evento: string;
+	/** Solo para el motivo del pie. */
+	equipo: { nombre: string };
+	/** Los 6 dígitos sin espacio. */
+	codigo: string;
+	/** Absoluto, con el token en el fragmento (`#v=`). */
+	enlaceReanudacion: string;
+	urlBase: string;
+	responderA: string;
+}
+
+/**
+ * C2: al enviar el formulario del tutor (y al pedir un código nuevo). **No lleva ningún dato del menor**, ni
+ * siquiera el nombre: va a un correo escrito a mano que puede estar equivocado. Por eso los datos de entrada no
+ * tienen ningún campo suyo y la plantilla solo copia los que declara.
+ *
+ * Sin vista previa ni introducción. El código nunca va en el asunto: `construirCorreo` lo rechaza.
+ */
+export function construirC2(datos: DatosC2): CorreoConstruido {
+	const textos = textosCorreos[datos.idioma];
+	return construirCorreo({
+		idioma: datos.idioma,
+		evento: datos.evento,
+		titulo: textos.titulo_c2,
+		bloqueClave: [enGrupos(datos.codigo)],
+		codigoSecreto: datos.codigo,
+		enlaces: [{ texto: textos.c2_enlace_verificacion, url: datos.enlaceReanudacion }],
+		aviso: textos.c2_aviso,
+		motivoPie: rellenar(textos.pie_motivo_c2, { equipo: datos.equipo.nombre }),
 		urlBase: datos.urlBase,
 		responderA: datos.responderA,
 	});

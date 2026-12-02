@@ -285,7 +285,7 @@ description: "Tareas de la spec 002: inscripciones del Torneo de Navidad"
 
 - [ ] T107 [P] [US9] Saúl · pgTAP `supabase/tests/16_inscribir_menor.test.sql`: no comprueba el cupo; el menor no cuenta; sustitución en el mismo equipo y en otro (una sola fila pendiente, token y código anteriores → `enlace_no_valido`, sin tutor, salud, verificación ni correo sin enviar del primero, token anterior en `verificacion_cerrada` como `sustituido`, sin `autorizacion_pendiente` del primero); con el menor ya inscrito → `jugador_duplicado`; dos envíos simultáneos dejan una fila; tras el envío, `autorizacion_pendiente` tiene las siete casillas (también las no marcadas) y `datos_salud` **ninguna fila** (contrato RPC, prueba 6; FR-089, FR-105)
 - [ ] T108 [P] [US9] Saúl · `src/lib/inscripciones/casos-de-uso/inscribir-menor.test.ts`: DNI/NIE, tutor menor de 18, el código se genera y solo su HMAC llega a la RPC, sin datos de salud no se manda `salud`, misma `claveEnvio` → `reutilizado` sin sustitución y sin gastar el límite; el 11.º formulario en una hora desde la misma IP → `limite_intentos`; una petición con `codigo` → `400` (FR-028, FR-036, FR-045, FR-106)
-- [ ] T109 [P] [US9] Saúl · Plantilla C2 en `correo/plantillas.ts` con su test en `plantillas.test.ts`: código y enlace de reanudación, menciona los 30 minutos, el código nunca en el asunto ni en la vista previa (contracts/correos.md, diseno.md pieza 10)
+- [x] T109 [P] [US9] Saúl · Plantilla C2 en `correo/plantillas.ts` con su test en `plantillas.test.ts`: código y enlace de reanudación, menciona los 30 minutos, el código nunca en el asunto ni en la vista previa (contracts/correos.md, diseno.md pieza 10)
 
 ### Implementación de US9
 
