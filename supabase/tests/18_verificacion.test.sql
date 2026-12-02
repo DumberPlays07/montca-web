@@ -1,8 +1,8 @@
 -- pgTAP 18: verificación del código del tutor (T123, spec 002 US11, FR-044 a FR-052; contrato RPC,
 -- «verificar_inscripcion en detalle»). El reloj no se falsea: se mueven las fechas de los datos.
--- Parte 1: verificar_inscripcion. Los envíos simultáneos van en pruebas/concurrencia/.
+-- verificar_inscripcion, renovar_codigo, estado_verificacion y la entrada por enlace de reanudación. Los envíos simultáneos van en pruebas/concurrencia/.
 begin;
-select plan(42);
+select plan(79);
 
 delete from inscripciones.equipo;
 update inscripciones.torneo set cerrada_a_mano = false, cierre_efectivo = now() + interval '30 days';
@@ -214,6 +214,136 @@ select is((select count(*)::int from inscripciones.verificacion_cerrada where to
   'ni rastro del enlace');
 select is((select count(*)::int from inscripciones.consentimiento_imagen)
         + (select count(*)::int from inscripciones.lista_futuras_actividades), 2, 'ni en las listas de D');
+
+-- renovar_codigo (FR-047, FR-048, FR-107) ------------------------------------------------------
+delete from inscripciones.equipo;
+select pg_temp.equipo('Els Reenviats', '300003');
+delete from inscripciones.correo_pendiente;
+
+create function pg_temp.renovar(p_token text, p_hash text default 'nuevo')
+returns jsonb
+language sql
+as $$ select public.renovar_codigo(p_token_reanudacion => p_token, p_codigo_hash => p_hash); $$;
+
+-- Como si hubiera pasado más de un minuto desde el último envío.
+create function pg_temp.esperar(p_token text)
+returns void
+language sql
+as $$ update inscripciones.verificacion set ultimo_envio_en = now() - interval '2 minutes' where token_reanudacion = p_token; $$;
+
+create function pg_temp.estado(p_token text)
+returns jsonb
+language sql
+as $$ select public.estado_verificacion(p_token_reanudacion => p_token); $$;
+
+select ok(not has_function_privilege('anon', 'public.renovar_codigo(text, text)', 'execute')
+      and not has_function_privilege('anon', 'public.estado_verificacion(text)', 'execute'), 'anon no ejecuta ninguna');
+select ok(has_function_privilege('service_role', 'public.renovar_codigo(text, text)', 'execute')
+      and has_function_privilege('service_role', 'public.estado_verificacion(text)', 'execute'), 'service_role las dos');
+select is(pg_temp.renovar('no-existe'), '{"ok": false, "error": "enlace_no_valido"}'::jsonb, 'reenvío de un token desconocido');
+
+create temp table v as select pg_temp.pendiente('inv-300003', 'Menor Reenvio') as token;
+delete from inscripciones.correo_pendiente;
+
+select is(pg_temp.renovar((select token from v)),
+  '{"ok": false, "error": "reenvio_demasiado_pronto", "reintentar_en": 60}'::jsonb, 'como mucho uno por minuto');
+update inscripciones.verificacion
+   set ultimo_envio_en = now() - interval '40 seconds', enviado_en = now() - interval '3 hours'
+ where token_reanudacion = (select token from v);
+select is(pg_temp.renovar((select token from v)) ->> 'reintentar_en', '20', 'dice los segundos que faltan');
+
+update inscripciones.verificacion
+   set ultimo_envio_en = now() - interval '1 minute', intentos = 5, anulado_en = now(), intentos_totales = 5,
+       caduca_en = now() - interval '1 minute'
+ where token_reanudacion = (select token from v);
+create temp table rv as select pg_temp.renovar((select token from v)) as r;
+
+select is((select r - 'correos' from rv),
+  jsonb_build_object('ok', true, 'caduca_codigo', now() + interval '30 minutes',
+    'equipo', jsonb_build_object('nombre', 'Els Reenviats'),
+    'destinatario', jsonb_build_object('correo', 'tutora@example.test')),
+  'devuelve la caducidad y lo que necesita C2');
+select is((select r -> 'correos' -> 0 ->> 'tipo' from rv), 'C2', 'dice qué despachar');
+select results_eq(
+  $$ select codigo_hash, codigos_enviados, intentos, intentos_totales, anulado_en is null, ultimo_envio_en = now(),
+            caduca_en = now() + interval '30 minutes', enviado_en = now() - interval '3 hours'
+       from inscripciones.verificacion where token_reanudacion = (select token from v) $$,
+  $$ values ('nuevo', 2, 0, 5, true, true, true, true) $$,
+  'código nuevo, intentos del código a 0, los totales y el primer envío se quedan');
+select results_eq(
+  $$ select tipo::text, estado::text from inscripciones.correo_pendiente $$,
+  $$ values ('C2', 'pendiente') $$, 'se encola C2');
+select is(pg_temp.verificar((select token from v), 'bueno') ->> 'error', 'codigo_incorrecto', 'el código anterior ya no vale');
+
+-- El sexto código bloquea (contrato, prueba 8) --------------------------------------------------
+select pg_temp.esperar((select token from v));
+select pg_temp.renovar((select token from v));
+select pg_temp.esperar((select token from v));
+select pg_temp.renovar((select token from v));
+select pg_temp.esperar((select token from v));
+select is(pg_temp.renovar((select token from v)) ->> 'ok', 'true', 'el quinto código sale');
+select pg_temp.esperar((select token from v));
+select is(pg_temp.renovar((select token from v), 'sexto'), '{"ok": false, "error": "inscripcion_bloqueada"}'::jsonb, 'el sexto no');
+select results_eq(
+  $$ select codigos_enviados, codigo_hash, bloqueada_en = now() from inscripciones.verificacion where token_reanudacion = (select token from v) $$,
+  $$ values (5, 'nuevo', true) $$, 'queda bloqueada, con el código que tenía');
+select is(pg_temp.renovar((select token from v)) ->> 'error', 'inscripcion_bloqueada', 'sigue bloqueada para reenviar');
+select is(pg_temp.verificar((select token from v), 'nuevo') ->> 'error', 'inscripcion_bloqueada', 'y para verificar con el código bueno');
+select is(pg_temp.estado((select token from v)),
+  '{"ok": true, "estado": "bloqueado", "equipo": {"nombre": "Els Reenviats", "categoria": "infantil-cadet"}}'::jsonb,
+  'estado: bloqueado');
+select is(public.resolver_acceso(p_token_reanudacion => (select token from v)) ->> 'ok', 'true',
+  'una bloqueada puede volver al formulario');
+
+-- La sustitución: sustituido, y la nueva no está bloqueada ---------------------------------------
+create temp table v2 as select pg_temp.pendiente('inv-300003', 'Menor Reenvio') as token;
+select is(pg_temp.estado((select token from v)),
+  '{"ok": true, "estado": "sustituido", "equipo": {"nombre": "Els Reenviats", "categoria": "infantil-cadet"}}'::jsonb,
+  'estado: sustituido');
+select is(pg_temp.estado((select token from v2)) ->> 'estado', 'pendiente', 'estado: pendiente');
+select is((select array_agg(k order by k) from jsonb_object_keys(pg_temp.estado((select token from v2))) k),
+  array['equipo', 'estado', 'ok'], 'y no lleva nada más');
+select is((select bloqueada_en from inscripciones.verificacion where token_reanudacion = (select token from v2)), null,
+  'la nueva no hereda el bloqueo');
+select is(public.resolver_acceso(p_token_reanudacion => (select token from v)) ->> 'error', 'enlace_no_valido',
+  'un enlace sustituido no entra');
+
+-- resolver_acceso con token_reanudacion (FR-104) -------------------------------------------------
+select is(public.resolver_acceso(p_token_reanudacion => (select token from v2)),
+  '{"ok": true, "equipo": {"nombre": "Els Reenviats", "categoria": "infantil-cadet"}, "formulario": "tutor", "admite": true}'::jsonb,
+  'pendiente: entra al formulario del tutor, sin tokens ni código');
+update inscripciones.torneo set cerrada_a_mano = true;
+select is(public.resolver_acceso(p_token_reanudacion => (select token from v2)) ->> 'motivo', 'inscripciones_cerradas',
+  'con las inscripciones cerradas lo dice');
+update inscripciones.torneo set cerrada_a_mano = false;
+select is(public.resolver_acceso(p_token_reanudacion => 'no-existe') ->> 'error', 'enlace_no_valido', 'desconocido');
+
+-- Verificada --------------------------------------------------------------------------------------
+select pg_temp.verificar((select token from v2));
+select is(pg_temp.estado((select token from v2)) ->> 'estado', 'verificado', 'estado: verificado');
+select is(public.resolver_acceso(p_token_reanudacion => (select token from v2)) ->> 'error', 'enlace_no_valido',
+  'una verificada ya no entra');
+select is(pg_temp.renovar((select token from v2)) ->> 'error', 'enlace_no_valido', 'ni pide códigos');
+update inscripciones.verificacion_cerrada set cerrado_en = now() - interval '7 days' where token_reanudacion = (select token from v2);
+select is(pg_temp.estado((select token from v2)), '{"ok": false, "error": "enlace_no_valido"}'::jsonb,
+  'a los 7 días el rastro ya no cuenta, aunque no se haya purgado');
+select is(pg_temp.estado('no-existe') ->> 'error', 'enlace_no_valido', 'estado de un token desconocido');
+
+-- 48 horas sin que haya corrido el cron: desde el formulario, aunque se haya reenviado --------------
+create temp table x as select pg_temp.pendiente('inv-300003', 'Menor Viejo') as token;
+create temp table x_id as select pg_temp.jugador((select token from x)) as id;
+update inscripciones.jugador set creado_en = now() - interval '47 hours' where id = (select id from x_id);
+select pg_temp.esperar((select token from x));
+select is(pg_temp.renovar((select token from x)) ->> 'ok', 'true', 'a las 47 horas aún se puede pedir otro');
+update inscripciones.jugador set creado_en = now() - interval '48 hours' where id = (select id from x_id);
+select is(pg_temp.estado((select token from x)) ->> 'estado', 'caducado', 'estado: caducado, aunque no esté purgada');
+select is((select count(*)::int from inscripciones.jugador where id = (select id from x_id)), 1, 'y la consulta no borra nada');
+select is(public.resolver_acceso(p_token_reanudacion => (select token from x)) ->> 'error', 'enlace_no_valido',
+  'a las 48 horas no entra al formulario');
+select pg_temp.esperar((select token from x));
+select is(pg_temp.renovar((select token from x)), '{"ok": false, "error": "inscripcion_caducada"}'::jsonb, 'ni pide códigos');
+select is((select count(*)::int from inscripciones.jugador where id = (select id from x_id)), 0, 'pedir uno la borra');
+select is(pg_temp.estado((select token from x)) ->> 'estado', 'caducado', 'y queda como caducada');
 
 select * from finish();
 rollback;
