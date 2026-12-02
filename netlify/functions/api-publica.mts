@@ -11,6 +11,7 @@ import { casoAcceso } from '../../src/lib/inscripciones/casos-de-uso/acceso.ts';
 import { casoCrearEquipo } from '../../src/lib/inscripciones/casos-de-uso/crear-equipo.ts';
 import { casoInscribirAdulto } from '../../src/lib/inscripciones/casos-de-uso/inscribir-adulto.ts';
 import { casoInscribirMenor } from '../../src/lib/inscripciones/casos-de-uso/inscribir-menor.ts';
+import { casoVerificar } from '../../src/lib/inscripciones/casos-de-uso/verificar.ts';
 import type { Config, Context } from '../../src/lib/inscripciones/netlify-tipos.ts';
 import { leerTextosLegales } from '../../src/lib/inscripciones/textos-legales.ts';
 import { TORNEO_ACTUAL } from '../../src/lib/inscripciones/torneo-actual.ts';
@@ -55,8 +56,19 @@ const inscripcionesMenor: CasoDeUso = (peticion) => {
 	return casoMenor(peticion);
 };
 
+let casoCodigo: CasoDeUso | undefined;
+
+const verificarCodigo: CasoDeUso = (peticion) => {
+	casoCodigo ??= casoVerificar({
+		textosLegales: leerTextosLegales(textosLegalesGenerados),
+		torneo: TORNEO_ACTUAL,
+		origen: (process.env.URL ?? '').trim(),
+	});
+	return casoCodigo(peticion);
+};
+
 export default async (peticion: Request, contexto: Context): Promise<Response> =>
-	manejarApiPublica(peticion, { ip: contexto.ip }, { entorno: process.env, casos: { equipos, acceso, 'jugadores/adulto': jugadoresAdulto, 'inscripciones/menor': inscripcionesMenor } });
+	manejarApiPublica(peticion, { ip: contexto.ip }, { entorno: process.env, casos: { equipos, acceso, 'jugadores/adulto': jugadoresAdulto, 'inscripciones/menor': inscripcionesMenor, 'inscripciones/menor/verificar': verificarCodigo } });
 
 export const config: Config = {
 	path: '/api/*',
