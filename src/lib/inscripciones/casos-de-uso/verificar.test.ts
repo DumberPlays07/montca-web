@@ -1,6 +1,6 @@
 /**
- * «Introducir el código» (`POST /api/inscripciones/menor/verificar`): el caso de uso, su límite por IP y la ruta
- * (T124, US11, FR-044 a FR-046, FR-051, FR-107). El IBAN es inventado y a propósito falso.
+ * «Introducir el código» (`POST /api/inscripciones/menor/verificar`): el caso de uso, su límite por IP, C5 y la ruta
+ * (T124 y T142, US11, FR-044 a FR-046, FR-051, FR-107). El IBAN es inventado y a propósito falso.
  */
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -93,6 +93,30 @@ describe('verificar · el código bueno (FR-044)', () => {
 			parametros: { p_ip_hash: 'hmac-de-la-ip', p_accion: 'verificar_codigo', p_contar: true },
 		});
 		assert.equal(nombres(montaje.llamadas)[1], 'verificar_inscripcion');
+	});
+
+	it('enviaC5AlTutorConElConceptoDelMenorYLoMarca', async () => {
+		const montaje = montar();
+		await ejecutar(montaje);
+		assert.equal(montaje.proveedor.enviados.length, 1);
+		const [c5] = montaje.proveedor.enviados;
+		assert.equal(c5.para, 'tutora@example.test');
+		assert.equal(c5.responderA, 'contacto@montca.example');
+		assert.ok(c5.texto.includes('Els Xicotets - Menor de Prueba'), c5.texto);
+		assert.ok(c5.texto.includes(IBAN));
+		assert.deepEqual(montaje.llamadas.at(-1), { nombre: 'marcar_correo', parametros: { p_id: 'c5-id', p_resultado: 'ok' } });
+	});
+
+	it('siC5NoSale_sigueInscritoYAvisa_yQuedaParaElReintento', async () => {
+		const proveedor = proveedorMemoria();
+		proveedor.preparar({ ok: false, codigo: 'proveedor_caido', reintentable: true });
+		const montaje = montar(RPC_OK, { proveedor });
+		const respuesta = await ejecutar(montaje);
+		assert.equal(respuesta.status, 200);
+		assert.equal((await leer(respuesta)).avisoCorreo, true);
+		const marcado = montaje.llamadas.at(-1)!;
+		assert.equal(marcado.parametros.p_resultado, 'error');
+		assert.equal(marcado.parametros.p_reintentable, true);
 	});
 
 	it('conUnaRespuestaSinForma_503', async () => {

@@ -7,15 +7,20 @@
  *      gasta intentos ni llega a la base.
  *   2. Cuenta el intento por IP (`verificar_codigo`, 20 cada 10 minutos). Pasado el límite no se prueba nada.
  *   3. Llama a `verificar_inscripcion` **solo con el HMAC** del código. La base decide todo lo demás.
+ *   4. Si acierta, envía C5 al momento. Si no sale, queda en la cola para el reintento y la respuesta lleva
+ *      `avisoCorreo: true`.
  *
- * La respuesta es una lista blanca: ni el correo del tutor ni el nombre del menor. El código no aparece en respuestas, errores ni registros. Sin IBAN la ruta responde `503` antes de
+ * La respuesta es una lista blanca: ni el correo del tutor ni el nombre del menor, que la base devuelve solo para
+ * construir C5. El código no aparece en respuestas, errores ni registros. Sin IBAN la ruta responde `503` antes de
  * llegar aquí (api-publica.ts).
  */
 import type { CasoDeUso, PeticionApi } from '../api-publica.ts';
 import { hashearCodigoVerificacion, normalizarCodigoEquipo, type Entorno } from '../codigos.ts';
+import { despachar } from '../correo/despachar.ts';
+import { correoDePago } from '../correo/pago.ts';
 import { crearProveedorCorreo, type ProveedorCorreo } from '../correo/proveedor.ts';
 import { datosMalFormados, errorDeNegocio, exito, noDisponible } from '../http.ts';
-import { esObjeto, leerToken } from '../lectura-peticion.ts';
+import { esObjeto, leerToken, type IdiomaPeticion } from '../lectura-peticion.ts';
 import { repositorioSupabase, type Repositorio } from '../repositorio.ts';
 import type { TextosLegales } from '../textos-legales.ts';
 
@@ -51,6 +56,36 @@ const ERRORES_DE_NEGOCIO = new Set([
 	'jugador_duplicado',
 	'enlace_no_valido',
 ]);
+
+/** C5 al momento. Verdadero si no salió. */
+async function enviarC5(rpc: Record<string, unknown>, equipo: string, dependencias: DependenciasVerificar): Promise<boolean> {
+	const filas = Array.isArray(rpc.correos) ? (rpc.correos as { id?: unknown; tipo?: unknown }[]) : [];
+	const fila = filas.find((candidata) => candidata.tipo === 'C5' && typeof candidata.id === 'string');
+	if (fila === undefined) {
+		return false;
+	}
+	const resultado = await despachar({
+		repositorio: dependencias.repositorio,
+		proveedor: dependencias.proveedor,
+		id: fila.id as string,
+		// Si a la base le faltara un dato, la plantilla lo rechaza y la fila queda para el reintento.
+		construir: () => {
+			const destinatario = rpc.destinatario as { correo: string; idioma: IdiomaPeticion; menor: string };
+			return correoDePago('C5', {
+				para: destinatario.correo,
+				idioma: destinatario.idioma,
+				evento: dependencias.textosLegales.datosEvento[dependencias.torneo][destinatario.idioma].evento,
+				equipo: { nombre: equipo },
+				jugador: { nombre: destinatario.menor },
+				importeCentimos: Number(rpc.importe_centimos),
+				iban: dependencias.iban,
+				urlBase: dependencias.origen,
+				responderA: dependencias.responderA,
+			});
+		},
+	});
+	return !resultado.enviado;
+}
 
 /** `POST /api/inscripciones/menor/verificar`: ver la cabecera del archivo. */
 export async function verificar(entrada: EntradaVerificar, dependencias: DependenciasVerificar): Promise<Response> {
@@ -96,7 +131,12 @@ export async function verificar(entrada: EntradaVerificar, dependencias: Depende
 	if (!esObjeto(jugador) || typeof jugador.estado !== 'string' || !esObjeto(equipo) || typeof equipo.nombre !== 'string') {
 		return noDisponible();
 	}
-	return exito({ jugador: { estado: jugador.estado }, equipo: { nombre: equipo.nombre } });
+	const avisoCorreo = await enviarC5(rpc, equipo.nombre, dependencias);
+	return exito({
+		jugador: { estado: jugador.estado },
+		equipo: { nombre: equipo.nombre },
+		...(avisoCorreo ? { avisoCorreo: true } : {}),
+	});
 }
 
 export interface OpcionesCasoVerificar {
