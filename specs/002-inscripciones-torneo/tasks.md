@@ -370,6 +370,7 @@ description: "Tareas de la spec 002: inscripciones del Torneo de Navidad"
 - [ ] T142 [US13] Saúl · Despachar C4 en `casos-de-uso/crear-equipo.ts` (adulto) y `inscribir-adulto.ts`, y C5 en `verificar.ts`; construirlos también en el reintento de `tareas-programadas.mts`, que **no** envía C4 ni C5 sin IBAN (los deja pendientes). Defensa: sin `IBAN_ASOCIACION`, `crear-equipo`, `inscribir-adulto`, `inscribir-menor` y `verificar` responden `503 no_disponible` **antes** de llamar a la RPC, sin guardar nada, con su test en cada `*.test.ts` (FR-060, research R11, contracts/api-publica.md)
   - Hecho: C4 en `crear-equipo.ts` e `inscribir-adulto.ts`, C4 y C5 en el reintento (sin IBAN quedan pendientes) y el 503 sin IBAN en equipos, adulto y menor. **Queda, con US11**: despachar C5 en `verificar.ts` y su 503 sin IBAN con test en `verificar.test.ts`.
 - [ ] T143 [US13] Saúl · En `pruebas/e2e/e1-e2-crear-equipo.test.ts`, `e4-adulto.test.ts` y `e5-menor.test.ts`: C4 y C5 con el concepto exacto, C5 nunca antes de verificar (plan §4, E1, E4 y E5)
+  - Hecho: C4 en E1 y E4. **Queda, con US11**: E5 (C5 con el nombre del menor y nunca antes de verificar).
 
 ---
 

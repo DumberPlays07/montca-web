@@ -8,8 +8,8 @@
  *   ni los registros de la Function la nombran.
  *
  * Con el handler real, C1 y C4 salen al momento (quedan `enviado`) y la respuesta no lleva `avisoCorreo`. El
- * contenido de C1 y el fallo del proveedor (T074) se comprueban con el mismo caso de uso y un proveedor en memoria
- * que la prueba puede leer (el handler monta uno nuevo en cada petición).
+ * contenido de C1 y de C4 (T074, T143) y el fallo del proveedor se comprueban con el mismo caso de uso y un
+ * proveedor en memoria que la prueba puede leer (el handler monta uno nuevo en cada petición).
  */
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
@@ -195,6 +195,11 @@ describe('E1 y E2 · crear un equipo (US1)', () => {
 		return `${codigo.slice(0, 3)} ${codigo.slice(3)}`;
 	}
 
+	/** El importe del torneo en la base, escrito como en el correo. */
+	function importeDelTorneo(): string {
+		return `${Number(ejecutarSql("select importe_centimos from inscripciones.torneo where id = :'torneo'", { torneo: TORNEO_ACTUAL })) / 100} €`;
+	}
+
 	it('E1: C1 al capitán lleva el equipo, la categoría, el enlace, el código y el enlace de gestión (US3)', async () => {
 		const proveedor = proveedorMemoria();
 		const { estado, datos } = await llamarConProveedor(
@@ -213,7 +218,13 @@ describe('E1 y E2 · crear un equipo (US1)', () => {
 		assert.equal(datos.avisoCorreo, undefined, 'C1 salió de verdad: la confirmación no avisa de ningún fallo');
 
 		assert.equal(proveedor.enviados.length, 2, 'C1 y C4');
-		const [c1] = proveedor.enviados;
+		const [c1, c4] = proveedor.enviados;
+		// C4 (T143): al capitán, con el concepto exacto, el importe del torneo y el IBAN de la configuración.
+		assert.equal(c4.para, 'halcon.e2e@example.test');
+		assert.equal(c4.asunto, 'Cómo pagar la inscripción');
+		for (const dato of ['Los Halcones E2E - Luis Gil', importeDelTorneo(), 'IBAN-DE-PRUEBA']) {
+			assert.ok(c4.texto.split('\n').includes(dato), dato);
+		}
 		assert.equal(c1.para, 'halcon.e2e@example.test');
 		assert.equal(c1.asunto, 'Equipo creado: Los Halcones E2E');
 		assert.ok(!c1.asunto.replace(/\D/g, '').includes(datos.codigo), 'el código no va en el asunto');
@@ -322,7 +333,26 @@ describe('E1 y E2 · crear un equipo (US1)', () => {
 			assert.equal(proveedor.enviados.length, 0);
 		});
 
-		it('cuando toca, la función programada reintenta C1 con los mismos enlaces y código', async () => {
+		it('sin IBAN, la función programada no coge C4: ni se reserva ni gasta un intento (FR-060)', async () => {
+			const proveedor = proveedorMemoria();
+			// El primer C4 salió al momento: se devuelve a la cola, como si no hubiera salido.
+			ejecutarSql(
+				"update inscripciones.correo_pendiente c set estado = 'pendiente', enviado_en = null, proximo_intento_en = now() - interval '1 minute' " +
+					`from inscripciones.jugador j join inscripciones.equipo e on e.id = j.equipo_id where j.id = c.jugador_id and c.tipo = 'C4' and e.nombre = '${NOMBRE}'`,
+			);
+			const { IBAN_ASOCIACION: _quitado, ...sinIban } = process.env;
+			const resumen = await reintentarCorreosPendientes(sinIban, {
+				textosLegales: () => leerTextosLegales(textosLegalesGenerados),
+				torneo: TORNEO_ACTUAL,
+				origen: 'https://montca.test',
+				proveedor,
+			});
+			assert.equal(resumen?.reclamados, 0);
+			assert.equal(proveedor.enviados.length, 0);
+			assert.equal(filaC4(), 'pendiente,0,true');
+		});
+
+		it('cuando toca, la función programada reintenta C1 y C4 con los datos de las tablas', async () => {
 			ejecutarSql(
 				`update inscripciones.correo_pendiente set proximo_intento_en = now() - interval '1 minute' where tipo = 'C1' and equipo_id = (select id from inscripciones.equipo where nombre = '${NOMBRE}')`,
 			);
@@ -334,9 +364,14 @@ describe('E1 y E2 · crear un equipo (US1)', () => {
 				proveedor,
 			});
 
-			assert.deepEqual(resumen, { reclamados: 1, enviados: 1, noEnviados: 0, omitidos: 0, fallo: null });
-			assert.equal(proveedor.enviados.length, 1);
-			const [c1] = proveedor.enviados;
+			assert.deepEqual(resumen, { reclamados: 2, enviados: 2, noEnviados: 0, omitidos: 0, fallo: null });
+			assert.equal(proveedor.enviados.length, 2);
+			const c4 = proveedor.enviados.find((correo) => correo.asunto === 'Cómo pagar la inscripción');
+			assert.equal(c4?.para, CORREO_CAPITAN);
+			for (const dato of [`${NOMBRE} - Rosa Vidal`, importeDelTorneo(), 'IBAN-DE-PRUEBA']) {
+				assert.ok(c4?.texto.split('\n').includes(dato), dato);
+			}
+			const c1 = proveedor.enviados.find((correo) => correo !== c4)!;
 			assert.equal(c1.para, CORREO_CAPITAN);
 			assert.equal(c1.asunto, `Equipo creado: ${NOMBRE}`);
 			for (const cuerpo of [c1.texto, c1.html]) {
@@ -345,7 +380,6 @@ describe('E1 y E2 · crear un equipo (US1)', () => {
 				assert.ok(cuerpo.includes(respuesta.enlaceGestion));
 			}
 			assert.equal(filaC1().split(',')[0], 'enviado');
-			// C4 salió al momento: no se vuelve a enviar.
 			assert.equal(filaC4(), 'enviado,0,true');
 		});
 
