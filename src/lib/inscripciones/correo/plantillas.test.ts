@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { construirC1, construirCorreo, type ContenidoCorreo, type DatosC1 } from './plantillas.ts';
+import { construirC1, construirC2, construirCorreo, type ContenidoCorreo, type DatosC1, type DatosC2 } from './plantillas.ts';
 import { rellenar, textosCorreos } from './textos-correos.ts';
 
 const BASE: ContenidoCorreo = {
@@ -397,5 +397,86 @@ describe('construirC1 · reglas de seguridad y de contenido', () => {
 			assert.ok(construirC1({ ...C1_JUVENIL, idioma }).texto.includes(textosCorreos[idioma].c1_aviso_pago));
 			assert.ok(!construirC1({ ...C1_INFANTIL, idioma }).texto.includes(textosCorreos[idioma].c1_aviso_pago));
 		}
+	});
+});
+
+// --- C2 · código de verificación del tutor (T109) -----------------------------------------------
+
+const C2: DatosC2 = {
+	idioma: 'ca',
+	evento: 'Torneig de Nadal',
+	equipo: { nombre: 'Els Xicotets' },
+	codigo: '048213',
+	enlaceReanudacion: 'https://montca.example/inscripcio/verificar/#v=TokenReanudacion00001',
+	urlBase: 'https://montca.example',
+	responderA: 'contacto@montca.example',
+};
+
+describe('construirC2 · código de verificación (contracts/correos.md, diseno.md pieza 10)', () => {
+	it('llevaElTituloElCodigoEnDosGruposYElEnlaceDeReanudacionSinBoton', () => {
+		for (const idioma of ['ca', 'es'] as const) {
+			const { asunto, texto, html } = construirC2({ ...C2, idioma });
+			const textos = textosCorreos[idioma];
+			assert.equal(asunto, textos.titulo_c2);
+			for (const salida of [texto, html]) {
+				assert.ok(salida.includes('048 213'), idioma);
+				assert.ok(salida.includes(C2.enlaceReanudacion), idioma);
+				assert.ok(salida.includes(textos.c2_enlace_verificacion), idioma);
+			}
+			assert.ok(!html.includes('data-boton="principal"'), 'C2 no tiene acción principal, solo el enlace de texto');
+		}
+	});
+
+	it('avisaDeQueCaducaEn30MinutosYDeQueSinElCodigoNoSeInscribeANadie', () => {
+		assert.equal(
+			textosCorreos.ca.c2_aviso,
+			"El codi caduca en 30 minuts. Si vosté no ha emplenat cap inscripció, pot ignorar aquest correu: sense aquest codi no s'inscriu ningú.",
+		);
+		assert.equal(
+			textosCorreos.es.c2_aviso,
+			'El código caduca en 30 minutos. Si usted no ha rellenado ninguna inscripción, puede ignorar este correo: sin este código no se inscribe a nadie.',
+		);
+		assert.equal(textosCorreos.ca.c2_enlace_verificacion, 'Tornar a la verificació');
+		assert.equal(textosCorreos.es.c2_enlace_verificacion, 'Volver a la verificación');
+		for (const idioma of ['ca', 'es'] as const) {
+			assert.ok(construirC2({ ...C2, idioma }).texto.includes(textosCorreos[idioma].c2_aviso));
+		}
+	});
+
+	it('elCodigoNoVaEnElAsuntoNiEnLaVistaPrevia_queEsElAviso', () => {
+		// Sin vista previa propia, los programas de correo enseñan el principio del cuerpo, donde está el código.
+		for (const idioma of ['ca', 'es'] as const) {
+			const { asunto, texto, html } = construirC2({ ...C2, idioma });
+			const aviso = textosCorreos[idioma].c2_aviso;
+			const vistaPrevia = vistaPreviaDelHtml(html).replaceAll('&#39;', "'");
+			assert.equal(vistaPrevia, aviso, idioma);
+			assert.ok(html.indexOf('display:none') < html.indexOf('<table'), 'la vista previa va al principio del cuerpo');
+			// Lo que un programa lee para la bandeja: todo el texto del cuerpo en orden, también el oculto.
+			const principioDelHtml = html.slice(html.indexOf('<body')).replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').slice(0, 200);
+			for (const lugar of [asunto, vistaPrevia, principioDelHtml, texto.slice(0, 200)]) {
+				assert.doesNotMatch(lugar, /048\s?213/, `${idioma}: ${lugar}`);
+			}
+			assert.ok(texto.indexOf(aviso) < texto.indexOf('048 213'), 'en texto plano, el aviso antes del código');
+			assert.equal(texto.split(aviso).length, 2, 'el aviso sale una sola vez en el texto plano');
+		}
+	});
+
+	it('noLlevaElNombreDelMenorNiNingunOtroDatoSuyoAunqueSeLeCuelen', () => {
+		// El correo del tutor está escrito a mano y puede estar equivocado: C2 no dice nada del menor.
+		const conMenor = {
+			...C2,
+			menor: { nombre: 'Xènia Provamenor Inventada', fechaNacimiento: '2013-04-05' },
+			nombreMenor: 'Xènia Provamenor Inventada',
+		} as DatosC2;
+		for (const idioma of ['ca', 'es'] as const) {
+			const { asunto, texto, html } = construirC2({ ...conMenor, idioma });
+			for (const salida of [asunto, texto, html]) {
+				assert.doesNotMatch(salida, /Provamenor|Xènia|2013-04-05|05\/04\/2013/, idioma);
+			}
+		}
+	});
+
+	it('rechazaUnEnlaceRelativo', () => {
+		assert.throws(() => construirC2({ ...C2, enlaceReanudacion: '/inscripcio/verificar/#v=abc' }), /enlace/i);
 	});
 });

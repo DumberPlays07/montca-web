@@ -9,7 +9,7 @@
  *
  * Reglas que cumple siempre:
  * - Una columna de 600 px como máximo, HTML con tablas y estilos en línea, sin imágenes ni `<style>`.
- * - Versión en texto plano con el mismo orden de bloques.
+ * - Versión en texto plano con el mismo orden de bloques (salvo `avisoAntesDelCodigo`).
  * - Una sola acción principal (botón de 44 px de alto); las demás, enlaces de texto con la dirección
  *   completa debajo por si el botón no se pinta.
  * - El código nunca va en el asunto ni en la vista previa: sale en la pantalla bloqueada del móvil.
@@ -47,6 +47,11 @@ export interface ContenidoCorreo {
 	detalles?: { etiqueta: string; valor: string }[];
 	pasos?: string[];
 	aviso?: string;
+	/**
+	 * Para un correo cuya vista previa es el propio aviso (C2): en texto plano el aviso va antes del bloque clave, y
+	 * en HTML se rellena tras la vista previa para que el programa de correo no siga leyendo hasta el código.
+	 */
+	avisoAntesDelCodigo?: boolean;
 	/** Por qué recibe el correo, ya con los huecos rellenados. */
 	motivoPie: string;
 	/** URL de producción de la web (`URL` de Netlify), con o sin barra final. */
@@ -74,6 +79,7 @@ const BLANCO = '#ffffff';
 const TIPOGRAFIA = 'Overpass, Arial, Helvetica, sans-serif';
 const ANCHO_MAXIMO_PX = 600;
 const ALTO_BOTON_PX = 44;
+const REPETICIONES_DE_RELLENO = 60;
 
 export function construirCorreo(contenido: ContenidoCorreo): CorreoConstruido {
 	validar(contenido);
@@ -143,6 +149,10 @@ function construirTexto(contenido: ContenidoCorreo): string {
 	if (contenido.introduccion) {
 		bloques.push(contenido.introduccion);
 	}
+	const aviso = contenido.aviso ? `${textos.titulo_aviso}\n${contenido.aviso}` : null;
+	if (aviso !== null && contenido.avisoAntesDelCodigo) {
+		bloques.push(aviso);
+	}
 	if (contenido.bloqueClave?.length) {
 		bloques.push(contenido.bloqueClave.join('\n'));
 	}
@@ -159,8 +169,8 @@ function construirTexto(contenido: ContenidoCorreo): string {
 		const pasos = contenido.pasos.map((paso, indice) => `${indice + 1}. ${paso}`).join('\n');
 		bloques.push(`${textos.titulo_siguientes_pasos}\n${pasos}`);
 	}
-	if (contenido.aviso) {
-		bloques.push(`${textos.titulo_aviso}\n${contenido.aviso}`);
+	if (aviso !== null && !contenido.avisoAntesDelCodigo) {
+		bloques.push(aviso);
 	}
 	bloques.push(
 		[
@@ -257,12 +267,18 @@ function construirHtml(contenido: ContenidoCorreo): string {
 		? `<div style="display:none;max-height:0;overflow:hidden;opacity:0;font-size:1px;line-height:1px;">${escapar(contenido.vistaPrevia)}</div>`
 		: '';
 
+	// Caracteres invisibles que ocupan el resto de la línea de la bandeja, también ocultos.
+	const relleno = contenido.avisoAntesDelCodigo
+		? `<div style="display:none;max-height:0;overflow:hidden;">${'&#847;&zwnj;&nbsp;'.repeat(REPETICIONES_DE_RELLENO)}</div>`
+		: '';
+
 	return (
 		`<!DOCTYPE html><html lang="${contenido.idioma}"><head><meta charset="utf-8">` +
 		`<meta name="viewport" content="width=device-width, initial-scale=1">` +
 		`<meta name="color-scheme" content="light dark"><meta name="supported-color-schemes" content="light dark">` +
 		`</head><body style="margin:0;padding:0;background-color:${BOIRA};">` +
 		vistaPrevia +
+		relleno +
 		`<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background-color:${BOIRA};"><tr><td align="center" style="padding:0;">` +
 		`<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="max-width:${ANCHO_MAXIMO_PX}px;width:100%;background-color:${BOIRA};">` +
 		filas.join('') +
@@ -296,6 +312,11 @@ const NOMBRE_DE_CATEGORIA = {
 const CATEGORIA_INFANTIL = 'infantil-cadet';
 const CIFRAS_POR_GRUPO_DEL_CODIGO = 3;
 
+/** «048 213», como en la pantalla donde se escribe. */
+function enGrupos(codigo: string): string {
+	return `${codigo.slice(0, CIFRAS_POR_GRUPO_DEL_CODIGO)} ${codigo.slice(CIFRAS_POR_GRUPO_DEL_CODIGO)}`;
+}
+
 /**
  * C1: al crear el equipo, al capitán (juvenil/sénior) o al tutor (infantil/cadete). Lleva el código, el
  * enlace de invitación y el de gestión. En infantil/cadete añade el aviso de que el capitán aún no está
@@ -312,7 +333,7 @@ export function construirC1(datos: DatosC1): CorreoConstruido {
 		throw new Error(`C1: la categoría «${datos.equipo.categoria}» no tiene nombre en el diccionario de correos.`);
 	}
 	const esInfantil = datos.equipo.categoria === CATEGORIA_INFANTIL;
-	const codigoEnGrupos = `${datos.codigo.slice(0, CIFRAS_POR_GRUPO_DEL_CODIGO)} ${datos.codigo.slice(CIFRAS_POR_GRUPO_DEL_CODIGO)}`;
+	const codigoEnGrupos = enGrupos(datos.codigo);
 
 	const aviso = [
 		esInfantil ? textos.c1_aviso_capitan_no_inscrito : null,
@@ -342,6 +363,48 @@ export function construirC1(datos: DatosC1): CorreoConstruido {
 		],
 		aviso,
 		motivoPie: rellenar(textos.pie_motivo_c1, { equipo: datos.equipo.nombre }),
+		urlBase: datos.urlBase,
+		responderA: datos.responderA,
+	});
+}
+
+// --- C2 · código de verificación del tutor (T109, FR-045, contracts/correos.md, diseno.md pieza 10) ---
+
+export interface DatosC2 {
+	idioma: IdiomaCorreo;
+	/** Nombre del evento para la marca («Torneig de Nadal»). */
+	evento: string;
+	/** Solo para el motivo del pie. */
+	equipo: { nombre: string };
+	/** Los 6 dígitos sin espacio. */
+	codigo: string;
+	/** Absoluto, con el token en el fragmento (`#v=`). */
+	enlaceReanudacion: string;
+	urlBase: string;
+	responderA: string;
+}
+
+/**
+ * C2: al enviar el formulario del tutor (y al pedir un código nuevo). **No lleva ningún dato del menor**, ni
+ * siquiera el nombre: va a un correo escrito a mano que puede estar equivocado. Por eso los datos de entrada no
+ * tienen ningún campo suyo y la plantilla solo copia los que declara.
+ *
+ * Sin introducción. La vista previa es el aviso: sin una propia, el programa de correo enseñaría el principio del
+ * cuerpo, con el código. El código nunca va en el asunto ni en ella: `construirCorreo` lo rechaza.
+ */
+export function construirC2(datos: DatosC2): CorreoConstruido {
+	const textos = textosCorreos[datos.idioma];
+	return construirCorreo({
+		idioma: datos.idioma,
+		evento: datos.evento,
+		titulo: textos.titulo_c2,
+		vistaPrevia: textos.c2_aviso,
+		avisoAntesDelCodigo: true,
+		bloqueClave: [enGrupos(datos.codigo)],
+		codigoSecreto: datos.codigo,
+		enlaces: [{ texto: textos.c2_enlace_verificacion, url: datos.enlaceReanudacion }],
+		aviso: textos.c2_aviso,
+		motivoPie: rellenar(textos.pie_motivo_c2, { equipo: datos.equipo.nombre }),
 		urlBase: datos.urlBase,
 		responderA: datos.responderA,
 	});

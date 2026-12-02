@@ -340,6 +340,53 @@ describe('Concurrencia de la última plaza (SC-003)', () => {
 		});
 	});
 
+	describe('formulario del tutor (T107)', () => {
+		/** Un equipo infantil/cadete y los parámetros de `inscribir_menor` del mismo menor. */
+		async function equipoInfantil(): Promise<string> {
+			limpiarEquipos();
+			const resultado = await repositorioLocal().crear_equipo(parametrosInfantil('Els Simultanis'));
+			assert.equal(resultado.ok, true);
+			return String(resultado.ok ? resultado.token_invitacion : '');
+		}
+
+		function parametrosMenor(token: string, clave: string = randomUUID()): Record<string, unknown> {
+			return {
+				p_idioma: 'es',
+				p_clave_envio: clave,
+				p_menor: { nombre: 'Menor Simultaneo', fecha_nacimiento: '2012-03-01', identidad_norm: 'menor simultaneo|2012-03-01' },
+				p_tutor: { nombre: 'Tutora de Prueba', dni: '00000000T', fecha_nacimiento: '1985-05-05', correo: 'tutora@example.test', telefono: '600111222', relacion: 'madre' },
+				p_casillas: ['A1', 'A2', 'A3', 'A5'].map((codigo) => ({ codigo, id_texto: codigo, idioma: 'es', texto: codigo, sha256: codigo, obligatoria: true, aceptada: true })),
+				p_version_privacidad: 'privacidad-v1',
+				p_codigo_hash: 'hash',
+				p_token: token,
+			};
+		}
+
+		const FILAS = `select (select count(*) from inscripciones.jugador) || ' ' || (select count(*) from inscripciones.tutor)
+			|| ' ' || (select count(*) from inscripciones.verificacion) || ' ' || (select count(*) from inscripciones.autorizacion_pendiente)
+			|| ' ' || (select count(*) from inscripciones.correo_pendiente where tipo = 'C2')`;
+
+		it('20 envíos simultáneos del mismo menor: queda una sola inscripción pendiente', async () => {
+			const token = await equipoInfantil();
+			const repositorio = repositorioLocal();
+			const resultados = respuestas(await lanzarSimultaneas(LLAMADAS_SIMULTANEAS, () => repositorio.inscribir_menor(parametrosMenor(token))));
+			assert.equal(resultados.filter((resultado) => resultado.ok).length, LLAMADAS_SIMULTANEAS, 'ninguno falla: cada uno sustituye al anterior');
+			assert.equal(resultados.filter((resultado) => resultado.ok && resultado.sustituida === false).length, 1);
+			assert.equal(ejecutarSql(FILAS), '1 1 1 1 1');
+		});
+
+		it('el mismo envío (misma clave_envio) 5 veces a la vez: 1 inscripción y un solo C2', async () => {
+			const token = await equipoInfantil();
+			const parametros = parametrosMenor(token);
+			const repositorio = repositorioLocal();
+			const resultados = respuestas(await lanzarSimultaneas(5, () => repositorio.inscribir_menor(parametros)));
+			assert.equal(resultados.every((resultado) => resultado.ok), true);
+			assert.equal(resultados.filter((resultado) => resultado.ok && resultado.reutilizado === true).length, 4);
+			assert.equal(resultados.flatMap((resultado) => (resultado.ok ? (resultado.correos as unknown[]) : [])).length, 1);
+			assert.equal(ejecutarSql(FILAS), '1 1 1 1 1');
+		});
+	});
+
 	describe('verificación del tutor (T135)', () => {
 		it.todo('2 verificar_inscripcion de dos menores para la última plaza: 1 inscrito y el otro equipo_completo con sus datos borrados');
 		it.todo('una sustitución (inscribir_menor) y la verificación del pendiente del mismo menor a la vez: nunca quedan un inscrito y un pendiente');

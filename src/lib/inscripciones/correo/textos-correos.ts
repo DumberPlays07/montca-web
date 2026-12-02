@@ -57,6 +57,11 @@ export const textosCorreos = {
 		categoria_juvenil_senior: 'Juvenil/Sènior',
 		categoria_infantil_cadet: 'Infantil/Cadet',
 
+		// --- C2 · codi de verificació del tutor. Enllaç de diseno.md (pieza 10); avís aprovat el 02/12/2026 ---
+		c2_enlace_verificacion: 'Tornar a la verificació',
+		c2_aviso:
+			"El codi caduca en 30 minuts. Si vosté no ha emplenat cap inscripció, pot ignorar aquest correu: sense aquest codi no s'inscriu ningú.",
+
 		// --- Pie: por qué lo recibe ---
 		pie_motivo_c1:
 			"Rep aquest correu perquè ha creat l'equip {equipo} a la web de Montca Actiu.",
@@ -110,6 +115,10 @@ export const textosCorreos = {
 		c1_aviso_pago: 'Como usted también se ha inscrito como jugador, recibirá otro correo con los datos para pagar su inscripción.',
 		categoria_juvenil_senior: 'Juvenil/Sénior',
 		categoria_infantil_cadet: 'Infantil/Cadete',
+
+		c2_enlace_verificacion: 'Volver a la verificación',
+		c2_aviso:
+			'El código caduca en 30 minutos. Si usted no ha rellenado ninguna inscripción, puede ignorar este correo: sin este código no se inscribe a nadie.',
 
 		pie_motivo_c1:
 			'Recibe este correo porque ha creado el equipo {equipo} en la web de Montca Actiu.',

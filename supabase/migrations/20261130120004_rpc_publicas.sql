@@ -143,11 +143,12 @@ as $$
            '+/', '-_');
 $$;
 
--- Las casillas obligatorias de un adulto (FR-033): ninguna obligatoria sin aceptar y, además, las tres por
--- código presentes y aceptadas. Con una lista vacía no hay ninguna «obligatoria sin marcar» que encontrar, y no
--- se puede dejar pasar. Lo que no sea una lista (o no venga) es false; el `case` evita recorrerlo.
--- Sin SECURITY DEFINER, a diferencia de las demás: solo lee su argumento y no necesita privilegios de nadie.
-create function inscripciones.casillas_obligatorias_aceptadas(p_casillas jsonb)
+-- Las casillas obligatorias de un formulario (FR-033, FR-039): todas las de `p_obligatorias` presentes y aceptadas,
+-- y ninguna marcada como obligatoria sin aceptar. La lista la pone cada RPC (adultos y menores no exigen las
+-- mismas): con una lista de casillas vacía no hay ninguna «obligatoria sin marcar» que encontrar, y no se puede
+-- dejar pasar. Lo que no sea una lista (o no venga) es false; el `case` evita recorrerlo.
+-- Sin SECURITY DEFINER, a diferencia de las demás: solo lee sus argumentos y no necesita privilegios de nadie.
+create function inscripciones.casillas_obligatorias_aceptadas(p_casillas jsonb, p_obligatorias text[])
 returns boolean
 language sql
 immutable
@@ -158,10 +159,13 @@ as $$
       select 1
         from jsonb_array_elements(p_casillas) c
        where (c ->> 'obligatoria')::boolean and not (c ->> 'aceptada')::boolean)
-    and (select count(distinct c ->> 'codigo')
+    and not exists (
+      select 1
+        from unnest(p_obligatorias) o (codigo)
+       where not exists (
+         select 1
            from jsonb_array_elements(p_casillas) c
-          where c ->> 'codigo' in ('normas', 'aptitud', 'proteccion_datos')
-            and (c ->> 'aceptada')::boolean) = 3
+          where c ->> 'codigo' = o.codigo and (c ->> 'aceptada')::boolean))
   else false end;
 $$;
 
@@ -173,7 +177,7 @@ revoke all on function inscripciones.fecha_borrado_inscripciones(text) from publ
 revoke all on function inscripciones.fecha_borrado_registros(text) from public, anon, authenticated;
 revoke all on function inscripciones.generar_codigo_equipo() from public, anon, authenticated;
 revoke all on function inscripciones.generar_token() from public, anon, authenticated;
-revoke all on function inscripciones.casillas_obligatorias_aceptadas(jsonb) from public, anon, authenticated;
+revoke all on function inscripciones.casillas_obligatorias_aceptadas(jsonb, text[]) from public, anon, authenticated;
 
 grant execute on function inscripciones.ahora_madrid() to service_role;
 grant execute on function inscripciones.inscripciones_abiertas(text) to service_role;
@@ -182,7 +186,7 @@ grant execute on function inscripciones.fecha_borrado_inscripciones(text) to ser
 grant execute on function inscripciones.fecha_borrado_registros(text) to service_role;
 grant execute on function inscripciones.generar_codigo_equipo() to service_role;
 grant execute on function inscripciones.generar_token() to service_role;
-grant execute on function inscripciones.casillas_obligatorias_aceptadas(jsonb) to service_role;
+grant execute on function inscripciones.casillas_obligatorias_aceptadas(jsonb, text[]) to service_role;
 
 -- ---------------------------------------------------------------------------
 -- registrar_intento (T037, data-model §7, research R4)
@@ -357,7 +361,8 @@ begin
 
   -- 4 · El capitán juvenil/sénior: casillas obligatorias y años de la categoría (FR-030).
   if p_capitan is not null then
-    if not inscripciones.casillas_obligatorias_aceptadas(p_capitan -> 'casillas') then
+    if not inscripciones.casillas_obligatorias_aceptadas(
+             p_capitan -> 'casillas', array['normas', 'aptitud', 'proteccion_datos']) then
       return jsonb_build_object('ok', false, 'error', 'casilla_obligatoria');
     end if;
     v_fecha := (p_capitan ->> 'fecha_nacimiento')::date;
@@ -665,7 +670,8 @@ begin
 
   -- 4 · Casillas obligatorias marcadas (FR-033): las mismas que exige crear_equipo.
   -- `null` (la clave no viene) también cae aquí: la función devuelve false.
-  if not inscripciones.casillas_obligatorias_aceptadas(p_jugador -> 'casillas') then
+  if not inscripciones.casillas_obligatorias_aceptadas(
+           p_jugador -> 'casillas', array['normas', 'aptitud', 'proteccion_datos']) then
     return jsonb_build_object('ok', false, 'error', 'casilla_obligatoria');
   end if;
 
@@ -774,4 +780,232 @@ $$;
 revoke all on function public.inscribir_jugador_adulto(text, text, uuid, jsonb)
   from public, anon, authenticated;
 grant execute on function public.inscribir_jugador_adulto(text, text, uuid, jsonb)
+  to service_role;
+
+-- ---------------------------------------------------------------------------
+-- inscribir_menor (T110, US9, contracts/rpc-base-de-datos.md, FR-028, FR-089, FR-103 a FR-105)
+-- ---------------------------------------------------------------------------
+-- El tutor inscribe a un menor en un equipo infantil/cadete. El menor queda `pendiente_verificacion`: no cuenta
+-- para el cupo (por eso no se comprueba) ni para el jugador único, y lo que autoriza el tutor espera en
+-- `autorizacion_pendiente` hasta que verifique el correo.
+--
+-- El equipo se resuelve por UNO de: el token de invitación, o el `token_reanudacion` de una inscripción viva
+-- (con menos de 48 h). Nunca por el código ni por el token de gestión. Se resuelve ANTES de borrar el pendiente,
+-- así que el enlace del propio pendiente sirve para volver a rellenar el formulario.
+--
+-- Entra (ya validado, normalizado y renderizado por la Function):
+--   p_menor      {nombre, fecha_nacimiento, identidad_norm}
+--   p_tutor      {nombre, dni, fecha_nacimiento, correo, telefono, relacion, contacto2_nombre,
+--                 contacto2_telefono, contacto2_relacion}
+--   p_casillas   las siete casillas A1 a A7, marcadas o no (la hora `en` la pone la base)
+--   p_codigo_hash  HMAC del código de verificación: la base nunca ve el código
+--   p_salud      {alergias, lesiones, enfermedad, medicacion, observaciones} o nulo. Sin ningún texto no se guarda
+--                nada; con alguno hace falta A4 (`salud_sin_consentimiento`). Espera en `autorizacion_pendiente`.
+-- Sale {ok: true, token_reanudacion, caduca_codigo, caduca_inscripcion, sustituida, reutilizado,
+-- equipo: {nombre}, correos: [{id, tipo}]} o {ok: false, error}. El nombre del equipo es solo para el correo C2.
+create function public.inscribir_menor(
+  p_idioma text,
+  p_clave_envio uuid,
+  p_menor jsonb,
+  p_tutor jsonb,
+  p_casillas jsonb,
+  p_version_privacidad text,
+  p_codigo_hash text,
+  p_token text default null,
+  p_token_reanudacion text default null,
+  p_salud jsonb default null
+)
+returns jsonb
+language plpgsql
+volatile
+security definer
+set search_path = ''
+as $$
+declare
+  c_categoria        constant text := 'infantil-cadet';
+  c_validez_codigo   constant interval := interval '30 minutes';
+  c_plazo            constant interval := interval '48 hours';
+  v_token            text := nullif(btrim(p_token), '');
+  v_reanudacion      text := nullif(btrim(p_token_reanudacion), '');
+  v_equipo           inscripciones.equipo%rowtype;
+  v_categoria        inscripciones.categoria_torneo%rowtype;
+  v_identidad        text := p_menor ->> 'identidad_norm';
+  v_fecha            date;
+  v_anio             integer;
+  v_ultimo_anio      integer;
+  v_previo           record;
+  v_pendiente        uuid;
+  v_sustituida       boolean := false;
+  v_jugador          uuid;
+  v_creado           timestamptz;
+  v_nuevo_token      text;
+  v_caduca           timestamptz;
+  v_correo_id        uuid;
+  v_ahora            timestamptz := inscripciones.ahora_madrid();
+  v_salud            jsonb;
+begin
+  -- 1 · El equipo. Con las dos entradas o con ninguna no se sabe cuál manda. Un `token_reanudacion` ya cerrado
+  -- por una sustitución solo sirve para reconocer el reenvío de ese mismo envío (paso 3).
+  if num_nonnulls(v_token, v_reanudacion) <> 1 then
+    return jsonb_build_object('ok', false, 'error', 'enlace_no_valido');
+  end if;
+  if v_token is not null then
+    select e.* into v_equipo from inscripciones.equipo e where e.token_invitacion = v_token;
+  else
+    select e.* into v_equipo
+      from inscripciones.equipo e
+     where e.id = coalesce(
+       (select j.equipo_id
+          from inscripciones.verificacion v join inscripciones.jugador j on j.id = v.jugador_id
+         where v.token_reanudacion = v_reanudacion),
+       (select c.equipo_id
+          from inscripciones.verificacion_cerrada c
+         where c.token_reanudacion = v_reanudacion and c.motivo = 'sustituido'));
+  end if;
+  if v_equipo.id is null then
+    return jsonb_build_object('ok', false, 'error', 'enlace_no_valido');
+  end if;
+
+  -- 2 · Un menor, una cola: dos envíos del mismo menor (en cualquier equipo) se atienden de uno en uno, así que
+  -- el segundo ve y sustituye lo que guardó el primero. El bloqueo se suelta al acabar la transacción.
+  perform pg_advisory_xact_lock(hashtextextended(v_equipo.torneo || '|' || v_identidad, 0));
+
+  -- 3 · Doble envío: la misma clave en este equipo devuelve lo ya guardado, sin sustituir ni enviar nada. Va antes
+  -- que «abiertas»: un reenvío no debe fallar porque el plazo cerrara entre medias (FR-018).
+  select v.token_reanudacion, v.caduca_en, j.creado_en
+    into v_previo
+    from inscripciones.jugador j join inscripciones.verificacion v on v.jugador_id = j.id
+   where j.clave_envio = p_clave_envio and j.equipo_id = v_equipo.id;
+  if found then
+    return jsonb_build_object(
+      'ok', true,
+      'token_reanudacion', v_previo.token_reanudacion,
+      'caduca_codigo', v_previo.caduca_en,
+      'caduca_inscripcion', v_previo.creado_en + c_plazo,
+      'sustituida', false,
+      'reutilizado', true,
+      'equipo', jsonb_build_object('nombre', v_equipo.nombre),
+      'correos', '[]'::jsonb);
+  end if;
+
+  -- 4 · El enlace de reanudación tiene que seguir vivo (se mira dentro del bloqueo).
+  if v_reanudacion is not null and not exists (
+    select 1
+      from inscripciones.verificacion v join inscripciones.jugador j on j.id = v.jugador_id
+     where v.token_reanudacion = v_reanudacion and j.creado_en > v_ahora - c_plazo) then
+    return jsonb_build_object('ok', false, 'error', 'enlace_no_valido');
+  end if;
+
+  -- 5 · Inscripciones abiertas.
+  if not inscripciones.inscripciones_abiertas(v_equipo.torneo) then
+    return jsonb_build_object('ok', false, 'error', 'inscripciones_cerradas');
+  end if;
+
+  -- 6 · Casillas. Primero A4, con su comprobación propia (FR-040): solo se exige si algún campo de salud tiene algo
+  -- más que espacios; sin ninguno, no se guarda nada. El `case` evita recorrer lo que no es un objeto.
+  if jsonb_typeof(p_salud) = 'object' then
+    if exists (select 1 from jsonb_each_text(p_salud) d where d.value ~ '[^[:space:]]') then
+      v_salud := p_salud;
+    end if;
+  end if;
+  if v_salud is not null and not coalesce(
+       jsonb_path_exists(p_casillas, '$[*] ? (@.codigo == "A4" && @.aceptada == true)'), false) then
+    return jsonb_build_object('ok', false, 'error', 'salud_sin_consentimiento');
+  end if;
+
+  -- Las obligatorias de menores (FR-039). A4 no va en la lista.
+  if not inscripciones.casillas_obligatorias_aceptadas(p_casillas, array['A1', 'A2', 'A3', 'A5']) then
+    return jsonb_build_object('ok', false, 'error', 'casilla_obligatoria');
+  end if;
+
+  -- 7 · Categoría: el equipo tiene que ser infantil/cadete y el año, caer en sus años (FR-029, FR-030).
+  if v_equipo.categoria <> c_categoria then
+    return jsonb_build_object('ok', false, 'error', 'fuera_de_categoria');
+  end if;
+  select c.* into v_categoria
+    from inscripciones.categoria_torneo c
+   where c.torneo = v_equipo.torneo and c.categoria = v_equipo.categoria;
+  v_fecha := (p_menor ->> 'fecha_nacimiento')::date;
+  v_anio := extract(year from v_fecha)::integer;
+  select max(c.anio_nacimiento_hasta) into v_ultimo_anio
+    from inscripciones.categoria_torneo c
+   where c.torneo = v_equipo.torneo;
+  if v_ultimo_anio is not null and v_anio > v_ultimo_anio then
+    return jsonb_build_object('ok', false, 'error', 'sin_categoria');
+  end if;
+  if (v_categoria.anio_nacimiento_desde is not null and v_anio < v_categoria.anio_nacimiento_desde)
+     or (v_categoria.anio_nacimiento_hasta is not null and v_anio > v_categoria.anio_nacimiento_hasta) then
+    return jsonb_build_object('ok', false, 'error', 'fuera_de_categoria');
+  end if;
+
+  -- 8 · Jugador único, solo contra inscritos y pagados: los pendientes no cuentan (FR-103).
+  if exists (
+    select 1 from inscripciones.jugador j
+     where j.torneo = v_equipo.torneo and j.identidad_norm = v_identidad
+       and j.estado <> 'pendiente_verificacion') then
+    return jsonb_build_object('ok', false, 'error', 'jugador_duplicado');
+  end if;
+
+  -- 9 · Sustitución: el pendiente del mismo menor, en este equipo o en otro, se borra con todo lo suyo (la cascada
+  -- lleva tutor, salud, verificación, casillas y correos) y su enlace queda anotado como `sustituido`.
+  select j.id into v_pendiente
+    from inscripciones.jugador j
+   where j.torneo = v_equipo.torneo and j.identidad_norm = v_identidad and j.estado = 'pendiente_verificacion'
+     for update;
+  if found then
+    insert into inscripciones.verificacion_cerrada (token_reanudacion, equipo_id, motivo)
+    select v.token_reanudacion, j.equipo_id, 'sustituido'
+      from inscripciones.verificacion v join inscripciones.jugador j on j.id = v.jugador_id
+     where j.id = v_pendiente;
+    delete from inscripciones.jugador j where j.id = v_pendiente;
+    v_sustituida := true;
+  end if;
+
+  -- 10 · El menor pendiente, su tutor, la verificación y lo que espera a verificar. Nada en `datos_salud`.
+  insert into inscripciones.jugador
+    (equipo_id, torneo, nombre_completo, fecha_nacimiento, identidad_norm, es_capitan, estado, idioma, clave_envio)
+  values
+    (v_equipo.id, v_equipo.torneo, p_menor ->> 'nombre', v_fecha, v_identidad, false, 'pendiente_verificacion',
+     p_idioma::inscripciones.idioma, p_clave_envio)
+  returning id, creado_en into v_jugador, v_creado;
+
+  insert into inscripciones.tutor
+    (jugador_id, nombre_completo, dni, fecha_nacimiento, correo, telefono, relacion, contacto2_nombre,
+     contacto2_telefono, contacto2_relacion)
+  values
+    (v_jugador, p_tutor ->> 'nombre', p_tutor ->> 'dni', (p_tutor ->> 'fecha_nacimiento')::date, p_tutor ->> 'correo',
+     p_tutor ->> 'telefono', p_tutor ->> 'relacion', p_tutor ->> 'contacto2_nombre',
+     p_tutor ->> 'contacto2_telefono', p_tutor ->> 'contacto2_relacion');
+
+  v_nuevo_token := inscripciones.generar_token();
+  v_caduca := v_ahora + c_validez_codigo;
+  insert into inscripciones.verificacion
+    (jugador_id, token_reanudacion, codigo_hash, enviado_en, ultimo_envio_en, caduca_en, codigos_enviados,
+     intentos_totales)
+  values (v_jugador, v_nuevo_token, p_codigo_hash, v_ahora, v_ahora, v_caduca, 1, 0);
+
+  insert into inscripciones.autorizacion_pendiente (jugador_id, casillas, version_privacidad, salud)
+  select v_jugador, jsonb_agg(c.casilla || jsonb_build_object('en', v_ahora) order by c.orden), p_version_privacidad,
+         v_salud
+    from jsonb_array_elements(p_casillas) with ordinality as c (casilla, orden);
+
+  insert into inscripciones.correo_pendiente (tipo, jugador_id)
+  values ('C2', v_jugador)
+  returning id into v_correo_id;
+
+  return jsonb_build_object(
+    'ok', true,
+    'token_reanudacion', v_nuevo_token,
+    'caduca_codigo', v_caduca,
+    'caduca_inscripcion', v_creado + c_plazo,
+    'sustituida', v_sustituida,
+    'reutilizado', false,
+    'equipo', jsonb_build_object('nombre', v_equipo.nombre),
+    'correos', jsonb_build_array(jsonb_build_object('id', v_correo_id, 'tipo', 'C2')));
+end;
+$$;
+
+revoke all on function public.inscribir_menor(text, uuid, jsonb, jsonb, jsonb, text, text, text, text, jsonb)
+  from public, anon, authenticated;
+grant execute on function public.inscribir_menor(text, uuid, jsonb, jsonb, jsonb, text, text, text, text, jsonb)
   to service_role;
