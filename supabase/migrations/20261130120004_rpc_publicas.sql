@@ -495,6 +495,8 @@ begin
     'token_invitacion', v_equipo.token_invitacion,
     'token_gestion', v_equipo.token_gestion,
     'reutilizado', false,
+    -- Lo que necesita C4 para decir cuánto hay que pagar (FR-058).
+    'importe_centimos', (select t.importe_centimos from inscripciones.torneo t where t.id = p_torneo),
     'correos', v_correos);
 end;
 $$;
@@ -773,6 +775,7 @@ begin
     'jugador', jsonb_build_object('estado', 'inscrito_pendiente_pago'),
     'equipo', jsonb_build_object('nombre', v_equipo.nombre),
     'reutilizado', false,
+    'importe_centimos', (select t.importe_centimos from inscripciones.torneo t where t.id = v_equipo.torneo),
     'correos', jsonb_build_array(jsonb_build_object('id', v_correo_id, 'tipo', 'C4')));
 end;
 $$;

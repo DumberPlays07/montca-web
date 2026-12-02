@@ -7,9 +7,9 @@
  * - E2: capitán infantil/cadete. Solo C1 (al tutor), y **ninguna tabla contiene la fecha de nacimiento enviada**
  *   ni los registros de la Function la nombran.
  *
- * C1 ya existe (T069); C4 llega con la US13. Con el handler real, C1 sale (queda `enviado`), C4 queda `pendiente` y
- * la respuesta no lleva `avisoCorreo`. El contenido de C1 y el fallo del proveedor (T074) se comprueban con el mismo
- * caso de uso y un proveedor en memoria que la prueba puede leer (el handler monta uno nuevo en cada petición).
+ * Con el handler real, C1 y C4 salen al momento (quedan `enviado`) y la respuesta no lleva `avisoCorreo`. El
+ * contenido de C1 y el fallo del proveedor (T074) se comprueban con el mismo caso de uso y un proveedor en memoria
+ * que la prueba puede leer (el handler monta uno nuevo en cada petición).
  */
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
@@ -96,7 +96,7 @@ describe('E1 y E2 · crear un equipo (US1)', () => {
 		assert.match(datos.codigo, /^\d{6}$/);
 		assert.match(datos.enlaceInvitacion, /^https:\/\/montca\.test\/es\/inscripcio\/equip\/#t=[\w-]{22}$/);
 		assert.match(datos.enlaceGestion, /^https:\/\/montca\.test\/es\/inscripcio\/gestio\/#g=[\w-]{22}$/);
-		// C1 salió: no hay nada que avisar. C4 aún no tiene plantilla (US13) y espera en la cola.
+		// C1 y C4 salieron: no hay nada que avisar.
 		assert.equal(datos.avisoCorreo, undefined);
 
 		assert.equal(ejecutarSql("select estado_equipo from (select inscripciones.estado_equipo(id) as estado_equipo from inscripciones.equipo where nombre = 'Los Rayos E2E') t"), 'creado');
@@ -109,7 +109,7 @@ describe('E1 y E2 · crear un equipo (US1)', () => {
 				"select string_agg(c.tipo || ':' || c.estado, ',' order by c.tipo) from inscripciones.correo_pendiente c " +
 					"left join inscripciones.jugador j on j.id = c.jugador_id join inscripciones.equipo e on e.id = coalesce(c.equipo_id, j.equipo_id) where e.nombre = 'Los Rayos E2E'",
 			),
-			'C1:enviado,C4:pendiente',
+			'C1:enviado,C4:enviado',
 		);
 		assert.equal(contador('juvenil-senior'), antes + 1, 'el contador público sube 1');
 	});
@@ -212,8 +212,7 @@ describe('E1 y E2 · crear un equipo (US1)', () => {
 		assert.equal(estado, 200);
 		assert.equal(datos.avisoCorreo, undefined, 'C1 salió de verdad: la confirmación no avisa de ningún fallo');
 
-		// Solo sale C1: C4 aún no tiene plantilla (US13) y espera en la cola.
-		assert.equal(proveedor.enviados.length, 1);
+		assert.equal(proveedor.enviados.length, 2, 'C1 y C4');
 		const [c1] = proveedor.enviados;
 		assert.equal(c1.para, 'halcon.e2e@example.test');
 		assert.equal(c1.asunto, 'Equipo creado: Los Halcones E2E');
@@ -229,7 +228,7 @@ describe('E1 y E2 · crear un equipo (US1)', () => {
 		assert.ok(!c1.html.includes('data-boton'), 'juvenil/sénior: sin botón de «inscribir al capitán»');
 		assert.equal(
 			ejecutarSql("select string_agg(c.tipo || ':' || c.estado, ',' order by c.tipo) from inscripciones.correo_pendiente c left join inscripciones.jugador j on j.id = c.jugador_id join inscripciones.equipo e on e.id = coalesce(c.equipo_id, j.equipo_id) where e.nombre = 'Los Halcones E2E'"),
-			'C1:enviado,C4:pendiente',
+			'C1:enviado,C4:enviado',
 		);
 	});
 
@@ -305,7 +304,7 @@ describe('E1 y E2 · crear un equipo (US1)', () => {
 			assert.equal(datos.ok, true);
 			assert.equal(datos.avisoCorreo, true, 'con el correo caído la confirmación avisa y mantiene el enlace y el código a la vista');
 			assert.match(datos.codigo, /^\d{6}$/);
-			assert.equal(proveedor.enviados.length, 0);
+			assert.deepEqual(proveedor.enviados.map((correo) => correo.asunto), ['Cómo pagar la inscripción'], 'solo falla C1: C4 sale');
 			assert.equal(ejecutarSql(`select count(*) from inscripciones.equipo where nombre = '${NOMBRE}'`), '1');
 			// pendiente, 1 intento, el código del proveedor (sin texto libre), a reintentar en unos 5 minutos y sin reserva.
 			assert.equal(filaC1(), 'pendiente,1,proveedor_fallo,true,true');
@@ -323,7 +322,7 @@ describe('E1 y E2 · crear un equipo (US1)', () => {
 			assert.equal(proveedor.enviados.length, 0);
 		});
 
-		it('cuando toca, la función programada reintenta C1 con los mismos enlaces y código, y no toca C4', async () => {
+		it('cuando toca, la función programada reintenta C1 con los mismos enlaces y código', async () => {
 			ejecutarSql(
 				`update inscripciones.correo_pendiente set proximo_intento_en = now() - interval '1 minute' where tipo = 'C1' and equipo_id = (select id from inscripciones.equipo where nombre = '${NOMBRE}')`,
 			);
@@ -346,8 +345,8 @@ describe('E1 y E2 · crear un equipo (US1)', () => {
 				assert.ok(cuerpo.includes(respuesta.enlaceGestion));
 			}
 			assert.equal(filaC1().split(',')[0], 'enviado');
-			// C4 no tiene plantilla: ni se reserva ni gasta un intento.
-			assert.equal(filaC4(), 'pendiente,0,true');
+			// C4 salió al momento: no se vuelve a enviar.
+			assert.equal(filaC4(), 'enviado,0,true');
 		});
 
 		it('una pasada más no vuelve a enviar lo ya enviado', async () => {

@@ -3,7 +3,7 @@
 -- (misma clave_envio), capitán infantil/cadete sin fila de jugador y correos C1 y C4 encolados.
 -- El reloj no se falsea (data-model §8, principio 4): lo cerrado se prepara moviendo las fechas del torneo.
 begin;
-select plan(50);
+select plan(51);
 
 -- El punto de partida no depende de la semilla: ningún equipo, el torneo abierto y los dos términos
 -- prohibidos de ejemplo (uno por modo).
@@ -127,6 +127,10 @@ select results_eq(
 select is(
   (select jsonb_array_length(r -> 'correos') from r1), 2,
   'la respuesta lista los dos correos encolados para que la Function los despache');
+select is(
+  (select r ->> 'importe_centimos' from r1),
+  (select importe_centimos::text from inscripciones.torneo where id = (select torneo from inscripciones.equipo where nombre = 'Los Rayos')),
+  'y el importe del torneo, para montar C4 (T142)');
 
 -- 12 a 15 · Casillas opcionales marcadas: filas de los grupos D y lista de imagen.
 create temp table r2 as

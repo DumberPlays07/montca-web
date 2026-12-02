@@ -1,13 +1,14 @@
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
-import { describe, it } from 'node:test';
+import { afterEach, describe, it } from 'node:test';
 import { proveedorMemoria } from '../correo/memoria.ts';
 import type { CorreoSaliente } from '../correo/proveedor.ts';
 import type { ParametrosRpc, ResultadoRpc } from '../repositorio.ts';
 import { repositorioEnMemoria, type LlamadaRegistrada } from '../repositorio-memoria.ts';
 import { leerTextosLegales } from '../textos-legales.ts';
-import { crearEquipo, type DependenciasCrearEquipo } from './crear-equipo.ts';
+import { manejarApiPublica } from '../api-publica.ts';
+import { casoCrearEquipo, crearEquipo, type DependenciasCrearEquipo } from './crear-equipo.ts';
 
 // El JSON lo genera `npm run generar:legal` (lo ejecuta `npm test` antes); es el mismo que usa la Function.
 const TEXTOS = leerTextosLegales(
@@ -29,6 +30,7 @@ const RPC_OK: ResultadoRpc = {
 	token_invitacion: TOKEN_INVITACION,
 	token_gestion: TOKEN_GESTION,
 	reutilizado: false,
+	importe_centimos: 1000,
 	correos: [
 		{ id: 'c1-id', tipo: 'C1' },
 		{ id: 'c4-id', tipo: 'C4' },
@@ -513,5 +515,83 @@ describe('crearEquipo · C1 enviado y C4 todavía sin plantilla (T069, US13 pend
 		proveedor.preparar({ ok: false, codigo: 'proveedor_fallo', reintentable: true });
 		const respuesta = await crearEquipo({ cuerpo: cuerpoJuvenil(), ipHash: IP_HASH }, dependencias);
 		assert.equal((await leer(respuesta)).avisoCorreo, true);
+	});
+});
+
+describe('POST /api/equipos · C4 al capitán adulto, con las plantillas de verdad (T142, FR-057)', () => {
+	const IBAN_DE_PRUEBA = 'ES00 PRUEBA NO REAL 0000';
+	const ENTORNO = {
+		SUPABASE_URL: 'https://ejemplo.supabase.co',
+		SUPABASE_SERVICE_ROLE_KEY: 'clave-falsa',
+		IP_HASH_PEPPER: 'pepper-ip-falso',
+		CODIGO_HASH_PEPPER: 'pepper-codigo-falso',
+		IBAN_ASOCIACION: IBAN_DE_PRUEBA,
+		CORREO_PROVEEDOR: 'memoria',
+		CORREO_RESPONDER_A: 'contacto@montca.example',
+	};
+	const fetchOriginal = globalThis.fetch;
+	const consolaOriginal = console.log;
+
+	afterEach(() => {
+		globalThis.fetch = fetchOriginal;
+		console.log = consolaOriginal;
+	});
+
+	async function llamar(rpc: ResultadoRpc, proveedor = proveedorMemoria()) {
+		const marcas: Record<string, unknown>[] = [];
+		const registro: string[] = [];
+		globalThis.fetch = (async (url: string | URL | Request, init?: RequestInit) => {
+			const nombre = String(url).split('/').pop();
+			if (nombre === 'marcar_correo') {
+				marcas.push(JSON.parse(String(init?.body)));
+			}
+			const respuesta = nombre === 'crear_equipo' ? rpc : { ok: true, permitido: true };
+			return new Response(JSON.stringify(respuesta), { status: 200, headers: { 'content-type': 'application/json' } });
+		}) as typeof fetch;
+		console.log = (linea: string) => {
+			registro.push(linea);
+		};
+		const caso = casoCrearEquipo({
+			textosLegales: TEXTOS,
+			torneo: 'torneig-nadal-2026',
+			origen: 'https://montca.example',
+			proveedor,
+			hoy: () => new Date('2026-12-01T10:00:00Z'),
+		});
+		const respuesta = await manejarApiPublica(
+			new Request('https://montca.example/api/equipos', {
+				method: 'POST',
+				headers: { 'content-type': 'application/json' },
+				body: JSON.stringify(cuerpoJuvenil()),
+			}),
+			{ ip: '203.0.113.7' },
+			{ entorno: ENTORNO, casos: { equipos: caso } },
+		);
+		return { respuesta, proveedor, marcas, registro };
+	}
+
+	it('saleAlMomentoDespuesDeC1_conElIbanElImporteDeLaBaseYElConceptoExacto', async () => {
+		const { respuesta, proveedor, marcas } = await llamar({ ...RPC_OK, importe_centimos: 1250 });
+		assert.equal(respuesta.status, 200);
+		assert.equal((await leer(respuesta)).avisoCorreo, undefined);
+		assert.equal(proveedor.enviados.length, 2);
+		const c4 = proveedor.enviados[1];
+		assert.equal(c4.para, 'ana@example.test');
+		assert.equal(c4.asunto, 'Cómo pagar la inscripción');
+		for (const dato of [IBAN_DE_PRUEBA, '12,50 €', 'Los Rayos - Ana Pérez']) {
+			assert.ok(c4.texto.split('\n').includes(dato), dato);
+		}
+		assert.deepEqual(marcas.map((m) => [m.p_id, m.p_resultado]), [['c1-id', 'ok'], ['c4-id', 'ok']]);
+	});
+
+	it('siElProveedorFallaEnC4_200ConAvisoCorreoYLaFilaQuedaParaElReintento_sinElIbanEnElRegistro', async () => {
+		const proveedor = proveedorMemoria();
+		proveedor.preparar({ ok: true });
+		proveedor.preparar({ ok: false, codigo: 'proveedor_fallo', reintentable: true });
+		const { respuesta, marcas, registro } = await llamar(RPC_OK, proveedor);
+		assert.equal(respuesta.status, 200);
+		assert.equal((await leer(respuesta)).avisoCorreo, true);
+		assert.deepEqual(marcas[1], { p_id: 'c4-id', p_resultado: 'error', p_error: 'proveedor_fallo', p_reintentable: true });
+		assert.ok(!(registro.join('\n') + JSON.stringify(marcas)).includes('PRUEBA'));
 	});
 });

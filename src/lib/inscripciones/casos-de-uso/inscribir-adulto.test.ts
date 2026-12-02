@@ -25,6 +25,7 @@ const RPC_OK: ResultadoRpc = {
 	jugador: { estado: 'inscrito_pendiente_pago' },
 	equipo: { nombre: 'Los Rayos' },
 	reutilizado: false,
+	importe_centimos: 1000,
 	correos: [{ id: 'c4-id', tipo: 'C4' }],
 };
 
@@ -529,7 +530,7 @@ describe('POST /api/jugadores/adulto · la ruta (FR-060, FR-091, research R4)', 
 		console.log = (linea: string) => {
 			registro.push(linea);
 		};
-		const caso = casoInscribirAdulto({ textosLegales: TEXTOS, torneo: TORNEO, hoy: () => new Date('2026-12-01T10:00:00Z') });
+		const caso = casoInscribirAdulto({ textosLegales: TEXTOS, torneo: TORNEO, origen: 'https://montca.example', hoy: () => new Date('2026-12-01T10:00:00Z') });
 		const respuesta = await manejarApiPublica(
 			new Request('https://montca.example/api/jugadores/adulto', {
 				method: 'POST',
@@ -553,8 +554,11 @@ describe('POST /api/jugadores/adulto · la ruta (FR-060, FR-091, research R4)', 
 	it('rutaAdulto_conTodo_llamaALaRpcPorSuNombreYResponde200', async () => {
 		const { respuesta, peticionesALaBase } = await llamarALaRuta(ENTORNO);
 		assert.equal(respuesta.status, 200);
-		assert.equal(peticionesALaBase.length, 1);
-		assert.equal(peticionesALaBase[0].url, 'https://ejemplo.supabase.co/rest/v1/rpc/inscribir_jugador_adulto');
+		assert.deepEqual(
+			peticionesALaBase.map((peticion) => peticion.url.split('/rest/v1/rpc/')[1]),
+			['inscribir_jugador_adulto', 'marcar_correo'],
+			'el alta y la marca del C4 que sale al momento',
+		);
 	});
 
 	it('rutaAdulto_elRegistroNoLlevaNingunDatoPersonalSoloEndpointErrorYDuracion', async () => {
@@ -582,7 +586,7 @@ describe('POST /api/jugadores/adulto · la ruta (FR-060, FR-091, research R4)', 
 			return new Response('{}');
 		}) as typeof fetch;
 		console.log = () => {};
-		const caso = casoInscribirAdulto({ textosLegales: TEXTOS, torneo: TORNEO });
+		const caso = casoInscribirAdulto({ textosLegales: TEXTOS, torneo: TORNEO, origen: 'https://montca.example' });
 		const { token: _token, ...sinToken } = cuerpo();
 		const respuesta = await manejarApiPublica(
 			new Request('https://montca.example/api/jugadores/adulto', { method: 'POST', body: JSON.stringify({ ...sinToken, codigo: '048213' }) }),
@@ -591,5 +595,76 @@ describe('POST /api/jugadores/adulto · la ruta (FR-060, FR-091, research R4)', 
 		);
 		assert.equal(respuesta.status, 400);
 		assert.deepEqual(peticionesALaBase, []);
+	});
+});
+
+describe('POST /api/jugadores/adulto · C4 con la plantilla de verdad (T142, FR-057)', () => {
+	const IBAN_DE_PRUEBA = 'ES00 PRUEBA NO REAL 0000';
+	const ENTORNO = {
+		SUPABASE_URL: 'https://ejemplo.supabase.co',
+		SUPABASE_SERVICE_ROLE_KEY: 'clave-falsa',
+		IP_HASH_PEPPER: 'pepper-ip-falso',
+		CODIGO_HASH_PEPPER: 'pepper-codigo-falso',
+		IBAN_ASOCIACION: IBAN_DE_PRUEBA,
+		CORREO_PROVEEDOR: 'memoria',
+		CORREO_RESPONDER_A: 'contacto@montca.example',
+	};
+	const fetchOriginal = globalThis.fetch;
+	const consolaOriginal = console.log;
+
+	afterEach(() => {
+		globalThis.fetch = fetchOriginal;
+		console.log = consolaOriginal;
+	});
+
+	async function llamar(proveedor = proveedorMemoria()) {
+		const marcas: Record<string, unknown>[] = [];
+		globalThis.fetch = (async (url: string | URL | Request, init?: RequestInit) => {
+			const esMarca = String(url).endsWith('/marcar_correo');
+			if (esMarca) {
+				marcas.push(JSON.parse(String(init?.body)));
+			}
+			return new Response(JSON.stringify(esMarca ? { ok: true } : RPC_OK), { status: 200, headers: { 'content-type': 'application/json' } });
+		}) as typeof fetch;
+		console.log = () => {};
+		const caso = casoInscribirAdulto({
+			textosLegales: TEXTOS,
+			torneo: TORNEO,
+			origen: 'https://montca.example',
+			proveedor,
+			hoy: () => new Date('2026-12-01T10:00:00Z'),
+		});
+		const respuesta = await manejarApiPublica(
+			new Request('https://montca.example/api/jugadores/adulto', {
+				method: 'POST',
+				headers: { 'content-type': 'application/json' },
+				body: JSON.stringify(cuerpo()),
+			}),
+			{ ip: '203.0.113.7' },
+			{ entorno: ENTORNO, casos: { 'jugadores/adulto': caso } },
+		);
+		return { respuesta, proveedor, marcas };
+	}
+
+	it('saleAlMomentoAlJugador_conElIbanElImporteYElConceptoExacto', async () => {
+		const { respuesta, proveedor, marcas } = await llamar();
+		assert.equal(respuesta.status, 200);
+		assert.equal(proveedor.enviados.length, 1);
+		const [c4] = proveedor.enviados;
+		assert.equal(c4.para, 'ana@example.test');
+		assert.equal(c4.responderA, 'contacto@montca.example');
+		for (const dato of [IBAN_DE_PRUEBA, '10 €', 'Los Rayos - Ana  Pérez']) {
+			assert.ok(c4.texto.split('\n').includes(dato), dato);
+		}
+		assert.deepEqual(marcas, [{ p_id: 'c4-id', p_resultado: 'ok' }]);
+	});
+
+	it('siElProveedorFalla_200ConAvisoCorreoYLaFilaQuedaParaElReintento', async () => {
+		const proveedor = proveedorMemoria();
+		proveedor.preparar({ ok: false, codigo: 'proveedor_fallo', reintentable: true });
+		const { respuesta, marcas } = await llamar(proveedor);
+		assert.equal(respuesta.status, 200);
+		assert.equal((await leer(respuesta)).avisoCorreo, true);
+		assert.deepEqual(marcas, [{ p_id: 'c4-id', p_resultado: 'error', p_error: 'proveedor_fallo', p_reintentable: true }]);
 	});
 });

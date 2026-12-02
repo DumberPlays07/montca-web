@@ -7,12 +7,13 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import { repositorioEnMemoria, type LlamadaRegistrada } from '../repositorio-memoria.ts';
 import { proveedorMemoria } from './memoria.ts';
-import { TIPOS_QUE_SE_REINTENTAN, reintentarCorreos } from './reintentos.ts';
+import { reintentarCorreos, tiposQueSeReintentan } from './reintentos.ts';
 
 const ID_1 = '00000000-0000-0000-0000-0000000000a1';
 const ID_2 = '00000000-0000-0000-0000-0000000000a2';
 const TOKEN_INVITACION = 'Hk3AbCdEfGhIjKlMnOpQrS';
 const TOKEN_GESTION = 'Zx9YwVuTsRqPoNmLkJiHgF';
+const IBAN_DE_PRUEBA = 'ES00 PRUEBA NO REAL 0000';
 
 function fila(id: string, cambios: { tipo?: string; equipo?: Record<string, unknown> } = {}): Record<string, unknown> {
 	return {
@@ -33,7 +34,7 @@ function fila(id: string, cambios: { tipo?: string; equipo?: Record<string, unkn
 	};
 }
 
-function montar(correos: Record<string, unknown>[] | { ok: false; error: string }) {
+function montar(correos: Record<string, unknown>[] | { ok: false; error: string }, iban: string | null = IBAN_DE_PRUEBA) {
 	const { repositorio, llamadas } = repositorioEnMemoria({
 		reclamar_correos: Array.isArray(correos) ? { ok: true, correos } : correos,
 		marcar_correo: { ok: true },
@@ -47,6 +48,7 @@ function montar(correos: Record<string, unknown>[] | { ok: false; error: string 
 			proveedor,
 			origen: 'https://montca.example',
 			responderA: 'contacto@montca.example',
+			iban,
 			eventos: { ca: 'Torneig de Nadal', es: 'Torneo de Navidad' },
 		},
 	};
@@ -61,9 +63,8 @@ describe('reintentarCorreos · qué se reclama', () => {
 		const { dependencias, llamadas } = montar([]);
 		await reintentarCorreos(dependencias);
 		const [reclamo] = llamadasA(llamadas, 'reclamar_correos');
-		assert.deepEqual(reclamo.parametros.p_tipos, ['C1']);
-		assert.deepEqual(TIPOS_QUE_SE_REINTENTAN, ['C1']);
-		assert.ok(!TIPOS_QUE_SE_REINTENTAN.includes('C2'), 'el código de C2 no se guarda: no se puede volver a construir (research R7)');
+		assert.deepEqual(reclamo.parametros.p_tipos, ['C1', 'C4', 'C5']);
+		assert.ok(!tiposQueSeReintentan(IBAN_DE_PRUEBA).includes('C2'), 'el código de C2 no se guarda: no se puede volver a construir (research R7)');
 		assert.equal(typeof reclamo.parametros.p_limite, 'number');
 	});
 
@@ -203,5 +204,67 @@ describe('reintentarCorreos · fallos', () => {
 		for (const dato of ['capitan@ejemplo.test', 'Los Rayos', '048213', TOKEN_INVITACION, TOKEN_GESTION]) {
 			assert.ok(!texto.includes(dato), dato);
 		}
+	});
+});
+
+describe('reintentarCorreos · C4 y C5 (T142, FR-057, FR-060)', () => {
+	function filaDePago(id: string, tipo: 'C4' | 'C5', cambios: Record<string, unknown> = {}): Record<string, unknown> {
+		return {
+			...fila(id, { tipo }),
+			jugador: { id: '00000000-0000-0000-0000-0000000000f1', nombre: 'Marta García', correo: 'quien.paga@ejemplo.test', idioma: 'ca' },
+			importe_centimos: 1000,
+			...cambios,
+		};
+	}
+
+	for (const [tipo, motivo] of [['C4', 'pie_motivo_c4'], ['C5', 'pie_motivo_c5']] as const) {
+		it(`${tipo}_seConstruyeAlEnviar_alCorreoYEnElIdiomaDeQuienPaga`, async () => {
+			const { construirC4, construirC5 } = await import('./plantillas.ts');
+			const { dependencias, llamadas, proveedor } = montar([filaDePago(ID_1, tipo)]);
+			const resumen = await reintentarCorreos(dependencias);
+
+			assert.equal(resumen.enviados, 1);
+			const [correo] = proveedor.enviados;
+			assert.equal(correo.para, 'quien.paga@ejemplo.test', 'no el contacto del equipo');
+			const esperado = (tipo === 'C4' ? construirC4 : construirC5)({
+				idioma: 'ca',
+				evento: 'Torneig de Nadal',
+				equipo: { nombre: 'Los Rayos' },
+				jugador: { nombre: 'Marta García' },
+				importeCentimos: 1000,
+				iban: IBAN_DE_PRUEBA,
+				urlBase: 'https://montca.example',
+				responderA: 'contacto@montca.example',
+			});
+			assert.equal(correo.texto, esperado.texto, motivo);
+			assert.equal(correo.html, esperado.html);
+			assert.deepEqual(llamadasA(llamadas, 'marcar_correo').map((l) => l.parametros), [{ p_id: ID_1, p_resultado: 'ok' }]);
+		});
+	}
+
+	it('sinIban_niSePidenNiSeEnvian_niSumanUnFallo', async () => {
+		for (const iban of [null, '', '  ']) {
+			// Aunque la base los devolviera, no se envían ni se marcan: siguen pendientes.
+			const { dependencias, llamadas, proveedor } = montar([filaDePago(ID_1, 'C4'), filaDePago(ID_2, 'C5')], iban);
+			const resumen = await reintentarCorreos(dependencias);
+			assert.deepEqual(llamadasA(llamadas, 'reclamar_correos')[0].parametros.p_tipos, ['C1']);
+			assert.equal(proveedor.enviados.length, 0);
+			assert.equal(llamadasA(llamadas, 'marcar_correo').length, 0);
+			assert.equal(resumen.noEnviados, 0);
+			assert.equal(resumen.omitidos, 2);
+		}
+	});
+
+	it('unaFilaDePagoSinDestinatarioOSinImporte_noSeEnvia_ySeMarcaSinElIban', async () => {
+		const { dependencias, llamadas, proveedor } = montar([
+			filaDePago(ID_1, 'C4', { importe_centimos: undefined }),
+			filaDePago(ID_2, 'C5', { jugador: { id: 'x', nombre: 'Marta García', correo: null, idioma: 'ca' } }),
+		]);
+		const resumen = await reintentarCorreos(dependencias);
+		assert.equal(proveedor.enviados.length, 0);
+		assert.equal(resumen.noEnviados, 2);
+		const marcas = llamadasA(llamadas, 'marcar_correo').map((l) => l.parametros);
+		assert.deepEqual(marcas.map((m) => m.p_error), ['no_se_pudo_construir', 'no_se_pudo_construir']);
+		assert.ok(!JSON.stringify([marcas, resumen]).includes('PRUEBA'));
 	});
 });

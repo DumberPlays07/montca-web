@@ -3,10 +3,10 @@
  * de `netlify/functions/api-publica.mts` con una `Request`. Sin navegador.
  *
  * Comprueba el alta (`inscrito_pendiente_pago`), la prueba de las cinco casillas con su versión y su texto, las filas
- * que sobreviven al torneo (imagen y actividades) solo si se marcaron, C4 en la cola, que con 16 y 17 años no hace
+ * que sobreviven al torneo (imagen y actividades) solo si se marcaron, C4 enviado, que con 16 y 17 años no hace
  * falta tutor (FR-011) y que las peticiones manipuladas no guardan nada (FR-028, FR-030).
  *
- * C4 todavía no tiene plantilla (US13): su fila queda `pendiente` y la respuesta no lleva `avisoCorreo`.
+ * Con el handler real C4 sale al momento y la respuesta no lleva `avisoCorreo`.
  */
 import assert from 'node:assert/strict';
 import { createHash, randomUUID } from 'node:crypto';
@@ -172,7 +172,7 @@ after(() => {
 describe('E4 · un adulto se une a un equipo (US8)', () => {
 	const IP = '203.0.113.124';
 
-	it('queda inscrito y pendiente de pago en el equipo del enlace, con C4 en la cola', async () => {
+	it('queda inscrito y pendiente de pago en el equipo del enlace, con C4 enviado', async () => {
 		const correo = 'bea.e4@example.test';
 		const { estado, datos } = await unirse(alta(juvenil.token, 'Bea Jugadora Prueba', '2000-02-02', correo), IP);
 		assert.equal(estado, 200, JSON.stringify(datos));
@@ -183,7 +183,7 @@ describe('E4 · un adulto se une a un equipo (US8)', () => {
 			reutilizado: false,
 		});
 		assert.equal(jugador(correo), 'Los Cometas E4,inscrito_pendiente_pago,false,false');
-		assert.equal(correosEnCola(correo), 'C4:pendiente');
+		assert.equal(correosEnCola(correo), 'C4:enviado');
 	});
 
 	for (const idioma of ['ca', 'es'] as const) {
