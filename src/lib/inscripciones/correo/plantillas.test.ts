@@ -3,7 +3,7 @@ import { describe, it } from 'node:test';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { listarArchivosDeTextos } from '../../../../scripts/comprobar-textos-pendientes.ts';
 import * as plantillas from './plantillas.ts';
-import { construirC1, construirC2, construirC4, construirC5, construirCorreo, type ContenidoCorreo, type DatosC1, type DatosC2, type DatosPago } from './plantillas.ts';
+import { construirC1, construirC2, construirC3, construirC4, construirC5, construirCorreo, type ContenidoCorreo, type DatosC1, type DatosC2, type DatosC3, type DatosPago } from './plantillas.ts';
 import { rellenar, textosCorreos } from './textos-correos.ts';
 
 const BASE: ContenidoCorreo = {
@@ -574,6 +574,64 @@ describe('C4 y C5 · el motivo del pie los distingue', () => {
 	});
 });
 
+// --- C3 · recordatorio a las 24 h (T125, FR-049) -------------------------------------------------
+
+const C3: DatosC3 = {
+	idioma: 'ca',
+	evento: 'Torneig de Nadal',
+	equipo: { nombre: 'Els Xicotets' },
+	menor: { nombre: 'Xènia Provamenor Inventada' },
+	enlaceReanudacion: 'https://montca.example/inscripcio/verificar/#v=TokenReanudacion00001',
+	borradoEn: new Date('2026-12-04T17:30:00Z'),
+	urlBase: 'https://montca.example',
+	responderA: 'contacto@montca.example',
+};
+
+const AVISO_DE_BORRADO = {
+	ca: 'Si no verifica el seu correu, esborrarem la inscripció i les seues dades a les 48 hores.',
+	es: 'Si no verifica su correo, borraremos la inscripción y sus datos a las 48 horas.',
+};
+
+/** El instante del borrado en la hora de Madrid, con la zona escrita. */
+const BORRADO = { ca: '4 de desembre del 2026, a les 18:30 CET', es: '4 de diciembre de 2026 a las 18:30 CET' };
+
+describe('construirC3 · recordatorio de verificación (contracts/correos.md, diseno.md pieza 10)', () => {
+	for (const idioma of ['ca', 'es'] as const) {
+		it(`llevaElEnlaceDeReanudacionComoBoton_laHoraDelBorradoConZonaYElAvisoDeLas48h · ${idioma}`, () => {
+			const { asunto, texto, html } = construirC3({ ...C3, idioma });
+			const textos = textosCorreos[idioma];
+			assert.equal(asunto, textos.titulo_c3);
+			assert.ok(texto.includes(`${textos.c3_borrado_el}\n${BORRADO[idioma]}`));
+			assert.ok(html.includes(BORRADO[idioma]));
+			assert.ok(texto.includes(AVISO_DE_BORRADO[idioma]));
+			assert.match(html, new RegExp(`<a href="${C3.enlaceReanudacion}" data-boton="principal"`));
+			assert.ok(texto.includes(`${textos.boton_verificar_ahora}\n${C3.enlaceReanudacion}`));
+			assert.ok(texto.includes(rellenar(textos.pie_motivo_c3, { equipo: 'Els Xicotets' })));
+		});
+
+		it(`nadaDelMenorEnElAsuntoNiEnLaVistaPrevia_peroSiEnElCuerpo · ${idioma}`, () => {
+			const { asunto, texto, html } = construirC3({ ...C3, idioma });
+			const vistaPrevia = vistaPreviaDelHtml(html).replaceAll('&#39;', "'");
+			assert.equal(vistaPrevia, AVISO_DE_BORRADO[idioma]);
+			// Lo que un programa lee para la bandeja: el principio del cuerpo, también lo oculto.
+			const principioDelHtml = html.slice(html.indexOf('<body')).replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').slice(0, 200);
+			for (const lugar of [asunto, vistaPrevia, principioDelHtml, texto.slice(0, 200)]) {
+				assert.doesNotMatch(lugar, /Xènia|Provamenor/, lugar);
+			}
+			assert.ok(texto.includes(`${textosCorreos[idioma].detalle_menor}: Xènia Provamenor Inventada`), 'el tutor sabe de quién es');
+		});
+	}
+
+	it('laHoraEsLaDeMadridTambienEnVerano', () => {
+		assert.ok(construirC3({ ...C3, idioma: 'es', borradoEn: new Date('2027-07-01T16:30:00Z') }).texto.includes('1 de julio de 2027 a las 18:30 CEST'));
+	});
+
+	it('rechazaUnEnlaceRelativoYUnaFechaQueNoEsValida', () => {
+		assert.throws(() => construirC3({ ...C3, enlaceReanudacion: '/inscripcio/verificar/#v=abc' }), /enlace/i);
+		assert.throws(() => construirC3({ ...C3, borradoEn: new Date('ayer') }), /C3/);
+	});
+});
+
 // --- Ninguna fecha límite de pago (FR-059) -------------------------------------------------------
 
 const HABLA_DEL_PAGO = /pagar|pago|pagament|pague|transfer/i;
@@ -609,6 +667,7 @@ describe('FR-059 · ninguna fecha límite de pago', () => {
 	const MUESTRAS: Record<string, (idioma: 'ca' | 'es') => { asunto: string; texto: string; html: string }> = {
 		construirC1: (idioma) => construirC1({ ...C1_JUVENIL, idioma }),
 		construirC2: (idioma) => construirC2({ ...C2, idioma }),
+		construirC3: (idioma) => construirC3({ ...C3, idioma }),
 		construirC4: (idioma) => construirC4({ ...PAGO, idioma }),
 		construirC5: (idioma) => construirC5({ ...PAGO, idioma }),
 	};
