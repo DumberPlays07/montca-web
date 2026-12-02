@@ -143,11 +143,12 @@ as $$
            '+/', '-_');
 $$;
 
--- Las casillas obligatorias de un adulto (FR-033): ninguna obligatoria sin aceptar y, además, las tres por
--- código presentes y aceptadas. Con una lista vacía no hay ninguna «obligatoria sin marcar» que encontrar, y no
--- se puede dejar pasar. Lo que no sea una lista (o no venga) es false; el `case` evita recorrerlo.
--- Sin SECURITY DEFINER, a diferencia de las demás: solo lee su argumento y no necesita privilegios de nadie.
-create function inscripciones.casillas_obligatorias_aceptadas(p_casillas jsonb)
+-- Las casillas obligatorias de un formulario (FR-033, FR-039): todas las de `p_obligatorias` presentes y aceptadas,
+-- y ninguna marcada como obligatoria sin aceptar. La lista la pone cada RPC (adultos y menores no exigen las
+-- mismas): con una lista de casillas vacía no hay ninguna «obligatoria sin marcar» que encontrar, y no se puede
+-- dejar pasar. Lo que no sea una lista (o no venga) es false; el `case` evita recorrerlo.
+-- Sin SECURITY DEFINER, a diferencia de las demás: solo lee sus argumentos y no necesita privilegios de nadie.
+create function inscripciones.casillas_obligatorias_aceptadas(p_casillas jsonb, p_obligatorias text[])
 returns boolean
 language sql
 immutable
@@ -158,10 +159,13 @@ as $$
       select 1
         from jsonb_array_elements(p_casillas) c
        where (c ->> 'obligatoria')::boolean and not (c ->> 'aceptada')::boolean)
-    and (select count(distinct c ->> 'codigo')
+    and not exists (
+      select 1
+        from unnest(p_obligatorias) o (codigo)
+       where not exists (
+         select 1
            from jsonb_array_elements(p_casillas) c
-          where c ->> 'codigo' in ('normas', 'aptitud', 'proteccion_datos')
-            and (c ->> 'aceptada')::boolean) = 3
+          where c ->> 'codigo' = o.codigo and (c ->> 'aceptada')::boolean))
   else false end;
 $$;
 
@@ -173,7 +177,7 @@ revoke all on function inscripciones.fecha_borrado_inscripciones(text) from publ
 revoke all on function inscripciones.fecha_borrado_registros(text) from public, anon, authenticated;
 revoke all on function inscripciones.generar_codigo_equipo() from public, anon, authenticated;
 revoke all on function inscripciones.generar_token() from public, anon, authenticated;
-revoke all on function inscripciones.casillas_obligatorias_aceptadas(jsonb) from public, anon, authenticated;
+revoke all on function inscripciones.casillas_obligatorias_aceptadas(jsonb, text[]) from public, anon, authenticated;
 
 grant execute on function inscripciones.ahora_madrid() to service_role;
 grant execute on function inscripciones.inscripciones_abiertas(text) to service_role;
@@ -182,7 +186,7 @@ grant execute on function inscripciones.fecha_borrado_inscripciones(text) to ser
 grant execute on function inscripciones.fecha_borrado_registros(text) to service_role;
 grant execute on function inscripciones.generar_codigo_equipo() to service_role;
 grant execute on function inscripciones.generar_token() to service_role;
-grant execute on function inscripciones.casillas_obligatorias_aceptadas(jsonb) to service_role;
+grant execute on function inscripciones.casillas_obligatorias_aceptadas(jsonb, text[]) to service_role;
 
 -- ---------------------------------------------------------------------------
 -- registrar_intento (T037, data-model §7, research R4)
@@ -357,7 +361,8 @@ begin
 
   -- 4 · El capitán juvenil/sénior: casillas obligatorias y años de la categoría (FR-030).
   if p_capitan is not null then
-    if not inscripciones.casillas_obligatorias_aceptadas(p_capitan -> 'casillas') then
+    if not inscripciones.casillas_obligatorias_aceptadas(
+             p_capitan -> 'casillas', array['normas', 'aptitud', 'proteccion_datos']) then
       return jsonb_build_object('ok', false, 'error', 'casilla_obligatoria');
     end if;
     v_fecha := (p_capitan ->> 'fecha_nacimiento')::date;
@@ -665,7 +670,8 @@ begin
 
   -- 4 · Casillas obligatorias marcadas (FR-033): las mismas que exige crear_equipo.
   -- `null` (la clave no viene) también cae aquí: la función devuelve false.
-  if not inscripciones.casillas_obligatorias_aceptadas(p_jugador -> 'casillas') then
+  if not inscripciones.casillas_obligatorias_aceptadas(
+           p_jugador -> 'casillas', array['normas', 'aptitud', 'proteccion_datos']) then
     return jsonb_build_object('ok', false, 'error', 'casilla_obligatoria');
   end if;
 
