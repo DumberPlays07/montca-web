@@ -588,8 +588,8 @@ const C3: DatosC3 = {
 };
 
 const AVISO_DE_BORRADO = {
-	ca: 'Si no verifica el seu correu, esborrarem la inscripció i les seues dades a les 48 hores.',
-	es: 'Si no verifica su correo, borraremos la inscripción y sus datos a las 48 horas.',
+	ca: "Si no verifica el seu correu abans d'aquesta hora, esborrarem la inscripció i totes les dades que va enviar.",
+	es: 'Si no verifica su correo antes de esa hora, borraremos la inscripción y todos los datos que envió.',
 };
 
 /** El instante del borrado en la hora de Madrid, con la zona escrita. */
@@ -597,7 +597,7 @@ const BORRADO = { ca: '4 de desembre del 2026, a les 18:30 CET', es: '4 de dicie
 
 describe('construirC3 · recordatorio de verificación (contracts/correos.md, diseno.md pieza 10)', () => {
 	for (const idioma of ['ca', 'es'] as const) {
-		it(`llevaElEnlaceDeReanudacionComoBoton_laHoraDelBorradoConZonaYElAvisoDeLas48h · ${idioma}`, () => {
+		it(`llevaElEnlaceDeReanudacionComoBoton_laHoraDelBorradoConZonaYElAvisoDelBorrado · ${idioma}`, () => {
 			const { asunto, texto, html } = construirC3({ ...C3, idioma });
 			const textos = textosCorreos[idioma];
 			assert.equal(asunto, textos.titulo_c3);

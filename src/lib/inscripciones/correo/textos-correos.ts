@@ -64,9 +64,9 @@ export const textosCorreos = {
 		c2_aviso:
 			"El codi caduca en 30 minuts. Si vosté no ha emplenat cap inscripció, pot ignorar aquest correu: sense aquest codi no s'inscriu ningú.",
 
-		// --- C3 · recordatori a les 24 h (FR-049). L'avís, de la capa de capas-formularios.md ------
+		// --- C3 · recordatori a les 24 h (FR-049). Avís aprovat el 02/12/2026 ------
 		c3_borrado_el: "La inscripció s'esborrarà el",
-		c3_aviso: 'Si no verifica el seu correu, esborrarem la inscripció i les seues dades a les 48 hores.',
+		c3_aviso: "Si no verifica el seu correu abans d'aquesta hora, esborrarem la inscripció i totes les dades que va enviar.",
 
 		// --- C4 i C5 · com pagar (FR-058). Rètols de les dades i avís de validesa (diseno.md pieza 10) ---
 		pago_metodo: 'Mètode',
@@ -136,7 +136,7 @@ export const textosCorreos = {
 			'El código caduca en 30 minutos. Si usted no ha rellenado ninguna inscripción, puede ignorar este correo: sin este código no se inscribe a nadie.',
 
 		c3_borrado_el: 'La inscripción se borrará el',
-		c3_aviso: 'Si no verifica su correo, borraremos la inscripción y sus datos a las 48 horas.',
+		c3_aviso: 'Si no verifica su correo antes de esa hora, borraremos la inscripción y todos los datos que envió.',
 
 		pago_metodo: 'Método',
 		pago_transferencia: 'Transferencia bancaria',
