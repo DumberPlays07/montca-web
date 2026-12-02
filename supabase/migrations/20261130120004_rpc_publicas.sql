@@ -143,6 +143,28 @@ as $$
            '+/', '-_');
 $$;
 
+-- Las casillas obligatorias de un adulto (FR-033): ninguna obligatoria sin aceptar y, además, las tres por
+-- código presentes y aceptadas. Con una lista vacía no hay ninguna «obligatoria sin marcar» que encontrar, y no
+-- se puede dejar pasar. Lo que no sea una lista (o no venga) es false; el `case` evita recorrerlo.
+-- Sin SECURITY DEFINER, a diferencia de las demás: solo lee su argumento y no necesita privilegios de nadie.
+create function inscripciones.casillas_obligatorias_aceptadas(p_casillas jsonb)
+returns boolean
+language sql
+immutable
+set search_path = ''
+as $$
+  select case when jsonb_typeof(p_casillas) = 'array' then
+    not exists (
+      select 1
+        from jsonb_array_elements(p_casillas) c
+       where (c ->> 'obligatoria')::boolean and not (c ->> 'aceptada')::boolean)
+    and (select count(distinct c ->> 'codigo')
+           from jsonb_array_elements(p_casillas) c
+          where c ->> 'codigo' in ('normas', 'aptitud', 'proteccion_datos')
+            and (c ->> 'aceptada')::boolean) = 3
+  else false end;
+$$;
+
 -- Solo service_role las ejecuta (data-model §8, principio 3).
 revoke all on function inscripciones.ahora_madrid() from public, anon, authenticated;
 revoke all on function inscripciones.inscripciones_abiertas(text) from public, anon, authenticated;
@@ -151,6 +173,7 @@ revoke all on function inscripciones.fecha_borrado_inscripciones(text) from publ
 revoke all on function inscripciones.fecha_borrado_registros(text) from public, anon, authenticated;
 revoke all on function inscripciones.generar_codigo_equipo() from public, anon, authenticated;
 revoke all on function inscripciones.generar_token() from public, anon, authenticated;
+revoke all on function inscripciones.casillas_obligatorias_aceptadas(jsonb) from public, anon, authenticated;
 
 grant execute on function inscripciones.ahora_madrid() to service_role;
 grant execute on function inscripciones.inscripciones_abiertas(text) to service_role;
@@ -159,6 +182,7 @@ grant execute on function inscripciones.fecha_borrado_inscripciones(text) to ser
 grant execute on function inscripciones.fecha_borrado_registros(text) to service_role;
 grant execute on function inscripciones.generar_codigo_equipo() to service_role;
 grant execute on function inscripciones.generar_token() to service_role;
+grant execute on function inscripciones.casillas_obligatorias_aceptadas(jsonb) to service_role;
 
 -- ---------------------------------------------------------------------------
 -- registrar_intento (T037, data-model §7, research R4)
@@ -333,11 +357,7 @@ begin
 
   -- 4 · El capitán juvenil/sénior: casillas obligatorias y años de la categoría (FR-030).
   if p_capitan is not null then
-    if jsonb_typeof(p_capitan -> 'casillas') <> 'array'
-       or exists (
-         select 1
-           from jsonb_array_elements(p_capitan -> 'casillas') c
-          where (c ->> 'obligatoria')::boolean and not (c ->> 'aceptada')::boolean) then
+    if not inscripciones.casillas_obligatorias_aceptadas(p_capitan -> 'casillas') then
       return jsonb_build_object('ok', false, 'error', 'casilla_obligatoria');
     end if;
     v_fecha := (p_capitan ->> 'fecha_nacimiento')::date;
@@ -643,17 +663,9 @@ begin
     return jsonb_build_object('ok', false, 'error', 'inscripciones_cerradas');
   end if;
 
-  -- 4 · Casillas obligatorias marcadas (FR-033). Tienen que venir las tres y marcadas: con una lista vacía no hay
-  -- ninguna «obligatoria sin marcar» que encontrar, y no se puede dejar pasar.
-  if jsonb_typeof(p_jugador -> 'casillas') <> 'array'
-     or exists (
-       select 1
-         from jsonb_array_elements(p_jugador -> 'casillas') c
-        where (c ->> 'obligatoria')::boolean and not (c ->> 'aceptada')::boolean)
-     or (select count(distinct c ->> 'codigo')
-           from jsonb_array_elements(p_jugador -> 'casillas') c
-          where c ->> 'codigo' in ('normas', 'aptitud', 'proteccion_datos')
-            and (c ->> 'aceptada')::boolean) <> 3 then
+  -- 4 · Casillas obligatorias marcadas (FR-033): las mismas que exige crear_equipo.
+  -- `null` (la clave no viene) también cae aquí: la función devuelve false.
+  if not inscripciones.casillas_obligatorias_aceptadas(p_jugador -> 'casillas') then
     return jsonb_build_object('ok', false, 'error', 'casilla_obligatoria');
   end if;
 

@@ -3,7 +3,7 @@
 -- (misma clave_envio), capitán infantil/cadete sin fila de jugador y correos C1 y C4 encolados.
 -- El reloj no se falsea (data-model §8, principio 4): lo cerrado se prepara moviendo las fechas del torneo.
 begin;
-select plan(46);
+select plan(50);
 
 -- El punto de partida no depende de la semilla: ningún equipo, el torneo abierto y los dos términos
 -- prohibidos de ejemplo (uno por modo).
@@ -228,6 +228,22 @@ select is(
 select is(
   pg_temp.crear('juvenil-senior', 'Sin Normas', pg_temp.capitan('Eva Sola', 'eva@example.test', '1999-09-09', pg_temp.casillas(false, false, false))) ->> 'error',
   'casilla_obligatoria', 'una casilla obligatoria sin marcar se rechaza también en la base');
+
+-- Con la lista vacía no hay ninguna «obligatoria sin marcar»: las tres tienen que venir (FR-033).
+select is(
+  pg_temp.crear('juvenil-senior', 'Sin Casillas', pg_temp.capitan('Iris Vacia', 'iris@example.test', '1998-08-08', '[]'::jsonb)) ->> 'error',
+  'casilla_obligatoria', 'sin casillas: casilla_obligatoria');
+select is(
+  pg_temp.crear('juvenil-senior', 'Sin Aptitud', pg_temp.capitan('Joel Falta', 'joel@example.test', '1997-07-07',
+    (select jsonb_agg(c) from jsonb_array_elements(pg_temp.casillas()) c where c ->> 'codigo' <> 'aptitud'))) ->> 'error',
+  'casilla_obligatoria', 'con solo dos de las tres obligatorias (falta aptitud): casilla_obligatoria');
+select is(
+  pg_temp.crear('juvenil-senior', 'Sin Clave', pg_temp.capitan('Nora Nada', 'nora@example.test', '1996-06-06') - 'casillas') ->> 'error',
+  'casilla_obligatoria', 'sin la clave casillas: casilla_obligatoria');
+select is(
+  (select count(*)::int from inscripciones.equipo where nombre in ('Sin Casillas', 'Sin Aptitud', 'Sin Clave'))
+  + (select count(*)::int from inscripciones.jugador where nombre_completo in ('Iris Vacia', 'Joel Falta', 'Nora Nada')),
+  0, 'y no se crea ni el equipo ni el jugador');
 
 -- 34 a 35 · Categoría desconocida y permisos.
 select is(
