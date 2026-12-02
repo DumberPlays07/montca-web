@@ -20,21 +20,21 @@
  *
  * La respuesta nunca lleva texto para la persona: solo códigos (api-publica.md, «Reglas comunes»).
  */
-import { createHash } from 'node:crypto';
 import type { CasoDeUso, PeticionApi } from '../api-publica.ts';
 import type { Categoria, LimitesCategoria } from '../categoria.ts';
 import { crearProveedorCorreo, type CorreoSaliente, type ProveedorCorreo } from '../correo/proveedor.ts';
 import { correoC1 } from '../correo/c1.ts';
 import { despachar } from '../correo/despachar.ts';
 import { enlacesDelEquipo } from '../enlaces-equipo.ts';
+import { CASILLAS_ADULTO, FORMATO_UUID, IDIOMAS, cadena, esObjeto, hoyEnMadrid, leerCasillas, leerCorreo, leerNombre, leerTelefono, texto, type Campos, type CasillaGuardada, type IdiomaPeticion } from '../lectura-peticion.ts';
 import { datosMalFormados, errorDeNegocio, exito, noDisponible } from '../http.ts';
-import { identidadNormalizada, limpiarNombre, normalizarCorreo, normalizarNombre } from '../normalizar.ts';
+import { identidadNormalizada, normalizarNombre } from '../normalizar.ts';
 import { repositorioSupabase, type Repositorio, type ResultadoRpc } from '../repositorio.ts';
-import { renderizarCasilla, type Casilla, type TextosLegales } from '../textos-legales.ts';
-import { esCorreoValido, esFechaFutura, esTelefonoValido, parsearFecha } from '../validaciones.ts';
+import type { TextosLegales } from '../textos-legales.ts';
+import { esFechaFutura, parsearFecha } from '../validaciones.ts';
 import { comprobarCategoriaDelJugador, errorDeCategoriaARespuesta, traducirViolacionUnica } from './comprobaciones.ts';
 
-export type IdiomaPeticion = 'ca' | 'es';
+export type { IdiomaPeticion };
 export type TipoCorreoDeEquipo = 'C1' | 'C4';
 
 /** Lo que necesita una plantilla para montar C1 o C4 (las plantillas concretas llegan con sus historias). */
@@ -74,9 +74,6 @@ export interface EntradaCrearEquipo {
 
 const ACCION_LIMITE = 'crear_equipo';
 const CATEGORIAS: readonly Categoria[] = ['juvenil-senior', 'infantil-cadet'];
-const IDIOMAS: readonly IdiomaPeticion[] = ['ca', 'es'];
-const FORMATO_UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-const ZONA_HORARIA = 'Europe/Madrid';
 
 /** Errores de la RPC que tienen texto en la interfaz (api-publica.md). Cualquier otro es «servicio caído». */
 const ERRORES_DE_NEGOCIO = new Set([
@@ -89,66 +86,6 @@ const ERRORES_DE_NEGOCIO = new Set([
 	'fuera_de_categoria',
 	'casilla_obligatoria',
 ]);
-
-/** Casillas del capitán juvenil/sénior: nombre en la petición → `codigo` en el JSON legal y en la base. */
-const CASILLAS_ADULTO = [
-	{ campo: 'normas', codigo: 'normas' },
-	{ campo: 'aptitud', codigo: 'aptitud' },
-	{ campo: 'proteccionDatos', codigo: 'proteccion_datos' },
-	{ campo: 'imagen', codigo: 'imagen' },
-	{ campo: 'infoActividades', codigo: 'info_actividades' },
-] as const;
-
-type Campos = Record<string, string>;
-
-function esObjeto(valor: unknown): valor is Record<string, unknown> {
-	return typeof valor === 'object' && valor !== null && !Array.isArray(valor);
-}
-
-function texto(valor: unknown): string | undefined {
-	return typeof valor === 'string' ? valor : undefined;
-}
-
-/** `AAAA-MM-DD` de hoy en Madrid. */
-function hoyEnMadrid(ahora: Date): string {
-	return new Intl.DateTimeFormat('en-CA', { timeZone: ZONA_HORARIA, year: 'numeric', month: '2-digit', day: '2-digit' }).format(ahora);
-}
-
-/** Valida un nombre y anota el código del fallo en `campos[ruta]`. Devuelve el valor limpio o `null`. */
-function leerNombre(valor: unknown, ruta: string, campos: Campos): string | null {
-	const resultado = limpiarNombre(texto(valor) ?? '');
-	if (resultado.ok) {
-		return resultado.valor;
-	}
-	campos[ruta] = resultado.motivo === 'vacio' ? 'obligatorio' : resultado.motivo === 'demasiado_largo' ? 'demasiado_largo' : 'formato';
-	return null;
-}
-
-function leerCorreo(valor: unknown, ruta: string, campos: Campos): string | null {
-	const correo = (texto(valor) ?? '').trim();
-	if (correo === '') {
-		campos[ruta] = 'obligatorio';
-		return null;
-	}
-	if (!esCorreoValido(correo)) {
-		campos[ruta] = 'formato';
-		return null;
-	}
-	return normalizarCorreo(correo);
-}
-
-function leerTelefono(valor: unknown, ruta: string, campos: Campos): string | null {
-	const telefono = (texto(valor) ?? '').trim();
-	if (telefono === '') {
-		campos[ruta] = 'obligatorio';
-		return null;
-	}
-	if (!esTelefonoValido(telefono)) {
-		campos[ruta] = 'formato';
-		return null;
-	}
-	return telefono;
-}
 
 /** La fecha del capitán, vista desde donde la mande el formulario de cada categoría. */
 function fechaEnviada(cuerpo: Record<string, unknown>): unknown {
@@ -176,16 +113,6 @@ interface ParametroCapitan {
 	emergencia_nombre: string | null;
 	emergencia_telefono: string | null;
 	casillas: CasillaGuardada[];
-}
-
-interface CasillaGuardada {
-	codigo: string;
-	id_texto: string;
-	idioma: IdiomaPeticion;
-	texto: string;
-	sha256: string;
-	obligatoria: boolean;
-	aceptada: boolean;
 }
 
 type ResultadoValidacion = { ok: true; datos: DatosValidos } | { ok: false; respuesta: Response };
@@ -281,7 +208,7 @@ function validarJuvenil(
 		emergenciaTelefono = leerTelefono(telefonoEscrito, 'capitan.contactoEmergencia.telefono', campos);
 	}
 
-	const casillas = leerCasillas(cuerpo.casillas, idioma, campos, dependencias);
+	const casillas = casillasDelAdulto(cuerpo.casillas, idioma, campos, dependencias);
 	const identidad = nombre === null ? null : identidadNormalizada(nombre, fecha);
 	if (nombre === null || correo === null || telefono === null || casillas === null || identidad === null) {
 		return null;
@@ -301,53 +228,15 @@ function validarJuvenil(
 	};
 }
 
-/**
- * Las cinco casillas del capitán adulto, con el texto del idioma de la petición y su hash. `null` si falta
- * una obligatoria (queda anotada en `campos`). Las cinco se guardan, marcadas o no (textos-legales.md).
- */
-function leerCasillas(
-	valor: unknown,
-	idioma: IdiomaPeticion,
-	campos: Campos,
-	dependencias: DependenciasCrearEquipo,
-): CasillaGuardada[] | null {
-	const enviadas = esObjeto(valor) ? valor : {};
-	const datosEvento = dependencias.textosLegales.datosEvento[dependencias.torneo];
-	if (datosEvento === undefined) {
-		throw new Error(`El JSON legal no tiene datos del evento «${dependencias.torneo}».`);
-	}
-	const guardadas: CasillaGuardada[] = [];
-	for (const { campo, codigo } of CASILLAS_ADULTO) {
-		const casilla = buscarCasilla(dependencias.textosLegales, codigo);
-		const obligatoria = casilla.obligatoria === true;
-		const aceptada = enviadas[campo] === true;
-		if (obligatoria && !aceptada) {
-			campos[`casillas.${campo}`] = 'obligatoria';
-		}
-		const { idTexto, texto: textoGuardado } = renderizarCasilla(casilla, datosEvento, idioma);
-		guardadas.push({
-			codigo,
-			id_texto: idTexto,
-			idioma,
-			texto: textoGuardado,
-			sha256: createHash('sha256').update(textoGuardado, 'utf8').digest('hex'),
-			obligatoria,
-			aceptada,
-		});
-	}
+/** Las cinco casillas del adulto; `null` si falta una obligatoria (queda anotada en `campos`). */
+function casillasDelAdulto(valor: unknown, idioma: IdiomaPeticion, campos: Campos, dependencias: DependenciasCrearEquipo): CasillaGuardada[] | null {
+	const guardadas = leerCasillas(valor, idioma, campos, {
+		formulario: 'adulto',
+		casillas: CASILLAS_ADULTO,
+		textosLegales: dependencias.textosLegales,
+		torneo: dependencias.torneo,
+	});
 	return guardadas.some((casilla) => casilla.obligatoria && !casilla.aceptada) ? null : guardadas;
-}
-
-function buscarCasilla(textos: TextosLegales, codigo: string): Casilla {
-	const casilla = Object.values(textos.casillas).find((candidata) => candidata.codigo === codigo && candidata.formulario === 'adulto');
-	if (casilla === undefined) {
-		throw new Error(`El JSON legal no tiene la casilla de adulto «${codigo}». Ejecute «npm run generar:legal».`);
-	}
-	return casilla;
-}
-
-function cadena(valor: unknown): string {
-	return typeof valor === 'string' ? valor : '';
 }
 
 /**
