@@ -9,8 +9,8 @@
  *     llama a `registrar_intento` (10 intentos cada 10 minutos por IP): pasado el límite, `limite_intentos` sin
  *     resolver nada, así que el frenado no dice si algún código existe. Un código mal formado (no son 6 cifras) es
  *     un error de campo y no gasta ningún intento. Se trata siempre como texto: «004217» conserva sus ceros.
- *   - `tokenReanudacion`: el enlace de verificación del tutor (FR-104). Tampoco lleva límite. La rama de la base
- *     llega con US11 (T127); hasta entonces la RPC contesta `enlace_no_valido`.
+ *   - `tokenReanudacion`: el enlace de verificación del tutor (FR-104). Tampoco lleva límite. En la base
+ *     solo entra mientras la inscripción está pendiente y dentro de las 48 horas, siempre al formulario del tutor.
  *
  * Con las entradas por token la respuesta nunca lleva un token ni el código del equipo: la interfaz ya tiene el suyo.
  * Con el código lleva solo `token` (el de invitación). La respuesta es una lista blanca (`equipo`, `formulario`,

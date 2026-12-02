@@ -9,8 +9,10 @@ import textosLegalesGenerados from '../../src/content/legal/textos-legales.gener
 import { manejarApiPublica, type CasoDeUso } from '../../src/lib/inscripciones/api-publica.ts';
 import { casoAcceso } from '../../src/lib/inscripciones/casos-de-uso/acceso.ts';
 import { casoCrearEquipo } from '../../src/lib/inscripciones/casos-de-uso/crear-equipo.ts';
+import { casoEstadoVerificacion } from '../../src/lib/inscripciones/casos-de-uso/estado-verificacion.ts';
 import { casoInscribirAdulto } from '../../src/lib/inscripciones/casos-de-uso/inscribir-adulto.ts';
 import { casoInscribirMenor } from '../../src/lib/inscripciones/casos-de-uso/inscribir-menor.ts';
+import { casoReenviar } from '../../src/lib/inscripciones/casos-de-uso/reenviar.ts';
 import { casoVerificar } from '../../src/lib/inscripciones/casos-de-uso/verificar.ts';
 import type { Config, Context } from '../../src/lib/inscripciones/netlify-tipos.ts';
 import { leerTextosLegales } from '../../src/lib/inscripciones/textos-legales.ts';
@@ -67,8 +69,21 @@ const verificarCodigo: CasoDeUso = (peticion) => {
 	return casoCodigo(peticion);
 };
 
+let casoCodigoNuevo: CasoDeUso | undefined;
+
+const reenviarCodigo: CasoDeUso = (peticion) => {
+	casoCodigoNuevo ??= casoReenviar({
+		textosLegales: leerTextosLegales(textosLegalesGenerados),
+		torneo: TORNEO_ACTUAL,
+		origen: (process.env.URL ?? '').trim(),
+	});
+	return casoCodigoNuevo(peticion);
+};
+
+const estado: CasoDeUso = casoEstadoVerificacion();
+
 export default async (peticion: Request, contexto: Context): Promise<Response> =>
-	manejarApiPublica(peticion, { ip: contexto.ip }, { entorno: process.env, casos: { equipos, acceso, 'jugadores/adulto': jugadoresAdulto, 'inscripciones/menor': inscripcionesMenor, 'inscripciones/menor/verificar': verificarCodigo } });
+	manejarApiPublica(peticion, { ip: contexto.ip }, { entorno: process.env, casos: { equipos, acceso, 'jugadores/adulto': jugadoresAdulto, 'inscripciones/menor': inscripcionesMenor, 'inscripciones/menor/verificar': verificarCodigo, 'inscripciones/menor/reenviar': reenviarCodigo, 'inscripciones/menor/estado': estado } });
 
 export const config: Config = {
 	path: '/api/*',

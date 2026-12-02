@@ -21,6 +21,7 @@ import { correoDePago } from '../correo/pago.ts';
 import { crearProveedorCorreo, type ProveedorCorreo } from '../correo/proveedor.ts';
 import { datosMalFormados, errorDeNegocio, exito, noDisponible } from '../http.ts';
 import { esObjeto, leerToken, type IdiomaPeticion } from '../lectura-peticion.ts';
+import { contarIntento } from '../limite-intentos.ts';
 import { repositorioSupabase, type Repositorio } from '../repositorio.ts';
 import type { TextosLegales } from '../textos-legales.ts';
 
@@ -104,16 +105,9 @@ export async function verificar(entrada: EntradaVerificar, dependencias: Depende
 	if (token === null) {
 		return errorDeNegocio('enlace_no_valido');
 	}
-	if (entrada.ipHash.trim() === '') {
-		return noDisponible();
-	}
-
-	const limite = await dependencias.repositorio.registrar_intento({ p_ip_hash: entrada.ipHash, p_accion: ACCION_LIMITE, p_contar: true });
-	if (!limite.ok) {
-		return noDisponible();
-	}
-	if (limite.permitido === false) {
-		return errorDeNegocio('limite_intentos', { reintentarEnSegundos: Number(limite.reintentar_en) });
+	const frenado = await contarIntento(dependencias.repositorio, entrada.ipHash, ACCION_LIMITE);
+	if (frenado !== null) {
+		return frenado;
 	}
 
 	const rpc = await dependencias.repositorio.verificar_inscripcion({
