@@ -2,7 +2,7 @@
 -- «verificar_inscripcion en detalle»). El reloj no se falsea: se mueven las fechas de los datos.
 -- verificar_inscripcion, renovar_codigo, estado_verificacion y la entrada por enlace de reanudación. Los envíos simultáneos van en pruebas/concurrencia/.
 begin;
-select plan(79);
+select plan(96);
 
 delete from inscripciones.equipo;
 update inscripciones.torneo set cerrada_a_mano = false, cierre_efectivo = now() + interval '30 days';
@@ -344,6 +344,88 @@ select pg_temp.esperar((select token from x));
 select is(pg_temp.renovar((select token from x)), '{"ok": false, "error": "inscripcion_caducada"}'::jsonb, 'ni pide códigos');
 select is((select count(*)::int from inscripciones.jugador where id = (select id from x_id)), 0, 'pedir uno la borra');
 select is(pg_temp.estado((select token from x)) ->> 'estado', 'caducado', 'y queda como caducada');
+
+-- encolar_recordatorios y purgar_caducados (FR-049, FR-050, FR-102) ----------------------------
+delete from inscripciones.equipo;
+delete from inscripciones.verificacion_cerrada;
+select pg_temp.equipo('Els Terminis', '300004');
+
+create function pg_temp.hace(p_token text, p_horas int)
+returns void
+language sql
+as $$
+  update inscripciones.jugador set creado_en = now() - make_interval(hours => p_horas)
+   where id = pg_temp.jugador(p_token);
+$$;
+
+create function pg_temp.c3(p_id uuid)
+returns int
+language sql
+as $$ select count(*)::int from inscripciones.correo_pendiente where tipo = 'C3' and jugador_id = p_id; $$;
+
+select ok(not has_function_privilege('anon', 'public.encolar_recordatorios()', 'execute')
+      and not has_function_privilege('anon', 'public.purgar_caducados()', 'execute'), 'anon no ejecuta ninguna de las dos');
+select results_eq(
+  $$ select schedule, command from cron.job where jobname = 'purgar_caducados' $$,
+  $$ values ('*/5 * * * *', 'select public.purgar_caducados()') $$, 'pg_cron purga cada 5 minutos');
+
+create temp table z as
+  select pg_temp.pendiente('inv-300004', 'Menor Reciente') as reciente,
+         pg_temp.pendiente('inv-300004', 'Menor Dia') as dia,
+         pg_temp.pendiente('inv-300004', 'Menor Fuera', '{"alergias": "marcador"}') as fuera;
+create temp table z_id as
+  select pg_temp.jugador(reciente) as reciente, pg_temp.jugador(dia) as dia, pg_temp.jugador(fuera) as fuera from z;
+select pg_temp.hace((select reciente from z), 23);
+select pg_temp.hace((select dia from z), 25);
+select pg_temp.hace((select fuera from z), 49);
+-- Un reenvío de hace un momento no mueve ningún plazo.
+update inscripciones.verificacion set ultimo_envio_en = now(), enviado_en = now();
+delete from inscripciones.correo_pendiente;
+
+select is(public.encolar_recordatorios(), '{"ok": true, "encolados": 1}'::jsonb, 'solo el que lleva entre 24 y 48 horas');
+select is(array[pg_temp.c3((select reciente from z_id)), pg_temp.c3((select dia from z_id)), pg_temp.c3((select fuera from z_id))],
+  array[0, 1, 0], 'un C3, para él');
+select is((select recordatorio_enviado_en from inscripciones.verificacion where jugador_id = (select dia from z_id)), now(),
+  'queda marcado');
+select is(public.encolar_recordatorios() ->> 'encolados', '0', 'la segunda vez no encola nada');
+
+create temp table reclamados as select public.reclamar_correos(p_tipos => array['C3']) -> 'correos' as c;
+select is((select jsonb_array_length(c) from reclamados), 1, 'el reintento lo coge');
+select is((select c -> 0 -> 'verificacion' from reclamados),
+  jsonb_build_object('token_reanudacion', (select dia from z), 'borrado_en', now() - interval '25 hours' + interval '48 hours'),
+  'con el enlace y la fecha del borrado');
+
+-- Un C3 que ya no tiene sentido no se reclama.
+update inscripciones.correo_pendiente set reservado_hasta = null;
+select pg_temp.hace((select dia from z), 48);
+select is(public.reclamar_correos(p_tipos => array['C3']) -> 'correos', '[]'::jsonb, 'pasadas las 48 horas no sale');
+select pg_temp.hace((select dia from z), 25);
+select pg_temp.verificar((select dia from z));
+select is(pg_temp.c3((select dia from z_id)), 0, 'al verificar se quita el recordatorio sin enviar');
+
+insert into inscripciones.correo_pendiente (tipo, equipo_id, estado, enviado_en)
+select 'C1', id, 'enviado', now() - make_interval(days => d)
+  from inscripciones.equipo, (values (6), (8)) as x (d) where nombre = 'Els Terminis';
+insert into inscripciones.verificacion_cerrada (token_reanudacion, equipo_id, motivo, cerrado_en)
+select 'viejo-' || d, id, 'sustituido', now() - make_interval(days => d)
+  from inscripciones.equipo, (values (6), (8)) as x (d) where nombre = 'Els Terminis';
+
+select is(public.purgar_caducados(), '{"ok": true, "inscripciones": 1, "correos": 1, "rastros": 1}'::jsonb, 'purga lo vencido');
+select is((select count(*)::int from inscripciones.jugador where id = (select fuera from z_id))
+        + (select count(*)::int from inscripciones.tutor where jugador_id = (select fuera from z_id))
+        + (select count(*)::int from inscripciones.verificacion where jugador_id = (select fuera from z_id))
+        + (select count(*)::int from inscripciones.autorizacion_pendiente where jugador_id = (select fuera from z_id)),
+  0, 'de la caducada no queda nada');
+select is((select motivo from inscripciones.verificacion_cerrada where token_reanudacion = (select fuera from z)), 'caducado',
+  'su enlace queda como caducado');
+select is((select count(*)::int from inscripciones.jugador
+            where id in ((select reciente from z_id), (select dia from z_id))), 2, 'la reciente y la verificada se quedan');
+select is((select count(*)::int from inscripciones.correo_pendiente where tipo = 'C1' and estado = 'enviado'), 1,
+  'los correos enviados duran 7 días');
+select results_eq(
+  $$ select token_reanudacion from inscripciones.verificacion_cerrada where token_reanudacion like 'viejo-%' $$,
+  $$ values ('viejo-6') $$, 'el rastro también');
+select is(public.purgar_caducados(), '{"ok": true, "inscripciones": 0, "correos": 0, "rastros": 0}'::jsonb, 'repetirla no hace nada');
 
 select * from finish();
 rollback;

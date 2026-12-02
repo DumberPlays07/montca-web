@@ -1173,6 +1173,9 @@ begin
    where c ->> 'codigo' = 'A7' and (c -> 'aceptada') = 'true'::jsonb;
 
   delete from inscripciones.verificacion v where v.jugador_id = v_jugador_id;
+  -- Un recordatorio que aún no había salido ya no tiene sentido.
+  delete from inscripciones.correo_pendiente c
+   where c.jugador_id = v_jugador_id and c.tipo = 'C3' and c.estado <> 'enviado';
   delete from inscripciones.autorizacion_pendiente a where a.jugador_id = v_jugador_id;
   insert into inscripciones.verificacion_cerrada (token_reanudacion, equipo_id, motivo)
   values (v_token, v_equipo.id, 'verificado');
