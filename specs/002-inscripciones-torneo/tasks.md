@@ -294,7 +294,7 @@ description: "Tareas de la spec 002: inscripciones del Torneo de Navidad"
 - [x] T112 [P] [US9] Saúl · Claves de S5, tramos 1 a 3 (aviso para el tutor, índice, DNI, relación, segundo contacto, errores) en `textos-inscripciones.ts` (diseno.md S5)
 - [ ] T113 [P] [US9] Pablo · `src/components/inscripciones/DesplegableOpcional.astro` («Afegir…» con `aria-expanded`, contador de campos y «Llevar/Esborrar» que vacía) y `src/components/inscripciones/FormularioTutor.astro` con el aviso, el índice y los tramos 1 (tutor), 2 (menor) y 3 (contactos de emergencia, con el segundo contacto plegado) (diseno.md S5, FR-035 a FR-037)
 - [ ] T114 [US9] Saúl · En `src/scripts/inscripciones-cliente.ts`: DNI en mayúsculas y validado al salir del campo, tutor menor de 18, envío de S5 y paso a S6 con el correo escrito (diseno.md S5)
-- [ ] T115 [US9] Saúl · E2E `pruebas/e2e/e5-menor.test.ts` (parte del formulario): `pendiente_verificacion` que no cuenta, C2 al tutor y sustitución (plan §4, E5)
+- [x] T115 [US9] Saúl · E2E `pruebas/e2e/e5-menor.test.ts` (parte del formulario): `pendiente_verificacion` que no cuenta, C2 al tutor y sustitución (plan §4, E5)
 
 ---
 
