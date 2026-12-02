@@ -529,7 +529,7 @@ description: "Tareas de la spec 002: inscripciones del Torneo de Navidad"
 - [ ] T208 Referencia · **A-14** en `docs/tareas.md`: proyecto Supabase de Montca en la UE
 - [ ] T209 Referencia · **A-33** en `docs/tareas.md`: cuenta de Brevo de Montca, DPA, verificación del dominio (SPF, DKIM y DMARC empezando en `p=none`) antes de probar los correos, y clave de API solo en Netlify
 - [ ] T210 Referencia · **A-12** en `docs/tareas.md`: conectar `montcactiu.com` a Netlify y publicar con el dominio, sin tocar los registros de Brevo
-- [ ] T211 Referencia · Decisiones de Montca pendientes, anotadas en `docs/decisiones.md` antes de abrir: copias de seguridad y pausa por inactividad de Supabase gratuito (punto abierto O7 del research), valor del **IBAN** (O8), lista de términos ofensivos (O1) y criterio de duplicado por correo en juvenil/sénior (O4)
+- [ ] T211 Referencia · Decisiones de Montca pendientes, anotadas en `docs/decisiones.md` antes de abrir: copias de seguridad y pausa por inactividad de Supabase gratuito (punto abierto O7 del research), valor del **IBAN** (O8), lista de términos ofensivos (O1) y criterio de duplicado por correo en juvenil/sénior (O4) — O4 ya está anotado (02/12/2026); quedan O1, O7 y O8
 
 ### Tareas propias de la spec (no están en `docs/tareas.md`)
 
