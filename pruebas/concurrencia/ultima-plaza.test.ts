@@ -388,7 +388,90 @@ describe('Concurrencia de la última plaza (SC-003)', () => {
 	});
 
 	describe('verificación del tutor (T135)', () => {
-		it.todo('2 verificar_inscripcion de dos menores para la última plaza: 1 inscrito y el otro equipo_completo con sus datos borrados');
-		it.todo('una sustitución (inscribir_menor) y la verificación del pendiente del mismo menor a la vez: nunca quedan un inscrito y un pendiente');
+		/** Cuántas veces se repite el cruce de sustitución y verificación: la ventana de una carrera es estrecha. */
+		const RONDAS = 25;
+
+		async function equipoInfantil(nombre: string): Promise<string> {
+			const resultado = await repositorioLocal().crear_equipo(parametrosInfantil(nombre));
+			assert.equal(resultado.ok, true, `el equipo «${nombre}» se crea`);
+			return String(resultado.ok ? resultado.token_invitacion : '');
+		}
+
+		function parametrosMenor(token: string, menor: string): Record<string, unknown> {
+			return {
+				p_idioma: 'es',
+				p_clave_envio: randomUUID(),
+				p_menor: { nombre: menor, fecha_nacimiento: '2012-03-01', identidad_norm: `${menor.toLowerCase()}|2012-03-01` },
+				p_tutor: { nombre: 'Tutora de Prueba', dni: '00000000T', fecha_nacimiento: '1985-05-05', correo: 'tutora@example.test', telefono: '600111222', relacion: 'madre' },
+				p_casillas: ['A1', 'A2', 'A3', 'A5'].map((codigo) => ({ codigo, id_texto: codigo, idioma: 'es', texto: codigo, sha256: codigo, obligatoria: true, aceptada: true })),
+				p_version_privacidad: 'privacidad-v1',
+				p_codigo_hash: 'hash',
+				p_token: token,
+			};
+		}
+
+		/** Un menor pendiente. Devuelve su token de reanudación. */
+		async function pendiente(token: string, menor: string): Promise<string> {
+			const resultado = await repositorioLocal().inscribir_menor(parametrosMenor(token, menor));
+			assert.equal(resultado.ok, true, `«${menor}» queda pendiente`);
+			return String(resultado.ok ? resultado.token_reanudacion : '');
+		}
+
+		const verificar = (token: string) => repositorioLocal().verificar_inscripcion({ p_token_reanudacion: token, p_codigo_hash: 'hash' });
+
+		it('2 verificar_inscripcion de dos menores para la última plaza: 1 inscrito y el otro equipo_completo con sus datos borrados', async () => {
+			limpiarEquipos();
+			const token = await equipoInfantil('Els Dos Ultims');
+			ejecutarSql("update inscripciones.categoria_torneo set max_jugadores = 5 where categoria = 'infantil-cadet'");
+			try {
+				ejecutarSql(
+					`insert into inscripciones.jugador
+					   (equipo_id, torneo, nombre_completo, fecha_nacimiento, identidad_norm, correo, correo_norm, estado, idioma, clave_envio)
+					 select e.id, e.torneo, 'Relleno ' || n, date '2012-01-01', 'relleno ' || n, 'relleno' || n || '@example.test',
+					        'relleno' || n || '@example.test', 'inscrito_pendiente_pago', 'es', gen_random_uuid()
+					   from inscripciones.equipo e, generate_series(1, 4) n`,
+				);
+				const tokens = [await pendiente(token, 'Menor Primero'), await pendiente(token, 'Menor Segundo')];
+				const resultados = respuestas(await lanzarSimultaneas(2, (i) => verificar(tokens[i])));
+				assert.equal(resultados.filter((resultado) => resultado.ok).length, 1);
+				assert.equal(contarPorCodigo(resultados, 'equipo_completo'), 1);
+				assert.equal(ejecutarSql("select count(*) from inscripciones.jugador where estado = 'inscrito_pendiente_pago'"), '5');
+				assert.equal(
+					ejecutarSql(`select (select count(*) from inscripciones.jugador where nombre_completo like 'Menor %')
+						|| ' ' || (select count(*) from inscripciones.tutor) || ' ' || (select count(*) from inscripciones.verificacion)
+						|| ' ' || (select count(*) from inscripciones.autorizacion_pendiente)
+						|| ' ' || (select count(*) from inscripciones.correo_pendiente where tipo = 'C5')`),
+					'1 1 0 0 1',
+					'del que no entró no queda nada',
+				);
+			} finally {
+				ejecutarSql("update inscripciones.categoria_torneo set max_jugadores = 10 where categoria = 'infantil-cadet'");
+			}
+		});
+
+		it('una sustitución (inscribir_menor) y la verificación del pendiente del mismo menor a la vez: nunca quedan un inscrito y un pendiente', async () => {
+			limpiarEquipos();
+			// La sustitución va a OTRO equipo: así el bloqueo del equipo no las ordena y solo queda el de la identidad.
+			const propio = await equipoInfantil('Els Propis');
+			const otro = await equipoInfantil('Els Forans');
+			const repositorio = repositorioLocal();
+			for (let ronda = 0; ronda < RONDAS; ronda++) {
+				const menor = `Menor Cruce ${ronda}`;
+				const token = await pendiente(propio, menor);
+				ejecutarSql("delete from inscripciones.jugador where nombre_completo <> :'menor'", { menor });
+				const resultados = respuestas(
+					await lanzarSimultaneas(2, (i) => (i === ronda % 2 ? verificar(token) : repositorio.inscribir_menor(parametrosMenor(otro, menor)))),
+				);
+				assert.equal(
+					ejecutarSql("select count(*) from inscripciones.jugador where nombre_completo = :'menor'", { menor }),
+					'1',
+					`ronda ${ronda}: queda una sola inscripción del menor`,
+				);
+				// O se verificó antes (y el envío nuevo es un duplicado) o se sustituyó antes (y el enlace ya no vale).
+				const errores = resultados.flatMap((resultado) => (resultado.ok ? [] : [resultado.error]));
+				assert.equal(errores.length, 1, `ronda ${ronda}: ${JSON.stringify(resultados)}`);
+				assert.ok(['jugador_duplicado', 'enlace_no_valido'].includes(errores[0]), `ronda ${ronda}: ${errores[0]}`);
+			}
+		});
 	});
 });
