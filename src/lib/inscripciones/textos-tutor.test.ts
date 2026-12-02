@@ -67,3 +67,38 @@ describe('S5 · tramos 1 a 3 (T112)', () => {
 		}
 	});
 });
+
+const TRAMOS_4_Y_5: Fila[] = [
+	['tutor_salud_texto', "Només si cal per a la seguretat del menor. Si no n'emplena cap, no guardem cap dada de salut.", 'Solo si hace falta para la seguridad del menor. Si no rellena ninguno, no guardamos ningún dato de salud.'],
+	['tutor_salud_anadir', 'Afegir informació de salut', 'Añadir información de salud'],
+	['tutor_salud_alergias', 'Al·lèrgies', 'Alergias'],
+	['tutor_salud_lesiones', 'Lesions actuals', 'Lesiones actuales'],
+	['tutor_salud_enfermedad', 'Malaltia o circumstància rellevant per a la pràctica esportiva', 'Enfermedad o circunstancia relevante para la práctica deportiva'],
+	['tutor_salud_medicacion', "Medicació d'emergència", 'Medicación de emergencia'],
+	['tutor_salud_observaciones', 'Altres observacions', 'Otras observaciones'],
+	['tutor_salud_resumen', 'Informació de salut ({n} camps emplenats)', 'Información de salud ({n} campos rellenados)'],
+	['tutor_salud_resumen_uno', 'Informació de salut (1 camp emplenat)', 'Información de salud (1 campo rellenado)'],
+	['tutor_salud_borrar', 'Esborrar la informació de salut', 'Borrar la información de salud'],
+	['tutor_salud_aviso_a4', 'Com ha emplenat dades de salut, en les autoritzacions apareix la casella A4, que és obligatòria.', 'Como ha rellenado datos de salud, en las autorizaciones aparece la casilla A4, que es obligatoria.'],
+	['tutor_autorizaciones_texto', 'Llija-les i marque cada una per separat.', 'Léalas y marque cada una por separado.'],
+	['casilla_titulo_representacion', 'Declaració de representació legal', 'Declaración de representación legal'],
+	['casilla_titulo_participacion', 'Autorització de participació', 'Autorización de participación'],
+	['casilla_titulo_salud', 'Consentiment específic de dades de salut', 'Consentimiento específico de datos de salud'],
+	['casilla_titulo_emergencias', 'Emergències mèdiques', 'Emergencias médicas'],
+	['tutor_boton', 'Enviar i rebre el codi', 'Enviar y recibir el código'],
+];
+
+describe('S5 · tramos 4 y 5 (T119)', () => {
+	comprobar(TRAMOS_4_Y_5);
+
+	it('el error de A4 explica las dos salidas: marcar la casilla o borrar los datos', () => {
+		assert.match(t('ca', 'error_salud_sin_consentimiento'), /marque la casella A4 o esborre/);
+		assert.match(t('es', 'error_salud_sin_consentimiento'), /marque la casilla A4 o borre/);
+	});
+
+	it('A3, A6 y A7 usan los títulos de las casillas de adultos', () => {
+		for (const clave of ['casilla_titulo_proteccion_datos', 'casilla_titulo_imagen', 'casilla_titulo_info_actividades'] as const) {
+			assert.notEqual(t('ca', clave).trim(), '', clave);
+		}
+	});
+});
