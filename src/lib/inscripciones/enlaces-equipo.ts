@@ -30,3 +30,12 @@ export function enlacesDelEquipo(
 		enlaceGestion: `${base}${prefijo}/inscripcio/gestio/#g=${tokenGestion}`,
 	};
 }
+
+/**
+ * El enlace de reanudación de la verificación del tutor (C2 y C3, diseno.md S6), con el token en el fragmento como
+ * los demás. Sin `origen` sale relativo, y la plantilla del correo lo rechaza.
+ */
+export function enlaceDeVerificacion(origen: string, idioma: IdiomaEnlaces, tokenReanudacion: string): string {
+	const prefijo = idioma === 'es' ? '/es' : '';
+	return `${origen.replace(/\/+$/, '')}${prefijo}/inscripcio/verificar/#v=${tokenReanudacion}`;
+}
