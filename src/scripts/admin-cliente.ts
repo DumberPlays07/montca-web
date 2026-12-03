@@ -10,6 +10,7 @@ import { t, type ClaveTextoInscripcion } from '../components/inscripciones/texto
 import { rellenar } from '../components/textos-eventos.ts';
 import type { Idioma } from '../components/textos-navegacion';
 import { normalizarNombre } from '../lib/inscripciones/normalizar.ts';
+import { esFechaValida } from '../lib/inscripciones/validaciones.ts';
 import { limitarTiempo } from '../lib/tiempo-maximo.ts';
 import { ejecutarOcupado, formatearEspera, pintarErrorCampo, type RespuestaApi } from './inscripciones-cliente.ts';
 
@@ -93,6 +94,39 @@ export interface OpcionesPanel {
 	cliente: ClienteAdmin;
 	/** Lo que se espera desde la última pulsación antes de buscar (para las pruebas). */
 	esperaBusquedaMs?: number;
+	/** El reloj, para saber si la fecha de cierre ya ha pasado (para las pruebas). */
+	ahora?: () => Date;
+}
+
+interface Torneo {
+	inscripcionesAbiertas: boolean;
+	cierreEfectivo: string | null;
+	cerradaAMano: boolean;
+	ibanConfigurado: boolean;
+}
+
+/** Lo que adelanta el reloj de Madrid respecto a UTC en ese instante, en milisegundos. */
+function desfaseDeMadrid(instante: number): number {
+	const partes = new Intl.DateTimeFormat('en-GB', {
+		timeZone: 'Europe/Madrid',
+		hourCycle: 'h23',
+		year: 'numeric',
+		month: '2-digit',
+		day: '2-digit',
+		hour: '2-digit',
+		minute: '2-digit',
+	}).formatToParts(new Date(instante));
+	const de = (tipo: string) => Number(partes.find((parte) => parte.type === tipo)!.value);
+	return Date.UTC(de('year'), de('month') - 1, de('day'), de('hour'), de('minute')) - instante;
+}
+
+/** El instante en el que en Madrid son las `hora:minuto` del día `fecha` (`AAAA-MM-DD`). */
+function instanteDeMadrid(fecha: string, hora: number, minuto: number): Date {
+	const [anyo, mes, dia] = fecha.split('-').map(Number);
+	const enReloj = Date.UTC(anyo!, mes! - 1, dia!, hora, minuto);
+	// Dos pasadas: el desfase que vale es el del instante resultante (cambios de hora).
+	const aproximado = enReloj - desfaseDeMadrid(enReloj);
+	return new Date(enReloj - desfaseDeMadrid(aproximado));
 }
 
 export function iniciarPanel(raiz: HTMLElement, opciones: OpcionesPanel): void {
@@ -124,6 +158,12 @@ export function iniciarPanel(raiz: HTMLElement, opciones: OpcionesPanel): void {
 	const listaCategorias = uno('[data-categorias]');
 	const vacio = uno('[data-vacio]');
 	const borrarBusqueda = uno<HTMLButtonElement>('[data-borrar-busqueda]');
+	let torneo: Torneo | null = null;
+	const ahora = opciones.ahora ?? (() => new Date());
+	const alternar = uno<HTMLButtonElement>('[data-alternar]');
+	const avisoAbrir = uno('[data-aviso-abrir]');
+	const formularioAbrir = uno<HTMLFormElement>('[data-formulario-abrir]');
+	const enviarAbrir = uno<HTMLButtonElement>('[data-abrir]', formularioAbrir);
 	const sinImagenVer = uno<HTMLButtonElement>('[data-sin-imagen-ver]');
 	const sinImagenLista = uno('[data-sin-imagen-lista]');
 	const nombresCategorias = JSON.parse(raiz.dataset.nombresCategorias ?? '{}') as Record<string, string>;
@@ -257,6 +297,9 @@ export function iniciarPanel(raiz: HTMLElement, opciones: OpcionesPanel): void {
 
 	/** Quita del DOM todo lo que trae nombres o contactos y olvida filtro y búsqueda. */
 	function vaciarPanel(): void {
+		torneo = null;
+		cerrarFormularioAbrir();
+		avisarAlAbrir(null);
 		consulta += 1;
 		generacion += 1;
 		cerrarConfirmacion?.();
@@ -304,6 +347,7 @@ export function iniciarPanel(raiz: HTMLElement, opciones: OpcionesPanel): void {
 		if (respuesta.ok) {
 			pintar(respuesta.categorias as Categoria[], pedido);
 			pintarRecuentoCorreos(Number(respuesta.correosFallidos ?? 0));
+			pintarEstado(respuesta.torneo as Torneo);
 			if (primera) {
 				acceso.hidden = true;
 				contenido.hidden = false;
@@ -1018,6 +1062,159 @@ export function iniciarPanel(raiz: HTMLElement, opciones: OpcionesPanel): void {
 			correosLista.replaceChildren(...(respuesta.correos as Array<Record<string, any>>).map(filaDeCorreo));
 			desplegarCorreos(true);
 		})();
+	});
+
+	// --- Abrir y cerrar las inscripciones (FR-070, FR-060) -------------------------------------------
+
+	function avisarAlAbrir(clave: ClaveTextoInscripcion | null): void {
+		avisoAbrir.textContent = clave === null ? '' : texto(clave);
+		avisoAbrir.hidden = clave === null;
+	}
+
+	function fallarCierre(fecha: ClaveTextoInscripcion | null, hora: ClaveTextoInscripcion | null = null): void {
+		pintarErrorCampo(formularioAbrir, 'panel-cierre-fecha', fecha === null ? null : texto(fecha));
+		for (const parte of ['dia', 'mes', 'anyo']) {
+			const campo = uno(`#panel-cierre-fecha-${parte}`, formularioAbrir);
+			if (fecha === null) {
+				campo.removeAttribute('aria-invalid');
+			} else {
+				campo.setAttribute('aria-invalid', 'true');
+			}
+		}
+		pintarErrorCampo(formularioAbrir, 'panel-cierre-hora', hora === null ? null : texto(hora));
+		if (fecha !== null) {
+			uno('#panel-cierre-fecha-dia', formularioAbrir).focus();
+		} else if (hora !== null) {
+			uno('#panel-cierre-hora', formularioAbrir).focus();
+		}
+	}
+
+	function cerrarFormularioAbrir(): void {
+		formularioAbrir.reset();
+		fallarCierre(null);
+		formularioAbrir.hidden = true;
+		alternar.setAttribute('aria-expanded', 'false');
+	}
+
+	function pedirFechaDeCierre(): void {
+		formularioAbrir.hidden = false;
+		alternar.setAttribute('aria-expanded', 'true');
+		uno('#panel-cierre-fecha-dia', formularioAbrir).focus();
+	}
+
+	const cierrePasado = () => torneo?.cierreEfectivo == null || new Date(torneo.cierreEfectivo).getTime() <= ahora().getTime();
+
+	function pintarEstado(nuevo: Torneo): void {
+		torneo = nuevo;
+		const lineaEstado = uno('[data-linea-estado]');
+		if (nuevo.inscripcionesAbiertas && nuevo.cierreEfectivo !== null) {
+			const cierre = new Date(nuevo.cierreEfectivo);
+			const formato = (opcionesFecha: Intl.DateTimeFormatOptions) =>
+				new Intl.DateTimeFormat(lang, { timeZone: 'Europe/Madrid', ...opcionesFecha }).format(cierre);
+			lineaEstado.textContent = texto('panel_inscripciones_abiertas', {
+				fecha: formato({ day: 'numeric', month: 'long' }),
+				hora: formato({ hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }),
+			});
+		} else {
+			lineaEstado.textContent = texto(nuevo.cerradaAMano ? 'panel_inscripciones_cerradas_a_mano' : 'panel_inscripciones_cerradas');
+		}
+		alternar.textContent = texto(nuevo.inscripcionesAbiertas ? 'panel_cerrar_inscripciones' : 'panel_abrir_inscripciones');
+		// Sin IBAN no se puede abrir; cerrar sigue disponible (diseno.md S8).
+		const sinIban = !nuevo.inscripcionesAbiertas && !nuevo.ibanConfigurado;
+		alternar.disabled = sinIban;
+		uno('[data-aviso-iban]').hidden = !sinIban;
+	}
+
+	/** Repinta con lo que devuelve la API y vuelve a pedir la lista: el destacado de los equipos depende de esto. */
+	async function aplicarCambio(nuevo: Partial<Torneo>, mensaje: string): Promise<void> {
+		cerrarFormularioAbrir();
+		avisarAlAbrir(null);
+		pintarEstado({ ...torneo!, ...nuevo });
+		alternar.focus();
+		await cargar();
+		anunciar(mensaje);
+	}
+
+	async function abrirInscripciones(cierreEfectivo?: string): Promise<void> {
+		avisarAlAbrir(null);
+		alternar.disabled = true;
+		enviarAbrir.disabled = true;
+		const sesion = generacion;
+		const respuesta = await cliente.llamar('inscripciones', cierreEfectivo === undefined ? { accion: 'abrir' } : { accion: 'abrir', cierreEfectivo });
+		enviarAbrir.disabled = false;
+		if (sesion !== generacion) {
+			return;
+		}
+		alternar.disabled = false;
+		if (respuesta.ok) {
+			await aplicarCambio(respuesta.torneo as Partial<Torneo>, texto('panel_aviso_inscripciones_abiertas'));
+		} else if (expulsado(respuesta)) {
+			return;
+		} else if (respuesta.error === 'cierre_en_el_pasado') {
+			pedirFechaDeCierre();
+			fallarCierre('panel_error_cierre_en_el_pasado');
+		} else {
+			avisarAlAbrir(respuesta.error === 'iban_no_configurado' ? 'panel_error_iban_no_configurado' : 'panel_error_desar');
+		}
+	}
+
+	alternar.addEventListener('click', () => {
+		if (torneo === null || alternar.disabled) {
+			return;
+		}
+		if (torneo.inscripcionesAbiertas) {
+			confirmar({
+				hueco: uno('[data-hueco-estado]'),
+				pregunta: texto('panel_cerrar_confirmar'),
+				boton: texto('panel_tancar'),
+				volverA: alternar,
+				accion: async () => {
+					const sesion = generacion;
+					const respuesta = await cliente.llamar('inscripciones', { accion: 'cerrar' });
+					if (sesion !== generacion) {
+						return null;
+					}
+					if (!respuesta.ok) {
+						return expulsado(respuesta) ? null : texto('panel_error_desar');
+					}
+					const nuevo = respuesta.torneo as Partial<Torneo>;
+					void aplicarCambio(nuevo, texto('panel_inscripciones_cerradas_a_mano'));
+					return null;
+				},
+			});
+		} else if (cierrePasado()) {
+			pedirFechaDeCierre();
+		} else {
+			void abrirInscripciones();
+		}
+	});
+
+	uno('[data-cancelar-abrir]', formularioAbrir).addEventListener('click', () => {
+		cerrarFormularioAbrir();
+		alternar.focus();
+	});
+
+	formularioAbrir.addEventListener('submit', (evento) => {
+		evento.preventDefault();
+		if (enviarAbrir.disabled) {
+			return;
+		}
+		const valor = (id: string) => uno<HTMLInputElement>(`#panel-cierre-${id}`, formularioAbrir).value.trim();
+		const [dia, mes, anyo, hora] = [valor('fecha-dia'), valor('fecha-mes'), valor('fecha-anyo'), valor('hora')];
+		const fecha = `${anyo}-${mes.padStart(2, '0')}-${dia.padStart(2, '0')}`;
+		const reloj = /^([01]?\d|2[0-3])[:.]([0-5]\d)$/.exec(hora);
+		const falloFecha = !dia || !mes || !anyo ? 'campo_obligatorio' : !/^\d{4}$/.test(anyo) || !esFechaValida(fecha) ? 'campo_fecha' : null;
+		const falloHora = hora === '' ? 'campo_obligatorio' : reloj === null ? 'campo_formato' : null;
+		fallarCierre(falloFecha, falloHora);
+		if (falloFecha !== null || falloHora !== null) {
+			return;
+		}
+		const instante = instanteDeMadrid(fecha, Number(reloj![1]), Number(reloj![2]));
+		if (instante.getTime() <= ahora().getTime()) {
+			fallarCierre('panel_error_cierre_en_el_pasado');
+			return;
+		}
+		void abrirInscripciones(instante.toISOString());
 	});
 
 	// --- «Sense permís d'imatge» (FR-108) ------------------------------------------------------------

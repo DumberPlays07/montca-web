@@ -80,6 +80,33 @@ function contenidoFalso(): Nodo[] {
 	const contenido = el(
 		'div',
 		{ 'data-contenido-panel': '' },
+		el(
+			'section',
+			{ 'data-estado-inscripciones': '' },
+			el('p', { 'data-linea-estado': '' }),
+			el('button', { type: 'button', 'data-alternar': '' }),
+			oculto(el('p', { 'data-aviso-iban': '' }, t('ca', 'panel_error_iban_no_configurado'))),
+			oculto(el('p', { 'data-aviso-abrir': '' })),
+			el('div', { 'data-hueco-estado': '' }),
+			oculto(
+				el(
+					'form',
+					{ 'data-formulario-abrir': '' },
+					el(
+						'fieldset',
+						{ id: 'panel-cierre-fecha' },
+						oculto(el('p', { id: 'panel-cierre-fecha-error' }, el('span', { 'data-texto-error': '' }))),
+						el('input', { id: 'panel-cierre-fecha-dia' }),
+						el('input', { id: 'panel-cierre-fecha-mes' }),
+						el('input', { id: 'panel-cierre-fecha-anyo' }),
+					),
+					oculto(el('p', { id: 'panel-cierre-hora-error' }, el('span', { 'data-texto-error': '' }))),
+					el('input', { id: 'panel-cierre-hora' }),
+					el('button', { type: 'submit', 'data-abrir': '' }),
+					el('button', { type: 'button', 'data-cancelar-abrir': '' }),
+				),
+			),
+		),
 		oculto(
 			el(
 				'section',
@@ -236,7 +263,7 @@ async function montar(respuestas: Record<string, Array<RespuestaApi | Promise<Re
 		},
 	};
 	const raiz = paginaFalsa();
-	iniciarPanel(raiz as unknown as HTMLElement, { cliente, esperaBusquedaMs: 0 });
+	iniciarPanel(raiz as unknown as HTMLElement, { cliente, esperaBusquedaMs: 0, ahora: () => new Date('2026-12-03T10:00:00Z') });
 	await tic();
 	// La consulta con la que el panel mira si ya hay sesión no cuenta en las pruebas de acceso.
 	const inicial = llamadas.splice(0, llamadas.length);
@@ -1256,6 +1283,139 @@ describe('panel · correos fallidos (FR-072)', () => {
 		await p.salir();
 		assert.ok(!p.raiz.volcado().includes('Pau Llinares'));
 		assert.equal(p.uno('[data-correos]').hidden, true);
+	});
+});
+
+// --- Abrir y cerrar ----------------------------------------------------------------------------------
+
+const conTorneo = (cambios: object): RespuestaApi => ({ ...PANEL, ok: true, torneo: { ...TORNEO, ...cambios } });
+const CERRADAS_A_MANO = conTorneo({ inscripcionesAbiertas: false, cerradaAMano: true });
+const PASADO = conTorneo({ inscripcionesAbiertas: false, cierreEfectivo: '2026-12-01T22:59:00Z' });
+const torneoOk = (cambios: object): RespuestaApi => ({ ok: true, torneo: { inscripcionesAbiertas: true, cierreEfectivo: TORNEO.cierreEfectivo, cerradaAMano: false, ...cambios } });
+const linea = (p: Panel) => p.uno('[data-linea-estado]').textContent;
+const alternar = (p: Panel) => p.uno('[data-alternar]');
+const abrirCon = async (p: Panel, dia: string, mes: string, anyo: string, hora: string) => {
+	p.campo('panel-cierre-fecha-dia').value = dia;
+	p.campo('panel-cierre-fecha-mes').value = mes;
+	p.campo('panel-cierre-fecha-anyo').value = anyo;
+	p.campo('panel-cierre-hora').value = hora;
+	p.uno('[data-formulario-abrir]').emitir('submit');
+	await tic();
+};
+const errorDe = (p: Panel, id: string) => (p.campo(`${id}-error`).hidden ? null : p.campo(`${id}-error`).querySelector('[data-texto-error]')!.textContent);
+
+describe('panel · abrir y cerrar las inscripciones (FR-070, FR-060)', () => {
+	it('abiertas: la línea dice hasta cuándo, en hora de Madrid, y el botón es cerrar', async () => {
+		const p = await dentro();
+		assert.equal(linea(p), 'Inscripcions obertes fins al 20 de desembre a les 23:59');
+		assert.equal(alternar(p).textContent, t('ca', 'panel_cerrar_inscripciones'));
+		assert.equal(alternar(p).disabled, false);
+		assert.equal(p.uno('[data-aviso-iban]').hidden, true);
+	});
+
+	it('cerrar pide confirmar; al confirmar repinta con lo que devuelve la API, lo anuncia y refresca la lista', async () => {
+		const p = await dentro({ panel: [PANEL, CERRADAS_A_MANO], inscripciones: [torneoOk({ inscripcionesAbiertas: false, cerradaAMano: true })] });
+		await p.pulsar(alternar(p));
+		assert.equal(escrituras(p).length, 0);
+		assert.equal(pregunta(p), t('ca', 'panel_cerrar_confirmar'));
+		assert.equal(confirmacion(p)!.querySelector('[data-si]')!.textContent, t('ca', 'panel_tancar'));
+		await confirmar(p);
+		assert.deepEqual(escrituras(p), [{ ruta: 'inscripciones', cuerpo: { accion: 'cerrar' }, metodo: 'POST' }]);
+		assert.equal(linea(p), t('ca', 'panel_inscripciones_cerradas_a_mano'));
+		assert.equal(alternar(p).textContent, t('ca', 'panel_abrir_inscripciones'));
+		assert.equal(Nodo.enfocado, alternar(p));
+		assert.equal(p.llamadas.at(-1)!.ruta, 'panel');
+	});
+
+	it('cancelar el cierre no manda nada; un fallo se dice en la confirmación', async () => {
+		const p = await dentro({ inscripciones: [{ ok: false, error: 'no_disponible' }] });
+		await p.pulsar(alternar(p));
+		await cancelar(p);
+		assert.equal(escrituras(p).length, 0);
+		assert.equal(Nodo.enfocado, alternar(p));
+		await p.pulsar(alternar(p));
+		await confirmar(p);
+		assert.equal(confirmacion(p)!.querySelector('[data-fallo]')!.textContent, t('ca', 'panel_error_desar'));
+	});
+
+	it('cerradas a mano y sin haber pasado el cierre: abre directamente y avisa', async () => {
+		const p = await dentro({ panel: [CERRADAS_A_MANO, PANEL], inscripciones: [torneoOk({})] });
+		await p.pulsar(alternar(p));
+		assert.deepEqual(escrituras(p)[0]!.cuerpo, { accion: 'abrir' });
+		assert.equal(linea(p), 'Inscripcions obertes fins al 20 de desembre a les 23:59');
+		assert.equal(anuncio(p), t('ca', 'panel_aviso_inscripciones_abiertas'));
+		assert.equal(p.uno('[data-formulario-abrir]').hidden, true);
+	});
+
+	it('sin IBAN, «Obrir» desactivado con el aviso que lo explica; cerrar sigue disponible', async () => {
+		const cerradas = await dentro({ panel: [conTorneo({ inscripcionesAbiertas: false, ibanConfigurado: false })] });
+		assert.equal(alternar(cerradas).disabled, true);
+		assert.equal(cerradas.uno('[data-aviso-iban]').hidden, false);
+		await cerradas.pulsar(alternar(cerradas));
+		assert.equal(escrituras(cerradas).length, 0);
+		const abiertas = await dentro({ panel: [conTorneo({ ibanConfigurado: false })] });
+		assert.equal(alternar(abiertas).disabled, false);
+		assert.equal(abiertas.uno('[data-aviso-iban]').hidden, true);
+	});
+
+	it('iban_no_configurado al abrir: la misma frase en la fila', async () => {
+		const p = await dentro({ panel: [CERRADAS_A_MANO], inscripciones: [{ ok: false, error: 'iban_no_configurado' }] });
+		await p.pulsar(alternar(p));
+		assert.equal(p.uno('[data-aviso-abrir]').hidden, false);
+		assert.equal(p.uno('[data-aviso-abrir]').textContent, t('ca', 'panel_error_iban_no_configurado'));
+		assert.equal(linea(p), t('ca', 'panel_inscripciones_cerradas_a_mano'));
+	});
+
+	it('si ya pasó el cierre, abrir pide fecha y hora; se mandan como instante de Madrid', async () => {
+		const p = await dentro({ panel: [PASADO, PANEL], inscripciones: [torneoOk({ cierreEfectivo: '2026-12-27T22:59:00Z' })] });
+		assert.equal(linea(p), t('ca', 'panel_inscripciones_cerradas'));
+		await p.pulsar(alternar(p));
+		assert.equal(escrituras(p).length, 0);
+		assert.equal(p.uno('[data-formulario-abrir]').hidden, false);
+		assert.equal(Nodo.enfocado, p.campo('panel-cierre-fecha-dia'));
+		await abrirCon(p, '27', '12', '2026', '23:59');
+		assert.deepEqual(escrituras(p)[0]!.cuerpo, { accion: 'abrir', cierreEfectivo: '2026-12-27T22:59:00.000Z' });
+		assert.equal(p.uno('[data-formulario-abrir]').hidden, true);
+		assert.equal(anuncio(p), t('ca', 'panel_aviso_inscripciones_abiertas'));
+		assert.equal(Nodo.enfocado, alternar(p));
+	});
+
+	it('en verano el desfase de Madrid es de dos horas', async () => {
+		const p = await dentro({ panel: [PASADO], inscripciones: [torneoOk({})] });
+		await p.pulsar(alternar(p));
+		await abrirCon(p, '1', '7', '2027', '9:05');
+		assert.deepEqual(escrituras(p)[0]!.cuerpo, { accion: 'abrir', cierreEfectivo: '2027-07-01T07:05:00.000Z' });
+	});
+
+	it('fecha u hora mal escritas, o ya pasadas, no se mandan', async () => {
+		const p = await dentro({ panel: [PASADO] });
+		await p.pulsar(alternar(p));
+		await abrirCon(p, '31', '2', '2027', '23:59');
+		assert.equal(errorDe(p, 'panel-cierre-fecha'), t('ca', 'campo_fecha'));
+		await abrirCon(p, '27', '12', '2026', '25:00');
+		assert.equal(errorDe(p, 'panel-cierre-fecha'), null);
+		assert.equal(errorDe(p, 'panel-cierre-hora'), t('ca', 'campo_formato'));
+		await abrirCon(p, '27', '12', '2026', '');
+		assert.equal(errorDe(p, 'panel-cierre-hora'), t('ca', 'campo_obligatorio'));
+		await abrirCon(p, '1', '12', '2026', '10:00');
+		assert.equal(errorDe(p, 'panel-cierre-fecha'), t('ca', 'panel_error_cierre_en_el_pasado'));
+		assert.equal(escrituras(p).length, 0);
+	});
+
+	it('cierre_en_el_pasado de la API: aparecen los campos con la frase en la fecha', async () => {
+		const p = await dentro({ panel: [CERRADAS_A_MANO], inscripciones: [{ ok: false, error: 'cierre_en_el_pasado' }] });
+		await p.pulsar(alternar(p));
+		assert.equal(p.uno('[data-formulario-abrir]').hidden, false);
+		assert.equal(errorDe(p, 'panel-cierre-fecha'), t('ca', 'panel_error_cierre_en_el_pasado'));
+	});
+
+	it('al salir, la fecha escrita se borra y el formulario se cierra', async () => {
+		const p = await dentro({ panel: [PASADO] });
+		await p.pulsar(alternar(p));
+		p.campo('panel-cierre-hora').value = '23:59';
+		await p.salir();
+		assert.equal(p.uno('[data-formulario-abrir]').hidden, true);
+		assert.equal(p.campo('panel-cierre-hora').value, '');
 	});
 });
 
