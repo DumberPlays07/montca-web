@@ -2,7 +2,7 @@
 -- «verificar_inscripcion en detalle»). El reloj no se falsea: se mueven las fechas de los datos.
 -- verificar_inscripcion, renovar_codigo, estado_verificacion y la entrada por enlace de reanudación. Los envíos simultáneos van en pruebas/concurrencia/.
 begin;
-select plan(96);
+select plan(98);
 
 delete from inscripciones.equipo;
 update inscripciones.torneo set cerrada_a_mano = false, cierre_efectivo = now() + interval '30 days';
@@ -105,6 +105,15 @@ update inscripciones.verificacion set intentos = 0, anulado_en = null, ultimo_en
 select is(pg_temp.verificar((select token from t)) ->> 'error', 'codigo_caducado', 'a los 30 minutos caduca');
 select is((select intentos_totales from inscripciones.verificacion where token_reanudacion = (select token from t)), 5,
   'un código caducado no cuenta intentos');
+
+-- Cerca del tope, los que quedan son los de la inscripción, no los del código (FR-107) ----------
+update inscripciones.verificacion set ultimo_envio_en = now(), intentos = 0, intentos_totales = 22
+ where token_reanudacion = (select token from t);
+select is(pg_temp.verificar((select token from t), 'malo') ->> 'intentos_restantes', '2',
+  'código nuevo que deja el total en 23: quedan 2, no 4');
+update inscripciones.verificacion set intentos = 0, intentos_totales = 23 where token_reanudacion = (select token from t);
+select is(pg_temp.verificar((select token from t), 'malo') ->> 'intentos_restantes', '1',
+  'código nuevo con el total ya en 23: tras fallar queda 1');
 
 -- El intento 25 de la inscripción bloquea -------------------------------------------------------
 update inscripciones.verificacion set ultimo_envio_en = now(), intentos = 0, intentos_totales = 24

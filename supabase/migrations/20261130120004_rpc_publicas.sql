@@ -1115,7 +1115,9 @@ begin
       return jsonb_build_object('ok', false, 'error', 'codigo_anulado');
     end if;
     return jsonb_build_object(
-      'ok', false, 'error', 'codigo_incorrecto', 'intentos_restantes', c_max_intentos - v_verificacion.intentos);
+      'ok', false, 'error', 'codigo_incorrecto',
+      -- Los del código o los de la inscripción, lo que se acabe antes (FR-107).
+      'intentos_restantes', least(c_max_intentos - v_verificacion.intentos, c_max_totales - v_verificacion.intentos_totales));
   end if;
 
   -- 4 · Equipo completo: se borra al menor y todo lo suyo, sin dejar rastro del enlace (FR-051).
