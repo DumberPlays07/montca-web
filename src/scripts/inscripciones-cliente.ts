@@ -1463,10 +1463,12 @@ const ETIQUETAS_DE_RESUMEN_DE_S5: Readonly<Record<string, string>> = {
 	'tutor-nombre': 'tutor_resumen_nombre_tutor',
 	'tutor-fecha-dia': 'tutor_resumen_fecha_tutor',
 	'tutor-telefono': 'tutor_resumen_telefono_tutor',
+	'tutor-relacion-1': 'tutor_resumen_relacion_tutor',
 	'tutor-menor-nombre': 'tutor_resumen_nombre_menor',
 	'tutor-menor-fecha-dia': 'tutor_resumen_fecha_menor',
 	'tutor-contacto2-nombre': 'tutor_resumen_nombre_contacto2',
 	'tutor-contacto2-telefono': 'tutor_resumen_telefono_contacto2',
+	'tutor-contacto2-relacion': 'tutor_resumen_relacion_contacto2',
 };
 
 function textoDeErrorDeS5(lang: Idioma, ruta: string, codigo: string): string {

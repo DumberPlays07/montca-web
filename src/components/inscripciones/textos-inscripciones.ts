@@ -267,6 +267,8 @@ export const textosInscripciones = {
 		tutor_resumen_fecha_menor: 'Data de naixement del menor',
 		tutor_resumen_telefono_tutor: 'Telèfon del tutor',
 		tutor_resumen_telefono_contacto2: 'Telèfon del segon contacte',
+		tutor_resumen_relacion_tutor: 'Relació del tutor amb el menor',
+		tutor_resumen_relacion_contacto2: 'Relació del segon contacte amb el menor',
 
 		// --- S5 · formulari del tutor, trams 4 i 5 (T119, diseno.md S5). Títols d'A2, A4 i A5 i el singular, aprovats el 02/12/2026 ---
 		tutor_salud_texto: "Només si cal per a la seguretat del menor. Si no n'emplena cap, no guardem cap dada de salut.",
@@ -637,6 +639,8 @@ export const textosInscripciones = {
 		tutor_resumen_fecha_menor: 'Fecha de nacimiento del menor',
 		tutor_resumen_telefono_tutor: 'Teléfono del tutor',
 		tutor_resumen_telefono_contacto2: 'Teléfono del segundo contacto',
+		tutor_resumen_relacion_tutor: 'Relación del tutor con el menor',
+		tutor_resumen_relacion_contacto2: 'Relación del segundo contacto con el menor',
 
 		// --- S5 · formulari del tutor, trams 4 i 5 (T119, diseno.md S5). Títols d'A2, A4 i A5 i el singular, aprovats el 02/12/2026 ---
 		tutor_salud_texto: 'Solo si hace falta para la seguridad del menor. Si no rellena ninguno, no guardamos ningún dato de salud.',

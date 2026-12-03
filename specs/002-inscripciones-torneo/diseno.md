@@ -465,6 +465,8 @@ Los tres datos van juntos. Si se rellena alguno, cada uno que falte lleva su fra
 | Nombre del tutor, del menor y del segundo contacto | «Nom i cognoms del tutor / del menor / del segon contacte» | «Nombre y apellidos del tutor / del menor / del segundo contacto» |
 | Fecha del tutor y del menor | «Data de naixement del tutor / del menor» | «Fecha de nacimiento del tutor / del menor» |
 | Teléfono del tutor y del segundo contacto | «Telèfon del tutor / del segon contacte» | «Teléfono del tutor / del segundo contacto» |
+| Relación del tutor | «Relació del tutor amb el menor» | «Relación del tutor con el menor» |
+| Relación del segundo contacto | «Relació del segon contacte amb el menor» | «Relación del segundo contacto con el menor» |
 
 **Salud (tramo 4).** «Afegir informació de salut» despliega cinco áreas de texto opcionales, en este orden: al·lèrgies; lesions actuals; malaltia o circumstància rellevant per a la pràctica esportiva; medicació d'emergència; altres observacions. Reglas:
 

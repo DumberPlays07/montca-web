@@ -1532,7 +1532,7 @@ describe('S5 · segundo contacto', () => {
 		assert.equal(p.envios.length, 0);
 		assert.deepEqual(p.enlacesDelResumen(), [
 			['#tutor-contacto2-telefono', "Telèfon del segon contacte: escriga també el telèfon del segon contacte, o lleve'l."],
-			['#tutor-contacto2-relacion', "Relació amb el menor: escriga també la relació del segon contacte amb el menor, o lleve'l."],
+			['#tutor-contacto2-relacion', "Relació del segon contacte amb el menor: escriga també la relació del segon contacte amb el menor, o lleve'l."],
 		]);
 		// Al costat del camp, la frase sense l'etiqueta del resum.
 		assert.equal(p.errorDe('tutor-contacto2-telefono'), "Escriga també el telèfon del segon contacte, o lleve'l.");
@@ -1841,10 +1841,11 @@ describe('S5 · el resumen dice de quién es cada dato', () => {
 		assert.equal(textos['#tutor-telefono'], 'Telèfon del tutor');
 		assert.equal(textos['#tutor-menor-nombre'], 'Nom i cognoms del menor');
 		assert.equal(textos['#tutor-menor-fecha-dia'], 'Data de naixement del menor');
+		assert.equal(textos['#tutor-relacion-1'], 'Relació del tutor amb el menor');
 		assert.equal(textos['#tutor-dni'], 'DNI o NIE');
 	});
 
-	it('en castellano, las siete etiquetas', () => {
+	it('en castellano, las nueve etiquetas', () => {
 		for (const [clave, etiqueta] of [
 			['tutor_resumen_nombre_tutor', 'Nombre y apellidos del tutor'],
 			['tutor_resumen_nombre_menor', 'Nombre y apellidos del menor'],
@@ -1853,6 +1854,8 @@ describe('S5 · el resumen dice de quién es cada dato', () => {
 			['tutor_resumen_fecha_menor', 'Fecha de nacimiento del menor'],
 			['tutor_resumen_telefono_tutor', 'Teléfono del tutor'],
 			['tutor_resumen_telefono_contacto2', 'Teléfono del segundo contacto'],
+			['tutor_resumen_relacion_tutor', 'Relación del tutor con el menor'],
+			['tutor_resumen_relacion_contacto2', 'Relación del segundo contacto con el menor'],
 		] as const) {
 			assert.equal(t('es', clave), etiqueta);
 		}
