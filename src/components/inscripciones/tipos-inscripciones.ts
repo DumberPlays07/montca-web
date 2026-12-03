@@ -249,3 +249,37 @@ export interface TextosFormularioTutor {
 	/** «s'obri en una pestanya nova», para los enlaces de los textos legales. */
 	nuevaPestana: string;
 }
+
+/** `PantallaVerificacion` (S6, T132). Lo que lleva datos de la respuesta lo escribe el script. */
+export interface TextosPantallaVerificacion {
+	cargando: string;
+	titulo: string;
+	codigo: string;
+	verificar: string;
+	verificando: string;
+	noLlegaTitulo: string;
+	noLlegaTexto: string;
+	reenviar: string;
+	reenviarEspera: string;
+	correoEquivocadoTitulo: string;
+	correoEquivocadoTexto: string;
+	volverFormulario: string;
+	avisoTitulo: string;
+	avisoTexto: string;
+	caducadaTitulo: string;
+	caducadaFrase: string;
+	completoTitulo: string;
+	/** Con los huecos `{equipo}` y `{max}`. */
+	completoFrase: string;
+	bloqueadaTitulo: string;
+	bloqueadaFrase: string;
+	enlaceTitulo: string;
+	enlaceFrase: string;
+	tengoCodigo: string;
+	exitoTitulo: string;
+	/** Con el hueco `{equipo}`. */
+	exitoFrase: string;
+	exitoEtiqueta: string;
+	exitoPago: string;
+	exitoSinCorreo: string;
+}

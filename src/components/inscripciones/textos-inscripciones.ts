@@ -308,6 +308,10 @@ export const textosInscripciones = {
 		verif_aviso_titulo: 'Pot tornar més tard',
 		verif_aviso_texto: "Pot tancar aquesta pàgina i tornar amb l'enllaç del correu.",
 		verif_aviso_plazo: 'Si no verifica abans del {fecha}, esborrarem la inscripció i les dades.',
+		// Cuando C2 no sale (`avisoCorreo`), al venir de S5 y al reenviar.
+		verif_correo_no_enviado: 'No hem pogut enviar el correu amb el codi. Espere un minut i polse "Enviar un codi nou".',
+		// El `{fecha}` de la frase anterior, como lo escribe diseno.md S6: «dimarts 01/12 a les 18:12».
+		verif_fecha_plazo: '{dia} {fecha} a les {hora}',
 		verif_caducada_titulo: 'La inscripció ha caducat',
 		verif_caducada_frase: "Han passat més de {horas} hores sense verificar i hem esborrat les dades. Per a inscriure el menor, cal emplenar el formulari de nou amb l'enllaç o el codi de l'equip.",
 		verif_completo_titulo: "L'equip s'ha completat",
@@ -680,6 +684,8 @@ export const textosInscripciones = {
 		verif_aviso_titulo: 'Puede volver más tarde',
 		verif_aviso_texto: 'Puede cerrar esta página y volver con el enlace del correo.',
 		verif_aviso_plazo: 'Si no verifica antes del {fecha}, borraremos la inscripción y los datos.',
+		verif_correo_no_enviado: 'No hemos podido enviar el correo con el código. Espere un minuto y pulse "Enviar un código nuevo".',
+		verif_fecha_plazo: '{dia} {fecha} a las {hora}',
 		verif_caducada_titulo: 'La inscripción ha caducado',
 		verif_caducada_frase: 'Han pasado más de {horas} horas sin verificar y hemos borrado los datos. Para inscribir al menor, hay que rellenar el formulario de nuevo con el enlace o el código del equipo.',
 		verif_completo_titulo: 'El equipo se ha completado',

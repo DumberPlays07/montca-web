@@ -1,0 +1,287 @@
+---
+/**
+ * Verificación del código del tutor (T132, diseno.md S6, FR-044 a FR-053, FR-104 y FR-107). Va en
+ * `/inscripcio/verificar/#v=…` y, oculta, en la página de unirse, que la enseña al enviar S5 sin recargar.
+ * Vosté. Ningún texto está escrito aquí: llegan en `textos`. No llama a ninguna API y no lleva el nombre de
+ * ningún equipo ni datos de nadie (FR-088): los escribe el script como texto.
+ *
+ * ── Lo que usa el script (ids y atributos `data-*`) ──
+ *
+ * Raíz: `[data-verificacion]`; con `oculta` lleva `hidden`. Solo se ve una de estas partes: la cabecera con la carga
+ * o con el formulario, o una pantalla de estado (cada una con su `h1`, y la cabecera oculta).
+ *
+ * Cabecera: `[data-cabecera-verificacion]` con `h1[data-titulo-verificacion]` (recibe el foco).
+ * Carga: `[data-carga-verificacion]` (`role="status"`, reserva el alto).
+ *
+ * `[data-aviso-carga]` (oculto, en una región `role="status"` fija): el límite de intentos al cargar; texto en
+ * `[data-texto-aviso]`.
+ *
+ * Pendiente, `[data-pendiente]` (oculto):
+ *   - `[data-enviado-a]` (oculto): «Hem enviat un codi… a {correo}». Solo viniendo de S5; el texto lo escribe el script.
+ *   - `form[data-formulario="verificacion"]`: campo `#verificacion-codigo` (`name="codigo"`, `one-time-code`), error
+ *     `#verificacion-codigo-error`, botón `#verificacion-verificar` y, encima de él, `[data-aviso-verificar]` (oculto,
+ *     dentro de una región `role="status"` fija; texto en `[data-texto-aviso]`).
+ *   - `[data-valido-hasta]` (oculto): la hora del código; la escribe el script.
+ *   - «No li ha arribat?»: `[data-reenviar="senal"]` es el botón señal de siempre; `[data-reenviar-principal]` (oculto)
+ *     envuelve `#verificacion-reenviar-principal`, la teja que lo sustituye con el código anulado o caducado (entonces
+ *     «Verificar» pasa a secundario con la clase `secundario` de `BotonEnviar`). Los dos llevan `data-texto` y
+ *     `data-texto-ocupado`. Debajo, la región `role="status"` fija `[data-anuncio-reenvio]` y `[data-aviso-reenvio]`
+ *     (oculto, dentro de otra región fija; texto en `[data-texto-aviso]`).
+ *   - `a[data-volver-formulario]`: enlace normal; el `href` (`/inscripcio/equip/#r=<token>`) lo pone el script.
+ *   - Aviso «Pot tornar més tard»: `[data-aviso-enlace]` es la frase del enlace del correo y `[data-aviso-plazo]`
+ *     (oculto) la de la fecha del borrado, que escribe el script y solo sale viniendo de S5.
+ *
+ * Pantallas de estado (`PantallaEstado`, ocultas):
+ *   - `#verificacion-caducada`
+ *   - `#verificacion-completo`: `[data-frase-equipo-lleno]` lleva `{equipo}` y `{max}`.
+ *   - `#verificacion-enlace`: lleva `EntrarConCodigo` con `id="verificacion-entrar"`.
+ *   - `#verificacion-bloqueada`: sin campo de código; `a[data-volver-formulario]`.
+ *   - `#verificacion-exito`: `[data-frase-exito]` lleva `{equipo}`; `[data-exito-etiqueta]` se oculta si ya estaba
+ *     verificada; `[data-exito-pago]` se cambia por `[data-exito-sin-correo]` si el correo no salió.
+ */
+import { type Idioma } from '../textos-navegacion';
+import AvisoFormulario from './AvisoFormulario.astro';
+import BotonEnviar from './BotonEnviar.astro';
+import CampoCodigo from './CampoCodigo.astro';
+import EntrarConCodigo from './EntrarConCodigo.astro';
+import EtiquetaEstado from './EtiquetaEstado.astro';
+import './formulario.css';
+import PantallaEstado from './PantallaEstado.astro';
+import type { TextosPantallaVerificacion } from './tipos-inscripciones';
+
+interface Props {
+	lang: Idioma;
+	textos: TextosPantallaVerificacion;
+	/** Portal de inscripción: acción de la pantalla de inscripción caducada. */
+	urlPortal: string;
+	oculta?: boolean;
+}
+
+const { lang, textos, urlPortal, oculta = false } = Astro.props;
+---
+
+<div class="verificacion" data-verificacion data-idioma={lang} hidden={oculta}>
+	<header data-cabecera-verificacion>
+		<h1 class="titulo" data-titulo-verificacion tabindex="-1">{textos.titulo}</h1>
+	</header>
+
+	<div class="carga" data-carga-verificacion role="status">
+		<p>{textos.cargando}</p>
+	</div>
+
+	<div role="status">
+		<div data-aviso-carga hidden>
+			<AvisoFormulario>
+				<p data-texto-aviso></p>
+			</AvisoFormulario>
+		</div>
+	</div>
+
+	<div class="pendiente" data-pendiente hidden>
+		<p data-enviado-a hidden></p>
+
+		<form class="bloque" data-formulario="verificacion" method="post" novalidate>
+			<CampoCodigo id="verificacion-codigo" name="codigo" etiqueta={textos.codigo} variante="one-time-code" />
+			<div>
+				<div role="status">
+					<div class="aviso-hueco" data-aviso-verificar hidden>
+						<AvisoFormulario tipo="error">
+							<p data-texto-aviso></p>
+						</AvisoFormulario>
+					</div>
+				</div>
+				<BotonEnviar id="verificacion-verificar" texto={textos.verificar} textoOcupado={textos.verificando} />
+			</div>
+			<p data-valido-hasta hidden></p>
+		</form>
+
+		<section class="bloque" aria-labelledby="verificacion-no-llega">
+			<h2 id="verificacion-no-llega">{textos.noLlegaTitulo}</h2>
+			<p>{textos.noLlegaTexto}</p>
+			<button
+				class="boton-senal"
+				type="button"
+				data-reenviar="senal"
+				data-texto={textos.reenviar}
+				data-texto-ocupado={textos.reenviarEspera}
+			>
+				<span data-texto-boton>{textos.reenviar}</span>
+			</button>
+			<div data-reenviar-principal hidden>
+				<BotonEnviar
+					id="verificacion-reenviar-principal"
+					type="button"
+					texto={textos.reenviar}
+					textoOcupado={textos.reenviarEspera}
+				/>
+			</div>
+			<!-- Las dos regiones juntas y sin hueco entre ellas: vacías no deben dejar espacio. -->
+			<div>
+				<div role="status" data-anuncio-reenvio></div>
+				<div role="status">
+					<div data-aviso-reenvio hidden>
+						<AvisoFormulario>
+							<p data-texto-aviso></p>
+						</AvisoFormulario>
+					</div>
+				</div>
+			</div>
+		</section>
+
+		<section class="bloque" aria-labelledby="verificacion-correo-equivocado">
+			<h2 id="verificacion-correo-equivocado">{textos.correoEquivocadoTitulo}</h2>
+			<p>{textos.correoEquivocadoTexto}</p>
+			<p><a data-volver-formulario>{textos.volverFormulario}</a></p>
+		</section>
+
+		<AvisoFormulario titulo={textos.avisoTitulo}>
+			<p data-aviso-enlace>{textos.avisoTexto}</p>
+			<p data-aviso-plazo hidden></p>
+		</AvisoFormulario>
+	</div>
+
+	<PantallaEstado id="verificacion-caducada" titulo={textos.caducadaTitulo} oculta>
+		<p>{textos.caducadaFrase}</p>
+		<a slot="accion" href={urlPortal}>{textos.tengoCodigo}</a>
+	</PantallaEstado>
+
+	<PantallaEstado id="verificacion-completo" titulo={textos.completoTitulo} oculta>
+		<p data-frase-equipo-lleno>{textos.completoFrase}</p>
+	</PantallaEstado>
+
+	<PantallaEstado id="verificacion-enlace" titulo={textos.enlaceTitulo} tipo="error" oculta>
+		<p>{textos.enlaceFrase}</p>
+		<div class="pieza-codigo">
+			<EntrarConCodigo lang={lang} id="verificacion-entrar" />
+		</div>
+	</PantallaEstado>
+
+	<PantallaEstado id="verificacion-bloqueada" titulo={textos.bloqueadaTitulo} tipo="error" oculta>
+		<p>{textos.bloqueadaFrase}</p>
+		<Fragment slot="accion">
+			<a data-volver-formulario>{textos.volverFormulario}</a>
+		</Fragment>
+	</PantallaEstado>
+
+	<PantallaEstado id="verificacion-exito" titulo={textos.exitoTitulo} tipo="correcto" oculta>
+		<p data-frase-exito>{textos.exitoFrase}</p>
+		<p data-exito-etiqueta><EtiquetaEstado estado="inscrito_pendiente_pago" texto={textos.exitoEtiqueta} /></p>
+		<p data-exito-pago>{textos.exitoPago}</p>
+		<p data-exito-sin-correo hidden>{textos.exitoSinCorreo}</p>
+	</PantallaEstado>
+</div>
+
+<style>
+	.verificacion,
+	.pendiente,
+	.bloque {
+		display: flex;
+		flex-direction: column;
+		min-width: 0;
+	}
+
+	.verificacion,
+	.pendiente {
+		gap: var(--espacio-6);
+	}
+
+	.bloque {
+		gap: var(--espacio-3);
+	}
+
+	.verificacion[hidden],
+	.pendiente[hidden],
+	.carga[hidden],
+	header[hidden],
+	p[hidden],
+	[data-reenviar-principal][hidden],
+	[data-aviso-carga][hidden],
+	[data-aviso-verificar][hidden],
+	[data-aviso-reenvio][hidden],
+	.boton-senal[hidden] {
+		display: none;
+	}
+
+	.verificacion p {
+		max-width: 60ch;
+		margin: 0;
+		overflow-wrap: anywhere;
+	}
+
+	.titulo,
+	h2 {
+		margin: 0;
+		overflow-wrap: anywhere;
+	}
+
+	h2 {
+		font-size: 1.125rem;
+	}
+
+	/* Lo escribe el script, así que no lleva el atributo de estilos del componente. La segunda frase es solo para el
+	   lector de pantalla: el botón ya la enseña (como `solo-lectores` en `PaginaUnirse`). */
+	[data-anuncio-reenvio] :global(p) {
+		margin: 0;
+	}
+
+	[data-anuncio-reenvio] :global(.solo-lectores) {
+		position: absolute;
+		width: 1px;
+		height: 1px;
+		overflow: hidden;
+		clip-path: inset(50%);
+		white-space: nowrap;
+	}
+
+	/* Reserva el alto de lo que llega, como en la página de unirse. */
+	.carga {
+		min-height: 24rem;
+	}
+
+	.aviso-hueco:not([hidden]) {
+		margin-bottom: var(--espacio-4);
+	}
+
+	/* El enlace suelto mide 44 px de alto, como los demás controles. */
+	a[data-volver-formulario] {
+		display: inline-flex;
+		align-items: center;
+		min-height: var(--zona-tactil);
+	}
+
+	/* Botón señal de DESIGN.md, como el de `DesplegableOpcional`. */
+	.boton-senal {
+		align-self: flex-start;
+		max-width: 100%;
+		min-height: var(--zona-tactil);
+		padding: var(--espacio-2) var(--espacio-4);
+		background: transparent;
+		color: var(--color-verd-bosc);
+		font: inherit;
+		font-size: 1rem;
+		font-weight: 600;
+		text-align: left;
+		overflow-wrap: anywhere;
+		border: 1px solid var(--color-linea);
+		border-radius: var(--radio-senal);
+		cursor: pointer;
+		transition: background-color var(--transicion);
+	}
+
+	.boton-senal:hover,
+	.boton-senal:active {
+		background: var(--color-herba-clara);
+	}
+
+	/* Frenado: lo dice el texto, como en `BotonEnviar`; solo deja de reaccionar al puntero. */
+	.boton-senal:disabled {
+		background: transparent;
+		cursor: default;
+	}
+
+	.pieza-codigo {
+		width: 100%;
+		max-width: 32rem;
+		margin-top: var(--espacio-4);
+	}
+</style>

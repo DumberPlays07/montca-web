@@ -27,6 +27,7 @@
 import type { Idioma } from '../components/textos-navegacion';
 import { mensajeCompartir } from '../components/inscripciones/textos-crear-equipo.ts';
 import { rellenar, t, textosInscripciones } from '../components/inscripciones/textos-inscripciones.ts';
+import { FALLOS_DE_UN_CODIGO, MINUTOS_DE_UN_CODIGO } from '../components/inscripciones/textos-verificacion.ts';
 import { equiposPorCategoria, fechaEnMadrid, plazasCategoria } from '../lib/eventos/estado.ts';
 import type { FuentePlazas } from '../lib/eventos/fuente-plazas.ts';
 import { LIMITES_POR_DEFECTO, categoriaPorAnio, categoriaPorFecha } from '../lib/inscripciones/categoria.ts';
@@ -1894,6 +1895,412 @@ function iniciarFormularioTutor(
 }
 
 // ---------------------------------------------------------------------------------------------
+// S6 · Verificación del código del tutor (T134, diseno.md S6, FR-044 a FR-053, FR-104 y FR-107)
+// ---------------------------------------------------------------------------------------------
+
+const RUTA_ESTADO = '/api/inscripciones/menor/estado';
+const RUTA_VERIFICAR = '/api/inscripciones/menor/verificar';
+const RUTA_REENVIAR = '/api/inscripciones/menor/reenviar';
+/** Como mucho un código nuevo por minuto (FR-047). */
+const FRENO_DE_REENVIO_SEGUNDOS = 60;
+
+type PantallaDeVerificacion = 'caducada' | 'completo' | 'enlace' | 'bloqueada' | 'exito';
+const PANTALLAS_DE_VERIFICACION: readonly PantallaDeVerificacion[] = ['caducada', 'completo', 'enlace', 'bloqueada', 'exito'];
+
+/** Los errores de `verificar` y `reenviar` tras los que ya no se puede seguir. */
+const PANTALLA_DE_ERROR: Readonly<Record<string, PantallaDeVerificacion>> = {
+	inscripcion_bloqueada: 'bloqueada',
+	inscripcion_caducada: 'caducada',
+	equipo_completo: 'completo',
+	enlace_no_valido: 'enlace',
+};
+
+/** Hora de Madrid («18:42»), esté donde esté el navegador. `null` si no es un instante. */
+function horaEnMadrid(instante: string | undefined): string | null {
+	const fecha = new Date(instante ?? '');
+	if (Number.isNaN(fecha.getTime())) {
+		return null;
+	}
+	return new Intl.DateTimeFormat('es-ES', { timeZone: 'Europe/Madrid', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).format(fecha);
+}
+
+/** «dimarts 01/12 a les 18:12» (diseno.md S6). `null` si no es un instante. */
+function fechaDelBorrado(lang: Idioma, instante: string | undefined): string | null {
+	const hora = horaEnMadrid(instante);
+	if (hora === null) {
+		return null;
+	}
+	const fecha = new Date(instante!);
+	return rellenar(diccionario(lang).verif_fecha_plazo, {
+		dia: new Intl.DateTimeFormat(lang, { timeZone: 'Europe/Madrid', weekday: 'long' }).format(fecha),
+		// «05/12» con los dos ceros: en `es-ES` el día sale sin el suyo.
+		fecha: new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/Madrid', day: '2-digit', month: '2-digit' }).format(fecha),
+		hora,
+	});
+}
+
+/** Lo que trae S5 y no da la consulta de estado. No sale de la memoria de la página. */
+type DatosDeS5 = Pick<PasoAVerificacion, 'correo' | 'caduca' | 'avisoCorreo'> & { equipo: { nombre: string; categoria: string } };
+
+export interface OpcionesVerificacion {
+	cliente: ClienteApi;
+}
+
+/**
+ * `PantallaVerificacion` (S6): `abrir` pregunta el estado del enlace y enseña lo que toque. `null` si la página no la
+ * lleva. El código solo vive en su campo y en la petición: ni dirección, ni historial, ni almacenamiento, ni consola.
+ */
+function iniciarVerificacion(raiz: HTMLElement, opciones: OpcionesVerificacion & { lang: Idioma }) {
+	const { lang } = opciones;
+	const vista = raiz.querySelector<HTMLElement>('[data-verificacion]');
+	const formulario = vista?.querySelector<HTMLFormElement>('form[data-formulario="verificacion"]');
+	if (!vista || !formulario) {
+		return null;
+	}
+	const uno = <T extends HTMLElement = HTMLElement>(selector: string) => vista.querySelector<T>(selector)!;
+	const textos = diccionario(lang);
+	const maximos = JSON.parse(raiz.dataset.maximos ?? '[]') as Array<{ id: string; maxJugadores: number }>;
+	const cabecera = uno('[data-cabecera-verificacion]');
+	const titulo = uno('[data-titulo-verificacion]');
+	const carga = uno('[data-carga-verificacion]');
+	const pendiente = uno('[data-pendiente]');
+	const campo = uno<HTMLInputElement>('#verificacion-codigo');
+	const verificar = uno<HTMLButtonElement>('#verificacion-verificar');
+	const senal = uno<HTMLButtonElement>('[data-reenviar="senal"]');
+	const principal = uno<HTMLButtonElement>('#verificacion-reenviar-principal');
+	const anuncio = uno('[data-anuncio-reenvio]');
+	const fraseCompleta = uno('[data-frase-equipo-lleno]');
+	const fraseExito = uno('[data-frase-exito]');
+	const plantillaCompleta = fraseCompleta.textContent ?? '';
+	const plantillaExito = fraseExito.textContent ?? '';
+
+	let token = '';
+	let equipo: { nombre?: string; categoria?: string } = {};
+	/** El código está anulado o caducado: hay que pedir otro. */
+	let anulado = false;
+	/** La línea de arriba dice que el correo no salió (`avisoCorreo` de S5). */
+	let sinCorreo = false;
+	let temporizador: ReturnType<typeof setTimeout> | undefined;
+	/** Cambia con cada enlace que se abre: una respuesta anterior ya no se pinta. */
+	let turno = 0;
+
+	function aviso(marca: string, texto: string | null): void {
+		const nodo = uno(`[${marca}]`);
+		nodo.querySelector('[data-texto-aviso]')?.replaceChildren(texto ?? '');
+		mostrar(nodo, texto !== null);
+	}
+
+	function linea(selector: string, texto: string | null): void {
+		const nodo = uno(selector);
+		nodo.replaceChildren(texto ?? '');
+		mostrar(nodo, texto !== null);
+	}
+
+	function errorDelCodigo(texto: string | null): void {
+		pintarErrorCampo(vista!, campo.id, texto);
+		if (texto !== null) {
+			campo.focus();
+		}
+	}
+
+	/** Con el código anulado o caducado «Verificar» se desactiva y «Enviar un codi nou» pasa a ser la teja. */
+	function pedirOtro(si: boolean): void {
+		anulado = si;
+		verificar.disabled = si;
+		verificar.classList.toggle('secundario', si);
+		mostrar(senal, !si);
+		mostrar(uno('[data-reenviar-principal]'), si);
+	}
+
+	/** Los dos botones de reenvío van a la vez: solo se ve uno. */
+	function frenarReenvio(frenado: boolean, conEspera: boolean): void {
+		for (const boton of [senal, principal]) {
+			boton.disabled = frenado;
+			boton.querySelector('[data-texto-boton]')?.replaceChildren((conEspera ? boton.dataset.textoOcupado : boton.dataset.texto) ?? '');
+		}
+	}
+
+	/** `quitarAviso`: el de «espere» caduca con el freno; el de que el correo no salió, no. */
+	function soltarDentroDe(segundos: number, quitarAviso = false): void {
+		clearTimeout(temporizador);
+		temporizador = setTimeout(() => {
+			frenarReenvio(false, false);
+			if (quitarAviso) {
+				aviso('data-aviso-reenvio', null);
+			}
+		}, segundos * 1000);
+	}
+
+	function reiniciar(): void {
+		clearTimeout(temporizador);
+		equipo = {};
+		sinCorreo = false;
+		campo.value = '';
+		pintarErrorCampo(vista!, campo.id, null);
+		pedirOtro(false);
+		marcarBotonOcupado(verificar, false);
+		frenarReenvio(false, false);
+		anuncio.replaceChildren();
+		for (const marca of ['data-aviso-carga', 'data-aviso-verificar', 'data-aviso-reenvio']) {
+			aviso(marca, null);
+		}
+		for (const selector of ['[data-enviado-a]', '[data-valido-hasta]', '[data-aviso-plazo]']) {
+			linea(selector, null);
+		}
+		mostrar(uno('[data-aviso-enlace]'), true);
+	}
+
+	function verParte(parte: 'carga' | 'pendiente' | 'solo-cabecera' | PantallaDeVerificacion): void {
+		const esPantalla = (PANTALLAS_DE_VERIFICACION as readonly string[]).includes(parte);
+		mostrar(cabecera, !esPantalla);
+		mostrar(carga, parte === 'carga');
+		mostrar(pendiente, parte === 'pendiente');
+		for (const pantalla of PANTALLAS_DE_VERIFICACION) {
+			mostrar(uno(`#verificacion-${pantalla}`), pantalla === parte);
+		}
+	}
+
+	function verPantalla(pantalla: PantallaDeVerificacion): void {
+		clearTimeout(temporizador);
+		campo.value = '';
+		if (pantalla === 'completo') {
+			const max = maximoDeJugadores(maximos, equipo.categoria ?? '');
+			const conDatos = equipo.nombre !== undefined && max !== null;
+			// Sin el nombre o sin la cifra la frase se quita entera: mejor callar que inventar.
+			fraseCompleta.replaceChildren(conDatos ? rellenar(plantillaCompleta, { equipo: equipo.nombre!, max: max! }) : '');
+			mostrar(fraseCompleta, conDatos);
+		}
+		verParte(pantalla);
+		uno(`#verificacion-${pantalla}-titulo`).focus();
+	}
+
+	/** `reciente`: se acaba de verificar aquí. Si ya estaba verificada, el pago puede haber cambiado: sin etiqueta. */
+	function exito(reciente: boolean, avisoCorreo = false): void {
+		fraseExito.replaceChildren(equipo.nombre === undefined ? '' : rellenar(plantillaExito, { equipo: equipo.nombre }));
+		mostrar(uno('[data-exito-etiqueta]'), reciente);
+		mostrar(uno('[data-exito-pago]'), !avisoCorreo);
+		mostrar(uno('[data-exito-sin-correo]'), avisoCorreo);
+		verPantalla('exito');
+	}
+
+	function verPendiente(): void {
+		verParte('pendiente');
+		titulo.focus();
+	}
+
+	/** Lo que solo se sabe viniendo de S5. Sin correo enviado no se dice que lo está. */
+	function pintarDatosDeS5(datos: DatosDeS5): void {
+		const hora = horaEnMadrid(datos.caduca?.codigoEn);
+		const plazo = fechaDelBorrado(lang, datos.caduca?.inscripcionEn);
+		sinCorreo = datos.avisoCorreo;
+		linea('[data-enviado-a]', datos.avisoCorreo ? textos.verif_correo_no_enviado : rellenar(textos.verif_enviado_a, { correo: datos.correo }));
+		linea('[data-valido-hasta]', datos.avisoCorreo || hora === null ? null : rellenar(textos.verif_valido_hasta, { hora }));
+		linea('[data-aviso-plazo]', plazo === null ? null : rellenar(textos.verif_aviso_plazo, { fecha: plazo }));
+		mostrar(uno('[data-aviso-enlace]'), !datos.avisoCorreo);
+	}
+
+	async function abrir(nuevo: string | undefined, datos?: DatosDeS5): Promise<void> {
+		const miTurno = ++turno;
+		reiniciar();
+		verParte('carga');
+		if (nuevo === undefined) {
+			verPantalla('enlace');
+			return;
+		}
+		token = nuevo;
+		for (const enlace of vista!.querySelectorAll('a[data-volver-formulario]')) {
+			enlace.setAttribute('href', `${lang === 'es' ? '/es' : ''}/inscripcio/equip/#r=${token}`);
+		}
+		if (datos !== undefined) {
+			equipo = datos.equipo;
+			pintarDatosDeS5(datos);
+		}
+		const respuesta = await opciones.cliente.llamar(RUTA_ESTADO, { tokenReanudacion: token });
+		if (miTurno !== turno) {
+			return;
+		}
+		if (!respuesta.ok) {
+			if (respuesta.error === 'enlace_no_valido') {
+				verPantalla('enlace');
+			} else if (respuesta.error === 'limite_intentos') {
+				verParte('solo-cabecera');
+				aviso('data-aviso-carga', textoDeError(lang, respuesta));
+				titulo.focus();
+			} else {
+				// Servicio caído: si el enlace ya no vale, se sabrá al verificar.
+				verPendiente();
+			}
+			return;
+		}
+		equipo = (respuesta.equipo as typeof equipo | undefined) ?? equipo;
+		switch (respuesta.estado) {
+			case 'caducado':
+				verPantalla('caducada');
+				return;
+			case 'sustituido':
+				verPantalla('enlace');
+				return;
+			case 'bloqueado':
+				verPantalla('bloqueada');
+				return;
+			case 'verificado':
+				exito(false);
+				return;
+			default:
+				verPendiente();
+		}
+	}
+
+	async function comprobar(): Promise<void> {
+		errorDelCodigo(null);
+		aviso('data-aviso-verificar', null);
+		const lectura = leerCodigoEscrito(campo.value);
+		if (!lectura.ok) {
+			errorDelCodigo(textos.codigo_error_formato);
+			return;
+		}
+		const miTurno = turno;
+		const respuesta = await opciones.cliente.llamar(RUTA_VERIFICAR, { tokenReanudacion: token, codigo: lectura.codigo });
+		if (miTurno !== turno) {
+			return;
+		}
+		if (respuesta.ok) {
+			equipo = { ...equipo, ...(respuesta.equipo as typeof equipo | undefined) };
+			exito(true, respuesta.avisoCorreo === true);
+			return;
+		}
+		const pantalla = PANTALLA_DE_ERROR[respuesta.error];
+		if (pantalla !== undefined) {
+			verPantalla(pantalla);
+			return;
+		}
+		switch (respuesta.error) {
+			case 'codigo_incorrecto':
+				errorDelCodigo(textoDeError(lang, respuesta));
+				return;
+			case 'codigo_anulado':
+			case 'codigo_caducado':
+				pedirOtro(true);
+				errorDelCodigo(
+					textoDeError(lang, respuesta, { huecos: { fallos: FALLOS_DE_UN_CODIGO, minutos: MINUTOS_DE_UN_CODIGO } }),
+				);
+				return;
+			default:
+				if (respuesta.campos?.codigo !== undefined) {
+					errorDelCodigo(textos.codigo_error_formato);
+					return;
+				}
+				aviso('data-aviso-verificar', textoDeError(lang, respuesta));
+		}
+	}
+
+	async function reenviar(boton: HTMLButtonElement): Promise<void> {
+		frenarReenvio(true, true);
+		anuncio.replaceChildren();
+		aviso('data-aviso-reenvio', null);
+		const miTurno = turno;
+		const respuesta = await opciones.cliente.llamar(RUTA_REENVIAR, { tokenReanudacion: token, idioma: lang });
+		if (miTurno !== turno) {
+			return;
+		}
+		if (respuesta.ok) {
+			soltarDentroDe(FRENO_DE_REENVIO_SEGUNDOS);
+			linea('[data-valido-hasta]', null);
+			if (respuesta.avisoCorreo === true) {
+				// Se dice una sola vez: la línea de arriba sobra, y «Hem enviat…» hablaba de un código que ya no vale.
+				linea('[data-enviado-a]', null);
+				aviso('data-aviso-reenvio', textos.verif_correo_no_enviado);
+			} else {
+				if (sinCorreo) {
+					sinCorreo = false;
+					linea('[data-enviado-a]', null);
+				}
+				pedirOtro(false);
+				errorDelCodigo(null);
+				campo.value = '';
+				const hora = horaEnMadrid((respuesta.caduca as { codigoEn?: string } | undefined)?.codigoEn);
+				linea('[data-valido-hasta]', hora === null ? null : rellenar(textos.verif_valido_hasta, { hora }));
+				mostrar(uno('[data-aviso-enlace]'), true);
+				// Una sola vez: el freno no cuenta atrás. La segunda frase repite para el lector lo que dice el botón.
+				const frase = vista!.ownerDocument.createElement('p');
+				frase.textContent = textos.verif_reenviado;
+				const espera = vista!.ownerDocument.createElement('span');
+				espera.className = 'solo-lectores';
+				espera.textContent = textos.verif_reenviar_espera;
+				anuncio.replaceChildren(frase, espera);
+			}
+			// El botón pulsado queda desactivado: el foco va a donde se escribe el código.
+			campo.focus();
+			return;
+		}
+		const pantalla = PANTALLA_DE_ERROR[respuesta.error];
+		if (pantalla !== undefined) {
+			verPantalla(pantalla);
+			return;
+		}
+		aviso('data-aviso-reenvio', textoDeError(lang, respuesta));
+		if (respuesta.error === 'reenvio_demasiado_pronto') {
+			frenarReenvio(true, false);
+			soltarDentroDe(respuesta.reintentarEnSegundos ?? FRENO_DE_REENVIO_SEGUNDOS, true);
+			campo.focus();
+			return;
+		}
+		frenarReenvio(false, false);
+		boton.focus();
+	}
+
+	formulario.addEventListener('submit', (evento) => {
+		evento.preventDefault();
+		if (!verificar.disabled) {
+			// `ejecutarOcupado` libera el botón al acabar; con el código anulado tiene que seguir desactivado.
+			void ejecutarOcupado(verificar, comprobar).then(() => {
+				verificar.disabled = anulado;
+			});
+		}
+	});
+	for (const boton of [senal, principal]) {
+		boton.addEventListener('click', () => {
+			if (!boton.disabled) {
+				void reenviar(boton);
+			}
+		});
+	}
+
+	return {
+		abrir,
+		/** El título de lo que se está viendo: el de la cabecera o el de la pantalla de estado. */
+		enfocar(): void {
+			const pantalla = PANTALLAS_DE_VERIFICACION.find((id) => !uno(`#verificacion-${id}`).hidden);
+			(pantalla === undefined ? titulo : uno(`#verificacion-${pantalla}-titulo`)).focus();
+		},
+		ver(visible: boolean): void {
+			mostrar(vista, visible);
+		},
+	};
+}
+
+/**
+ * `/inscripcio/verificar/#v=<token>` (y recarga de S6): no sabe ni el correo ni las horas. `raiz` es
+ * `[data-pagina-verificar]`.
+ */
+export function iniciarPaginaVerificacion(raiz: HTMLElement, opciones: OpcionesVerificacion): void {
+	const verificacion = iniciarVerificacion(raiz, { ...opciones, lang: raiz.dataset.idioma === 'es' ? 'es' : 'ca' });
+	if (verificacion === null) {
+		return;
+	}
+	let abierto = leerFragmento(window.location.hash).v;
+	window.addEventListener('hashchange', () => {
+		// Solo otro enlace: «Salta al contingut» no vuelve a preguntar.
+		const nuevo = leerFragmento(window.location.hash).v;
+		if (nuevo !== undefined && nuevo !== abierto) {
+			abierto = nuevo;
+			void verificacion.abrir(nuevo);
+		}
+	});
+	void verificacion.abrir(abierto);
+}
+
+// ---------------------------------------------------------------------------------------------
 // Página de unirse: entrar con el enlace (T085, US5)
 // ---------------------------------------------------------------------------------------------
 
@@ -1952,7 +2359,7 @@ export function maximoDeJugadores(categorias: ReadonlyArray<{ id: string; maxJug
 
 export interface OpcionesUnirse {
 	cliente: ClienteApi;
-	/** Paso de S5 a S6. Por defecto navega; S6 en la misma página llega con T132 a T134. */
+	/** Paso de S5 a S6. Por defecto, S6 en la misma página; si la página no la lleva, navega. */
 	pasarAVerificacion?: (paso: PasoAVerificacion) => void;
 	/** Solo para las pruebas. */
 	ahora?: () => Date;
@@ -1997,8 +2404,39 @@ export function iniciarUnirse(raiz: HTMLElement, opciones: OpcionesUnirse): void
 	});
 	/** El equipo que se está viendo, para la pantalla de equipo lleno si pasa al enviar S5. */
 	let equipoVisto = { nombre: '', categoria: '' };
+	const verificacion = iniciarVerificacion(raiz, { ...opciones, lang: raiz.dataset.idioma === 'es' ? 'es' : 'ca' });
+	/** Con S5 enviado, la página tiene dos caras: S6 y, al volver atrás, el formulario ya vacío. */
+	let hayVerificacion = false;
+	function verVerificacion(visible: boolean): void {
+		verificacion?.ver(visible);
+		mostrar(marco, !visible);
+	}
+	/** S6 sin recargar (diseno.md S6). La dirección pasa a la de su página, sin nada en el estado del historial. */
+	function pasarEnLaPagina(paso: PasoAVerificacion): void {
+		hayVerificacion = true;
+		window.history.pushState(null, '', paso.url);
+		verVerificacion(true);
+		void verificacion?.abrir(paso.tokenReanudacion, { ...paso, equipo: equipoVisto });
+	}
+	if (verificacion !== null) {
+		window.addEventListener('popstate', () => {
+			if (!hayVerificacion) {
+				return;
+			}
+			const enVerificacion = window.location.pathname.endsWith('/inscripcio/verificar/');
+			// Solo si cambia de cara: «Salta al contingut» también dispara `popstate`.
+			const cambia = marco.hidden !== enVerificacion;
+			verVerificacion(enVerificacion);
+			if (cambia && enVerificacion) {
+				verificacion.enfocar();
+			} else if (cambia) {
+				nombreEquipo?.focus();
+			}
+		});
+	}
 	const tutor = iniciarFormularioTutor(marco, {
 		...opciones,
+		pasarAVerificacion: opciones.pasarAVerificacion ?? (verificacion === null ? undefined : pasarEnLaPagina),
 		lang: raiz.dataset.idioma === 'es' ? 'es' : 'ca',
 		bloquear: (id) => verPantalla(id),
 		completo: () => pintar({ tipo: 'completo', ...equipoVisto }),

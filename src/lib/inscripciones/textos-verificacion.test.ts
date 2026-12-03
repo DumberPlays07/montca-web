@@ -4,6 +4,7 @@
  */
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
+import { textosPantallaVerificacion } from '../../components/inscripciones/textos-verificacion.ts';
 import { t, type ClaveTextoInscripcion } from '../../components/inscripciones/textos-inscripciones.ts';
 
 type Fila = [ClaveTextoInscripcion, string, string];
@@ -27,6 +28,8 @@ const PROPIAS: Fila[] = [
 	['verif_aviso_titulo', 'Pot tornar més tard', 'Puede volver más tarde'],
 	['verif_aviso_texto', "Pot tancar aquesta pàgina i tornar amb l'enllaç del correu.", 'Puede cerrar esta página y volver con el enlace del correo.'],
 	['verif_aviso_plazo', 'Si no verifica abans del {fecha}, esborrarem la inscripció i les dades.', 'Si no verifica antes del {fecha}, borraremos la inscripción y los datos.'],
+	['verif_correo_no_enviado', 'No hem pogut enviar el correu amb el codi. Espere un minut i polse "Enviar un codi nou".', 'No hemos podido enviar el correo con el código. Espere un minuto y pulse "Enviar un código nuevo".'],
+	['verif_fecha_plazo', '{dia} {fecha} a les {hora}', '{dia} {fecha} a las {hora}'],
 	['verif_caducada_titulo', 'La inscripció ha caducat', 'La inscripción ha caducado'],
 	['verif_caducada_frase', "Han passat més de {horas} hores sense verificar i hem esborrat les dades. Per a inscriure el menor, cal emplenar el formulari de nou amb l'enllaç o el codi de l'equip.", 'Han pasado más de {horas} horas sin verificar y hemos borrado los datos. Para inscribir al menor, hay que rellenar el formulario de nuevo con el enlace o el código del equipo.'],
 	['verif_completo_titulo', "L'equip s'ha completat", 'El equipo se ha completado'],
@@ -75,5 +78,17 @@ describe('textos de S6 (verificación)', () => {
 		for (const clave of COMPARTIDAS) {
 			assert.ok(t('ca', clave) && t('es', clave), clave);
 		}
+	});
+});
+
+describe('textosPantallaVerificacion (T133)', () => {
+	it('rellena lo que sale del evento y de las reglas, y deja para el script lo que sale de la respuesta', () => {
+		const textos = textosPantallaVerificacion('ca', { importe: '10 €' });
+		assert.equal(textos.caducadaFrase, t('ca', 'verif_caducada_frase').replace('{horas}', '48'));
+		assert.equal(textos.exitoPago, t('ca', 'adulto_exito_pago').replace('{importe}', '10 €'));
+		assert.equal(textos.bloqueadaFrase, t('ca', 'error_inscripcion_bloqueada'));
+		assert.equal(textos.completoFrase, t('ca', 'verif_completo_frase'));
+		assert.equal(textos.exitoFrase, t('ca', 'verif_exito_frase'));
+		assert.equal(textosPantallaVerificacion('es', { importe: '10 €' }).titulo, 'Verifique su correo');
 	});
 });
