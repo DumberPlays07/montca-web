@@ -56,10 +56,12 @@ const descritoPor = [ayuda ? idAyuda : null, idError].filter(Boolean).join(' ');
 </div>
 
 <style>
-	/* Ancho para unos 8 caracteres (6 cifras y un espacio). */
+	/* Ancho para unos 8 caracteres (6 cifras y un espacio). Va como `width: 100%` con tope de 10rem y no al
+	   revés: con un ancho fijo, un contenedor que se ajusta a su contenido (el portal, `PantallaEstado`) no
+	   podía ser más estrecho que el campo y a 180 px CSS (zoom al 200 % de 360 px, FR-095) se salía de la columna. */
 	.campo-entrada {
-		width: 10rem;
-		max-width: 100%;
+		width: 100%;
+		max-width: 10rem;
 		font-size: 1.125rem;
 		font-variant-numeric: tabular-nums;
 		letter-spacing: 0.12em;

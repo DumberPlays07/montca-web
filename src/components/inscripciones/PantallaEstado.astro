@@ -47,11 +47,21 @@ const hayAccion = Astro.slots.has('accion');
 </section>
 
 <style>
+	/* `stretch` y no `flex-start`: con `flex-start` cada bloque se ajustaba a su contenido y el texto, o una pieza
+	   ancha dentro de él, no podía ser más estrecha que su palabra más larga (reflujo a 180 px CSS, FR-095). El
+	   icono y la acción siguen a su tamaño, a la izquierda. */
 	.pantalla {
 		display: flex;
 		flex-direction: column;
-		align-items: flex-start;
+		align-items: stretch;
 		gap: var(--espacio-3);
+		min-width: 0;
+	}
+
+	.pantalla-icono,
+	.pantalla-accion {
+		align-self: flex-start;
+		max-width: 100%;
 	}
 
 	.pantalla[hidden] {
@@ -73,10 +83,14 @@ const hayAccion = Astro.slots.has('accion');
 		margin: 0;
 		font-size: 1.75rem;
 		line-height: 1.15;
+		/* Una palabra larga («inscripcions») solo se parte si no cabe entera; el tamaño de la letra no cambia. */
+		overflow-wrap: anywhere;
 	}
 
 	.pantalla-texto {
+		min-width: 0;
 		max-width: 60ch;
+		overflow-wrap: anywhere;
 		font-size: 1rem;
 		line-height: 1.55;
 	}
