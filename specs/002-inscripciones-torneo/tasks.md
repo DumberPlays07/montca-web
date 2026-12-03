@@ -314,7 +314,7 @@ description: "Tareas de la spec 002: inscripciones del Torneo de Navidad"
 
 - [x] T118 [US10] Saúl · En `…_rpc_publicas.sql` (`inscribir_menor`) y `casos-de-uso/inscribir-menor.ts`: comprobación de A4 con salud en los dos sitios; la Function renderiza las siete casillas (marcadas o no) con su SHA-256 y la RPC las guarda con la salud en `autorizacion_pendiente` (FR-040, FR-105)
 - [x] T119 [P] [US10] Saúl · Claves de los tramos 4 y 5 (salud, aviso de A4 en `role="status"`, error de A4 con las dos salidas) en `textos-inscripciones.ts` (diseno.md S5)
-- [ ] T120 [P] [US10] Pablo · En `FormularioTutor.astro`: tramo 4 (cinco áreas de texto plegadas con `DesplegableOpcional` y «Esborrar la informació de salut») y tramo 5 (A1 a A7 con `CasillaLegal` en el orden del Anexo A, A4 en su sitio entre A3 y A5) y la capa `inscripcion-infantil-cadet` entera (diseno.md S5, FR-039, FR-043)
+- [x] T120 [P] [US10] Pablo · En `FormularioTutor.astro`: tramo 4 (cinco áreas de texto plegadas con `DesplegableOpcional` y «Esborrar la informació de salut») y tramo 5 (A1 a A7 con `CasillaLegal` en el orden del Anexo A, A4 en su sitio entre A3 y A5) y la capa `inscripcion-infantil-cadet` entera (diseno.md S5, FR-039, FR-043)
 - [ ] T121 [US10] Saúl · En `src/scripts/inscripciones-cliente.ts`: A4 aparece con el primer dato de salud, se quita y se **desmarca** al vaciarlos, y plegar el tramo no borra (diseno.md S5)
 - [x] T122 [US10] Saúl · En `pruebas/e2e/e5-menor.test.ts`: matriz de salud y A4 y petición manipulada con salud sin A4 (plan §4, E5)
 

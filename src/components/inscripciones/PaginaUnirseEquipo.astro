@@ -29,7 +29,7 @@ import FormularioTutor from './FormularioTutor.astro';
 import PaginaUnirse from './PaginaUnirse.astro';
 import { textosFormularioAdulto, textosLegalesAdulto } from './textos-adulto';
 import { t } from './textos-inscripciones';
-import { textosFormularioTutor } from './textos-tutor';
+import { textosFormularioTutor, textosLegalesTutor } from './textos-tutor';
 import { textosPaginaUnirse } from './textos-unirse';
 
 interface Props {
@@ -66,7 +66,9 @@ if (infantil?.anioNacimientoDesde === undefined || infantil.anioNacimientoHasta 
 }
 const aniosInfantil = { desde: infantil.anioNacimientoDesde, hasta: infantil.anioNacimientoHasta };
 const importe = evento.precio.confirmado ? evento.precio.texto[lang] : tEvento(lang, 'precioPendiente');
-const legales = textosLegalesAdulto(leerTextosLegales(textosLegalesGenerados), TORNEO, lang);
+const textosLegales = leerTextosLegales(textosLegalesGenerados);
+const legales = textosLegalesAdulto(textosLegales, TORNEO, lang);
+const legalesTutor = textosLegalesTutor(textosLegales, TORNEO, lang);
 ---
 
 <BaseLayout
@@ -94,7 +96,12 @@ const legales = textosLegalesAdulto(leerTextosLegales(textosLegalesGenerados), T
 				capa={legales.capa}
 				urlPortal={urlPortal}
 			/>
-			<FormularioTutor lang={lang} textos={textosFormularioTutor(lang, aniosInfantil)} />
+			<FormularioTutor
+				lang={lang}
+				textos={textosFormularioTutor(lang, aniosInfantil)}
+				casillas={legalesTutor.casillas}
+				capa={legalesTutor.capa}
+			/>
 		</PaginaUnirse>
 	</main>
 </BaseLayout>

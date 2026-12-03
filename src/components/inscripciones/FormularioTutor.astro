@@ -1,11 +1,12 @@
 ---
 /**
- * Formulario del tutor para infantil/cadete (T113, diseno.md S5, FR-035 a FR-037). Va en el hueco de la página de
- * unirse (`PaginaUnirse`), debajo de la cabecera con el nombre del equipo.
+ * Formulario del tutor para infantil/cadete (T113 y T120, diseno.md S5, FR-035 a FR-043). Va en el hueco de la página
+ * de unirse (`PaginaUnirse`), debajo de la cabecera con el nombre del equipo.
  *
- * De arriba abajo: línea de la categoría, aviso para el tutor, índice y los tramos 1 (tutor), 2 (menor) y 3
- * (contactos de emergencia, con el segundo contacto plegado). **El nombre del equipo no está en este HTML** (FR-088).
- * Ningún texto está escrito aquí: llegan en `textos`.
+ * De arriba abajo: línea de la categoría, aviso para el tutor, índice, los tramos 1 (tutor), 2 (menor), 3 (contactos
+ * de emergencia, con el segundo contacto plegado), 4 (salud, plegado) y 5 (casillas A1 a A7 en el orden del Anexo A),
+ * la capa `capa-inscripcion-infantil-cadet` entera y el botón. **El nombre del equipo no está en este HTML** (FR-088).
+ * Ningún texto está escrito aquí: los de interfaz llegan en `textos` y los legales en `casillas` y `capa`.
  *
  * ── Lo que usa el script (ids y atributos `data-*`) ──
  *
@@ -19,6 +20,9 @@
  *     `#tutor-menor-fecha-error`.
  *   - Relación: radios `#tutor-relacion-1|2|3`; error `#tutor-relacion-error`.
  *   - `#tutor-contacto2`: `DesplegableOpcional` (llevar vacía y pliega).
+ *   - `#tutor-salud`: `DesplegableOpcional` (plegar no borra; `[data-borrar-desplegable]` vacía los cinco).
+ *   - `[data-aviso-a4]` (oculto): anuncio de que aparece A4, dentro de una región `role="status"` fija del tramo 4.
+ *   - `[data-casilla-salud]` (oculto): la fila de A4; sale en cuanto hay algún dato de salud.
  *   - `[data-aviso-envio]` (oculto) dentro de la región `role="status"` fija `[data-zona-aviso]`; texto en
  *     `[data-texto-aviso]`.
  *   - `#tutor-enviar[data-boton-enviar]`.
@@ -38,6 +42,8 @@
  *   | `contacto2Nombre`             | `tutor-contacto2-nombre`   | `contacto2.nombre`       |
  *   | `contacto2Telefono`           | `tutor-contacto2-telefono` | `contacto2.telefono`     |
  *   | `contacto2Relacion`           | `tutor-contacto2-relacion` | `contacto2.relacion`     |
+ *   | `alergias`, `lesiones`, `enfermedad`, `medicacion`, `observaciones` | `tutor-salud-<name>` | `salud.<name>` |
+ *   | `a1` … `a7`                   | `tutor-a1` … `tutor-a7`    | `casillas.<name>`        |
  *
  * El token (`#t=` o `#r=`) y el `claveEnvio` los pone el script.
  */
@@ -46,22 +52,43 @@ import AvisoFormulario from './AvisoFormulario.astro';
 import BotonEnviar from './BotonEnviar.astro';
 import CampoFecha from './CampoFecha.astro';
 import CampoTexto from './CampoTexto.astro';
+import CasillaLegal from './CasillaLegal.astro';
 import DesplegableOpcional from './DesplegableOpcional.astro';
 import './formulario.css';
 import GrupoOpciones from './GrupoOpciones.astro';
+import RecuadroInformativo from './RecuadroInformativo.astro';
 import ResumenErrores from './ResumenErrores.astro';
 import TramoFormulario from './TramoFormulario.astro';
-import type { TextosFormularioTutor } from './tipos-inscripciones';
+import type { CasillaTutorProp, TextoLegalProp, TextosFormularioTutor } from './tipos-inscripciones';
 
 interface Props {
 	lang: Idioma;
 	textos: TextosFormularioTutor;
+	/** A1 a A7, en el orden del Anexo A. */
+	casillas: CasillaTutorProp[];
+	/** Capa `capa-inscripcion-infantil-cadet`. */
+	capa: TextoLegalProp;
 }
 
-const { lang, textos } = Astro.props;
+const { lang, textos, casillas, capa } = Astro.props;
 
 const datosCategoria = textos.categoriaLinea.split(' · ');
-const tramos = [textos.tramoTutor, textos.tramoMenor, textos.tramoEmergencia];
+const tramos = [
+	textos.tramoTutor,
+	textos.tramoMenor,
+	textos.tramoEmergencia,
+	textos.tramoSalud,
+	textos.tramoAutorizaciones,
+];
+
+// Los `name` y las claves de `salud` del contrato, en el orden de la pantalla.
+const camposDeSalud = [
+	['alergias', textos.saludAlergias],
+	['lesiones', textos.saludLesiones],
+	['enfermedad', textos.saludEnfermedad],
+	['medicacion', textos.saludMedicacion],
+	['observaciones', textos.saludObservaciones],
+] as const;
 ---
 
 <div class="inscripcion-tutor" data-formulario-tutor data-idioma={lang} hidden>
@@ -174,6 +201,64 @@ const tramos = [textos.tramoTutor, textos.tramoMenor, textos.tramoEmergencia];
 			</DesplegableOpcional>
 		</TramoFormulario>
 
+		<TramoFormulario id="tutor-tramo-4" numero={4} titulo={textos.tramoSalud} enfocable>
+			<p class="texto-tramo">{textos.saludTexto}</p>
+			<div>
+				<DesplegableOpcional
+					id="tutor-salud"
+					textoAnadir={textos.saludAnadir}
+					resumen={textos.saludResumen}
+					resumenUno={textos.saludResumenUno}
+					textoBorrar={textos.saludBorrar}
+				>
+					{
+						camposDeSalud.map(([nombre, etiqueta]) => (
+							<div class="campo" data-campo>
+								<label class="campo-etiqueta" for={`tutor-salud-${nombre}`}>
+									{etiqueta}
+								</label>
+								{/* Sin `autocomplete`: el navegador no recuerda ni restaura datos de salud. */}
+								<textarea class="campo-entrada area" id={`tutor-salud-${nombre}`} name={nombre} rows="3" autocomplete="off" />
+							</div>
+						))
+					}
+				</DesplegableOpcional>
+				<div role="status">
+					<p class="aviso-a4" data-aviso-a4 hidden>{textos.saludAvisoA4}</p>
+				</div>
+			</div>
+		</TramoFormulario>
+
+		<TramoFormulario id="tutor-tramo-5" numero={5} titulo={textos.tramoAutorizaciones} enfocable>
+			<p class="texto-tramo">{textos.autorizacionesTexto}</p>
+			{
+				casillas.map((casilla) => {
+					const nombre = casilla.codigo.toLowerCase();
+					const fila = (
+						<CasillaLegal
+							id={`tutor-${nombre}`}
+							name={nombre}
+							codigo={casilla.codigo}
+							titulo={casilla.titulo}
+							texto={casilla.texto}
+							nota={casilla.nota}
+							borrador={casilla.borrador}
+							textoNuevaPestana={textos.nuevaPestana}
+						/>
+					);
+					return casilla.codigo === 'A4' ? (
+						<div data-casilla-salud hidden>
+							{fila}
+						</div>
+					) : (
+						fila
+					);
+				})
+			}
+		</TramoFormulario>
+
+		<RecuadroInformativo id="tutor-capa" texto={capa.texto} borrador={capa.borrador} textoNuevaPestana={textos.nuevaPestana} />
+
 		<div class="envio">
 			<div role="status" data-zona-aviso>
 				<div data-aviso-envio hidden>
@@ -229,6 +314,17 @@ const tramos = [textos.tramoTutor, textos.tramoMenor, textos.tramoEmergencia];
 	.texto-tramo {
 		max-width: 60ch;
 		margin: 0;
+	}
+
+	/* Área de texto de salud: solo crece hacia abajo, para no provocar desplazamiento horizontal. */
+	.area {
+		resize: vertical;
+	}
+
+	.aviso-a4 {
+		max-width: 60ch;
+		margin: var(--espacio-4) 0 0;
+		font-weight: 600;
 	}
 
 	/* Región de aviso y botón de envío, juntos: sin hueco con el aviso oculto, y 24 px entre los dos cuando se ve. */
