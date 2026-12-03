@@ -323,15 +323,17 @@ export interface ErrorDeCampo {
 
 /**
  * La línea del resumen con el campo delante («Nom i cognoms: aquest camp és obligatori», WCAG 3.3.1): la etiqueta
- * visible del campo, o el título corto de una casilla. La inicial del mensaje pasa a minúscula salvo en una sigla
- * («DNI»). Sin etiqueta, el mensaje va tal cual.
+ * visible del campo o el título corto de una casilla. Se quita «(opcional)»: si el campo sale en el resumen, ya hay
+ * que rellenarlo o corregirlo. La inicial del mensaje pasa a minúscula salvo en una sigla («DNI»). Sin etiqueta, el
+ * mensaje va tal cual.
  */
 function lineaDeResumen(documento: Document, campo: string, texto: string): string {
 	const etiqueta = documento
 		.getElementById(campo)
 		?.closest('[data-campo]')
 		?.querySelector('.campo-etiqueta, .casilla-titulo')
-		?.textContent?.trim();
+		?.textContent?.replace(/\s*\(opcional\)\s*$/, '')
+		.trim();
 	if (!etiqueta) {
 		return texto;
 	}
@@ -565,12 +567,10 @@ function comprobadores(campos: Record<string, string>) {
 			campos[ruta] = 'formato';
 		}
 	};
-	// Con nombre de contacto de emergencia hace falta su teléfono; un teléfono solo se admite.
+	// El contacto de emergencia es opcional, pero nombre y teléfono van juntos.
 	const emergencia = (persona: string, valores: { emergenciaNombre: string; emergenciaTelefono: string }) => {
-		if (valores.emergenciaNombre.trim() !== '') {
-			nombre(`${persona}.contactoEmergencia.nombre`, valores.emergenciaNombre);
-		}
 		if (valores.emergenciaNombre.trim() !== '' || valores.emergenciaTelefono.trim() !== '') {
+			nombre(`${persona}.contactoEmergencia.nombre`, valores.emergenciaNombre);
 			telefono(`${persona}.contactoEmergencia.telefono`, valores.emergenciaTelefono);
 		}
 	};
@@ -671,6 +671,9 @@ export function textoDeErrorDeCampo(lang: Idioma, ruta: string, codigo: string):
 	const textos = diccionario(lang);
 	if (codigo === 'obligatoria') {
 		return textos.error_casilla_obligatoria;
+	}
+	if (codigo === 'obligatorio' && ruta.includes('.contactoEmergencia.')) {
+		return ruta.endsWith('telefono') ? textos.campo_emergencia_falta_telefono : textos.campo_emergencia_falta_nombre;
 	}
 	if (codigo === 'formato') {
 		if (ruta.endsWith('correo')) {

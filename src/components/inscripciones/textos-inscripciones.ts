@@ -142,6 +142,9 @@ export const textosInscripciones = {
 		campo_fecha: 'Escriga una data vàlida: dia, mes i any',
 		campo_fecha_futura: 'La data no pot ser posterior a hui',
 		campo_demasiado_largo: 'Com a màxim {max} caràcters',
+		// El contacte d'emergència és opcional, però el nom i el telèfon van junts.
+		campo_emergencia_falta_telefono: "Escriga també el telèfon del contacte d'emergència, o esborre'n el nom.",
+		campo_emergencia_falta_nombre: "Escriga també el nom del contacte d'emergència, o esborre'n el telèfon.",
 
 		// --- Portal de inscripción (P, diseno.md) ------------------------------------------------
 		portal_titulo: 'Inscripció',
@@ -509,6 +512,8 @@ export const textosInscripciones = {
 		campo_fecha: 'Escriba una fecha válida: día, mes y año',
 		campo_fecha_futura: 'La fecha no puede ser posterior a hoy',
 		campo_demasiado_largo: 'Como máximo {max} caracteres',
+		campo_emergencia_falta_telefono: 'Escriba también el teléfono del contacto de emergencia, o borre su nombre.',
+		campo_emergencia_falta_nombre: 'Escriba también el nombre del contacto de emergencia, o borre su teléfono.',
 
 		portal_titulo: 'Inscripción',
 		portal_crear_titulo: 'Crear un equipo',

@@ -1234,3 +1234,20 @@ describe('resumen de errores · cada línea dice qué campo es (WCAG 3.3.1)', ()
 		);
 	});
 });
+
+describe('contacto de emergencia a medias en S4', () => {
+	for (const [escrito, valor, vacio, linea, error] of [
+		['adulto-emergencia-nombre', 'Anna', 'adulto-emergencia-telefono', "Telèfon: escriga també el telèfon del contacte d'emergència, o esborre'n el nom.", "Escriga també el telèfon del contacte d'emergència, o esborre'n el nom."],
+		['adulto-emergencia-telefono', '600333444', 'adulto-emergencia-nombre', "Nom: escriga també el nom del contacte d'emergència, o esborre'n el telèfon.", "Escriga també el nom del contacte d'emergència, o esborre'n el telèfon."],
+	] as const) {
+		it(`solo ${escrito}: no se envía; el campo que falta lo dice y el resumen no dice «(opcional)»`, async () => {
+			const p = await abrirS4();
+			p.rellenarTodo();
+			p.escribir({ [escrito]: valor });
+			await p.enviar();
+			assert.equal(p.envios.length, 0);
+			assert.equal(p.errorDe(vacio), error);
+			assert.deepEqual(p.enlacesDelResumen(), [[`#${vacio}`, linea]]);
+		});
+	}
+});
