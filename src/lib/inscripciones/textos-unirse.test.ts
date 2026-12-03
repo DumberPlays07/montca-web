@@ -19,7 +19,7 @@ const DE_DISENO: ReadonlyArray<[ClaveTextoInscripcion, string]> = [
 	['unirse_completo_titulo', '{equipo} ja està complet'],
 	['unirse_completo_frase', 'Té el màxim de {max} jugadors.'],
 	['unirse_volver_inscripcion', 'Tornar a la inscripció'],
-	['codigo_error_formato', 'El codi té 6 números'],
+	['codigo_error_formato', 'El codi té 6 xifres'],
 	['error_codigo_no_valido', 'Codi no vàlid'],
 	['error_limite_intentos', "Massa intents seguits. Torne-ho a provar d'ací a {espera}."],
 ];
@@ -78,7 +78,7 @@ describe('entrada por código · textos de S3 (T090)', () => {
 		assert.equal(t('es', 'error_codigo_no_valido'), 'Código no válido');
 	});
 
-	it('el campo dice que son 6 números en los dos idiomas', () => {
+	it('el campo dice que son 6 cifras en los dos idiomas', () => {
 		for (const idioma of IDIOMAS) {
 			assert.match(t(idioma, 'codigo_error_formato'), /6/);
 		}

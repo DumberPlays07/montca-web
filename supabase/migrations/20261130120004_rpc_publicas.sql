@@ -563,8 +563,17 @@ begin
     end if;
     v_canje := true;
   else
-    -- La rama del token de reanudación (T127) llega con su historia.
-    return jsonb_build_object('ok', false, 'error', 'enlace_no_valido');
+    -- El enlace de reanudación (FR-104): solo mientras la inscripción está pendiente y dentro de las 48 horas, haya
+    -- corrido o no la purga. Una bloqueada también entra: el formulario nuevo es su salida (FR-107).
+    select e.* into v_equipo
+      from inscripciones.verificacion v
+      join inscripciones.jugador j on j.id = v.jugador_id
+      join inscripciones.equipo e on e.id = j.equipo_id
+     where v.token_reanudacion = btrim(p_token_reanudacion)
+       and j.creado_en > inscripciones.ahora_madrid() - interval '48 hours';
+    if not found then
+      return jsonb_build_object('ok', false, 'error', 'enlace_no_valido');
+    end if;
   end if;
 
   if not inscripciones.inscripciones_abiertas(v_equipo.torneo) then
@@ -1012,3 +1021,323 @@ revoke all on function public.inscribir_menor(text, uuid, jsonb, jsonb, jsonb, t
   from public, anon, authenticated;
 grant execute on function public.inscribir_menor(text, uuid, jsonb, jsonb, jsonb, text, text, text, text, jsonb)
   to service_role;
+
+-- ---------------------------------------------------------------------------
+-- verificar_inscripcion (T126, US11, FR-044 a FR-053; contrato, «verificar_inscripcion en detalle»)
+-- ---------------------------------------------------------------------------
+-- El tutor introduce el código: llega como HMAC, igual que se guardó. Un código incorrecto se devuelve como
+-- resultado, no como excepción, para que el intento quede anotado. No mira si las inscripciones siguen
+-- abiertas (P-18). La salida lleva lo que necesita C5 y ni tokens ni el código del equipo.
+create function public.verificar_inscripcion(
+  p_token_reanudacion text,
+  p_codigo_hash text
+)
+returns jsonb
+language plpgsql
+volatile
+security definer
+set search_path = ''
+as $$
+declare
+  c_plazo           constant interval := interval '48 hours';
+  c_validez_codigo  constant interval := interval '30 minutes';
+  c_max_intentos    constant integer := 5;
+  c_max_totales     constant integer := 25;
+  v_token           text := nullif(btrim(p_token_reanudacion), '');
+  v_torneo          text;
+  v_identidad       text;
+  v_jugador_id      uuid;
+  v_equipo          inscripciones.equipo%rowtype;
+  v_jugador         inscripciones.jugador%rowtype;
+  v_verificacion    inscripciones.verificacion%rowtype;
+  v_autorizacion    inscripciones.autorizacion_pendiente%rowtype;
+  v_tutor           inscripciones.tutor%rowtype;
+  v_imagen          boolean;
+  v_restriccion     text;
+  v_correo_id       uuid;
+  v_ahora           timestamptz := inscripciones.ahora_madrid();
+begin
+  -- Primero la identidad del menor, con el mismo bloqueo que inscribir_menor: una sustitución y una verificación
+  -- del mismo menor se atienden de una en una. Para saber quién es se lee sin bloquear y se vuelve a leer después.
+  select j.torneo, j.identidad_norm, j.id, j.equipo_id
+    into v_torneo, v_identidad, v_jugador_id, v_equipo.id
+    from inscripciones.verificacion v join inscripciones.jugador j on j.id = v.jugador_id
+   where v.token_reanudacion = v_token;
+  if not found then
+    return jsonb_build_object('ok', false, 'error', 'enlace_no_valido');
+  end if;
+  perform pg_advisory_xact_lock(hashtextextended(v_torneo || '|' || v_identidad, 0));
+
+  -- Después el equipo (el cupo) y la verificación.
+  select e.* into v_equipo from inscripciones.equipo e where e.id = v_equipo.id for update;
+  select v.* into v_verificacion
+    from inscripciones.verificacion v
+   where v.jugador_id = v_jugador_id and v.token_reanudacion = v_token
+     for update;
+  -- 0 · Pudo sustituirse o borrarse mientras se esperaba el turno.
+  if not found then
+    return jsonb_build_object('ok', false, 'error', 'enlace_no_valido');
+  end if;
+  select j.* into v_jugador from inscripciones.jugador j where j.id = v_jugador_id;
+
+  -- 1 · 48 horas desde el formulario: se borra aunque la purga no haya pasado todavía.
+  if v_jugador.creado_en <= v_ahora - c_plazo then
+    insert into inscripciones.verificacion_cerrada (token_reanudacion, equipo_id, motivo)
+    values (v_token, v_equipo.id, 'caducado');
+    delete from inscripciones.jugador j where j.id = v_jugador_id;
+    return jsonb_build_object('ok', false, 'error', 'inscripcion_caducada');
+  end if;
+
+  -- 2 · Lo que impide probar un código. No cuenta como intento.
+  if v_verificacion.bloqueada_en is not null then
+    return jsonb_build_object('ok', false, 'error', 'inscripcion_bloqueada');
+  end if;
+  if v_verificacion.anulado_en is not null then
+    return jsonb_build_object('ok', false, 'error', 'codigo_anulado');
+  end if;
+  if v_verificacion.ultimo_envio_en <= v_ahora - c_validez_codigo then
+    return jsonb_build_object('ok', false, 'error', 'codigo_caducado');
+  end if;
+
+  -- 3 · Código incorrecto (FR-046, FR-107).
+  if v_verificacion.codigo_hash is distinct from p_codigo_hash then
+    update inscripciones.verificacion v
+       set intentos = v.intentos + 1,
+           intentos_totales = v.intentos_totales + 1,
+           anulado_en = case when v.intentos + 1 >= c_max_intentos then v_ahora end,
+           bloqueada_en = case when v.intentos_totales + 1 >= c_max_totales then v_ahora end
+     where v.jugador_id = v_jugador_id
+    returning v.* into v_verificacion;
+    if v_verificacion.bloqueada_en is not null then
+      return jsonb_build_object('ok', false, 'error', 'inscripcion_bloqueada');
+    end if;
+    if v_verificacion.anulado_en is not null then
+      return jsonb_build_object('ok', false, 'error', 'codigo_anulado');
+    end if;
+    return jsonb_build_object(
+      'ok', false, 'error', 'codigo_incorrecto',
+      -- Los del código o los de la inscripción, lo que se acabe antes (FR-107).
+      'intentos_restantes', least(c_max_intentos - v_verificacion.intentos, c_max_totales - v_verificacion.intentos_totales));
+  end if;
+
+  -- 4 · Equipo completo: se borra al menor y todo lo suyo, sin dejar rastro del enlace (FR-051).
+  if inscripciones.estado_equipo(v_equipo.id) = 'completo' then
+    delete from inscripciones.jugador j where j.id = v_jugador_id;
+    return jsonb_build_object('ok', false, 'error', 'equipo_completo');
+  end if;
+
+  -- 5 · El registro va antes que la salud y que el cambio de estado: sus disparadores lo exigen.
+  select a.* into v_autorizacion from inscripciones.autorizacion_pendiente a where a.jugador_id = v_jugador_id;
+  select t.* into v_tutor from inscripciones.tutor t where t.jugador_id = v_jugador_id;
+  v_imagen := jsonb_path_exists(v_autorizacion.casillas, '$[*] ? (@.codigo == "A6" && @.aceptada == true)');
+  begin
+    insert into inscripciones.registro_autorizacion
+      (torneo, jugador_id, tutor_nombre, tutor_correo_verificado, menor_nombre, menor_fecha_nacimiento,
+       equipo_nombre, categoria, autorizado_en, version_privacidad, casillas, salud_declarada,
+       verificacion_enviada_en, verificada_en, verificacion_intentos)
+    values
+      (v_jugador.torneo, v_jugador_id, v_tutor.nombre_completo, v_tutor.correo, v_jugador.nombre_completo,
+       v_jugador.fecha_nacimiento, v_equipo.nombre, v_equipo.categoria, v_ahora, v_autorizacion.version_privacidad,
+       v_autorizacion.casillas, v_autorizacion.salud is not null, v_verificacion.enviado_en, v_ahora,
+       -- Los fallidos y el que acaba de acertar.
+       v_verificacion.intentos_totales + 1);
+
+    if v_autorizacion.salud is not null then
+      insert into inscripciones.datos_salud (jugador_id, alergias, lesiones, enfermedad, medicacion, observaciones)
+      values (v_jugador_id, v_autorizacion.salud ->> 'alergias', v_autorizacion.salud ->> 'lesiones',
+              v_autorizacion.salud ->> 'enfermedad', v_autorizacion.salud ->> 'medicacion',
+              v_autorizacion.salud ->> 'observaciones');
+    end if;
+
+    update inscripciones.jugador j
+       set estado = 'inscrito_pendiente_pago', imagen_aceptada = v_imagen
+     where j.id = v_jugador_id;
+  exception when unique_violation then
+    get stacked diagnostics v_restriccion = constraint_name;
+    if v_restriccion <> 'jugador_identidad_inscrito_unica' then
+      raise;
+    end if;
+    -- El bloque deshace lo suyo (también el registro); el pendiente se borra aparte.
+    delete from inscripciones.jugador j where j.id = v_jugador_id;
+    return jsonb_build_object('ok', false, 'error', 'jugador_duplicado');
+  end;
+
+  -- D: la imagen es del menor; la lista de actividades, del tutor, que es quien marca la casilla (data-model §6).
+  if v_imagen then
+    insert into inscripciones.consentimiento_imagen (torneo, persona_nombre, contacto_correo, es_menor, id_texto)
+    select v_jugador.torneo, v_jugador.nombre_completo, v_tutor.correo, true, c ->> 'id_texto'
+      from jsonb_array_elements(v_autorizacion.casillas) c
+     where c ->> 'codigo' = 'A6';
+  end if;
+  insert into inscripciones.lista_futuras_actividades (nombre, correo, idioma, id_texto, token_baja)
+  select v_tutor.nombre_completo, v_tutor.correo, v_jugador.idioma, c ->> 'id_texto', inscripciones.generar_token()
+    from jsonb_array_elements(v_autorizacion.casillas) c
+   where c ->> 'codigo' = 'A7' and (c -> 'aceptada') = 'true'::jsonb;
+
+  delete from inscripciones.verificacion v where v.jugador_id = v_jugador_id;
+  -- Un recordatorio que aún no había salido ya no tiene sentido.
+  delete from inscripciones.correo_pendiente c
+   where c.jugador_id = v_jugador_id and c.tipo = 'C3' and c.estado <> 'enviado';
+  delete from inscripciones.autorizacion_pendiente a where a.jugador_id = v_jugador_id;
+  insert into inscripciones.verificacion_cerrada (token_reanudacion, equipo_id, motivo)
+  values (v_token, v_equipo.id, 'verificado');
+  insert into inscripciones.correo_pendiente (tipo, jugador_id)
+  values ('C5', v_jugador_id)
+  returning id into v_correo_id;
+
+  return jsonb_build_object(
+    'ok', true,
+    'jugador', jsonb_build_object('estado', 'inscrito_pendiente_pago'),
+    'equipo', jsonb_build_object('nombre', v_equipo.nombre),
+    'importe_centimos', (select t.importe_centimos from inscripciones.torneo t where t.id = v_equipo.torneo),
+    -- A quién y sobre quién es C5 (FR-058). Es solo para la Function: la respuesta de la API no lo lleva.
+    'destinatario', jsonb_build_object('correo', v_tutor.correo, 'idioma', v_jugador.idioma, 'menor', v_jugador.nombre_completo),
+    'correos', jsonb_build_array(jsonb_build_object('id', v_correo_id, 'tipo', 'C5')));
+end;
+$$;
+
+revoke all on function public.verificar_inscripcion(text, text) from public, anon, authenticated;
+grant execute on function public.verificar_inscripcion(text, text) to service_role;
+
+-- ---------------------------------------------------------------------------
+-- renovar_codigo (T127, US11, FR-047, FR-048, FR-107)
+-- ---------------------------------------------------------------------------
+-- «Enviar un codi nou»: cambia el hash, reinicia los intentos del código (no los de la inscripción) y su
+-- caducidad. Como mucho uno por minuto y 5 códigos por inscripción: pedir el sexto la bloquea.
+create function public.renovar_codigo(
+  p_token_reanudacion text,
+  p_codigo_hash text
+)
+returns jsonb
+language plpgsql
+volatile
+security definer
+set search_path = ''
+as $$
+declare
+  c_plazo          constant interval := interval '48 hours';
+  c_validez_codigo constant interval := interval '30 minutes';
+  c_espera         constant interval := interval '1 minute';
+  c_max_codigos    constant integer := 5;
+  v_token          text := nullif(btrim(p_token_reanudacion), '');
+  v_torneo         text;
+  v_identidad      text;
+  v_jugador_id     uuid;
+  v_equipo_id      uuid;
+  v_creado         timestamptz;
+  v_verificacion   inscripciones.verificacion%rowtype;
+  v_correo_id      uuid;
+  v_ahora          timestamptz := inscripciones.ahora_madrid();
+begin
+  select j.torneo, j.identidad_norm, j.id, j.equipo_id, j.creado_en
+    into v_torneo, v_identidad, v_jugador_id, v_equipo_id, v_creado
+    from inscripciones.verificacion v join inscripciones.jugador j on j.id = v.jugador_id
+   where v.token_reanudacion = v_token;
+  if not found then
+    return jsonb_build_object('ok', false, 'error', 'enlace_no_valido');
+  end if;
+  -- El mismo bloqueo que inscribir_menor y verificar_inscripcion: sin él, un envío que sustituye a la vez se
+  -- cruzaría con este.
+  perform pg_advisory_xact_lock(hashtextextended(v_torneo || '|' || v_identidad, 0));
+  select v.* into v_verificacion
+    from inscripciones.verificacion v
+   where v.jugador_id = v_jugador_id and v.token_reanudacion = v_token
+     for update;
+  if not found then
+    return jsonb_build_object('ok', false, 'error', 'enlace_no_valido');
+  end if;
+
+  -- 48 horas desde el formulario: se borra aunque la purga no haya pasado todavía.
+  if v_creado <= v_ahora - c_plazo then
+    insert into inscripciones.verificacion_cerrada (token_reanudacion, equipo_id, motivo)
+    values (v_token, v_equipo_id, 'caducado');
+    delete from inscripciones.jugador j where j.id = v_jugador_id;
+    return jsonb_build_object('ok', false, 'error', 'inscripcion_caducada');
+  end if;
+  if v_verificacion.bloqueada_en is not null then
+    return jsonb_build_object('ok', false, 'error', 'inscripcion_bloqueada');
+  end if;
+  if v_verificacion.ultimo_envio_en > v_ahora - c_espera then
+    return jsonb_build_object('ok', false, 'error', 'reenvio_demasiado_pronto',
+      'reintentar_en', ceil(extract(epoch from (v_verificacion.ultimo_envio_en + c_espera - v_ahora)))::integer);
+  end if;
+  if v_verificacion.codigos_enviados >= c_max_codigos then
+    update inscripciones.verificacion v set bloqueada_en = v_ahora where v.jugador_id = v_jugador_id;
+    return jsonb_build_object('ok', false, 'error', 'inscripcion_bloqueada');
+  end if;
+
+  update inscripciones.verificacion v
+     set codigo_hash = p_codigo_hash,
+         codigos_enviados = v.codigos_enviados + 1,
+         intentos = 0,
+         anulado_en = null,
+         ultimo_envio_en = v_ahora,
+         caduca_en = v_ahora + c_validez_codigo
+   where v.jugador_id = v_jugador_id;
+  insert into inscripciones.correo_pendiente (tipo, jugador_id)
+  values ('C2', v_jugador_id)
+  returning id into v_correo_id;
+
+  return jsonb_build_object(
+    'ok', true,
+    'caduca_codigo', v_ahora + c_validez_codigo,
+    'equipo', jsonb_build_object('nombre', (select e.nombre from inscripciones.equipo e where e.id = v_equipo_id)),
+    -- A quién va C2. Es solo para la Function: la respuesta de la API no lo lleva.
+    'destinatario', jsonb_build_object('correo', (select t.correo from inscripciones.tutor t where t.jugador_id = v_jugador_id)),
+    'correos', jsonb_build_array(jsonb_build_object('id', v_correo_id, 'tipo', 'C2')));
+end;
+$$;
+
+revoke all on function public.renovar_codigo(text, text) from public, anon, authenticated;
+grant execute on function public.renovar_codigo(text, text) to service_role;
+
+-- ---------------------------------------------------------------------------
+-- estado_verificacion (T127, US11, FR-104)
+-- ---------------------------------------------------------------------------
+-- Lo que S6 pregunta al cargar. Solo lectura (`stable`): no cuenta intentos, no reenvía y no borra. Devuelve el
+-- estado y el nombre y la categoría del equipo, y nada más.
+create function public.estado_verificacion(
+  p_token_reanudacion text
+)
+returns jsonb
+language plpgsql
+stable
+security definer
+set search_path = ''
+as $$
+declare
+  v_token     text := nullif(btrim(p_token_reanudacion), '');
+  v_ahora     timestamptz := inscripciones.ahora_madrid();
+  v_estado    text;
+  v_equipo_id uuid;
+begin
+  select case
+           when j.creado_en <= v_ahora - interval '48 hours' then 'caducado'
+           when v.bloqueada_en is not null then 'bloqueado'
+           else 'pendiente'
+         end,
+         j.equipo_id
+    into v_estado, v_equipo_id
+    from inscripciones.verificacion v join inscripciones.jugador j on j.id = v.jugador_id
+   where v.token_reanudacion = v_token;
+  if not found then
+    -- El rastro dura 7 días, lo haya borrado ya la purga o no.
+    select c.motivo, c.equipo_id
+      into v_estado, v_equipo_id
+      from inscripciones.verificacion_cerrada c
+     where c.token_reanudacion = v_token and c.cerrado_en > v_ahora - interval '7 days';
+    if not found then
+      return jsonb_build_object('ok', false, 'error', 'enlace_no_valido');
+    end if;
+  end if;
+
+  return jsonb_build_object(
+    'ok', true,
+    'estado', v_estado,
+    'equipo', (select jsonb_build_object('nombre', e.nombre, 'categoria', e.categoria)
+                 from inscripciones.equipo e where e.id = v_equipo_id));
+end;
+$$;
+
+revoke all on function public.estado_verificacion(text) from public, anon, authenticated;
+grant execute on function public.estado_verificacion(text) to service_role;

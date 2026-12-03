@@ -24,7 +24,7 @@ const DE_DISENO: ReadonlyArray<[ClaveTextoInscripcion, string]> = [
 	['adulto_exito_titulo', '✓ Inscripció feta'],
 	['adulto_exito_frase', 'Ja forma part de {equipo}.'],
 	['adulto_exito_etiqueta', 'inscrit, pendent de pagament'],
-	['adulto_exito_pago', 'Li hem enviat un correu amb com pagar els {importe}. La plaça és vàlida quan Montca confirma el pagament.'],
+	['adulto_exito_pago', 'Li hem enviat un correu amb les instruccions per a pagar els {importe}. La plaça és vàlida quan Montca confirma el pagament.'],
 ];
 
 /** Lo que S4 reutiliza de S1: tiene que seguir en el diccionario. */

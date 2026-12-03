@@ -131,6 +131,8 @@ grant execute on function public.marcar_correo(uuid, text, text, boolean) to ser
 -- del equipo, el código y los dos tokens. Si es de un jugador, también su id, su nombre, el correo y el
 -- idioma de quien lo recibe (el suyo o, en un menor, los de su tutor) y el importe del torneo (C4 y C5).
 -- Nada más: ni teléfonos, ni DNI, ni fechas de nacimiento, ni claves de envío. El IBAN no está en la base.
+-- C3 lleva además el enlace de reanudación y cuándo se borrará la inscripción; un C3 de una inscripción que ya no
+-- está pendiente, o que ha cumplido las 48 horas, no se reclama: no hay nada que recordar.
 create function public.reclamar_correos(
   p_limite integer default 20,
   p_tipos text[] default null
@@ -157,6 +159,10 @@ begin
        and c.proximo_intento_en <= v_ahora
        and (c.reservado_hasta is null or c.reservado_hasta <= v_ahora)
        and (p_tipos is null or c.tipo::text = any (p_tipos))
+       and (c.tipo <> 'C3' or exists (
+             select 1
+               from inscripciones.verificacion v join inscripciones.jugador j on j.id = v.jugador_id
+              where j.id = c.jugador_id and j.creado_en > v_ahora - interval '48 hours'))
      order by c.proximo_intento_en, c.creado_en, c.id
      limit v_limite
        for update skip locked
@@ -195,6 +201,12 @@ begin
                  ),
                  'importe_centimos', tn.importe_centimos)
                else '{}'::jsonb
+             end || case
+               when r.tipo = 'C3' then jsonb_build_object(
+                 'verificacion', jsonb_build_object(
+                   'token_reanudacion', v.token_reanudacion,
+                   'borrado_en', j.creado_en + interval '48 hours'))
+               else '{}'::jsonb
              end
              order by r.proximo_intento_en, r.creado_en, r.id
            ),
@@ -204,6 +216,7 @@ begin
     from reservados r
     left join inscripciones.jugador j on j.id = r.jugador_id
     left join inscripciones.tutor t on t.jugador_id = j.id
+    left join inscripciones.verificacion v on v.jugador_id = j.id
     join inscripciones.equipo e on e.id = coalesce(r.equipo_id, j.equipo_id)
     join inscripciones.torneo tn on tn.id = e.torneo;
 
@@ -213,3 +226,86 @@ $$;
 
 revoke all on function public.reclamar_correos(integer, text[]) from public, anon, authenticated;
 grant execute on function public.reclamar_correos(integer, text[]) to service_role;
+
+-- ---------------------------------------------------------------------------
+-- encolar_recordatorios (T128, FR-049, research R5 y R7)
+-- ---------------------------------------------------------------------------
+-- La llama la función programada antes de los reintentos. A las 24 horas del envío del formulario (no del último
+-- código) encola un C3 por inscripción pendiente. Marcar y encolar es una sola sentencia: dos pasadas a la vez no
+-- pueden encolar dos.
+create function public.encolar_recordatorios()
+returns jsonb
+language plpgsql
+volatile
+security definer
+set search_path = ''
+as $$
+declare
+  v_ahora     timestamptz := inscripciones.ahora_madrid();
+  v_encolados integer;
+begin
+  with marcadas as (
+    update inscripciones.verificacion v
+       set recordatorio_enviado_en = v_ahora
+      from inscripciones.jugador j
+     where j.id = v.jugador_id
+       and v.recordatorio_enviado_en is null
+       and j.creado_en <= v_ahora - interval '24 hours'
+       and j.creado_en > v_ahora - interval '48 hours'
+    returning v.jugador_id
+  )
+  insert into inscripciones.correo_pendiente (tipo, jugador_id)
+  select 'C3', m.jugador_id from marcadas m;
+  get diagnostics v_encolados = row_count;
+  return jsonb_build_object('ok', true, 'encolados', v_encolados);
+end;
+$$;
+
+revoke all on function public.encolar_recordatorios() from public, anon, authenticated;
+grant execute on function public.encolar_recordatorios() to service_role;
+
+-- ---------------------------------------------------------------------------
+-- purgar_caducados (T128, FR-050, FR-102, FR-104)
+-- ---------------------------------------------------------------------------
+-- La ejecuta pg_cron cada 5 minutos (migración 8). Borra las inscripciones sin verificar a las 48 horas del envío
+-- del formulario con todo lo suyo (en cascada) y deja su enlace como `caducado`; también los correos enviados de
+-- más de 7 días y los rastros de enlaces de más de 7 días.
+create function public.purgar_caducados()
+returns jsonb
+language plpgsql
+volatile
+security definer
+set search_path = ''
+as $$
+declare
+  v_ahora         timestamptz := inscripciones.ahora_madrid();
+  v_inscripciones integer;
+  v_correos       integer;
+  v_rastros       integer;
+begin
+  with borradas as (
+    delete from inscripciones.jugador j
+     using inscripciones.verificacion v
+     where v.jugador_id = j.id
+       and j.estado = 'pendiente_verificacion'
+       and j.creado_en <= v_ahora - interval '48 hours'
+    returning v.token_reanudacion, j.equipo_id
+  )
+  insert into inscripciones.verificacion_cerrada (token_reanudacion, equipo_id, motivo)
+  select b.token_reanudacion, b.equipo_id, 'caducado' from borradas b;
+  get diagnostics v_inscripciones = row_count;
+
+  delete from inscripciones.correo_pendiente c
+   where c.estado = 'enviado' and c.enviado_en < v_ahora - interval '7 days';
+  get diagnostics v_correos = row_count;
+
+  delete from inscripciones.verificacion_cerrada c
+   where c.cerrado_en < v_ahora - interval '7 days';
+  get diagnostics v_rastros = row_count;
+
+  return jsonb_build_object('ok', true, 'inscripciones', v_inscripciones, 'correos', v_correos, 'rastros', v_rastros);
+end;
+$$;
+
+revoke all on function public.purgar_caducados() from public, anon, authenticated;
+grant execute on function public.purgar_caducados() to service_role;

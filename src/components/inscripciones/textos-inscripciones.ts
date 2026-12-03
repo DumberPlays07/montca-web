@@ -207,7 +207,7 @@ export const textosInscripciones = {
 		unirse_servicio_caido_frase: "Ara no es pot obrir el formulari de l'equip. Torne-ho a provar d'ací a uns minuts.",
 		// Entrada por código (US6, diseno.md S3). «Codi no vàlid» y el aviso del límite son `error_codigo_no_valido` y
 		// `error_limite_intentos`.
-		codigo_error_formato: 'El codi té 6 números',
+		codigo_error_formato: 'El codi té 6 xifres',
 
 		// Inscripció juvenil/sènior (S4, US7 i US8, diseno.md S4). Els títols de tramo, els camps i les casilles són els de S1 (`crear_*`).
 		// «Ja inscrit en un altre equip» és `error_jugador_duplicado`; l'any fora de categoria, `error_fuera_de_categoria_jugador_infantil`.
@@ -221,7 +221,7 @@ export const textosInscripciones = {
 		adulto_exito_titulo: '✓ Inscripció feta',
 		adulto_exito_frase: 'Ja forma part de {equipo}.',
 		adulto_exito_etiqueta: 'inscrit, pendent de pagament',
-		adulto_exito_pago: 'Li hem enviat un correu amb com pagar els {importe}. La plaça és vàlida quan Montca confirma el pagament.',
+		adulto_exito_pago: 'Li hem enviat un correu amb les instruccions per a pagar els {importe}. La plaça és vàlida quan Montca confirma el pagament.',
 
 		// --- S5 · formulari del tutor, trams 1 a 3 (T112, diseno.md S5) ---
 		tutor_categoria_linea: 'Infantil/cadet · nascuts del {desde} al {hasta}',
@@ -264,6 +264,35 @@ export const textosInscripciones = {
 		casilla_titulo_salud: 'Consentiment específic de dades de salut',
 		casilla_titulo_emergencias: 'Emergències mèdiques',
 		tutor_boton: 'Enviar i rebre el codi',
+
+		// --- S6 · verificació del codi (T131, diseno.md S6). El que ja tenia text es compartix (textos-verificacion.test.ts) ---
+		verif_cargando: "Carregant l'equip…",
+		verif_titulo: 'Verifique el seu correu',
+		verif_enviado_a: 'Hem enviat un codi de 6 xifres a {correo}.',
+		verif_codigo: 'Codi de verificació',
+		verif_boton: 'Verificar',
+		verif_verificando: 'Verificant…',
+		verif_valido_hasta: 'El codi és vàlid fins a les {hora}.',
+		verif_no_llega_titulo: 'No li ha arribat?',
+		verif_no_llega_texto: 'Revise la carpeta de correu brossa.',
+		verif_reenviar: 'Enviar un codi nou',
+		verif_reenviar_espera: "Podrà demanar-ne un altre d'ací a 1 minut",
+		verif_reenviado: "Li hem enviat un codi nou. L'anterior ja no val.",
+		verif_correo_equivocado_titulo: "S'ha equivocat de correu?",
+		verif_correo_equivocado_texto: 'Torne a emplenar el formulari amb el correu correcte. La nova inscripció substituirà aquesta i aquest codi deixarà de valer.',
+		verif_volver_formulario: 'Torne a emplenar el formulari',
+		verif_aviso_titulo: 'Pot tornar més tard',
+		verif_aviso_texto: "Pot tancar aquesta pàgina i tornar amb l'enllaç del correu.",
+		verif_aviso_plazo: 'Si no verifica abans del {fecha}, esborrarem la inscripció i les dades.',
+		verif_caducada_titulo: 'La inscripció ha caducat',
+		verif_caducada_frase: "Han passat més de {horas} hores sense verificar i hem esborrat les dades. Per a inscriure el menor, cal emplenar el formulari de nou amb l'enllaç o el codi de l'equip.",
+		verif_completo_titulo: "L'equip s'ha completat",
+		verif_completo_frase: '{equipo} ha arribat al màxim de {max} jugadors abans de la verificació. Hem esborrat les dades del menor.',
+		verif_bloqueada_titulo: "S'han fet massa intents",
+		verif_enlace_titulo: 'Aquest enllaç ja no funciona',
+		verif_enlace_frase: "Pot ser que la inscripció haja caducat o que s'haja tornat a emplenar el formulari del menor. Si ha rebut un codi més nou, use l'enllaç d'aquell correu.",
+		verif_exito_titulo: '✓ Inscripció completada',
+		verif_exito_frase: 'El menor ja està inscrit a {equipo}.',
 	},
 	es: {
 		error_inscripciones_cerradas: 'Las inscripciones están cerradas.',
@@ -430,7 +459,7 @@ export const textosInscripciones = {
 		unirse_volver_inscripcion: 'Volver a la inscripción',
 		unirse_servicio_caido_frase:
 			'Ahora no se puede abrir el formulario del equipo. Vuelva a probarlo dentro de unos minutos.',
-		codigo_error_formato: 'El código tiene 6 números',
+		codigo_error_formato: 'El código tiene 6 cifras',
 
 		error_sin_categoria_jugador: 'Para esta edad no hay categoría en el torneo.',
 		adulto_categoria_linea: 'Juvenil/sénior · nacidos en {hasta} o antes',
@@ -440,7 +469,7 @@ export const textosInscripciones = {
 		adulto_exito_titulo: '✓ Inscripción hecha',
 		adulto_exito_frase: 'Ya forma parte de {equipo}.',
 		adulto_exito_etiqueta: 'inscrito, pendiente de pago',
-		adulto_exito_pago: 'Le hemos enviado un correo con cómo pagar los {importe}. La plaza es válida cuando Montca confirma el pago.',
+		adulto_exito_pago: 'Le hemos enviado un correo con las instrucciones para pagar los {importe}. La plaza es válida cuando Montca confirma el pago.',
 
 		// --- S5 · formulari del tutor, trams 1 a 3 (T112, diseno.md S5) ---
 		tutor_categoria_linea: 'Infantil/cadete · nacidos de {desde} a {hasta}',
@@ -483,6 +512,35 @@ export const textosInscripciones = {
 		casilla_titulo_salud: 'Consentimiento específico de datos de salud',
 		casilla_titulo_emergencias: 'Emergencias médicas',
 		tutor_boton: 'Enviar y recibir el código',
+
+		// --- S6 · verificación del código (T131, diseno.md S6) ---
+		verif_cargando: 'Cargando el equipo…',
+		verif_titulo: 'Verifique su correo',
+		verif_enviado_a: 'Hemos enviado un código de 6 cifras a {correo}.',
+		verif_codigo: 'Código de verificación',
+		verif_boton: 'Verificar',
+		verif_verificando: 'Verificando…',
+		verif_valido_hasta: 'El código es válido hasta las {hora}.',
+		verif_no_llega_titulo: '¿No le ha llegado?',
+		verif_no_llega_texto: 'Revise la carpeta de correo no deseado.',
+		verif_reenviar: 'Enviar un código nuevo',
+		verif_reenviar_espera: 'Podrá pedir otro dentro de 1 minuto',
+		verif_reenviado: 'Le hemos enviado un código nuevo. El anterior ya no vale.',
+		verif_correo_equivocado_titulo: '¿Se ha equivocado de correo?',
+		verif_correo_equivocado_texto: 'Vuelva a rellenar el formulario con el correo correcto. La nueva inscripción sustituirá a esta y este código dejará de valer.',
+		verif_volver_formulario: 'Vuelva a rellenar el formulario',
+		verif_aviso_titulo: 'Puede volver más tarde',
+		verif_aviso_texto: 'Puede cerrar esta página y volver con el enlace del correo.',
+		verif_aviso_plazo: 'Si no verifica antes del {fecha}, borraremos la inscripción y los datos.',
+		verif_caducada_titulo: 'La inscripción ha caducado',
+		verif_caducada_frase: 'Han pasado más de {horas} horas sin verificar y hemos borrado los datos. Para inscribir al menor, hay que rellenar el formulario de nuevo con el enlace o el código del equipo.',
+		verif_completo_titulo: 'El equipo se ha completado',
+		verif_completo_frase: '{equipo} ha llegado al máximo de {max} jugadores antes de la verificación. Hemos borrado los datos del menor.',
+		verif_bloqueada_titulo: 'Se han hecho demasiados intentos',
+		verif_enlace_titulo: 'Este enlace ya no funciona',
+		verif_enlace_frase: 'Puede que la inscripción haya caducado o que se haya vuelto a rellenar el formulario del menor. Si ha recibido un código más nuevo, use el enlace de ese correo.',
+		verif_exito_titulo: '✓ Inscripción completada',
+		verif_exito_frase: 'El menor ya está inscrito en {equipo}.',
 	},
 } as const;
 
