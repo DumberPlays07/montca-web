@@ -1,7 +1,7 @@
 -- pgTAP 19: la prueba de la autorización (T137 y T138, spec 002 US12, HU-10, FR-053 a FR-055, SC-005;
 -- data-model §2 y §5). El registro se crea con las RPC de verdad: inscribir_menor y verificar_inscripcion.
 begin;
-select plan(21);
+select plan(23);
 
 delete from inscripciones.equipo;
 update inscripciones.torneo set cerrada_a_mano = false, cierre_efectivo = now() + interval '30 days';
@@ -156,6 +156,12 @@ select throws_ok(
             gen_random_uuid()
        from inscripciones.equipo where codigo = '400001' $$,
   '23514', null, 'INSERT directo ya inscrito: tampoco');
+
+select is(
+  public.admin_marcar_pago('00000000-0000-0000-0000-00000000aa01', pg_temp.jugador('Menor Pendiente'), true) ->> 'error',
+  'jugador_no_verificado', 'admin_marcar_pago sobre un pendiente de verificación: rechazado');
+select is((select estado::text from inscripciones.jugador where id = pg_temp.jugador('Menor Pendiente')),
+  'pendiente_verificacion', 'y sigue pendiente');
 
 -- La RPC de adultos con los datos de un menor, por el enlace de su equipo y por el de un equipo de adultos.
 create function pg_temp.como_adulto(p_token text)
