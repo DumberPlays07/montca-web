@@ -437,7 +437,7 @@ description: "Tareas de la spec 002: inscripciones del Torneo de Navidad"
 - [x] T164 [US17] Saúl · RPC `admin_cambiar_inscripciones` en `…_rpc_administracion.sql`, caso de uso `casos-de-uso/admin-inscripciones.ts` (comprueba el IBAN antes de abrir) y ruta `POST /api/admin/inscripciones` en `netlify/functions/api-admin.mts`; `ibanConfigurado` en la respuesta de `/api/admin/panel` (contracts/api-admin.md, FR-060)
 - [ ] T165 [P] [US17] Saúl · Claves de abrir y cerrar (confirmación, «a mà», fecha nueva, «La data de tancament ha de ser posterior a ara», falta el IBAN) en `textos-inscripciones.ts` (diseno.md S8)
 - [ ] T166 [US17] Pablo · En el panel, línea de estado con el botón «Tancar/Obrir les inscripcions», confirmación en línea, campos de fecha y hora de Madrid con `CampoFecha` y, sin IBAN, «Obrir» desactivado con el aviso que explica por qué, en `src/components/inscripciones/panel/EstadoInscripciones.astro`; lógica en `src/scripts/admin-cliente.ts` (Saúl) (diseno.md S8, FR-060)
-- [ ] T167 [US17] Saúl · E2E `pruebas/e2e/e9-cierre.test.ts`: abrir, cerrar a mano y por fecha; con las inscripciones cerradas se rechaza crear y unirse, se siguen marcando pagos y un pendiente verifica dentro de las 48 h (plan §4, cobertura cruzada; FR-052, FR-071)
+- [x] T167 [US17] Saúl · E2E `pruebas/e2e/e9-cierre.test.ts`: abrir, cerrar a mano y por fecha; con las inscripciones cerradas se rechaza crear y unirse, se siguen marcando pagos y un pendiente verifica dentro de las 48 h (plan §4, cobertura cruzada; FR-052, FR-071)
 
 ---
 
