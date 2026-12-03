@@ -7,7 +7,8 @@
  * prueba no puede leer: el alta va por el mismo reparto (`manejarApiPublica`) y el mismo caso de uso con un proveedor
  * en memoria, para leer C2. Una prueba pasa por el handler real para comprobar que la ruta está enchufada.
  *
- * La tercera es la verificación (T136, US11): el código, la sustitución, el reenvío, y el estado del enlace.
+ * La tercera es la verificación (T136, US11): el código, la sustitución, el reenvío, el estado del enlace y C5
+ * (T143), que no sale nunca antes de verificar.
  */
 import assert from 'node:assert/strict';
 import { randomUUID } from 'node:crypto';
@@ -383,6 +384,15 @@ async function entrarConEnlace(tokenReanudacion: string): Promise<{ estado: numb
 	return { estado: respuesta.status, datos: (await respuesta.json()) as Record<string, any> };
 }
 
+function correosDe(menor: string): string {
+	return ejecutarSql(
+		`select coalesce(string_agg(c.tipo || ':' || c.estado, '+' order by c.tipo::text, c.creado_en), '')
+		   from inscripciones.correo_pendiente c join inscripciones.jugador j on j.id = c.jugador_id
+		  where j.nombre_completo = :'menor'`,
+		{ menor },
+	);
+}
+
 describe('E5 · el tutor verifica su correo (US11)', () => {
 	let equipo: Equipo;
 
@@ -390,7 +400,7 @@ describe('E5 · el tutor verifica su correo (US11)', () => {
 		equipo = await crearEquipo('Els Verificats E5', '203.0.113.161');
 	});
 
-	it('de un envío a la inscripción: pendiente, código malo, código bueno y el estado «verificado»', async () => {
+	it('de un envío a la inscripción: pendiente sin C5, código malo, código bueno, un C5 y el estado «verificado»', async () => {
 		const menor = 'Menor Verificado Prueba';
 		const correo = 'tutora.verifica.e5@example.test';
 		const ip = '203.0.113.162';
@@ -398,6 +408,9 @@ describe('E5 · el tutor verifica su correo (US11)', () => {
 		assert.equal(alta.estado, 200, JSON.stringify(alta.datos));
 		const { tokenReanudacion } = alta.datos;
 		const codigo = codigoDe(alta.correos[0]);
+		// T143: antes de verificar no hay ni un C5, ni enviado ni en la cola.
+		assert.equal(correosDe(menor), 'C2:enviado');
+
 		const antes = await pedir('estado', { tokenReanudacion }, ip);
 		assert.deepEqual(antes.datos, { ok: true, estado: 'pendiente', equipo: { nombre: equipo.nombre, categoria: 'infantil-cadet' } });
 		assert.deepEqual((await entrarConEnlace(tokenReanudacion)).datos, {
@@ -410,10 +423,21 @@ describe('E5 · el tutor verifica su correo (US11)', () => {
 		const malo = codigo === '000000' ? '000001' : '000000';
 		const fallo = await pedir('verificar', { tokenReanudacion, codigo: malo }, ip);
 		assert.deepEqual(fallo.datos, { ok: false, error: 'codigo_incorrecto', intentosRestantes: 4 });
+		assert.equal(fallo.correos.length, 0);
+		assert.equal(correosDe(menor), 'C2:enviado');
 
 		const bueno = await pedir('verificar', { tokenReanudacion, codigo }, ip);
 		assert.equal(bueno.estado, 200, JSON.stringify(bueno.datos));
 		assert.deepEqual(bueno.datos, { ok: true, jugador: { estado: 'inscrito_pendiente_pago' }, equipo: { nombre: equipo.nombre } });
+		assert.equal(bueno.correos.length, 1);
+		const [c5] = bueno.correos;
+		assert.equal(c5.para, correo);
+		const centimos = Number(ejecutarSql('select importe_centimos from inscripciones.torneo where id = :\'torneo\'', { torneo: TORNEO_ACTUAL }));
+		for (const dato of [`${equipo.nombre} - ${menor}`, `${centimos / 100} €`, 'IBAN-DE-PRUEBA']) {
+			assert.ok(c5.texto.includes(dato), `C5 lleva «${dato}»`);
+		}
+		assert.ok(!c5.texto.includes(TEXTO_DE_SALUD) && !c5.html.includes(TEXTO_DE_SALUD));
+		assert.equal(correosDe(menor), 'C2:enviado+C5:enviado');
 		assert.equal(inscripcionesDe(menor).split(',').slice(0, 5).join(), `${equipo.nombre},inscrito_pendiente_pago,1,0,0`);
 		assert.equal(
 			ejecutarSql(
@@ -447,6 +471,7 @@ describe('E5 · el tutor verifica su correo (US11)', () => {
 			ip,
 		);
 		assert.equal(conElNuevo.estado, 200, JSON.stringify(conElNuevo.datos));
+		assert.equal(conElNuevo.correos[0].para, 'tutora.corregida.e5@example.test');
 	});
 
 	it('reenviar: uno por minuto, el código anterior deja de valer y el nuevo verifica', async () => {
