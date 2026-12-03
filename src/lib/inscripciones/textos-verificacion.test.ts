@@ -4,6 +4,7 @@
  */
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
+import { textosPantallaVerificacion } from '../../components/inscripciones/textos-verificacion.ts';
 import { t, type ClaveTextoInscripcion } from '../../components/inscripciones/textos-inscripciones.ts';
 
 type Fila = [ClaveTextoInscripcion, string, string];
@@ -75,5 +76,17 @@ describe('textos de S6 (verificación)', () => {
 		for (const clave of COMPARTIDAS) {
 			assert.ok(t('ca', clave) && t('es', clave), clave);
 		}
+	});
+});
+
+describe('textosPantallaVerificacion (T133)', () => {
+	it('rellena lo que sale del evento y de las reglas, y deja para el script lo que sale de la respuesta', () => {
+		const textos = textosPantallaVerificacion('ca', { importe: '10 €' });
+		assert.equal(textos.caducadaFrase, t('ca', 'verif_caducada_frase').replace('{horas}', '48'));
+		assert.equal(textos.exitoPago, t('ca', 'adulto_exito_pago').replace('{importe}', '10 €'));
+		assert.equal(textos.bloqueadaFrase, t('ca', 'error_inscripcion_bloqueada'));
+		assert.equal(textos.completoFrase, t('ca', 'verif_completo_frase'));
+		assert.equal(textos.exitoFrase, t('ca', 'verif_exito_frase'));
+		assert.equal(textosPantallaVerificacion('es', { importe: '10 €' }).titulo, 'Verifique su correo');
 	});
 });

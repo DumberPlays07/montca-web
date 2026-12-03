@@ -14,6 +14,7 @@
  *
  * En el slot van el formulario juvenil/sénior (S4, `FormularioAdulto`) y el del tutor (S5, `FormularioTutor`),
  * ocultos hasta que el script ve cuál pide el equipo (el hueco lleva `data-formulario="adulto|tutor"`).
+ * Junto a ellos va S6 (`PantallaVerificacion`), oculta: se enseña aquí al enviar S5.
  */
 import { getEntry } from 'astro:content';
 import textosLegalesGenerados from '../../content/legal/textos-legales.generated.json';
@@ -27,9 +28,11 @@ import AvisoFormulario from './AvisoFormulario.astro';
 import FormularioAdulto from './FormularioAdulto.astro';
 import FormularioTutor from './FormularioTutor.astro';
 import PaginaUnirse from './PaginaUnirse.astro';
+import PantallaVerificacion from './PantallaVerificacion.astro';
 import { textosFormularioAdulto, textosLegalesAdulto } from './textos-adulto';
 import { t } from './textos-inscripciones';
 import { textosFormularioTutor, textosLegalesTutor } from './textos-tutor';
+import { textosPantallaVerificacion } from './textos-verificacion';
 import { textosPaginaUnirse } from './textos-unirse';
 
 interface Props {
@@ -103,6 +106,9 @@ const legalesTutor = textosLegalesTutor(textosLegales, TORNEO, lang);
 				capa={legalesTutor.capa}
 			/>
 		</PaginaUnirse>
+
+		<!-- S6 llega aquí sin recargar al enviar S5 (diseno.md S6, «es la misma página»). -->
+		<PantallaVerificacion lang={lang} textos={textosPantallaVerificacion(lang, { importe })} urlPortal={urlPortal} oculta />
 	</main>
 </BaseLayout>
 
@@ -137,7 +143,8 @@ const legalesTutor = textosLegalesTutor(textosLegales, TORNEO, lang);
 	}
 
 	/* Un formulario largo se lee mejor en columna estrecha (diseno.md §2). */
-	.pagina-inscripcion :global(#unirse) {
+	.pagina-inscripcion :global(#unirse),
+	.pagina-inscripcion :global([data-verificacion]) {
 		max-width: 40rem;
 	}
 </style>

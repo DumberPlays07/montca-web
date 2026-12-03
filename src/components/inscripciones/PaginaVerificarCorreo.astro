@@ -1,0 +1,74 @@
+---
+/**
+ * Página del código del tutor (T133, diseno.md S6, research R10): `/inscripcio/verificar/#v=…` y su versión
+ * castellana `/es/inscripcio/verificar/`. Las dos rutas solo le pasan el idioma. Como `PaginaUnirseEquipo`: junta
+ * el componente (`PantallaVerificacion`) con los textos y los datos del evento.
+ *
+ * Es la página a la que llevan los correos C2 y C3 y la que se carga si se recarga S6. El token va en el fragmento,
+ * que el navegador no envía al servidor. `noindex` (research R10); la cabecera va además en `netlify.toml`.
+ */
+import { getEntry } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { CORREO_CONTACTO, urlWhatsapp } from '../contacto';
+import { IMAGEN_COMPARTIR_POR_DEFECTO } from '../imagen-compartir';
+import { t as tEvento } from '../textos-eventos';
+import { type Idioma } from '../textos-navegacion';
+import AvisoFormulario from './AvisoFormulario.astro';
+import PantallaVerificacion from './PantallaVerificacion.astro';
+import { t } from './textos-inscripciones';
+import { textosPantallaVerificacion } from './textos-verificacion';
+
+interface Props {
+	lang: Idioma;
+}
+
+const { lang } = Astro.props;
+
+/** El torneo de esta edición: el `id` de su YAML. */
+const TORNEO = 'torneig-nadal-2026';
+
+const entrada = await getEntry('eventos', TORNEO);
+if (entrada === undefined) {
+	throw new Error(`PaginaVerificarCorreo: falta src/content/eventos/${TORNEO}.yaml`);
+}
+const evento = entrada.data;
+
+const urlPortal = `${lang === 'es' ? '/es' : ''}/esdeveniments/${TORNEO}/inscripcio/`;
+const maximos = evento.categorias.map((categoria) => ({ id: categoria.id, maxJugadores: categoria.maxJugadores }));
+const enlaceContacto = urlWhatsapp(lang) ?? `mailto:${CORREO_CONTACTO}`;
+const importe = evento.precio.confirmado ? evento.precio.texto[lang] : tEvento(lang, 'precioPendiente');
+const textos = textosPantallaVerificacion(lang, { importe });
+---
+
+<BaseLayout
+	title={`${textos.titulo} · ${evento.nombre[lang]}`}
+	description={evento.resumen[lang]}
+	image={IMAGEN_COMPARTIR_POR_DEFECTO.src}
+	imageAlt={IMAGEN_COMPARTIR_POR_DEFECTO.alt}
+	lang={lang}
+>
+	<meta slot="head" name="robots" content="noindex, nofollow" />
+
+	<main class="pagina-inscripcion" data-pagina-verificar data-idioma={lang} data-maximos={JSON.stringify(maximos)}>
+		<noscript>
+			<AvisoFormulario tipo="error">
+				<p>{t(lang, 'comun_sin_javascript')}</p>
+				<p><a href={enlaceContacto}>{tEvento(lang, 'escribenosParaApuntarte')}</a></p>
+			</AvisoFormulario>
+		</noscript>
+
+		<PantallaVerificacion lang={lang} textos={textos} urlPortal={urlPortal} />
+	</main>
+</BaseLayout>
+
+<style>
+	.pagina-inscripcion {
+		max-width: var(--ancho-maximo);
+		margin: 0 auto;
+		padding: var(--espacio-4) var(--margen-lateral) var(--espacio-8);
+	}
+
+	.pagina-inscripcion :global([data-verificacion]) {
+		max-width: 40rem;
+	}
+</style>
