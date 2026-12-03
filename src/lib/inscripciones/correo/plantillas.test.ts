@@ -3,7 +3,7 @@ import { describe, it } from 'node:test';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { listarArchivosDeTextos } from '../../../../scripts/comprobar-textos-pendientes.ts';
 import * as plantillas from './plantillas.ts';
-import { construirC1, construirC2, construirC3, construirC4, construirC5, construirCorreo, type ContenidoCorreo, type DatosC1, type DatosC2, type DatosC3, type DatosPago } from './plantillas.ts';
+import { construirC1, construirC2, construirC3, construirC4, construirC5, construirC6, construirCorreo, type ContenidoCorreo, type DatosC1, type DatosC2, type DatosC3, type DatosC6, type DatosPago } from './plantillas.ts';
 import { rellenar, textosCorreos } from './textos-correos.ts';
 
 const BASE: ContenidoCorreo = {
@@ -632,6 +632,111 @@ describe('construirC3 · recordatorio de verificación (contracts/correos.md, di
 	});
 });
 
+// --- C6 · justificante del menor (T157, FR-061) --------------------------------------------------
+
+/** Como las guarda `registro_autorizacion`: el texto que vio el tutor y si marcó la casilla. */
+const AUTORIZACIONES_DEL_TUTOR = [
+	{ texto: 'Declare que soc el pare, la mare o el tutor legal del menor.', aceptada: true },
+	{ texto: "Autoritze el menor a participar en el torneig i n'accepte les normes.", aceptada: true },
+	{ texto: "Autoritze a fer fotografies i vídeos en què aparega l'infant.", aceptada: false },
+	{ texto: 'Vull rebre informació sobre futures activitats.', aceptada: false },
+];
+
+const C6: DatosC6 = {
+	idioma: 'ca',
+	evento: 'Torneig de Nadal',
+	equipo: { nombre: 'Els Xicotets', categoria: 'infantil-cadet' },
+	menor: { nombre: 'Xènia Provamenor Inventada', fechaNacimiento: '2013-04-05' },
+	correoVerificado: 'tutora.provamenor@example.test',
+	autorizadoEn: new Date('2026-12-04T17:30:00Z'),
+	versionPrivacidad: 'privacidad-v1',
+	autorizaciones: AUTORIZACIONES_DEL_TUTOR,
+	urlBase: 'https://montca.example',
+	responderA: 'contacto@montca.example',
+};
+
+/** Como la escribe `Intl`: en valenciano, con el apóstrofo tipográfico. */
+const NACIMIENTO = { ca: '5 d’abril del 2013', es: '5 de abril de 2013' };
+/** Nada de esto puede verse en la bandeja antes de abrir el correo. */
+const DATOS_DEL_MENOR = /Xènia|Provamenor|provamenor|2013|abril/;
+
+function principioDelHtml(html: string): string {
+	return html.slice(html.indexOf('<body')).replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').slice(0, 200);
+}
+
+describe('construirC6 · justificante al tutor (contracts/correos.md, diseno.md pieza 10)', () => {
+	for (const idioma of ['ca', 'es'] as const) {
+		const textos = textosCorreos[idioma];
+
+		it(`llevaElMenorElEquipoLaFechaConZonaElCorreoVerificadoYLaVersionDeLaPolitica · ${idioma}`, () => {
+			const { texto, html } = construirC6({ ...C6, idioma });
+			for (const dato of [
+				`${textos.detalle_menor}: Xènia Provamenor Inventada`,
+				`${textos.detalle_equipo}: Els Xicotets`,
+				`${textos.detalle_categoria}: ${textos.categoria_infantil_cadet}`,
+				BORRADO[idioma],
+				'tutora.provamenor@example.test',
+				'privacidad-v1',
+			]) {
+				assert.ok(texto.includes(dato), `falta «${dato}»`);
+			}
+			assert.ok(texto.includes(NACIMIENTO[idioma]), `falta la fecha de nacimiento ${NACIMIENTO[idioma]}`);
+			for (const dato of ['Xènia Provamenor Inventada', 'Els Xicotets', BORRADO[idioma], 'tutora.provamenor@example.test', 'privacidad-v1']) {
+				assert.ok(html.includes(dato), `falta «${dato}» (html)`);
+			}
+		});
+
+		it(`cadaAutorizacionVaConSuPalabraYSuTextoCompleto · ${idioma}`, () => {
+			const { texto, html } = construirC6({ ...C6, idioma });
+			for (const autorizacion of AUTORIZACIONES_DEL_TUTOR) {
+				const palabra = autorizacion.aceptada ? textos.autorizacion_aceptada : textos.autorizacion_no_aceptada;
+				assert.ok(texto.includes(`${palabra}: ${autorizacion.texto}\n`), `${palabra}: ${autorizacion.texto}`);
+				const escapado = autorizacion.texto.replaceAll("'", '&#39;');
+				assert.ok(html.includes(`<strong>${palabra}</strong>: ${escapado}`), `html · ${autorizacion.texto}`);
+			}
+			assert.doesNotMatch(`${texto}${html}`, /[✓✔✗✘☐☑☒]/, 'la palabra, no una marca');
+			assert.ok(texto.indexOf('privacidad-v1') < texto.indexOf(AUTORIZACIONES_DEL_TUTOR[0].texto), 'las autorizaciones, tras el justificante');
+		});
+
+		it(`nadaDelMenorEnElAsuntoNiEnLaVistaPrevia · ${idioma}`, () => {
+			const { asunto, texto, html } = construirC6({ ...C6, idioma });
+			assert.equal(asunto, textos.titulo_c6);
+			const vistaPrevia = vistaPreviaDelHtml(html).replaceAll('&#39;', "'");
+			assert.equal(vistaPrevia, textos.pie_motivo_c6);
+			for (const lugar of [asunto, vistaPrevia, principioDelHtml(html), texto.slice(0, 100)]) {
+				assert.doesNotMatch(lugar, DATOS_DEL_MENOR, lugar);
+			}
+		});
+	}
+
+	it('noTieneBotonNiAvisoNiNadaDeSaludQueNoSeaElTextoDeUnaCasilla', () => {
+		const conSalud = { ...C6, salud: { alergias: 'Alergia Inventada' } } as DatosC6;
+		const { texto, html } = construirC6(conSalud);
+		assert.doesNotMatch(`${texto}${html}`, /Alergia Inventada/);
+		assert.ok(!html.includes('data-boton'));
+		assert.ok(!texto.includes(textosCorreos.ca.titulo_aviso));
+	});
+
+	it('losTextosDelRegistroVanEscapadosEnElHtml', () => {
+		const { html } = construirC6({ ...C6, menor: { nombre: '<b>Menor</b>', fechaNacimiento: '2013-04-05' } });
+		assert.ok(!html.includes('<b>Menor</b>'));
+		assert.ok(html.includes('&lt;b&gt;Menor&lt;/b&gt;'));
+	});
+
+	it('sinJustificanteCompletoNoSeConstruye', () => {
+		for (const cambios of [
+			{ autorizaciones: [] },
+			{ autorizaciones: [{ texto: ' ', aceptada: true }] },
+			{ autorizadoEn: new Date('ayer') },
+			{ menor: { nombre: 'Xènia', fechaNacimiento: 'ayer' } },
+			{ correoVerificado: '' },
+			{ versionPrivacidad: '' },
+		]) {
+			assert.throws(() => construirC6({ ...C6, ...cambios }), /C6/, JSON.stringify(cambios));
+		}
+	});
+});
+
 // --- Ninguna fecha límite de pago (FR-059) -------------------------------------------------------
 
 const HABLA_DEL_PAGO = /pagar|pago|pagament|pague|transfer/i;
@@ -670,6 +775,7 @@ describe('FR-059 · ninguna fecha límite de pago', () => {
 		construirC3: (idioma) => construirC3({ ...C3, idioma }),
 		construirC4: (idioma) => construirC4({ ...PAGO, idioma }),
 		construirC5: (idioma) => construirC5({ ...PAGO, idioma }),
+		construirC6: (idioma) => construirC6({ ...C6, idioma }),
 	};
 
 	it('hayUnaMuestraDeCadaPlantilla', () => {

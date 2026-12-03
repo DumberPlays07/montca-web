@@ -10,7 +10,7 @@
  * botones, palabras de estado de C6 y los títulos de la tabla de la pieza 10. El cuerpo de cada
  * correo lo añade la tarea de ese correo.
  *
- * Huecos: `{evento}` (nombre del evento, del YAML), `{equipo}`, `{menor}` y `{tipo}` (datos reales).
+ * Huecos: `{evento}` (nombre del evento, del YAML), `{equipo}` y `{tipo}` (datos reales).
  * Lo que la spec no escribe no se inventa: se deja sin texto y se pide a quien lo redacta.
  */
 import { rellenar } from '../../../components/textos-eventos.ts';
@@ -43,7 +43,8 @@ export const textosCorreos = {
 		// Sense el nom del menor: és l'assumpte, i el correu va a una adreça encara sense verificar.
 		titulo_c3: 'Falta verificar la inscripció',
 		titulo_c4_c5: 'Com pagar la inscripció',
-		titulo_c6: 'Inscripció confirmada: {menor}',
+		// Sense el nom del menor: és l'assumpte, com en C2 i C3.
+		titulo_c6: 'Inscripció confirmada',
 		titulo_c7: 'Inscripció confirmada',
 		titulo_c8: "Enllaç del panell de l'equip",
 		titulo_aviso_de_borrado: 'Ja es poden esborrar {tipo}',
@@ -116,7 +117,7 @@ export const textosCorreos = {
 		titulo_c2: 'Código de verificación',
 		titulo_c3: 'Falta verificar la inscripción',
 		titulo_c4_c5: 'Cómo pagar la inscripción',
-		titulo_c6: 'Inscripción confirmada: {menor}',
+		titulo_c6: 'Inscripción confirmada',
 		titulo_c7: 'Inscripción confirmada',
 		titulo_c8: 'Enlace del panel del equipo',
 		titulo_aviso_de_borrado: 'Ya se pueden borrar {tipo}',

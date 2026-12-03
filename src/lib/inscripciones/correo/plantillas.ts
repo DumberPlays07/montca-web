@@ -40,6 +40,13 @@ export interface ContenidoCorreo {
 	introduccion?: string;
 	/** Lo único que hay que buscar (código, importe e IBAN…), una línea por elemento. */
 	bloqueClave?: string[];
+	/** Casillas con su estado en palabra y su texto completo (C6 y C7). Van tras los detalles. */
+	autorizaciones?: { estado: string; texto: string }[];
+	/**
+	 * Para un correo cuyo cuerpo lleva datos que no pueden verse en la bandeja (C6): rellena tras la vista previa para
+	 * que el programa de correo no siga leyendo.
+	 */
+	vistaPreviaAislada?: boolean;
 	/** El código secreto de 6 cifras, si el correo lo lleva: se rechaza en el asunto y la vista previa. */
 	codigoSecreto?: string;
 	accionPrincipal?: EnlaceCorreo;
@@ -165,6 +172,9 @@ function construirTexto(contenido: ContenidoCorreo): string {
 	if (contenido.detalles?.length) {
 		bloques.push(contenido.detalles.map((detalle) => `${detalle.etiqueta}: ${detalle.valor}`).join('\n'));
 	}
+	if (contenido.autorizaciones?.length) {
+		bloques.push(contenido.autorizaciones.map((autorizacion) => `${autorizacion.estado}: ${autorizacion.texto}`).join('\n'));
+	}
 	if (contenido.pasos?.length) {
 		const pasos = contenido.pasos.map((paso, indice) => `${indice + 1}. ${paso}`).join('\n');
 		bloques.push(`${textos.titulo_siguientes_pasos}\n${pasos}`);
@@ -235,6 +245,12 @@ function construirHtml(contenido: ContenidoCorreo): string {
 			.join('');
 		filas.push(fila('padding:16px 24px 0;', `<table role="presentation" cellpadding="0" cellspacing="0" border="0">${pares}</table>`));
 	}
+	if (contenido.autorizaciones?.length) {
+		const autorizaciones = contenido.autorizaciones
+			.map((autorizacion) => `<li style="margin:0 0 8px;"><strong>${escapar(autorizacion.estado)}</strong>: ${escapar(autorizacion.texto)}</li>`)
+			.join('');
+		filas.push(fila('padding:16px 24px 0;', `<ul style="margin:0;padding-left:20px;">${autorizaciones}</ul>`));
+	}
 	if (contenido.pasos?.length) {
 		const pasos = contenido.pasos.map((paso) => `<li style="margin:0 0 4px;">${escapar(paso)}</li>`).join('');
 		filas.push(
@@ -268,7 +284,7 @@ function construirHtml(contenido: ContenidoCorreo): string {
 		: '';
 
 	// Caracteres invisibles que ocupan el resto de la línea de la bandeja, también ocultos.
-	const relleno = contenido.avisoAntesDelCodigo
+	const relleno = contenido.avisoAntesDelCodigo || contenido.vistaPreviaAislada
 		? `<div style="display:none;max-height:0;overflow:hidden;">${'&#847;&zwnj;&nbsp;'.repeat(REPETICIONES_DE_RELLENO)}</div>`
 		: '';
 
@@ -309,6 +325,15 @@ const NOMBRE_DE_CATEGORIA = {
 	'infantil-cadet': 'categoria_infantil_cadet',
 } as const;
 
+/** El nombre de la categoría en el idioma del correo. Lanza si el diccionario no la tiene. */
+function nombreDeCategoria(categoria: string, idioma: IdiomaCorreo, tipo: string): string {
+	const clave = NOMBRE_DE_CATEGORIA[categoria as keyof typeof NOMBRE_DE_CATEGORIA];
+	if (clave === undefined) {
+		throw new Error(`${tipo}: la categoría «${categoria}» no tiene nombre en el diccionario de correos.`);
+	}
+	return textosCorreos[idioma][clave];
+}
+
 const CATEGORIA_INFANTIL = 'infantil-cadet';
 const CIFRAS_POR_GRUPO_DEL_CODIGO = 3;
 
@@ -328,10 +353,7 @@ function enGrupos(codigo: string): string {
  */
 export function construirC1(datos: DatosC1): CorreoConstruido {
 	const textos = textosCorreos[datos.idioma];
-	const claveCategoria = NOMBRE_DE_CATEGORIA[datos.equipo.categoria as keyof typeof NOMBRE_DE_CATEGORIA];
-	if (claveCategoria === undefined) {
-		throw new Error(`C1: la categoría «${datos.equipo.categoria}» no tiene nombre en el diccionario de correos.`);
-	}
+	const categoria = nombreDeCategoria(datos.equipo.categoria, datos.idioma, 'C1');
 	const esInfantil = datos.equipo.categoria === CATEGORIA_INFANTIL;
 	const codigoEnGrupos = enGrupos(datos.codigo);
 
@@ -359,7 +381,7 @@ export function construirC1(datos: DatosC1): CorreoConstruido {
 		],
 		detalles: [
 			{ etiqueta: textos.detalle_equipo, valor: datos.equipo.nombre },
-			{ etiqueta: textos.detalle_categoria, valor: textos[claveCategoria] },
+			{ etiqueta: textos.detalle_categoria, valor: categoria },
 		],
 		aviso,
 		motivoPie: rellenar(textos.pie_motivo_c1, { equipo: datos.equipo.nombre }),
@@ -533,6 +555,94 @@ function construirCorreoDePago(datos: DatosPago, motivo: 'pie_motivo_c4' | 'pie_
 		],
 		aviso: textos.pago_aviso,
 		motivoPie: rellenar(textos[motivo], { equipo: datos.equipo.nombre }),
+		urlBase: datos.urlBase,
+		responderA: datos.responderA,
+	});
+}
+
+// --- C6 · justificante del menor al marcar el pago (T158, FR-061, contracts/correos.md) --------------
+
+/** Una casilla tal como se guardó: el texto que vio quien la marcó (o no). Nunca sale del diccionario. */
+export interface Autorizacion {
+	texto: string;
+	aceptada: boolean;
+}
+
+export interface DatosC6 {
+	idioma: IdiomaCorreo;
+	/** Nombre del evento para la marca («Torneig de Nadal»). */
+	evento: string;
+	equipo: { nombre: string; categoria: string };
+	/** `fechaNacimiento` como `AAAA-MM-DD`. Nada de esto sale en el asunto ni en la vista previa. */
+	menor: { nombre: string; fechaNacimiento: string };
+	correoVerificado: string;
+	autorizadoEn: Date;
+	versionPrivacidad: string;
+	/** Las siete del formulario del tutor, marcadas o no, en su orden. */
+	autorizaciones: Autorizacion[];
+	urlBase: string;
+	responderA: string;
+}
+
+/** El texto de una casilla sin la sintaxis de enlace (`[palabras](ruta)` deja las palabras). */
+function sinEnlaces(texto: string): string {
+	return texto.replace(/\[([^\]]+)\]\([^)]*\)/g, '$1');
+}
+
+/** Lanza si falta algo: un justificante incompleto no sale, queda en la cola. El mensaje no repite ningún dato. */
+function exigir(condicion: boolean, tipo: string, que: string): void {
+	if (!condicion) {
+		throw new Error(`${tipo}: falta ${que}.`);
+	}
+}
+
+function conPalabra(autorizaciones: Autorizacion[], idioma: IdiomaCorreo, tipo: string): { estado: string; texto: string }[] {
+	const textos = textosCorreos[idioma];
+	exigir(autorizaciones.length > 0 && autorizaciones.every((autorizacion) => autorizacion.texto.trim() !== ''), tipo, 'el texto de las autorizaciones');
+	return autorizaciones.map((autorizacion) => ({
+		estado: autorizacion.aceptada ? textos.autorizacion_aceptada : textos.autorizacion_no_aceptada,
+		texto: sinEnlaces(autorizacion.texto),
+	}));
+}
+
+/** Una fecha sin hora (`AAAA-MM-DD`): se formatea en UTC para que ninguna zona la mueva de día. */
+function fechaSinHora(fecha: string, idioma: IdiomaCorreo): string {
+	const instante = new Date(`${fecha}T00:00:00Z`);
+	exigir(!Number.isNaN(instante.getTime()), 'C6', 'la fecha de nacimiento');
+	return new Intl.DateTimeFormat(idioma === 'ca' ? 'ca-ES' : 'es-ES', { timeZone: 'UTC', day: 'numeric', month: 'long', year: 'numeric' }).format(instante);
+}
+
+/**
+ * C6: al tutor, la primera vez que se marca el pago de un menor. Es el justificante de lo que autorizó, con los datos
+ * del registro (`registro_autorizacion`). No lleva datos de salud: no hay ningún campo para ellos.
+ *
+ * El asunto no nombra al menor y la vista previa es el motivo del pie, aislado del resto: como en C2 y C3, nada del
+ * menor se ve en la bandeja. Por eso el equipo y la categoría van antes que él.
+ */
+export function construirC6(datos: DatosC6): CorreoConstruido {
+	const textos = textosCorreos[datos.idioma];
+	exigir(datos.menor.nombre.trim() !== '', 'C6', 'el nombre del menor');
+	exigir(datos.correoVerificado.trim() !== '', 'C6', 'el correo verificado');
+	exigir(datos.versionPrivacidad.trim() !== '', 'C6', 'la versión de la política');
+	exigir(!Number.isNaN(datos.autorizadoEn.getTime()), 'C6', 'la fecha de la autorización');
+	return construirCorreo({
+		idioma: datos.idioma,
+		evento: datos.evento,
+		titulo: textos.titulo_c6,
+		vistaPrevia: textos.pie_motivo_c6,
+		vistaPreviaAislada: true,
+		bloqueClave: [
+			`${textos.detalle_equipo}: ${datos.equipo.nombre}`,
+			`${textos.detalle_categoria}: ${nombreDeCategoria(datos.equipo.categoria, datos.idioma, 'C6')}`,
+			`${textos.detalle_menor}: ${datos.menor.nombre}`,
+			// TODO: rótulos de nacimiento, fecha de autorización, correo verificado y versión (sin redactar todavía).
+			fechaSinHora(datos.menor.fechaNacimiento, datos.idioma),
+			fechaYHora(datos.autorizadoEn, datos.idioma),
+			datos.correoVerificado,
+			datos.versionPrivacidad,
+		],
+		autorizaciones: conPalabra(datos.autorizaciones, datos.idioma, 'C6'),
+		motivoPie: textos.pie_motivo_c6,
 		urlBase: datos.urlBase,
 		responderA: datos.responderA,
 	});
