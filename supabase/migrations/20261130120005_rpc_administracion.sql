@@ -189,6 +189,48 @@ end;
 $$;
 
 -- ---------------------------------------------------------------------------
+-- datos_confirmacion (T158 y T161, FR-061, FR-062)
+-- ---------------------------------------------------------------------------
+-- Lo que llevan C6 y C7, para el envío al marcar el pago y para el reintento de la cola: así son el mismo correo.
+-- Un menor (sin correo propio) lleva `registro`: lo que guarda `registro_autorizacion`, con las casillas como las vio
+-- el tutor. Nunca datos de salud, ni DNI, ni teléfonos. Un adulto lleva `consentimientos`: solo lo aceptado, en el
+-- orden del formulario. Sin jugador, `{}`.
+create function inscripciones.datos_confirmacion(p_jugador uuid)
+returns jsonb
+language sql
+stable
+security definer
+set search_path = ''
+as $$
+  select coalesce((
+    select case
+      when j.correo is null then coalesce((
+        select jsonb_build_object('registro', jsonb_build_object(
+                 'tutor_correo', r.tutor_correo_verificado,
+                 'menor_nombre', r.menor_nombre,
+                 'menor_fecha_nacimiento', r.menor_fecha_nacimiento,
+                 'equipo', r.equipo_nombre,
+                 'categoria', r.categoria,
+                 'autorizado_en', r.autorizado_en,
+                 'version_privacidad', r.version_privacidad,
+                 'casillas', (
+                   select jsonb_agg(jsonb_build_object('texto', c.casilla ->> 'texto', 'aceptada', c.casilla -> 'aceptada')
+                                    order by c.orden)
+                     from jsonb_array_elements(r.casillas) with ordinality as c (casilla, orden))))
+          from inscripciones.registro_autorizacion r
+         where r.jugador_id = j.id), '{}'::jsonb)
+      else jsonb_build_object('consentimientos', coalesce((
+        select jsonb_agg(jsonb_build_object('texto', k.texto, 'aceptada', k.aceptada)
+                         order by array_position(
+                           array['normas', 'aptitud', 'proteccion_datos', 'imagen', 'info_actividades'], k.codigo))
+          from inscripciones.jugador_consentimiento k
+         where k.jugador_id = j.id and k.aceptada), '[]'::jsonb))
+    end
+      from inscripciones.jugador j
+     where j.id = p_jugador), '{}'::jsonb);
+$$;
+
+-- ---------------------------------------------------------------------------
 -- admin_marcar_pago (T146, FR-063, FR-066, FR-071)
 -- ---------------------------------------------------------------------------
 -- Marcar lo que ya está como se pide no cambia nada ni deja historial (un doble clic no cuenta). La primera vez
@@ -247,7 +289,18 @@ begin
     insert into inscripciones.correo_pendiente (tipo, jugador_id)
     values (v_tipo, p_jugador)
     returning id into v_correo_id;
-    v_correos := jsonb_build_array(jsonb_build_object('id', v_correo_id, 'tipo', v_tipo));
+    -- Con lo necesario para enviarlo ya, con la misma forma que en `reclamar_correos`.
+    v_correos := jsonb_build_array(
+      jsonb_build_object(
+        'id', v_correo_id,
+        'tipo', v_tipo,
+        'equipo', (select jsonb_build_object('nombre', e.nombre, 'categoria', e.categoria)
+                     from inscripciones.equipo e where e.id = v_equipo_id),
+        'jugador', jsonb_build_object(
+          'nombre', v_jugador.nombre_completo,
+          'correo', coalesce(v_jugador.correo, (select t.correo from inscripciones.tutor t where t.jugador_id = p_jugador)),
+          'idioma', v_jugador.idioma))
+      || inscripciones.datos_confirmacion(p_jugador));
   end if;
 
   return jsonb_build_object(
@@ -443,6 +496,7 @@ end;
 $$;
 
 revoke all on function inscripciones.es_webmaster(uuid) from public, anon, authenticated;
+revoke all on function inscripciones.datos_confirmacion(uuid) from public, anon, authenticated;
 revoke all on function inscripciones.admin_equipo(uuid, boolean) from public, anon, authenticated;
 revoke all on function public.admin_panel(uuid, text, text, text) from public, anon, authenticated;
 revoke all on function public.admin_detalle_jugador(uuid, uuid) from public, anon, authenticated;
@@ -453,6 +507,7 @@ revoke all on function public.admin_borrar_equipo(uuid, uuid) from public, anon,
 revoke all on function public.admin_correos_fallidos(uuid, text, text, uuid) from public, anon, authenticated;
 
 grant execute on function inscripciones.es_webmaster(uuid) to service_role;
+grant execute on function inscripciones.datos_confirmacion(uuid) to service_role;
 grant execute on function inscripciones.admin_equipo(uuid, boolean) to service_role;
 grant execute on function public.admin_panel(uuid, text, text, text) to service_role;
 grant execute on function public.admin_detalle_jugador(uuid, uuid) to service_role;

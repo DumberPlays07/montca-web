@@ -131,6 +131,8 @@ grant execute on function public.marcar_correo(uuid, text, text, boolean) to ser
 -- del equipo, el código y los dos tokens. Si es de un jugador, también su id, su nombre, el correo y el
 -- idioma de quien lo recibe (el suyo o, en un menor, los de su tutor) y el importe del torneo (C4 y C5).
 -- Nada más: ni teléfonos, ni DNI, ni fechas de nacimiento, ni claves de envío. El IBAN no está en la base.
+-- C6 y C7 llevan además `inscripciones.datos_confirmacion` (migración 5); C6 sí lleva la fecha de nacimiento del
+-- menor, porque su justificante la dice.
 -- C3 lleva además el enlace de reanudación y cuándo se borrará la inscripción; un C3 de una inscripción que ya no
 -- está pendiente, o que ha cumplido las 48 horas, no se reclama: no hay nada que recordar.
 create function public.reclamar_correos(
@@ -206,6 +208,9 @@ begin
                  'verificacion', jsonb_build_object(
                    'token_reanudacion', v.token_reanudacion,
                    'borrado_en', j.creado_en + interval '48 hours'))
+               else '{}'::jsonb
+             end || case
+               when r.tipo in ('C6', 'C7') then inscripciones.datos_confirmacion(j.id)
                else '{}'::jsonb
              end
              order by r.proximo_intento_en, r.creado_en, r.id
