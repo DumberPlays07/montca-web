@@ -78,6 +78,21 @@ export function leerTelefono(valor: unknown, ruta: string, campos: Campos): stri
 	return telefono;
 }
 
+/**
+ * Contacto de emergencia, opcional (`contactoEmergencia?: { nombre, telefono }`, api-publica.md): si trae algo, hacen
+ * falta las dos partes. `ruta` es la del objeto (`jugador.contactoEmergencia`); el error va en la parte que falta.
+ */
+export function leerContactoEmergencia(valor: unknown, ruta: string, campos: Campos): { nombre: string | null; telefono: string | null } {
+	const contacto = esObjeto(valor) ? valor : {};
+	if (cadena(contacto.nombre).trim() === '' && cadena(contacto.telefono).trim() === '') {
+		return { nombre: null, telefono: null };
+	}
+	return {
+		nombre: leerNombre(contacto.nombre, `${ruta}.nombre`, campos),
+		telefono: leerTelefono(contacto.telefono, `${ruta}.telefono`, campos),
+	};
+}
+
 export interface CasillaGuardada {
 	codigo: string;
 	id_texto: string;

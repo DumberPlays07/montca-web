@@ -292,6 +292,21 @@ describe('crearEquipo · validación en el servidor (FR-017, FR-030)', () => {
 		assert.equal((await leer(respuesta)).campos['capitan.contactoEmergencia.telefono'], 'obligatorio');
 	});
 
+	it('crearEquipo_conElContactoDeEmergenciaSoloConTelefono_pideElNombre', async () => {
+		const { dependencias, llamadas } = montar();
+		const capitan = {
+			nombre: 'Ana Pérez',
+			fechaNacimiento: FECHA_CAPITAN_ADULTO,
+			correo: 'a@example.test',
+			telefono: '600123456',
+			contactoEmergencia: { nombre: '   ', telefono: '611222333' },
+		};
+		const respuesta = await crearEquipo({ cuerpo: cuerpoJuvenil({ capitan }), ipHash: IP_HASH }, dependencias);
+		assert.equal(respuesta.status, 400);
+		assert.deepEqual((await leer(respuesta)).campos, { 'capitan.contactoEmergencia.nombre': 'obligatorio' });
+		assert.deepEqual(llamadas, []);
+	});
+
 	it('crearEquipo_conIdiomaClaveOCategoriaInvalidos_400SinLlamarALaBase', async () => {
 		const { dependencias, llamadas } = montar();
 		const invalidos = [{ idioma: 'en' }, { claveEnvio: 'no-es-un-uuid' }, { claveEnvio: undefined }, { categoria: 'otra' }];
