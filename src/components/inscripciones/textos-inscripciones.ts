@@ -7,7 +7,7 @@
  * (formularios, pantallas de estado, paneles) añade sus claves aquí o en un diccionario hermano.
  *
  * Trato (FR-094, constitución II): formularios, errores y avisos, de usted (vosté en valenciano). Las
- * pantallas del portal y de los paneles usan frases neutras; no hay ninguna aquí todavía.
+ * pantallas del portal y de los paneles usan frases neutras: las claves `panel_*` (S8).
  *
  * Reglas de este diccionario:
  * - El servidor devuelve solo un código de error (contracts/api-publica.md) y la interfaz muestra
@@ -293,6 +293,75 @@ export const textosInscripciones = {
 		verif_enlace_frase: "Pot ser que la inscripció haja caducat o que s'haja tornat a emplenar el formulari del menor. Si ha rebut un codi més nou, use l'enllaç d'aquell correu.",
 		verif_exito_titulo: '✓ Inscripció completada',
 		verif_exito_frase: 'El menor ja està inscrit a {equipo}.',
+
+		// --- S8 · panell de webmaster (T149, diseno.md S8). Frases neutres; el que ja tenia text es compartix (textos-panel.test.ts) ---
+		// Entrar y segundo paso.
+		panel_entrar: 'Entrar',
+		panel_mfa_alta_titulo: 'Cal activar la verificació en dos passos',
+		panel_error_credenciales: 'El correu o la contrasenya no són correctes',
+		panel_error_codigo_mfa: 'El codi no és correcte',
+		panel_error_limite_intentos: 'Massa intents seguits. Cal esperar {espera}.',
+		panel_error_sin_sesion: 'La sessió ha caducat. Cal tornar a entrar.',
+		panel_error_no_autorizado: 'Aquest usuari no té accés al panell.',
+		// Barra y correos fallidos.
+		panel_titulo: 'Inscripcions · {torneo}',
+		panel_salir: 'Eixir',
+		panel_correos_fallidos: "{n} correus no s'han pogut enviar",
+		panel_correos_fallidos_uno: "1 correu no s'ha pogut enviar",
+		panel_revisar: 'Revisar',
+		panel_reenviar: 'Reenviar',
+		panel_correo_no_reenviable: 'El tutor ha de demanar un codi nou des de la pàgina de verificació.',
+		// Búsqueda y filtros.
+		panel_buscar: 'Cerca jugador o equip',
+		panel_mostrar: 'Mostrar',
+		panel_filtro_todos: 'Tots',
+		panel_filtro_creado: 'Creats',
+		panel_filtro_inscrito: 'Inscrits',
+		panel_filtro_completo: 'Complets',
+		panel_filtro_pendiente_pago: 'Pendents de pagament',
+		// Categorías, equipos y jugadores.
+		panel_categoria_equipos: '{categoria} · {n} de {max} equips',
+		panel_equipo_jugadores: '{n} jugadors ({minimo}–{maximo})',
+		panel_equipo_jugadores_uno: '1 jugador ({minimo}–{maximo})',
+		panel_equipo_pagados: '{n} pagats',
+		panel_equipo_pagados_uno: '1 pagat',
+		panel_equipo_destacado: 'No arriba al mínim i les inscripcions estan tancades',
+		panel_casilla_pagado: 'Pagat',
+		panel_ver_datos: 'Veure dades',
+		panel_no_verificado: 'No es pot marcar fins que el tutor verifique.',
+		panel_contacto_tutor: 'Tutor: {telefono} · {correo}',
+		panel_contacto: '{telefono} · {correo}',
+		panel_cambiar_nombre: 'Canviar el nom',
+		panel_borrar_equipo: "Esborrar l'equip",
+		// Confirmaciones en línea y guardado.
+		panel_confirmar: 'Confirmar',
+		panel_cancelar: 'Cancel·lar',
+		panel_desar: 'Desar',
+		panel_desando: 'Desant…',
+		panel_error_desar: "No s'ha pogut desar. Cal tornar-ho a provar.",
+		panel_sacar: "Treure de l'equip",
+		panel_sacar_boton: 'Treure',
+		panel_sacar_confirmar: "Treure {nombre} de {equipo}? S'esborraran les seues dades i no es pot desfer.",
+		// Detalle del jugador.
+		panel_tancar: 'Tancar',
+		panel_salud_titulo: 'Dades de salut · confidencials',
+		// Sin permiso de imagen.
+		panel_sin_imagen_titulo: "Sense permís d'imatge",
+		panel_sin_imagen_recuento: '{n} jugadors',
+		panel_sin_imagen_recuento_uno: '1 jugador',
+		panel_sin_imagen_ver: 'Veure la llista',
+		panel_sin_imagen_para: 'Per a passar-la a qui porta les xarxes socials.',
+		panel_sin_imagen_vacia: "Tots els jugadors inscrits han donat permís d'imatge.",
+		panel_columna_nombre: 'Nom',
+		panel_columna_equipo: 'Equip',
+		// Estados de la tabla de S8.
+		panel_cargando: 'Carregant les inscripcions…',
+		panel_categoria_vacia: 'Encara no hi ha cap equip en aquesta categoria.',
+		panel_busqueda_vacia: 'Cap equip ni jugador coincideix amb «{busqueda}».',
+		panel_borrar_busqueda: 'Esborrar la cerca',
+		panel_filtro_vacio: 'Cap equip en aquest estat.',
+		panel_pago_guardado: 'Pagament desat',
+		panel_nombre_cambiado: 'Nom canviat',
 	},
 	es: {
 		error_inscripciones_cerradas: 'Las inscripciones están cerradas.',
@@ -541,6 +610,75 @@ export const textosInscripciones = {
 		verif_enlace_frase: 'Puede que la inscripción haya caducado o que se haya vuelto a rellenar el formulario del menor. Si ha recibido un código más nuevo, use el enlace de ese correo.',
 		verif_exito_titulo: '✓ Inscripción completada',
 		verif_exito_frase: 'El menor ya está inscrito en {equipo}.',
+
+		// --- S8 · panel de webmaster (T149, diseno.md S8) ---
+		// Entrar y segundo paso.
+		panel_entrar: 'Entrar',
+		panel_mfa_alta_titulo: 'Hay que activar la verificación en dos pasos',
+		panel_error_credenciales: 'El correo o la contraseña no son correctos',
+		panel_error_codigo_mfa: 'El código no es correcto',
+		panel_error_limite_intentos: 'Demasiados intentos seguidos. Hay que esperar {espera}.',
+		panel_error_sin_sesion: 'La sesión ha caducado. Hay que volver a entrar.',
+		panel_error_no_autorizado: 'Este usuario no tiene acceso al panel.',
+		// Barra y correos fallidos.
+		panel_titulo: 'Inscripciones · {torneo}',
+		panel_salir: 'Salir',
+		panel_correos_fallidos: '{n} correos no se han podido enviar',
+		panel_correos_fallidos_uno: '1 correo no se ha podido enviar',
+		panel_revisar: 'Revisar',
+		panel_reenviar: 'Reenviar',
+		panel_correo_no_reenviable: 'El tutor tiene que pedir un código nuevo desde la página de verificación.',
+		// Búsqueda y filtros.
+		panel_buscar: 'Buscar jugador o equipo',
+		panel_mostrar: 'Mostrar',
+		panel_filtro_todos: 'Todos',
+		panel_filtro_creado: 'Creados',
+		panel_filtro_inscrito: 'Inscritos',
+		panel_filtro_completo: 'Completos',
+		panel_filtro_pendiente_pago: 'Pendientes de pago',
+		// Categorías, equipos y jugadores.
+		panel_categoria_equipos: '{categoria} · {n} de {max} equipos',
+		panel_equipo_jugadores: '{n} jugadores ({minimo}–{maximo})',
+		panel_equipo_jugadores_uno: '1 jugador ({minimo}–{maximo})',
+		panel_equipo_pagados: '{n} pagados',
+		panel_equipo_pagados_uno: '1 pagado',
+		panel_equipo_destacado: 'No llega al mínimo y las inscripciones están cerradas',
+		panel_casilla_pagado: 'Pagado',
+		panel_ver_datos: 'Ver datos',
+		panel_no_verificado: 'No se puede marcar hasta que el tutor verifique.',
+		panel_contacto_tutor: 'Tutor: {telefono} · {correo}',
+		panel_contacto: '{telefono} · {correo}',
+		panel_cambiar_nombre: 'Cambiar el nombre',
+		panel_borrar_equipo: 'Borrar el equipo',
+		// Confirmaciones en línea y guardado.
+		panel_confirmar: 'Confirmar',
+		panel_cancelar: 'Cancelar',
+		panel_desar: 'Guardar',
+		panel_desando: 'Guardando…',
+		panel_error_desar: 'No se ha podido guardar. Hay que volver a intentarlo.',
+		panel_sacar: 'Sacar del equipo',
+		panel_sacar_boton: 'Sacar',
+		panel_sacar_confirmar: '¿Sacar a {nombre} de {equipo}? Se borrarán sus datos y no se puede deshacer.',
+		// Detalle del jugador.
+		panel_tancar: 'Cerrar',
+		panel_salud_titulo: 'Datos de salud · confidenciales',
+		// Sin permiso de imagen.
+		panel_sin_imagen_titulo: 'Sin permiso de imagen',
+		panel_sin_imagen_recuento: '{n} jugadores',
+		panel_sin_imagen_recuento_uno: '1 jugador',
+		panel_sin_imagen_ver: 'Ver la lista',
+		panel_sin_imagen_para: 'Para pasarla a quien lleva las redes sociales.',
+		panel_sin_imagen_vacia: 'Todos los jugadores inscritos han dado permiso de imagen.',
+		panel_columna_nombre: 'Nombre',
+		panel_columna_equipo: 'Equipo',
+		// Estados de la tabla de S8.
+		panel_cargando: 'Cargando las inscripciones…',
+		panel_categoria_vacia: 'Todavía no hay ningún equipo en esta categoría.',
+		panel_busqueda_vacia: 'Ningún equipo ni jugador coincide con «{busqueda}».',
+		panel_borrar_busqueda: 'Borrar la búsqueda',
+		panel_filtro_vacio: 'Ningún equipo en este estado.',
+		panel_pago_guardado: 'Pago guardado',
+		panel_nombre_cambiado: 'Nombre cambiado',
 	},
 } as const;
 
