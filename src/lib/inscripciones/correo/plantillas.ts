@@ -19,6 +19,7 @@
  * Una plantilla no comprueba el significado de lo que se le pasa (por ejemplo, que no haya una
  * fecha límite de pago, FR-059): eso lo prueba el test de cada correo.
  */
+import { textosInscripciones } from '../../../components/inscripciones/textos-inscripciones.ts';
 import { rellenar, textosCorreos } from './textos-correos.ts';
 
 export type IdiomaCorreo = 'ca' | 'es';
@@ -568,6 +569,12 @@ export interface Autorizacion {
 	aceptada: boolean;
 }
 
+/** Una casilla del formulario de adulto, por su clave: en C7 sale su título corto, no el texto. */
+export interface ConsentimientoAdulto {
+	casilla: string;
+	aceptada: boolean;
+}
+
 export interface DatosC6 {
 	idioma: IdiomaCorreo;
 	/** Nombre del evento para la marca («Torneig de Nadal»). */
@@ -591,8 +598,8 @@ export interface DatosC7 {
 	equipo: { nombre: string; categoria: string };
 	/** `fechas` y `lugar` del evento, del JSON legal (los mismos que llevan las casillas). */
 	celebracion: { fechas: string; lugar: string };
-	/** Las casillas del jugador; solo se resumen las aceptadas. */
-	autorizaciones: Autorizacion[];
+	/** Las casillas del jugador, en el orden del formulario; solo se resumen las aceptadas. */
+	consentimientos: ConsentimientoAdulto[];
 	urlBase: string;
 	responderA: string;
 }
@@ -609,13 +616,33 @@ function exigir(condicion: boolean, tipo: string, que: string): void {
 	}
 }
 
-function conPalabra(autorizaciones: Autorizacion[], idioma: IdiomaCorreo, tipo: string): { estado: string; texto: string }[] {
+function conPalabra(autorizaciones: Autorizacion[], idioma: IdiomaCorreo): { estado: string; texto: string }[] {
 	const textos = textosCorreos[idioma];
-	exigir(autorizaciones.length > 0 && autorizaciones.every((autorizacion) => autorizacion.texto.trim() !== ''), tipo, 'el texto de las autorizaciones');
+	exigir(autorizaciones.length > 0 && autorizaciones.every((autorizacion) => autorizacion.texto.trim() !== ''), 'C6', 'el texto de las autorizaciones');
 	return autorizaciones.map((autorizacion) => ({
 		estado: autorizacion.aceptada ? textos.autorizacion_aceptada : textos.autorizacion_no_aceptada,
 		texto: sinEnlaces(autorizacion.texto),
 	}));
+}
+
+/** Las casillas del formulario de adulto (`jugador_consentimiento.codigo`) y la clave de su título corto. */
+const TITULOS_DE_CASILLA = {
+	normas: 'casilla_titulo_normas',
+	aptitud: 'casilla_titulo_aptitud',
+	proteccion_datos: 'casilla_titulo_proteccion_datos',
+	imagen: 'casilla_titulo_imagen',
+	info_actividades: 'casilla_titulo_info_actividades',
+} as const;
+
+/** Lo que aceptó el adulto, con el título corto de cada casilla. Las opcionales sin marcar no salen. */
+function resumenDeAceptado(consentimientos: ConsentimientoAdulto[], idioma: IdiomaCorreo): { estado: string; texto: string }[] {
+	const aceptadas = consentimientos.filter((consentimiento) => consentimiento.aceptada);
+	exigir(aceptadas.length > 0, 'C7', 'lo que aceptó');
+	return aceptadas.map(({ casilla }) => {
+		exigir(Object.hasOwn(TITULOS_DE_CASILLA, casilla), 'C7', 'el título de una casilla');
+		const clave = TITULOS_DE_CASILLA[casilla as keyof typeof TITULOS_DE_CASILLA];
+		return { estado: textosCorreos[idioma].autorizacion_aceptada, texto: textosInscripciones[idioma][clave] };
+	});
 }
 
 /** Una fecha sin hora (`AAAA-MM-DD`): se formatea en UTC para que ninguna zona la mueva de día. */
@@ -653,14 +680,14 @@ export function construirC6(datos: DatosC6): CorreoConstruido {
 			`${textos.detalle_correo_verificado}: ${datos.correoVerificado}`,
 			`${textos.detalle_version_privacidad}: ${datos.versionPrivacidad}`,
 		],
-		autorizaciones: conPalabra(datos.autorizaciones, datos.idioma, 'C6'),
+		autorizaciones: conPalabra(datos.autorizaciones, datos.idioma),
 		motivoPie: textos.pie_motivo_c6,
 		urlBase: datos.urlBase,
 		responderA: datos.responderA,
 	});
 }
 
-/** C7: al jugador adulto, la primera vez que se marca su pago. Resume lo que aceptó. */
+/** C7: al jugador adulto, la primera vez que se marca su pago. Resume lo que aceptó con los títulos de las casillas. */
 export function construirC7(datos: DatosC7): CorreoConstruido {
 	const textos = textosCorreos[datos.idioma];
 	exigir(datos.celebracion.fechas.trim() !== '' && datos.celebracion.lugar.trim() !== '', 'C7', 'las fechas o el lugar del torneo');
@@ -671,11 +698,10 @@ export function construirC7(datos: DatosC7): CorreoConstruido {
 		bloqueClave: [
 			`${textos.detalle_equipo}: ${datos.equipo.nombre}`,
 			`${textos.detalle_categoria}: ${nombreDeCategoria(datos.equipo.categoria, datos.idioma, 'C7')}`,
-			// TODO: rótulo de las fechas (sin redactar todavía).
-			datos.celebracion.fechas,
+			`${textos.detalle_fechas}: ${datos.celebracion.fechas}`,
 			`${textos.detalle_lugar}: ${datos.celebracion.lugar}`,
 		],
-		autorizaciones: conPalabra(datos.autorizaciones.filter((autorizacion) => autorizacion.aceptada), datos.idioma, 'C7'),
+		autorizaciones: resumenDeAceptado(datos.consentimientos, datos.idioma),
 		motivoPie: textos.pie_motivo_c7,
 		urlBase: datos.urlBase,
 		responderA: datos.responderA,

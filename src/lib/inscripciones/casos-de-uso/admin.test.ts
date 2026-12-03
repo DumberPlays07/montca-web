@@ -328,7 +328,7 @@ describe('POST /api/admin/pago', () => {
 		tipo: 'C7',
 		equipo: { nombre: 'Los Rayos', categoria: 'juvenil-senior' },
 		jugador: { nombre: 'Marta García', correo: 'marta@example.test', idioma: 'es' },
-		consentimientos: [{ texto: 'Acepto las normas.', aceptada: true }],
+		consentimientos: [{ casilla: 'normas', aceptada: true }],
 	};
 	const marcado = (correos: unknown[]): ResultadoRpc => ({
 		ok: true,

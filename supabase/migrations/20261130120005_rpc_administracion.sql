@@ -193,8 +193,8 @@ $$;
 -- ---------------------------------------------------------------------------
 -- Lo que llevan C6 y C7, para el envío al marcar el pago y para el reintento de la cola: así son el mismo correo.
 -- Un menor (sin correo propio) lleva `registro`: lo que guarda `registro_autorizacion`, con las casillas como las vio
--- el tutor. Nunca datos de salud, ni DNI, ni teléfonos. Un adulto lleva `consentimientos`: solo lo aceptado, en el
--- orden del formulario. Sin jugador, `{}`.
+-- el tutor. Nunca datos de salud, ni DNI, ni teléfonos. Un adulto lleva `consentimientos`: la clave de cada casilla
+-- aceptada, en el orden del formulario (C7 pone su título corto, no el texto). Sin jugador, `{}`.
 create function inscripciones.datos_confirmacion(p_jugador uuid)
 returns jsonb
 language sql
@@ -220,7 +220,7 @@ as $$
           from inscripciones.registro_autorizacion r
          where r.jugador_id = j.id), '{}'::jsonb)
       else jsonb_build_object('consentimientos', coalesce((
-        select jsonb_agg(jsonb_build_object('texto', k.texto, 'aceptada', k.aceptada)
+        select jsonb_agg(jsonb_build_object('casilla', k.codigo, 'aceptada', k.aceptada)
                          order by array_position(
                            array['normas', 'aptitud', 'proteccion_datos', 'imagen', 'info_actividades'], k.codigo))
           from inscripciones.jugador_consentimiento k

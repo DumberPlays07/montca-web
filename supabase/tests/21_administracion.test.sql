@@ -388,9 +388,9 @@ select is(
 select ok((select fila::text !~ 'marcador-salud|alergias|22222222J|600999000' from c6),
   'C6: ni datos de salud, ni DNI, ni teléfono');
 select is((select fila -> 'consentimientos' from c7),
-  '[{"texto": "Texto normas", "aceptada": true}, {"texto": "Texto aptitud", "aceptada": true},
-    {"texto": "Texto proteccion_datos", "aceptada": true}, {"texto": "Texto info_actividades", "aceptada": true}]'::jsonb,
-  'C7: solo lo aceptado, en el orden del formulario');
+  '[{"casilla": "normas", "aceptada": true}, {"casilla": "aptitud", "aceptada": true},
+    {"casilla": "proteccion_datos", "aceptada": true}, {"casilla": "info_actividades", "aceptada": true}]'::jsonb,
+  'C7: la clave de cada casilla aceptada, en el orden del formulario, sin su texto');
 select is((select fila -> 'equipo' from c7), '{"nombre": "Els Confirmats", "categoria": "juvenil-senior"}'::jsonb,
   'C7: su equipo y su categoría');
 

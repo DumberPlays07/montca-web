@@ -753,17 +753,23 @@ describe('construirC6 · justificante al tutor (contracts/correos.md, diseno.md 
 
 // --- C7 · confirmación al adulto (T160, FR-062) --------------------------------------------------
 
+/** Los títulos cortos de `textos-inscripciones.ts`, en el orden del formulario. */
+const TITULOS_ADULTO = {
+	ca: ['Normes i condicions', "Declaració d'aptitud", 'Protecció de dades', "Drets d'imatge", 'Informació sobre futures activitats'],
+	es: ['Normas y condiciones', 'Declaración de aptitud', 'Protección de datos', 'Derechos de imagen', 'Información sobre futuras actividades'],
+};
+
 const C7: DatosC7 = {
 	idioma: 'ca',
 	evento: 'Torneig de Nadal',
 	equipo: { nombre: 'Los Rayos', categoria: 'juvenil-senior' },
 	celebracion: { fechas: 'els dies 27 de desembre de 2026 i 3 de gener de 2027', lugar: 'el Poliesportiu Municipal de Cocentaina' },
-	autorizaciones: [
-		{ texto: 'Conec i accepte les [normes del torneig](/ruta-de-las-normas) i les mesures de seguretat.', aceptada: true },
-		{ texto: 'Declare que estic en condicions de participar.', aceptada: true },
-		{ texto: 'He llegit la informació sobre protecció de dades.', aceptada: true },
-		{ texto: 'Autoritze a fer fotografies i vídeos en què jo aparega.', aceptada: false },
-		{ texto: 'Vull rebre informació sobre futures activitats.', aceptada: true },
+	consentimientos: [
+		{ casilla: 'normas', aceptada: true },
+		{ casilla: 'aptitud', aceptada: true },
+		{ casilla: 'proteccion_datos', aceptada: true },
+		{ casilla: 'imagen', aceptada: false },
+		{ casilla: 'info_actividades', aceptada: true },
 	],
 	urlBase: 'https://montca.example',
 	responderA: 'contacto@montca.example',
@@ -787,26 +793,35 @@ describe('construirC7 · confirmación al jugador adulto (contracts/correos.md, 
 			assert.ok(texto.includes(textos.pie_motivo_c7));
 		});
 
-		it(`resumeSoloLoAceptado_sinLaSintaxisDeLosEnlaces · ${idioma}`, () => {
+		it(`resumeConLosTitulosCortos_yLasOpcionalesSoloSiSeMarcaron · ${idioma}`, () => {
 			const { texto, html } = construirC7({ ...C7, idioma });
 			const palabra = textosCorreos[idioma].autorizacion_aceptada;
-			for (const frase of [
-				'Conec i accepte les normes del torneig i les mesures de seguretat.',
-				'Declare que estic en condicions de participar.',
-				'He llegit la informació sobre protecció de dades.',
-				'Vull rebre informació sobre futures activitats.',
-			]) {
-				assert.ok(texto.includes(`${palabra}: ${frase}\n`), frase);
+			const [normas, aptitud, datos, imagen, actividades] = TITULOS_ADULTO[idioma];
+			for (const titulo of [normas, aptitud, datos, actividades]) {
+				assert.ok(texto.includes(`${palabra}: ${titulo}
+`), titulo);
+				assert.ok(html.includes(`<strong>${palabra}</strong>: ${titulo.replaceAll("'", '&#39;')}`), `html · ${titulo}`);
 			}
-			assert.doesNotMatch(`${texto}${html}`, /fotografies|ruta-de-las-normas|\]\(/, 'la opcional sin marcar no sale');
+			assert.ok(!texto.includes(imagen), 'la opcional sin marcar no sale');
 			assert.ok(!texto.includes(textosCorreos[idioma].autorizacion_no_aceptada));
+
+			const todas = construirC7({ ...C7, idioma, consentimientos: C7.consentimientos.map((c) => ({ ...c, aceptada: true })) });
+			assert.ok(todas.texto.includes(`${palabra}: ${imagen}
+`), 'marcada, sí sale');
+		});
+
+		it(`lasFechasVanConSuRotulo · ${idioma}`, () => {
+			const rotulo = idioma === 'ca' ? 'Dates' : 'Fechas';
+			assert.ok(construirC7({ ...C7, idioma }).texto.includes(`${rotulo}: ${C7.celebracion.fechas}`));
 		});
 	}
 
 	it('sinNadaAceptadoOSinFechasNoSeConstruye', () => {
 		for (const cambios of [
-			{ autorizaciones: [] },
-			{ autorizaciones: [{ texto: 'x', aceptada: false }] },
+			{ consentimientos: [] },
+			{ consentimientos: [{ casilla: 'normas', aceptada: false }] },
+			// Una casilla sin título no sale como código suelto.
+			{ consentimientos: [{ casilla: 'otra', aceptada: true }] },
 			{ celebracion: { fechas: '', lugar: 'x' } },
 			{ celebracion: { fechas: 'x', lugar: ' ' } },
 		]) {

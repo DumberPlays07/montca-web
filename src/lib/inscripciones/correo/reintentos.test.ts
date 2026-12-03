@@ -337,7 +337,7 @@ describe('reintentarCorreos · C6 y C7 (T158 y T161, FR-061, FR-062)', () => {
 		...fila(ID_2, { tipo: 'C7' }),
 		equipo: { nombre: 'Los Rayos', categoria: 'juvenil-senior' },
 		jugador: { id: ID_1, nombre: 'Marta García', correo: 'marta@example.test', idioma: 'ca' },
-		consentimientos: [{ texto: 'Accepte les normes.', aceptada: true }],
+		consentimientos: [{ casilla: 'normas', aceptada: true }],
 		...cambios,
 	});
 
@@ -368,7 +368,7 @@ describe('reintentarCorreos · C6 y C7 (T158 y T161, FR-061, FR-062)', () => {
 		assert.equal((await reintentarCorreos(dependencias)).enviados, 1);
 		const [c7] = proveedor.enviados;
 		assert.equal(c7.para, 'marta@example.test');
-		for (const dato of ['Torneig de Nadal', 'Los Rayos', 'els dies 27 i 28', 'el Poliesportiu', 'Accepte les normes.']) {
+		for (const dato of ['Torneig de Nadal', 'Los Rayos', 'els dies 27 i 28', 'el Poliesportiu', 'Acceptada: Normes i condicions']) {
 			assert.ok(c7.texto.includes(dato), dato);
 		}
 	});

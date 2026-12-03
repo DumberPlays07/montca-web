@@ -285,6 +285,12 @@ describe('E8 · acciones del webmaster', () => {
 		for (const dato of [EQUIPO_ADULTOS, 'Juvenil/Sénior', 'Poliesportiu Municipal de Cocentaina', '27 de diciembre']) {
 			assert.ok(enviados[0].texto.includes(dato), dato);
 		}
+		// Los títulos cortos de lo aceptado; Bea no marcó ninguna opcional.
+		for (const titulo of ['Normas y condiciones', 'Declaración de aptitud', 'Protección de datos']) {
+			assert.ok(enviados[0].texto.includes(`Aceptada: ${titulo}
+`), titulo);
+		}
+		assert.doesNotMatch(enviados[0].texto, /Derechos de imagen|Información sobre futuras actividades/);
 		assert.equal(colaDe(jugadorId), 'C7:enviado');
 		assert.equal(
 			ejecutarSql(

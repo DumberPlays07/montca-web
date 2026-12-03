@@ -4,11 +4,11 @@
  *
  * SOLO DE SERVIDOR. C6 va al correo verificado y con los datos de `registro_autorizacion` (`fila.registro`), no con
  * los de hoy: es el justificante de lo que se autorizó. C7 lleva el equipo actual y lo aceptado
- * (`fila.consentimientos`). Las fechas y el lugar del torneo salen del JSON legal.
+ * (`fila.consentimientos`, por clave: salen con su título corto). Las fechas y el lugar del torneo salen del JSON legal.
  */
 import type { DatosEventoPorIdioma } from '../textos-legales.ts';
 import { esFila, idiomaDe, texto, type Fila } from './fila.ts';
-import { construirC6, construirC7, type Autorizacion, type CorreoConstruido } from './plantillas.ts';
+import { construirC6, construirC7, type Autorizacion, type ConsentimientoAdulto, type CorreoConstruido } from './plantillas.ts';
 import type { CorreoSaliente } from './proveedor.ts';
 
 export interface DependenciasConfirmacion {
@@ -19,18 +19,24 @@ export interface DependenciasConfirmacion {
 	datosEvento: DatosEventoPorIdioma;
 }
 
-function autorizaciones(valor: unknown, campo: string): Autorizacion[] {
+/** Las casillas de una lista de la fila. Sin un sí o un no claros no se escribe «Acceptada» ni «No acceptada». */
+function casillas(valor: unknown, campo: string): (Fila & { aceptada: boolean })[] {
 	if (!Array.isArray(valor)) {
 		throw new Error(`La fila no tiene «${campo}».`);
 	}
 	return valor.map((casilla) => {
-		// Sin un sí o un no claros no se escribe «Acceptada» ni «No acceptada».
 		if (!esFila(casilla) || typeof casilla.aceptada !== 'boolean') {
 			throw new Error(`La fila tiene una casilla sin respuesta en «${campo}».`);
 		}
-		return { texto: texto(casilla.texto, campo), aceptada: casilla.aceptada };
+		return { ...casilla, aceptada: casilla.aceptada };
 	});
 }
+
+const autorizaciones = (valor: unknown): Autorizacion[] =>
+	casillas(valor, 'casillas').map((casilla) => ({ texto: texto(casilla.texto, 'texto'), aceptada: casilla.aceptada }));
+
+const consentimientos = (valor: unknown): ConsentimientoAdulto[] =>
+	casillas(valor, 'consentimientos').map((casilla) => ({ casilla: texto(casilla.casilla, 'casilla'), aceptada: casilla.aceptada }));
 
 export function correoDeConfirmacion(tipo: 'C6' | 'C7', fila: Fila, dependencias: DependenciasConfirmacion): CorreoSaliente {
 	const { equipo, jugador } = fila;
@@ -57,7 +63,7 @@ export function correoDeConfirmacion(tipo: 'C6' | 'C7', fila: Fila, dependencias
 			...comunes,
 			equipo: { nombre: texto(equipo.nombre, 'nombre'), categoria: texto(equipo.categoria, 'categoria') },
 			celebracion: dependencias.datosEvento[idioma],
-			autorizaciones: autorizaciones(fila.consentimientos, 'consentimientos'),
+			consentimientos: consentimientos(fila.consentimientos),
 		});
 		return enviar(texto(jugador.correo, 'correo'), correo);
 	}
@@ -77,7 +83,7 @@ export function correoDeConfirmacion(tipo: 'C6' | 'C7', fila: Fila, dependencias
 		correoVerificado: para,
 		autorizadoEn: new Date(texto(registro.autorizado_en, 'autorizado_en')),
 		versionPrivacidad: texto(registro.version_privacidad, 'version_privacidad'),
-		autorizaciones: autorizaciones(registro.casillas, 'casillas'),
+		autorizaciones: autorizaciones(registro.casillas),
 	});
 	return enviar(para, correo);
 }
