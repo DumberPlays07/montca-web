@@ -12,9 +12,8 @@
  * TOTP se calcula aquí (RFC 6238) con la clave que devuelve el alta, como haría la aplicación de autenticación.
  */
 import assert from 'node:assert/strict';
-import { createHmac, randomUUID } from 'node:crypto';
+import { randomUUID } from 'node:crypto';
 import { after, before, describe, it } from 'node:test';
-import apiAdmin from '../../netlify/functions/api-admin.mts';
 import apiPublica from '../../netlify/functions/api-publica.mts';
 import textosLegalesGenerados from '../../src/content/legal/textos-legales.generated.json' with { type: 'json' };
 import { manejarApiPublica } from '../../src/lib/inscripciones/api-publica.ts';
@@ -23,9 +22,8 @@ import type { Context } from '../../src/lib/inscripciones/netlify-tipos.ts';
 import { leerTextosLegales } from '../../src/lib/inscripciones/textos-legales.ts';
 import { TORNEO_ACTUAL } from '../../src/lib/inscripciones/torneo-actual.ts';
 import { crearPeticion, ejecutarSql, entornoDeFunciones, entornoLocal, proveedorMemoria, reiniciarBase } from '../utilidades.ts';
+import { claveDeUri, codigoTotp, Navegador, WEBMASTER } from './panel.ts';
 
-/** Las del seed: solo existen en la base local. */
-const WEBMASTER = { correo: 'webmaster@local.test', contrasena: 'webmaster-local-1234' };
 /** Usuario de Auth que no está en la tabla `webmaster`: se crea en `before`, también solo en local. */
 const SIN_PERMISO = { id: '00000000-0000-0000-0000-00000000bb01', correo: 'sin-permiso@local.test', contrasena: 'sin-permiso-local-1234' };
 const SIN_OPCIONALES = { normas: true, aptitud: true, proteccionDatos: true, imagen: false, infoActividades: false };
@@ -34,70 +32,6 @@ const EQUIPO_ADULTOS = 'Los Rayos E8';
 const EQUIPO_MENORES = 'Els Menuts E8';
 
 let variablesGuardadas: Record<string, string | undefined> = {};
-
-// ---------------------------------------------------------------------------------------------
-// Sesión: las cookies que guardaría el navegador
-// ---------------------------------------------------------------------------------------------
-
-interface Respuesta {
-	estado: number;
-	datos: Record<string, any>;
-	setCookie: string[];
-}
-
-class Navegador {
-	readonly cookies = new Map<string, string>();
-	readonly ip: string;
-
-	constructor(ip: string) {
-		this.ip = ip;
-	}
-
-	async pedir(ruta: string, cuerpo: object = {}, metodo = 'POST'): Promise<Respuesta> {
-		const cookie = [...this.cookies].map(([nombre, valor]) => `${nombre}=${valor}`).join('; ');
-		const peticion = crearPeticion(`/api/admin/${ruta}`, cuerpo, {
-			metodo,
-			cabeceras: { 'x-montca-panel': '1', ...(cookie === '' ? {} : { cookie }) },
-		});
-		const respuesta = await apiAdmin(peticion, { ip: this.ip } as Context);
-		const setCookie = respuesta.headers.getSetCookie();
-		for (const linea of setCookie) {
-			const [par, ...atributos] = linea.split(';').map((parte) => parte.trim());
-			const [nombre, valor] = par.split('=');
-			if (atributos.includes('Max-Age=0')) {
-				this.cookies.delete(nombre);
-			} else {
-				this.cookies.set(nombre, valor);
-			}
-		}
-		return { estado: respuesta.status, datos: (await respuesta.json()) as Record<string, any>, setCookie };
-	}
-
-	entrar(correo: string, contrasena: string): Promise<Respuesta> {
-		return this.pedir('sesion', { correo, contrasena });
-	}
-}
-
-/** RFC 6238 con los valores de Supabase Auth: SHA-1, 6 cifras, pasos de 30 s. */
-function codigoTotp(claveBase32: string, ahora = Date.now()): string {
-	const ALFABETO = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ234567';
-	let bits = '';
-	for (const letra of claveBase32.replace(/=+$/, '').toUpperCase()) {
-		bits += ALFABETO.indexOf(letra).toString(2).padStart(5, '0');
-	}
-	const clave = Buffer.from((bits.match(/.{8}/g) ?? []).map((octeto) => parseInt(octeto, 2)));
-	const contador = Buffer.alloc(8);
-	contador.writeBigUInt64BE(BigInt(Math.floor(ahora / 30_000)));
-	const resumen = createHmac('sha1', clave).update(contador).digest();
-	const desplazamiento = resumen[19] & 0x0f;
-	return String((resumen.readUInt32BE(desplazamiento) & 0x7fffffff) % 1_000_000).padStart(6, '0');
-}
-
-function claveDeUri(uri: string): string {
-	const clave = new URL(uri).searchParams.get('secret');
-	assert.ok(clave, 'la uri lleva la clave');
-	return clave;
-}
 
 // ---------------------------------------------------------------------------------------------
 // Datos de partida
