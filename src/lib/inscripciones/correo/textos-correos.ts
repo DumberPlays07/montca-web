@@ -28,6 +28,7 @@ export const textosCorreos = {
 		detalle_equipo: 'Equip',
 		detalle_categoria: 'Categoria',
 		detalle_menor: 'Menor',
+		detalle_lugar: 'Lloc',
 		// C6: cada autorización va con su palabra, no solo con una marca de color (diseno.md pieza 10).
 		autorizacion_aceptada: 'Acceptada',
 		autorizacion_no_aceptada: 'No acceptada',
@@ -106,6 +107,7 @@ export const textosCorreos = {
 		detalle_equipo: 'Equipo',
 		detalle_categoria: 'Categoría',
 		detalle_menor: 'Menor',
+		detalle_lugar: 'Lugar',
 		autorizacion_aceptada: 'Aceptada',
 		autorizacion_no_aceptada: 'No aceptada',
 

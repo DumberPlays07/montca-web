@@ -560,7 +560,7 @@ function construirCorreoDePago(datos: DatosPago, motivo: 'pie_motivo_c4' | 'pie_
 	});
 }
 
-// --- C6 · justificante del menor al marcar el pago (T158, FR-061, contracts/correos.md) --------------
+// --- C6 y C7 · confirmación al marcar el pago (T158 y T161, FR-061, FR-062, contracts/correos.md) ----
 
 /** Una casilla tal como se guardó: el texto que vio quien la marcó (o no). Nunca sale del diccionario. */
 export interface Autorizacion {
@@ -579,6 +579,19 @@ export interface DatosC6 {
 	autorizadoEn: Date;
 	versionPrivacidad: string;
 	/** Las siete del formulario del tutor, marcadas o no, en su orden. */
+	autorizaciones: Autorizacion[];
+	urlBase: string;
+	responderA: string;
+}
+
+export interface DatosC7 {
+	idioma: IdiomaCorreo;
+	/** Nombre del evento para la marca («Torneig de Nadal»). */
+	evento: string;
+	equipo: { nombre: string; categoria: string };
+	/** `fechas` y `lugar` del evento, del JSON legal (los mismos que llevan las casillas). */
+	celebracion: { fechas: string; lugar: string };
+	/** Las casillas del jugador; solo se resumen las aceptadas. */
 	autorizaciones: Autorizacion[];
 	urlBase: string;
 	responderA: string;
@@ -647,3 +660,26 @@ export function construirC6(datos: DatosC6): CorreoConstruido {
 		responderA: datos.responderA,
 	});
 }
+
+/** C7: al jugador adulto, la primera vez que se marca su pago. Resume lo que aceptó. */
+export function construirC7(datos: DatosC7): CorreoConstruido {
+	const textos = textosCorreos[datos.idioma];
+	exigir(datos.celebracion.fechas.trim() !== '' && datos.celebracion.lugar.trim() !== '', 'C7', 'las fechas o el lugar del torneo');
+	return construirCorreo({
+		idioma: datos.idioma,
+		evento: datos.evento,
+		titulo: textos.titulo_c7,
+		bloqueClave: [
+			`${textos.detalle_equipo}: ${datos.equipo.nombre}`,
+			`${textos.detalle_categoria}: ${nombreDeCategoria(datos.equipo.categoria, datos.idioma, 'C7')}`,
+			// TODO: rótulo de las fechas (sin redactar todavía).
+			datos.celebracion.fechas,
+			`${textos.detalle_lugar}: ${datos.celebracion.lugar}`,
+		],
+		autorizaciones: conPalabra(datos.autorizaciones.filter((autorizacion) => autorizacion.aceptada), datos.idioma, 'C7'),
+		motivoPie: textos.pie_motivo_c7,
+		urlBase: datos.urlBase,
+		responderA: datos.responderA,
+	});
+}
+

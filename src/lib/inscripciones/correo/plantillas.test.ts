@@ -3,7 +3,7 @@ import { describe, it } from 'node:test';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { listarArchivosDeTextos } from '../../../../scripts/comprobar-textos-pendientes.ts';
 import * as plantillas from './plantillas.ts';
-import { construirC1, construirC2, construirC3, construirC4, construirC5, construirC6, construirCorreo, type ContenidoCorreo, type DatosC1, type DatosC2, type DatosC3, type DatosC6, type DatosPago } from './plantillas.ts';
+import { construirC1, construirC2, construirC3, construirC4, construirC5, construirC6, construirC7, construirCorreo, type ContenidoCorreo, type DatosC1, type DatosC2, type DatosC3, type DatosC6, type DatosC7, type DatosPago } from './plantillas.ts';
 import { rellenar, textosCorreos } from './textos-correos.ts';
 
 const BASE: ContenidoCorreo = {
@@ -737,6 +737,70 @@ describe('construirC6 · justificante al tutor (contracts/correos.md, diseno.md 
 	});
 });
 
+// --- C7 · confirmación al adulto (T160, FR-062) --------------------------------------------------
+
+const C7: DatosC7 = {
+	idioma: 'ca',
+	evento: 'Torneig de Nadal',
+	equipo: { nombre: 'Los Rayos', categoria: 'juvenil-senior' },
+	celebracion: { fechas: 'els dies 27 de desembre de 2026 i 3 de gener de 2027', lugar: 'el Poliesportiu Municipal de Cocentaina' },
+	autorizaciones: [
+		{ texto: 'Conec i accepte les [normes del torneig](/ruta-de-las-normas) i les mesures de seguretat.', aceptada: true },
+		{ texto: 'Declare que estic en condicions de participar.', aceptada: true },
+		{ texto: 'He llegit la informació sobre protecció de dades.', aceptada: true },
+		{ texto: 'Autoritze a fer fotografies i vídeos en què jo aparega.', aceptada: false },
+		{ texto: 'Vull rebre informació sobre futures activitats.', aceptada: true },
+	],
+	urlBase: 'https://montca.example',
+	responderA: 'contacto@montca.example',
+};
+
+describe('construirC7 · confirmación al jugador adulto (contracts/correos.md, diseno.md pieza 10)', () => {
+	for (const idioma of ['ca', 'es'] as const) {
+		it(`llevaEquipoCategoriaFechasYLugar · ${idioma}`, () => {
+			const { asunto, texto, html } = construirC7({ ...C7, idioma });
+			const textos = textosCorreos[idioma];
+			assert.equal(asunto, textos.titulo_c7);
+			for (const dato of [
+				`${textos.detalle_equipo}: Los Rayos`,
+				`${textos.detalle_categoria}: ${textos.categoria_juvenil_senior}`,
+				C7.celebracion.fechas,
+				`${textos.detalle_lugar}: ${C7.celebracion.lugar}`,
+			]) {
+				assert.ok(texto.includes(dato), `falta «${dato}»`);
+			}
+			assert.ok(html.includes(C7.celebracion.fechas) && html.includes(C7.celebracion.lugar));
+			assert.ok(texto.includes(textos.pie_motivo_c7));
+		});
+
+		it(`resumeSoloLoAceptado_sinLaSintaxisDeLosEnlaces · ${idioma}`, () => {
+			const { texto, html } = construirC7({ ...C7, idioma });
+			const palabra = textosCorreos[idioma].autorizacion_aceptada;
+			for (const frase of [
+				'Conec i accepte les normes del torneig i les mesures de seguretat.',
+				'Declare que estic en condicions de participar.',
+				'He llegit la informació sobre protecció de dades.',
+				'Vull rebre informació sobre futures activitats.',
+			]) {
+				assert.ok(texto.includes(`${palabra}: ${frase}\n`), frase);
+			}
+			assert.doesNotMatch(`${texto}${html}`, /fotografies|ruta-de-las-normas|\]\(/, 'la opcional sin marcar no sale');
+			assert.ok(!texto.includes(textosCorreos[idioma].autorizacion_no_aceptada));
+		});
+	}
+
+	it('sinNadaAceptadoOSinFechasNoSeConstruye', () => {
+		for (const cambios of [
+			{ autorizaciones: [] },
+			{ autorizaciones: [{ texto: 'x', aceptada: false }] },
+			{ celebracion: { fechas: '', lugar: 'x' } },
+			{ celebracion: { fechas: 'x', lugar: ' ' } },
+		]) {
+			assert.throws(() => construirC7({ ...C7, ...cambios }), /C7/, JSON.stringify(cambios));
+		}
+	});
+});
+
 // --- Ninguna fecha límite de pago (FR-059) -------------------------------------------------------
 
 const HABLA_DEL_PAGO = /pagar|pago|pagament|pague|transfer/i;
@@ -776,6 +840,7 @@ describe('FR-059 · ninguna fecha límite de pago', () => {
 		construirC4: (idioma) => construirC4({ ...PAGO, idioma }),
 		construirC5: (idioma) => construirC5({ ...PAGO, idioma }),
 		construirC6: (idioma) => construirC6({ ...C6, idioma }),
+		construirC7: (idioma) => construirC7({ ...C7, idioma }),
 	};
 
 	it('hayUnaMuestraDeCadaPlantilla', () => {
