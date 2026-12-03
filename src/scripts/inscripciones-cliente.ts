@@ -1453,6 +1453,8 @@ export function iniciarUnirse(raiz: HTMLElement, opciones: OpcionesUnirse): void
 	// El interior del `h1` tal como llega (barra y texto de carga, con sus estilos): se restaura al volver a cargar.
 	const interiorDeCarga = Array.from(nombreEquipo?.childNodes ?? []).map((nodo) => nodo.cloneNode(true));
 	let peticionEnCurso = 0;
+	/** Lo que se preguntó para el equipo que se está viendo; `null` si no hay ninguno cargado. */
+	let cargado: string | null = null;
 	const adulto = iniciarFormularioAdulto(marco, {
 		...opciones,
 		lang: raiz.dataset.idioma === 'es' ? 'es' : 'ca',
@@ -1523,6 +1525,7 @@ export function iniciarUnirse(raiz: HTMLElement, opciones: OpcionesUnirse): void
 
 	async function resolver(): Promise<void> {
 		const numero = ++peticionEnCurso;
+		cargado = null;
 		verSoloCarga();
 		const cuerpo = cuerpoDeAcceso(window.location.hash);
 		const pantalla: PantallaUnirse =
@@ -1530,6 +1533,7 @@ export function iniciarUnirse(raiz: HTMLElement, opciones: OpcionesUnirse): void
 		// Una respuesta vieja no pisa a una más nueva (el fragmento cambió mientras se esperaba).
 		if (numero === peticionEnCurso) {
 			pintar(pantalla);
+			cargado = 'nombre' in pantalla ? JSON.stringify(cuerpo) : null;
 		}
 	}
 
@@ -1537,6 +1541,12 @@ export function iniciarUnirse(raiz: HTMLElement, opciones: OpcionesUnirse): void
 		void resolver();
 	});
 	window.addEventListener('hashchange', () => {
+		// Con un equipo a la vista, un fragmento sin enlace («Salta al contingut») o el mismo enlace al volver atrás no
+		// lo descargan: se perdería lo escrito.
+		const traeEnlace = /[#&][tr]=/.test(window.location.hash);
+		if (cargado !== null && (!traeEnlace || JSON.stringify(cuerpoDeAcceso(window.location.hash)) === cargado)) {
+			return;
+		}
 		void resolver();
 	});
 	void resolver();

@@ -1117,3 +1117,47 @@ describe('S4 · respuestas del servidor', () => {
 		assert.notEqual(p.envios[1]!.claveEnvio, p.envios[0]!.claveEnvio);
 	});
 });
+
+describe('página de unirse · cambios de fragmento con el equipo ya cargado', () => {
+	async function irA(p: Awaited<ReturnType<typeof abrirS4>>, hash: string) {
+		p.ventana.location.hash = hash;
+		p.ventana.emitir('hashchange');
+		await tic();
+	}
+
+	it('«Salta al contingut» (#contenido) no descarga el equipo ni dice que el enlace no vale', async () => {
+		const p = await abrirS4();
+		p.rellenarTodo();
+		await irA(p, '#contenido');
+		assert.equal(p.campo('unirse-enlace-no-valido').hidden, true);
+		assert.equal(p.hueco.hidden, false);
+		assert.equal(p.adulto.hidden, false);
+		assert.equal(p.cabecera.textContent, 'Los Rayos');
+		await p.enviar();
+		assert.equal(p.envios[0]!.token, TOKEN, 'se sigue enviando con el token del enlace');
+	});
+
+	it('volver atrás al mismo enlace tampoco recarga: la pantalla de éxito se queda', async () => {
+		const p = await abrirS4();
+		p.rellenarTodo();
+		await p.enviar();
+		await irA(p, '#contenido');
+		await irA(p, `#t=${TOKEN}`);
+		assert.equal(p.campo('adulto-pantalla-exito').hidden, false);
+		assert.equal(p.formulario.hidden, true);
+	});
+
+	it('otro #t= sí vuelve a resolver', async () => {
+		const p = await abrirS4();
+		await irA(p, `#t=${OTRO_TOKEN}`);
+		p.rellenarTodo();
+		await p.enviar();
+		assert.equal(p.envios[0]!.token, OTRO_TOKEN);
+	});
+
+	it('un #t= mal formado trae t=: se resuelve y dice que el enlace no vale', async () => {
+		const p = await abrirS4();
+		await irA(p, `#t=roto`);
+		assert.equal(p.campo('unirse-enlace-no-valido').hidden, false, 'no se queda el equipo anterior');
+	});
+});
