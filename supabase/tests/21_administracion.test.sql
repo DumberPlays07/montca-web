@@ -1,7 +1,7 @@
 -- pgTAP 21: las RPC del panel de webmaster (T144, spec 002 US14; contrato RPC, prueba 2; contracts/api-admin.md,
 -- FR-065 a FR-072). El webmaster es el de supabase/seed.sql.
 begin;
-select plan(71);
+select plan(83);
 
 delete from inscripciones.equipo;
 update inscripciones.torneo set cerrada_a_mano = false, cierre_efectivo = now() + interval '30 days';
@@ -350,6 +350,63 @@ select ok(not has_function_privilege('anon', 'public.admin_sin_imagen(uuid, text
 -- La comprobación de la sesión (T147) --------------------------------------------------------------
 select is(public.admin_es_webmaster(pg_temp.wm()), '{"ok": true}'::jsonb, 'admin_es_webmaster: el de la tabla, sí');
 select is(public.admin_es_webmaster(gen_random_uuid()), '{"ok": false, "error": "no_autorizado"}'::jsonb, 'otro usuario, no');
+
+-- Lo que llevan C6 y C7 (T158 y T161, US15 y US16; FR-061, FR-062) ----------------------------------
+delete from inscripciones.correo_pendiente;
+select pg_temp.equipo('infantil-cadet', 'Els Justificants', '500021');
+select pg_temp.equipo('juvenil-senior', 'Els Confirmats', '500022');
+select pg_temp.menor('Els Justificants', 'Menor Justificant', p_a6 => false);
+select pg_temp.adulto('Els Confirmats', 'Adulta Confirmada');
+insert into inscripciones.jugador_consentimiento (jugador_id, codigo, id_texto, idioma, texto, sha256, obligatoria, aceptada)
+select pg_temp.id_jugador('Adulta Confirmada'), c.codigo, c.codigo || '-v1', 'es', 'Texto ' || c.codigo, 'h', c.obligatoria, c.aceptada
+  from (values ('info_actividades', false, true), ('imagen', false, false), ('proteccion_datos', true, true),
+               ('aptitud', true, true), ('normas', true, true)) as c (codigo, obligatoria, aceptada);
+-- El equipo cambia de nombre después de autorizar: el justificante dice el que se autorizó.
+update inscripciones.equipo set nombre = 'Els Renombrats', nombre_norm = 'els renombrats' where nombre = 'Els Justificants';
+delete from inscripciones.correo_pendiente;
+
+create temp table c6 as
+  select public.admin_marcar_pago(pg_temp.wm(), pg_temp.id_jugador('Menor Justificant'), true) -> 'correos' -> 0 as fila;
+create temp table c7 as
+  select public.admin_marcar_pago(pg_temp.wm(), pg_temp.id_jugador('Adulta Confirmada'), true) -> 'correos' -> 0 as fila;
+
+select is((select fila ->> 'tipo' from c6) || ',' || (select fila ->> 'tipo' from c7), 'C6,C7', 'menor C6, adulto C7');
+select is((select fila -> 'jugador' from c6),
+  '{"nombre": "Menor Justificant", "correo": "tutora.panel@example.test", "idioma": "es"}'::jsonb,
+  'C6: el destinatario es el tutor');
+select is((select (fila -> 'registro') - 'casillas' - 'autorizado_en' from c6),
+  '{"tutor_correo": "tutora.panel@example.test", "menor_nombre": "Menor Justificant",
+    "menor_fecha_nacimiento": "2012-03-01", "equipo": "Els Justificants", "categoria": "infantil-cadet",
+    "version_privacidad": "privacidad-v1"}'::jsonb,
+  'C6: los datos salen del registro de autorización, y nada más');
+select ok((select (fila -> 'registro' ->> 'autorizado_en')::timestamptz = now() from c6), 'C6: con cuándo se autorizó');
+select is(
+  (select string_agg((c ->> 'texto') || ':' || (c ->> 'aceptada'), ' · ' order by o)
+     from c6, jsonb_array_elements(fila -> 'registro' -> 'casillas') with ordinality as t (c, o)),
+  'Texto A1:true · Texto A2:true · Texto A3:true · Texto A4:true · Texto A5:true · Texto A6:false · Texto A7:false',
+  'C6: las siete casillas en su orden, marcadas o no, con su texto guardado');
+select ok((select fila::text !~ 'marcador-salud|alergias|22222222J|600999000' from c6),
+  'C6: ni datos de salud, ni DNI, ni teléfono');
+select is((select fila -> 'consentimientos' from c7),
+  '[{"casilla": "normas", "aceptada": true}, {"casilla": "aptitud", "aceptada": true},
+    {"casilla": "proteccion_datos", "aceptada": true}, {"casilla": "info_actividades", "aceptada": true}]'::jsonb,
+  'C7: la clave de cada casilla aceptada, en el orden del formulario, sin su texto');
+select is((select fila -> 'equipo' from c7), '{"nombre": "Els Confirmats", "categoria": "juvenil-senior"}'::jsonb,
+  'C7: su equipo y su categoría');
+
+-- El reintento de la cola lleva lo mismo.
+update inscripciones.correo_pendiente set proximo_intento_en = now() - interval '1 minute';
+create temp table reclamados as
+  select c from jsonb_array_elements(public.reclamar_correos(p_tipos => array['C6', 'C7']) -> 'correos') as t (c);
+select is((select c -> 'registro' from reclamados where c ->> 'tipo' = 'C6'), (select fila -> 'registro' from c6),
+  'reclamar_correos: C6 con el mismo registro');
+select is((select c -> 'consentimientos' from reclamados where c ->> 'tipo' = 'C7'), (select fila -> 'consentimientos' from c7),
+  'reclamar_correos: C7 con el mismo resumen');
+select is((select count(*)::int from reclamados where c ->> 'tipo' = 'C6' and c ? 'consentimientos'), 0,
+  'cada uno lleva solo lo suyo');
+select ok(not has_function_privilege('anon', 'inscripciones.datos_confirmacion(uuid)', 'execute')
+  and not has_function_privilege('authenticated', 'inscripciones.datos_confirmacion(uuid)', 'execute'),
+  'datos_confirmacion: ni anon ni authenticated');
 
 select * from finish();
 rollback;

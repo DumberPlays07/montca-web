@@ -4,28 +4,30 @@
  *
  * Comprueba la sesión (401 sin ella, el mismo `credenciales` para la contraseña mala y para quien no está en la tabla
  * `webmaster`), el segundo paso obligatorio (403 `mfa_requerida` hasta verificar el código TOTP), el límite de 5
- * intentos en 10 minutos (FR-109), que el pago queda en `pago_historial` y no en `registro_administracion` con C7 una
- * sola vez (FR-063, FR-071), que un menor sin verificar no se marca (FR-066) y que la lista sin permiso de imagen
+ * intentos en 10 minutos (FR-109), que el pago queda en `pago_historial` y no en `registro_administracion`, que C6
+ * (menor) y C7 (adulto) salen una sola vez aunque se marque, desmarque y vuelva a marcar (T159 y T162, FR-061 a
+ * FR-063, FR-071), que un menor sin verificar no se marca (FR-066) y que la lista sin permiso de imagen
  * solo da nombre y equipo (FR-108).
  *
  * El webmaster es el de `supabase/seed.sql`: correo y contraseña de prueba que solo existen en la base local. El código
  * TOTP se calcula aquí (RFC 6238) con la clave que devuelve el alta, como haría la aplicación de autenticación.
  */
 import assert from 'node:assert/strict';
-import { createHmac, randomUUID } from 'node:crypto';
+import { randomUUID } from 'node:crypto';
 import { after, before, describe, it } from 'node:test';
-import apiAdmin from '../../netlify/functions/api-admin.mts';
 import apiPublica from '../../netlify/functions/api-publica.mts';
 import textosLegalesGenerados from '../../src/content/legal/textos-legales.generated.json' with { type: 'json' };
+import { manejarApiAdmin } from '../../src/lib/inscripciones/api-admin.ts';
 import { manejarApiPublica } from '../../src/lib/inscripciones/api-publica.ts';
+import { casoMarcarPago } from '../../src/lib/inscripciones/casos-de-uso/admin-pago.ts';
 import { casoInscribirMenor } from '../../src/lib/inscripciones/casos-de-uso/inscribir-menor.ts';
+import type { CorreoSaliente } from '../../src/lib/inscripciones/correo/proveedor.ts';
 import type { Context } from '../../src/lib/inscripciones/netlify-tipos.ts';
 import { leerTextosLegales } from '../../src/lib/inscripciones/textos-legales.ts';
 import { TORNEO_ACTUAL } from '../../src/lib/inscripciones/torneo-actual.ts';
 import { crearPeticion, ejecutarSql, entornoDeFunciones, entornoLocal, proveedorMemoria, reiniciarBase } from '../utilidades.ts';
+import { claveDeUri, codigoTotp, Navegador, WEBMASTER } from './panel.ts';
 
-/** Las del seed: solo existen en la base local. */
-const WEBMASTER = { correo: 'webmaster@local.test', contrasena: 'webmaster-local-1234' };
 /** Usuario de Auth que no está en la tabla `webmaster`: se crea en `before`, también solo en local. */
 const SIN_PERMISO = { id: '00000000-0000-0000-0000-00000000bb01', correo: 'sin-permiso@local.test', contrasena: 'sin-permiso-local-1234' };
 const SIN_OPCIONALES = { normas: true, aptitud: true, proteccionDatos: true, imagen: false, infoActividades: false };
@@ -34,70 +36,6 @@ const EQUIPO_ADULTOS = 'Los Rayos E8';
 const EQUIPO_MENORES = 'Els Menuts E8';
 
 let variablesGuardadas: Record<string, string | undefined> = {};
-
-// ---------------------------------------------------------------------------------------------
-// Sesión: las cookies que guardaría el navegador
-// ---------------------------------------------------------------------------------------------
-
-interface Respuesta {
-	estado: number;
-	datos: Record<string, any>;
-	setCookie: string[];
-}
-
-class Navegador {
-	readonly cookies = new Map<string, string>();
-	readonly ip: string;
-
-	constructor(ip: string) {
-		this.ip = ip;
-	}
-
-	async pedir(ruta: string, cuerpo: object = {}, metodo = 'POST'): Promise<Respuesta> {
-		const cookie = [...this.cookies].map(([nombre, valor]) => `${nombre}=${valor}`).join('; ');
-		const peticion = crearPeticion(`/api/admin/${ruta}`, cuerpo, {
-			metodo,
-			cabeceras: { 'x-montca-panel': '1', ...(cookie === '' ? {} : { cookie }) },
-		});
-		const respuesta = await apiAdmin(peticion, { ip: this.ip } as Context);
-		const setCookie = respuesta.headers.getSetCookie();
-		for (const linea of setCookie) {
-			const [par, ...atributos] = linea.split(';').map((parte) => parte.trim());
-			const [nombre, valor] = par.split('=');
-			if (atributos.includes('Max-Age=0')) {
-				this.cookies.delete(nombre);
-			} else {
-				this.cookies.set(nombre, valor);
-			}
-		}
-		return { estado: respuesta.status, datos: (await respuesta.json()) as Record<string, any>, setCookie };
-	}
-
-	entrar(correo: string, contrasena: string): Promise<Respuesta> {
-		return this.pedir('sesion', { correo, contrasena });
-	}
-}
-
-/** RFC 6238 con los valores de Supabase Auth: SHA-1, 6 cifras, pasos de 30 s. */
-function codigoTotp(claveBase32: string, ahora = Date.now()): string {
-	const ALFABETO = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ234567';
-	let bits = '';
-	for (const letra of claveBase32.replace(/=+$/, '').toUpperCase()) {
-		bits += ALFABETO.indexOf(letra).toString(2).padStart(5, '0');
-	}
-	const clave = Buffer.from((bits.match(/.{8}/g) ?? []).map((octeto) => parseInt(octeto, 2)));
-	const contador = Buffer.alloc(8);
-	contador.writeBigUInt64BE(BigInt(Math.floor(ahora / 30_000)));
-	const resumen = createHmac('sha1', clave).update(contador).digest();
-	const desplazamiento = resumen[19] & 0x0f;
-	return String((resumen.readUInt32BE(desplazamiento) & 0x7fffffff) % 1_000_000).padStart(6, '0');
-}
-
-function claveDeUri(uri: string): string {
-	const clave = new URL(uri).searchParams.get('secret');
-	assert.ok(clave, 'la uri lleva la clave');
-	return clave;
-}
 
 // ---------------------------------------------------------------------------------------------
 // Datos de partida
@@ -114,6 +52,33 @@ function tokenDe(enlace: string): string {
 	const token = /#t=([\w-]{22})$/.exec(enlace)?.[1];
 	assert.ok(token, enlace);
 	return token;
+}
+
+/** El alta va por el caso de uso con un proveedor en memoria, para leer el código de C2. */
+async function inscribirMenor(token: string, nombre: string, correo: string, ip: string): Promise<{ token: string; c2: CorreoSaliente }> {
+	const proveedor = proveedorMemoria();
+	const caso = casoInscribirMenor({
+		textosLegales: leerTextosLegales(textosLegalesGenerados),
+		torneo: TORNEO_ACTUAL,
+		origen: 'https://montca.test',
+		proveedor,
+	});
+	const cuerpo = {
+		idioma: 'es',
+		claveEnvio: randomUUID(),
+		token,
+		menor: { nombre, fechaNacimiento: '2013-04-05' },
+		tutor: { nombre: 'Tutora Inventada E8', dni: '12345678Z', fechaNacimiento: '1985-04-02', correo, telefono: '600999888', relacion: 'madre' },
+		// A4 sin marcar (no hay salud) y A6 marcada: Laia no sale en la lista sin permiso de imagen.
+		casillas: { a1: true, a2: true, a3: true, a4: false, a5: true, a6: true, a7: false },
+	};
+	const respuesta = await manejarApiPublica(crearPeticion('/api/inscripciones/menor', cuerpo), { ip }, {
+		entorno: process.env,
+		casos: { 'inscripciones/menor': caso },
+	});
+	const datos = (await respuesta.json()) as Record<string, any>;
+	assert.equal(respuesta.status, 200, JSON.stringify(datos));
+	return { token: datos.tokenReanudacion, c2: proveedor.enviados[0] };
 }
 
 async function prepararDatos(): Promise<void> {
@@ -154,26 +119,13 @@ async function prepararDatos(): Promise<void> {
 		},
 		'203.0.113.182',
 	);
-	// El menor queda en `pendiente_verificacion`: el tutor no escribe el código.
-	const caso = casoInscribirMenor({
-		textosLegales: leerTextosLegales(textosLegalesGenerados),
-		torneo: TORNEO_ACTUAL,
-		origen: 'https://montca.test',
-		proveedor: proveedorMemoria(),
-	});
-	const cuerpo = {
-		idioma: 'es',
-		claveEnvio: randomUUID(),
-		token: tokenDe(menores.enlaceInvitacion),
-		menor: { nombre: 'Pau Menor E8', fechaNacimiento: '2013-04-05' },
-		tutor: { nombre: 'Tutora Inventada E8', dni: '12345678Z', fechaNacimiento: '1985-04-02', correo: 'tutora.e8@example.test', telefono: '600999888', relacion: 'madre' },
-		casillas: { a1: true, a2: true, a3: true, a4: false, a5: true, a6: false, a7: false },
-	};
-	const respuesta = await manejarApiPublica(crearPeticion('/api/inscripciones/menor', cuerpo), { ip: '203.0.113.183' }, {
-		entorno: process.env,
-		casos: { 'inscripciones/menor': caso },
-	});
-	assert.equal(respuesta.status, 200);
+	// Dos menores: Pau se queda en `pendiente_verificacion` (su tutor no escribe el código) y Laia se verifica.
+	const invitacion = tokenDe(menores.enlaceInvitacion);
+	await inscribirMenor(invitacion, 'Pau Menor E8', 'tutora.e8@example.test', '203.0.113.183');
+	const laia = await inscribirMenor(invitacion, 'Laia Menor E8', 'tutora.laia.e8@example.test', '203.0.113.184');
+	const codigo = /\b(\d{3}) (\d{3})\b/.exec(laia.c2.texto);
+	assert.ok(codigo, 'C2 lleva el código');
+	await publica('/api/inscripciones/menor/verificar', { tokenReanudacion: laia.token, codigo: codigo[1] + codigo[2] }, '203.0.113.185');
 
 	// Un usuario de Auth que no es webmaster, con la misma forma que el del seed.
 	ejecutarSql(
@@ -290,20 +242,56 @@ describe('E8 · el webmaster entra con dos pasos (US14, FR-109)', () => {
 });
 
 describe('E8 · acciones del webmaster', () => {
-	it('el pago queda en pago_historial y no en registro_administracion; C7 sale una sola vez', async () => {
-		const jugadorId = idJugador('Bea Jugadora E8');
-		const registrosAntes = cuenta('select count(*) from inscripciones.registro_administracion');
+	/** Mientras corre `accion`, el pago usa un proveedor de correo que se puede leer. Devuelve lo enviado. */
+	async function enviadosAlMarcar(accion: () => Promise<void>): Promise<CorreoSaliente[]> {
+		const proveedor = proveedorMemoria();
+		const pago = casoMarcarPago({ textosLegales: leerTextosLegales(textosLegalesGenerados), torneo: TORNEO_ACTUAL, origen: 'https://montca.test', proveedor });
+		const real = webmaster.manejador;
+		webmaster.manejador = (peticion, contexto) => manejarApiAdmin(peticion, { ip: contexto.ip }, { entorno: process.env, casos: { pago } });
+		try {
+			await accion();
+		} finally {
+			webmaster.manejador = real;
+		}
+		return proveedor.enviados;
+	}
 
+	/** Marca, desmarca y vuelve a marcar. */
+	async function marcarDosVeces(jugadorId: string): Promise<void> {
 		const marcar = await webmaster.pedir('pago', { jugadorId, pagado: true });
 		assert.equal(marcar.estado, 200, JSON.stringify(marcar.datos));
 		assert.deepEqual(marcar.datos, { ok: true, jugador: { id: jugadorId, estado: 'pagado', pagado: true, confirmacionEnviada: true } });
-
 		const desmarcar = await webmaster.pedir('pago', { jugadorId, pagado: false });
 		assert.equal(desmarcar.datos.jugador.estado, 'inscrito_pendiente_pago');
 		assert.equal(desmarcar.datos.jugador.confirmacionEnviada, true);
 		assert.equal((await webmaster.pedir('pago', { jugadorId, pagado: true })).datos.jugador.estado, 'pagado');
+	}
 
-		assert.equal(cuenta(`select count(*) from inscripciones.correo_pendiente where jugador_id = :'id' and tipo = 'C7'`, { id: jugadorId }), 1);
+	function colaDe(jugadorId: string): string {
+		return ejecutarSql(`select string_agg(tipo || ':' || estado, ',') from inscripciones.correo_pendiente where jugador_id = :'id' and tipo in ('C6', 'C7')`, {
+			id: jugadorId,
+		});
+	}
+
+	it('el pago queda en pago_historial y no en registro_administracion; C7 sale una sola vez', async () => {
+		const jugadorId = idJugador('Bea Jugadora E8');
+		const registrosAntes = cuenta('select count(*) from inscripciones.registro_administracion');
+
+		const enviados = await enviadosAlMarcar(() => marcarDosVeces(jugadorId));
+
+		assert.equal(enviados.length, 1, 'un solo C7');
+		assert.equal(enviados[0].para, 'bea.e8@example.test');
+		assert.equal(enviados[0].asunto, 'Inscripción confirmada');
+		for (const dato of [EQUIPO_ADULTOS, 'Juvenil/Sénior', 'Poliesportiu Municipal de Cocentaina', '27 de diciembre']) {
+			assert.ok(enviados[0].texto.includes(dato), dato);
+		}
+		// Los títulos cortos de lo aceptado; Bea no marcó ninguna opcional.
+		for (const titulo of ['Normas y condiciones', 'Declaración de aptitud', 'Protección de datos']) {
+			assert.ok(enviados[0].texto.includes(`Aceptada: ${titulo}
+`), titulo);
+		}
+		assert.doesNotMatch(enviados[0].texto, /Derechos de imagen|Información sobre futuras actividades/);
+		assert.equal(colaDe(jugadorId), 'C7:enviado');
 		assert.equal(
 			ejecutarSql(
 				`select string_agg(pagado::text || ':' || (webmaster_id = '00000000-0000-0000-0000-00000000aa01')::text, ',' order by en)
@@ -313,6 +301,29 @@ describe('E8 · acciones del webmaster', () => {
 			'true:true,false:true,true:true',
 		);
 		assert.equal(cuenta('select count(*) from inscripciones.registro_administracion'), registrosAntes, 'el pago no va al registro de administración');
+	});
+
+	it('al tutor de un menor verificado le llega un solo C6, con lo que autorizó', async () => {
+		const jugadorId = idJugador('Laia Menor E8');
+		const enviados = await enviadosAlMarcar(() => marcarDosVeces(jugadorId));
+
+		assert.equal(enviados.length, 1, 'un solo C6');
+		const [c6] = enviados;
+		assert.equal(c6.para, 'tutora.laia.e8@example.test');
+		assert.equal(c6.asunto, 'Inscripción confirmada');
+		for (const dato of ['Laia Menor E8', EQUIPO_MENORES, '5 de abril de 2013', 'privacidad-v1', 'tutora.laia.e8@example.test']) {
+			assert.ok(c6.texto.includes(dato), dato);
+		}
+		// Las siete casillas, con el texto que se guardó y su palabra: A4 y A7 sin marcar.
+		const guardadas = JSON.parse(
+			ejecutarSql(`select casillas::text from inscripciones.registro_autorizacion where jugador_id = :'id'`, { id: jugadorId }),
+		) as { texto: string; aceptada: boolean }[];
+		assert.equal(guardadas.length, 7);
+		for (const casilla of guardadas) {
+			assert.ok(c6.texto.includes(`${casilla.aceptada ? 'Aceptada' : 'No aceptada'}: ${casilla.texto}`), casilla.texto);
+		}
+		assert.ok(!c6.texto.includes('12345678Z'), 'sin el DNI del tutor');
+		assert.equal(colaDe(jugadorId), 'C6:enviado');
 	});
 
 	it('un menor sin verificar no se marca: 409 jugador_no_verificado y no cambia nada', async () => {

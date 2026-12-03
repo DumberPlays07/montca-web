@@ -148,6 +148,12 @@ export const textosInscripciones = {
 		portal_crear_titulo: 'Crear un equip',
 		portal_crear_intro: "Qui crea l'equip n'és el capità.",
 		portal_crear_boton: 'Crear un equip',
+		// Nombre accesible del botón de cada categoría: hay dos con el mismo texto visible (diseno.md, pieza 9).
+		portal_crear_boton_categoria: 'Crear un equip {categoria}',
+		// Estados de las plazas (diseno.md P). Dicen lo mismo que la página del torneo (`textos-eventos.ts`).
+		portal_completas: 'Places completes',
+		portal_cerradas: 'Inscripcions tancades',
+		portal_error_plazas: "No s'han pogut carregar les places",
 
 		// --- S2 · Confirmación de equipo creado (diseno.md S2) ----------------------------------
 		conf_titulo: 'Equip creat',
@@ -383,6 +389,19 @@ export const textosInscripciones = {
 		panel_correo_tipo_c8: 'Enllaç del panell',
 		panel_correo_fallo: 'Ha fallat el {fecha}',
 		panel_datos_jugador: 'Dades del jugador',
+		// Obrir i tancar (T165, diseno.md S8). «Tancar» i «Cancel·lar» de la confirmació: `panel_tancar` i `panel_cancelar`.
+		panel_inscripciones_abiertas: 'Inscripcions obertes fins al {fecha} a les {hora}',
+		panel_inscripciones_cerradas: 'Inscripcions tancades',
+		panel_inscripciones_cerradas_a_mano: 'Inscripcions tancades a mà',
+		panel_cerrar_inscripciones: 'Tancar les inscripcions',
+		panel_abrir_inscripciones: 'Obrir les inscripcions',
+		panel_cerrar_confirmar: "Ningú no podrà crear equips ni inscriure's. Els pagaments es poden continuar marcant.",
+		panel_error_iban_no_configurado:
+			'No es poden obrir les inscripcions: falta el compte bancari (IBAN) per als correus de pagament. Cal configurar-lo a Netlify.',
+		panel_error_cierre_en_el_pasado: 'La data de tancament ha de ser posterior a ara',
+		panel_nueva_fecha_cierre: 'Nova data de tancament',
+		panel_hora_cierre: 'Hora (de Madrid, per exemple 23:59)',
+		panel_aviso_inscripciones_abiertas: 'Inscripcions obertes',
 	},
 	es: {
 		error_inscripciones_cerradas: 'Las inscripciones están cerradas.',
@@ -494,6 +513,10 @@ export const textosInscripciones = {
 		portal_crear_titulo: 'Crear un equipo',
 		portal_crear_intro: 'Quien crea el equipo es el capitán.',
 		portal_crear_boton: 'Crear un equipo',
+		portal_crear_boton_categoria: 'Crear un equipo {categoria}',
+		portal_completas: 'Plazas completas',
+		portal_cerradas: 'Inscripciones cerradas',
+		portal_error_plazas: 'No se han podido cargar las plazas',
 
 		conf_titulo: 'Equipo creado',
 		conf_intro_compartir: 'Pase el enlace o el código a los compañeros para que se apunten.',
@@ -721,6 +744,18 @@ export const textosInscripciones = {
 		panel_correo_tipo_c8: 'Enlace del panel',
 		panel_correo_fallo: 'Falló el {fecha}',
 		panel_datos_jugador: 'Datos del jugador',
+		panel_inscripciones_abiertas: 'Inscripciones abiertas hasta el {fecha} a las {hora}',
+		panel_inscripciones_cerradas: 'Inscripciones cerradas',
+		panel_inscripciones_cerradas_a_mano: 'Inscripciones cerradas a mano',
+		panel_cerrar_inscripciones: 'Cerrar las inscripciones',
+		panel_abrir_inscripciones: 'Abrir las inscripciones',
+		panel_cerrar_confirmar: 'Nadie podrá crear equipos ni inscribirse. Los pagos se pueden seguir marcando.',
+		panel_error_iban_no_configurado:
+			'No se pueden abrir las inscripciones: falta la cuenta bancaria (IBAN) para los correos de pago. Hay que configurarla en Netlify.',
+		panel_error_cierre_en_el_pasado: 'La fecha de cierre tiene que ser posterior a ahora',
+		panel_nueva_fecha_cierre: 'Nueva fecha de cierre',
+		panel_hora_cierre: 'Hora (de Madrid, por ejemplo 23:59)',
+		panel_aviso_inscripciones_abiertas: 'Inscripciones abiertas',
 	},
 } as const;
 

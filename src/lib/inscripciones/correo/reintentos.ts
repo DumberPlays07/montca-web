@@ -15,10 +15,13 @@
  */
 import { enlaceDeVerificacion, enlacesDelEquipo } from '../enlaces-equipo.ts';
 import type { Repositorio } from '../repositorio.ts';
+import type { DatosEventoPorIdioma } from '../textos-legales.ts';
 import { correoC1 } from './c1.ts';
+import { correoDeConfirmacion } from './confirmacion.ts';
 import { despachar } from './despachar.ts';
+import { esFila, idiomaDe, texto, type Fila } from './fila.ts';
 import { correoDePago } from './pago.ts';
-import { construirC3, type IdiomaCorreo } from './plantillas.ts';
+import { construirC3 } from './plantillas.ts';
 import type { CorreoSaliente, ProveedorCorreo } from './proveedor.ts';
 
 /**
@@ -26,8 +29,6 @@ import type { CorreoSaliente, ProveedorCorreo } from './proveedor.ts';
  * cabe de sobra en el tiempo de una función programada (30 s); lo que sobre se coge en la siguiente.
  */
 const LIMITE_POR_PASADA = 10;
-
-const IDIOMAS: readonly IdiomaCorreo[] = ['ca', 'es'];
 
 export interface DependenciasReintentos {
 	repositorio: Repositorio;
@@ -38,8 +39,8 @@ export interface DependenciasReintentos {
 	responderA: string;
 	/** `IBAN_ASOCIACION`. `null` o vacío: C4 y C5 no se envían. */
 	iban: string | null;
-	/** Nombre del evento para la marca, en cada idioma. */
-	eventos: Record<IdiomaCorreo, string>;
+	/** Nombre, fechas y lugar del evento en cada idioma, del JSON legal. */
+	datosEvento: DatosEventoPorIdioma;
 	/** Solo para las pruebas. Por defecto, `LIMITE_POR_PASADA`. */
 	limite?: number;
 	/** Solo para las pruebas. Por defecto, el de `despachar`. */
@@ -57,15 +58,16 @@ export interface ResumenReintentos {
 	fallo: string | null;
 }
 
-type Fila = Record<string, unknown>;
 type Constructor = (fila: Fila, dependencias: DependenciasReintentos) => CorreoSaliente;
 
-/** Una entrada por tipo con plantilla y datos para montarlo. C6 a C8 se añaden con la tarea de cada uno. */
+/** Una entrada por tipo con plantilla y datos para montarlo. C8 se añade con su tarea. */
 const CONSTRUCTORES: Readonly<Record<string, Constructor>> = {
 	C1: construirC1DesdeLaFila,
 	C3: construirC3DesdeLaFila,
 	C4: (fila, dependencias) => construirPagoDesdeLaFila('C4', fila, dependencias),
 	C5: (fila, dependencias) => construirPagoDesdeLaFila('C5', fila, dependencias),
+	C6: (fila, dependencias) => correoDeConfirmacion('C6', fila, dependencias),
+	C7: (fila, dependencias) => correoDeConfirmacion('C7', fila, dependencias),
 };
 
 const TIPOS_DE_PAGO: readonly string[] = ['C4', 'C5'];
@@ -115,26 +117,6 @@ async function reintentar(fila: Fila, dependencias: DependenciasReintentos): Pro
 	return resultado.enviado ? 'enviado' : 'no_enviado';
 }
 
-function esFila(valor: unknown): valor is Fila {
-	return typeof valor === 'object' && valor !== null && !Array.isArray(valor);
-}
-
-/** Un texto que tiene que estar: si falta, el correo no se construye (y se marca con error). */
-function texto(valor: unknown, campo: string): string {
-	if (typeof valor !== 'string' || valor.trim() === '') {
-		throw new Error(`La fila no tiene «${campo}».`);
-	}
-	return valor;
-}
-
-function idiomaDe(valor: unknown): IdiomaCorreo {
-	const idioma = IDIOMAS.find((candidato) => candidato === valor);
-	if (idioma === undefined) {
-		throw new Error('La fila tiene un idioma que no existe.');
-	}
-	return idioma;
-}
-
 /** C4 y C5: a quien paga (el jugador o, en un menor, su tutor), con el IBAN de la configuración. */
 function construirPagoDesdeLaFila(tipo: 'C4' | 'C5', fila: Fila, dependencias: DependenciasReintentos): CorreoSaliente {
 	if (!esFila(fila.equipo) || !esFila(fila.jugador) || !hayIban(dependencias.iban)) {
@@ -145,7 +127,7 @@ function construirPagoDesdeLaFila(tipo: 'C4' | 'C5', fila: Fila, dependencias: D
 	return correoDePago(tipo, {
 		para: texto(jugador.correo, 'correo'),
 		idioma,
-		evento: dependencias.eventos[idioma],
+		evento: dependencias.datosEvento[idioma].evento,
 		equipo: { nombre: texto(fila.equipo.nombre, 'nombre') },
 		jugador: { nombre: texto(jugador.nombre, 'nombre') },
 		importeCentimos: Number(fila.importe_centimos),
@@ -165,7 +147,7 @@ function construirC1DesdeLaFila(fila: Fila, dependencias: DependenciasReintentos
 	return correoC1({
 		para: texto(equipo.contacto_correo, 'contacto_correo'),
 		idioma,
-		evento: dependencias.eventos[idioma],
+		evento: dependencias.datosEvento[idioma].evento,
 		equipo: { nombre: texto(equipo.nombre, 'nombre'), categoria: texto(equipo.categoria, 'categoria') },
 		codigo: texto(equipo.codigo, 'codigo'),
 		...enlaces,
@@ -184,7 +166,7 @@ function construirC3DesdeLaFila(fila: Fila, dependencias: DependenciasReintentos
 	const para = texto(jugador.correo, 'correo');
 	const { asunto, texto: cuerpo, html } = construirC3({
 		idioma,
-		evento: dependencias.eventos[idioma],
+		evento: dependencias.datosEvento[idioma].evento,
 		equipo: { nombre: texto(fila.equipo.nombre, 'nombre') },
 		menor: { nombre: texto(jugador.nombre, 'nombre') },
 		enlaceReanudacion: enlaceDeVerificacion(dependencias.origen, idioma, texto(fila.verificacion.token_reanudacion, 'token_reanudacion')),

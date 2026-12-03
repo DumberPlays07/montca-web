@@ -88,7 +88,7 @@ export async function reintentarCorreosPendientes(
 				origen: opciones.origen,
 				responderA: configuracion.correo!.responderA,
 				iban: configuracion.iban,
-				eventos: { ca: datosEvento.ca.evento, es: datosEvento.es.evento },
+				datosEvento,
 			});
 			error = resumen.fallo;
 		}

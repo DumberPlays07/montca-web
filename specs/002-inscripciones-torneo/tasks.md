@@ -407,9 +407,9 @@ description: "Tareas de la spec 002: inscripciones del Torneo de Navidad"
 
 **Independent Test**: marcar como pagado a un menor y comprobar un solo C6 con cada autorización «Acceptada» o «No acceptada» y su texto completo; desmarcar y volver a marcar no reenvía.
 
-- [ ] T157 [P] [US15] Saúl · En `correo/plantillas.test.ts`: C6 con menor, equipo, fecha y hora con zona, correo verificado, cada autorización con su estado en palabra y su texto del registro, y versión de la política (FR-061)
-- [ ] T158 [US15] Saúl · Plantilla C6 en `correo/plantillas.ts` (textos de las casillas desde `registro_autorizacion`, no del diccionario), datos de C6 en `reclamar_correos` (`…_rpc_tareas.sql`) y despacho en `casos-de-uso/admin-pago.ts` (contracts/correos.md)
-- [ ] T159 [US15] Saúl · En `pruebas/e2e/e8-webmaster.test.ts`: un solo C6 tras marcar, desmarcar y marcar (FR-063)
+- [x] T157 [P] [US15] Saúl · En `correo/plantillas.test.ts`: C6 con menor, equipo, fecha y hora con zona, correo verificado, cada autorización con su estado en palabra y su texto del registro, y versión de la política (FR-061)
+- [x] T158 [US15] Saúl · Plantilla C6 en `correo/plantillas.ts` (textos de las casillas desde `registro_autorizacion`, no del diccionario), datos de C6 en `reclamar_correos` (`…_rpc_tareas.sql`) y despacho en `casos-de-uso/admin-pago.ts` (contracts/correos.md)
+- [x] T159 [US15] Saúl · En `pruebas/e2e/e8-webmaster.test.ts`: un solo C6 tras marcar, desmarcar y marcar (FR-063)
 
 ---
 
@@ -419,9 +419,9 @@ description: "Tareas de la spec 002: inscripciones del Torneo de Navidad"
 
 **Independent Test**: marcar como pagado a un adulto y comprobar un solo C7 con equipo, categoría, datos del torneo y resumen de lo aceptado.
 
-- [ ] T160 [P] [US16] Saúl · En `correo/plantillas.test.ts`: C7 con equipo, categoría, fechas y lugar y resumen de lo aceptado (normas, aptitud, protección de datos y las opcionales marcadas) (FR-062)
-- [ ] T161 [US16] Saúl · Plantilla C7 en `correo/plantillas.ts`, datos en `reclamar_correos` y despacho en `casos-de-uso/admin-pago.ts`
-- [ ] T162 [US16] Saúl · En `pruebas/e2e/e8-webmaster.test.ts`: un solo C7 tras marcar, desmarcar y marcar (FR-063)
+- [x] T160 [P] [US16] Saúl · En `correo/plantillas.test.ts`: C7 con equipo, categoría, fechas y lugar y resumen de lo aceptado (normas, aptitud, protección de datos y las opcionales marcadas) (FR-062)
+- [x] T161 [US16] Saúl · Plantilla C7 en `correo/plantillas.ts`, datos en `reclamar_correos` y despacho en `casos-de-uso/admin-pago.ts`
+- [x] T162 [US16] Saúl · En `pruebas/e2e/e8-webmaster.test.ts`: un solo C7 tras marcar, desmarcar y marcar (FR-063)
 
 ---
 
@@ -433,11 +433,11 @@ description: "Tareas de la spec 002: inscripciones del Torneo de Navidad"
 
 **Por qué está en el MVP**: la base nace con `cerrada_a_mano = true` (research R3). Sin este botón, las inscripciones solo se pueden abrir a mano en SQL.
 
-- [ ] T163 [P] [US17] Saúl · pgTAP `supabase/tests/22_abrir_cerrar.test.sql`: `cerrar` inmediato; `abrir` reabre; si ya pasó el cierre exige fecha futura (`cierre_en_el_pasado`); con `cierre_efectivo` en el pasado la vista da `false` sin ejecutar nada; queda en `registro_administracion` (FR-070, FR-071, FR-102). Y en `src/lib/inscripciones/casos-de-uso/admin-inscripciones.test.ts`: sin `IBAN_ASOCIACION`, `abrir` → `409 iban_no_configurado` sin llamar a la RPC, y `cerrar` funciona (FR-060)
-- [ ] T164 [US17] Saúl · RPC `admin_cambiar_inscripciones` en `…_rpc_administracion.sql`, caso de uso `casos-de-uso/admin-inscripciones.ts` (comprueba el IBAN antes de abrir) y ruta `POST /api/admin/inscripciones` en `netlify/functions/api-admin.mts`; `ibanConfigurado` en la respuesta de `/api/admin/panel` (contracts/api-admin.md, FR-060)
-- [ ] T165 [P] [US17] Saúl · Claves de abrir y cerrar (confirmación, «a mà», fecha nueva, «La data de tancament ha de ser posterior a ara», falta el IBAN) en `textos-inscripciones.ts` (diseno.md S8)
+- [x] T163 [P] [US17] Saúl · pgTAP `supabase/tests/22_abrir_cerrar.test.sql`: `cerrar` inmediato; `abrir` reabre; si ya pasó el cierre exige fecha futura (`cierre_en_el_pasado`); con `cierre_efectivo` en el pasado la vista da `false` sin ejecutar nada; queda en `registro_administracion` (FR-070, FR-071, FR-102). Y en `src/lib/inscripciones/casos-de-uso/admin-inscripciones.test.ts`: sin `IBAN_ASOCIACION`, `abrir` → `409 iban_no_configurado` sin llamar a la RPC, y `cerrar` funciona (FR-060)
+- [x] T164 [US17] Saúl · RPC `admin_cambiar_inscripciones` en `…_rpc_administracion.sql`, caso de uso `casos-de-uso/admin-inscripciones.ts` (comprueba el IBAN antes de abrir) y ruta `POST /api/admin/inscripciones` en `netlify/functions/api-admin.mts`; `ibanConfigurado` en la respuesta de `/api/admin/panel` (contracts/api-admin.md, FR-060)
+- [x] T165 [P] [US17] Saúl · Claves de abrir y cerrar (confirmación, «a mà», fecha nueva, «La data de tancament ha de ser posterior a ara», falta el IBAN) en `textos-inscripciones.ts` (diseno.md S8)
 - [ ] T166 [US17] Pablo · En el panel, línea de estado con el botón «Tancar/Obrir les inscripcions», confirmación en línea, campos de fecha y hora de Madrid con `CampoFecha` y, sin IBAN, «Obrir» desactivado con el aviso que explica por qué, en `src/components/inscripciones/panel/EstadoInscripciones.astro`; lógica en `src/scripts/admin-cliente.ts` (Saúl) (diseno.md S8, FR-060)
-- [ ] T167 [US17] Saúl · E2E `pruebas/e2e/e9-cierre.test.ts`: abrir, cerrar a mano y por fecha; con las inscripciones cerradas se rechaza crear y unirse, se siguen marcando pagos y un pendiente verifica dentro de las 48 h (plan §4, cobertura cruzada; FR-052, FR-071)
+- [x] T167 [US17] Saúl · E2E `pruebas/e2e/e9-cierre.test.ts`: abrir, cerrar a mano y por fecha; con las inscripciones cerradas se rechaza crear y unirse, se siguen marcando pagos y un pendiente verifica dentro de las 48 h (plan §4, cobertura cruzada; FR-052, FR-071)
 
 ---
 
@@ -449,7 +449,7 @@ description: "Tareas de la spec 002: inscripciones del Torneo de Navidad"
 
 ### Tests de US18
 
-- [ ] T168 [P] [US18] Saúl · pgTAP `supabase/tests/23_plazas_publicas.test.sql`: los 10 casos de `specs/001-eventos-torneo/contracts/vista-publica.md` y los casos 11 a 14 de contracts/plazas-publica.md (la base nace cerrada, exactamente 5 columnas, `anon` no lee tablas ni RPC) (FR-076, FR-077)
+- [x] T168 [P] [US18] Saúl · pgTAP `supabase/tests/23_plazas_publicas.test.sql`: los 10 casos de `specs/001-eventos-torneo/contracts/vista-publica.md` y los casos 11 a 14 de contracts/plazas-publica.md (la base nace cerrada, exactamente 5 columnas, `anon` no lee tablas ni RPC) (FR-076, FR-077)
 - [ ] T169 [P] [US18] Pablo · Ampliar `src/lib/eventos/fuente-plazas.test.ts`, `fuente-supabase.test.ts`, `datos-prueba.test.ts` y `estado.test.ts`: las dos columnas nuevas (booleano, fecha válida, iguales en todas las filas; si no, `error`), la fuente `prueba` con `{ plazas, estado }` y `calcularEstado` con estado remoto en cada rama (`proximament` → `tancades` → `completes` → `obertes`). **Los tests actuales siguen sin tocarse** (contracts/plazas-publica.md §3, plan §1)
 
 ### Implementación de US18 (código de la 001, zona de Pablo)
@@ -461,7 +461,7 @@ description: "Tareas de la spec 002: inscripciones del Torneo de Navidad"
 - [ ] T174 [US18] Pablo · `src/components/eventos/EstatInscripcio.astro`: deja `data-plantilla-obertes` con `{fecha}` en el HTML (constitución II)
 - [ ] T175 [US18] Pablo · `src/scripts/eventos-cliente.ts`: guarda `estado` con el recuento, lo pasa a `calcularEstado` en cada repintado y pinta la fecha de `cierreEfectivo` con `diaMes` de `fechas.ts`; con `sin-fuente` o `error`, como hoy
 - [ ] T176 [US18] Pablo · Botón «Crear un equip» por categoría en `src/components/eventos/PlazasPorCategoria.astro` (secundario verde, nombre accesible con la categoría, enlace a `crear-equip/?categoria=<id>`; no sale con «Completa», `proximament`, `tancades` ni sin dirección de inscripción; sale con error de carga) y uso del mismo bloque en `PortalInscripcion.astro` en lugar del botón único de T058 (diseno.md pieza 9 y P, D2, FR-078)
-- [ ] T177 [P] [US18] Saúl · Claves del botón por categoría y de los estados del portal (las dos completas, cerradas, error de plazas) en `textos-inscripciones.ts` (diseno.md P)
+- [x] T177 [P] [US18] Saúl · Claves del botón por categoría y de los estados del portal (las dos completas, cerradas, error de plazas) en `textos-inscripciones.ts` (diseno.md P)
 - [ ] T178 [US18] Compartido · Comprobación manual: con `PUBLIC_FUENTE_PLAZAS=supabase` contra la base local, el contador cambia al recargar tras crear y borrar un equipo (menos de 1 minuto), «Completa» sin botón, cerrar a mano cambia la página del torneo a «tancades» sin publicar, y el estado se entiende sin color (US18, SC-009, quickstart M10)
 
 ---

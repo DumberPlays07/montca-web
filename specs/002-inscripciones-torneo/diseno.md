@@ -666,7 +666,7 @@ Frases neutras. Móvil primero también: se usa con la app del banco al lado. Si
 
 - «Tancar les inscripcions» pide confirmar: «Ningú no podrà crear equips ni inscriure's. Els pagaments es poden continuar marcant. [Tancar] [Cancel·lar]».
 - **Sin IBAN configurado** (`ibanConfigurado: false`, FR-060): «Obrir les inscripcions» sale desactivado y, debajo, en un aviso Pedra: «No es poden obrir les inscripcions: falta el compte bancari (IBAN) per als correus de pagament. Cal configurar-lo a Netlify.» Si se llega a pulsar igual (`iban_no_configurado`), la misma frase en la fila. Cerrar sigue disponible.
-- Con las inscripciones cerradas, la línea dice «Inscripcions tancades» (y «a mà» si `cerradaAMano`) y el botón es «Obrir les inscripcions». Si ya pasó el cierre, abrir pide fecha y hora nuevas (tres campos de fecha y uno de hora, hora de Madrid); con una fecha pasada: «La data de tancament ha de ser posterior a ara».
+- Con las inscripciones cerradas, la línea dice «Inscripcions tancades» (y «a mà» si `cerradaAMano`) y el botón es «Obrir les inscripcions». Si ya pasó el cierre, abrir pide fecha y hora nuevas (tres campos de fecha y uno de hora, hora de Madrid), encabezados por «Nova data de tancament», con la hora rotulada «Hora (de Madrid, per exemple 23:59)»; al abrir, el aviso «Inscripcions obertes»; con una fecha pasada: «La data de tancament ha de ser posterior a ara».
 
 **Sin permiso de imagen (FR-108):** al final del panel, antes del borrado, un bloque «Sense permís d'imatge» con un recuento («4 jugadors») y «Veure la llista», que despliega una lista de dos columnas, **nombre y equipo**, ordenada por equipo, y nada más (ni categoría, ni contacto, ni estado). Una línea explica para qué es: «Per a passar-la a qui porta les xarxes socials.» Sin jugadores: «Tots els jugadors inscrits han donat permís d'imatge.»
 
@@ -772,12 +772,14 @@ Read. Estructura y jerarquía; el texto va en `textos-correos.ts`. Vosté.
 | C2 | Codi de verificació | Código en grande | — (enlace «Tornar a la verificació») | Caduca en 30 min; si no lo ha pedido, ignorar |
 | C3 | Falta verificar la inscripció | Fecha y hora del borrado | **Verificar ara** | Se borra a las 48 h |
 | C4 / C5 | Com pagar la inscripció | Importe, IBAN y concepto exacto, cada uno en su línea y fácil de seleccionar | — | La plaza es válida cuando Montca confirma el pago; llegará un correo. **Sin fecha límite** |
-| C6 | Inscripció confirmada: [menor] | Justificante: menor, equipo, fecha y hora con zona, correo verificado, versión de la política | — | — (tras el bloque, cada autorización con «Acceptada» o «No acceptada» y su **texto completo**, del registro) |
-| C7 | Inscripció confirmada | Equipo, categoría, fechas y lugar del torneo | — | Resumen de lo aceptado (normas, aptitud, protección de datos y las opcionales marcadas) |
+| C6 | Inscripció confirmada | Justificante: equipo, categoría, menor, «Naixement», «Data i hora de l'autorització» (con zona), «Correu verificat», «Versió de la política de privacitat» | — | — (tras el bloque, cada autorización con «Acceptada» o «No acceptada» y su **texto completo**, del registro) |
+| C7 | Inscripció confirmada | Equipo, categoría, «Dates» y «Lloc» del torneo | — | «Acceptada» y el **título corto** de cada casilla aceptada (normas, aptitud, protección de datos y las opcionales marcadas) |
 | C8 | Enllaç del panell de l'equip | — | **Obrir el panell** | Privado: no pasarlo al grupo |
 | Aviso de borrado (webmasters) | Ja es poden esborrar [tipus de dades] | Qué botón del panel toca y desde cuándo | **Obrir el panell** | Borrar también las exportaciones fuera de la web |
 
 En C3 el nombre del menor va solo en los detalles, nunca en el asunto: como en C2, el correo del tutor puede estar mal escrito.
+
+En C6 tampoco hay ningún dato del menor en el asunto ni en la vista previa, aunque el correo ya esté verificado: se ven en la pantalla bloqueada. La vista previa es el motivo del pie.
 
 En C6 el estado de cada autorización va con su palabra («Acceptada», «No acceptada») y no con una marca de color ni un ✓ solo.
 

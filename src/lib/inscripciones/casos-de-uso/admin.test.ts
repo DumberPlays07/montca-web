@@ -4,12 +4,16 @@
  */
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
+import textosLegalesGenerados from '../../../content/legal/textos-legales.generated.json' with { type: 'json' };
 import type { PeticionAdmin } from '../api-admin.ts';
 import type { Configuracion } from '../configuracion.ts';
+import { proveedorMemoria } from '../correo/memoria.ts';
+import type { ProveedorCorreo } from '../correo/proveedor.ts';
 import { exito } from '../http.ts';
 import type { NombreRpc, ResultadoRpc } from '../repositorio.ts';
 import { repositorioEnMemoria } from '../repositorio-memoria.ts';
 import { COOKIE_ACCESO, COOKIE_REFRESCO, type ClienteAuth } from '../sesion-admin.ts';
+import { leerTextosLegales } from '../textos-legales.ts';
 import { TORNEO_ACTUAL } from '../torneo-actual.ts';
 import { casoAdmin } from './admin-comun.ts';
 import { accionCorreos } from './admin-correos.ts';
@@ -32,6 +36,20 @@ const CONFIGURACION: Configuracion = {
 };
 
 const leer = async (respuesta: Response) => (await respuesta.json()) as Record<string, any>;
+
+/** `POST /api/admin/pago` con un proveedor de correo que la prueba puede leer. */
+function marcarPago(proveedor: ProveedorCorreo = proveedorMemoria()) {
+	return accionMarcarPago({
+		textosLegales: leerTextosLegales(textosLegalesGenerados),
+		torneo: TORNEO_ACTUAL,
+		origen: 'https://montca.example',
+		proveedor,
+	});
+}
+const CON_CORREO: Configuracion = {
+	...CONFIGURACION,
+	correo: { proveedor: 'memoria', apiKey: '', remitente: 'montca@example.test', responderA: 'contacto@montca.example' },
+};
 
 function montar(respuestas: Partial<Record<NombreRpc, ResultadoRpc>>) {
 	return repositorioEnMemoria(respuestas);
@@ -276,7 +294,7 @@ describe('POST /api/admin/jugador · detalle', () => {
 
 describe('POST /api/admin/pago', () => {
 	it('marca y devuelve el jugador actualizado', async () => {
-		const { montaje, respuesta } = ejecutar(accionMarcarPago, { jugadorId: JUGADOR, pagado: true }, {
+		const { montaje, respuesta } = ejecutar(marcarPago(), { jugadorId: JUGADOR, pagado: true }, {
 			admin_marcar_pago: {
 				ok: true,
 				enviar_confirmacion: true,
@@ -292,17 +310,59 @@ describe('POST /api/admin/pago', () => {
 	});
 
 	it('un pendiente de verificación: 409 jugador_no_verificado', async () => {
-		const { respuesta } = ejecutar(accionMarcarPago, { jugadorId: JUGADOR, pagado: true }, { admin_marcar_pago: { ok: false, error: 'jugador_no_verificado' } });
+		const { respuesta } = ejecutar(marcarPago(), { jugadorId: JUGADOR, pagado: true }, { admin_marcar_pago: { ok: false, error: 'jugador_no_verificado' } });
 		const r = await respuesta;
 		assert.deepEqual([r.status, (await leer(r)).error], [409, 'jugador_no_verificado']);
 	});
 
 	it('pagado que no es booleano: 400 sin llamar a la base', async () => {
 		for (const pagado of ['true', 1, undefined]) {
-			const { montaje, respuesta } = ejecutar(accionMarcarPago, { jugadorId: JUGADOR, pagado }, {});
+			const { montaje, respuesta } = ejecutar(marcarPago(), { jugadorId: JUGADOR, pagado }, {});
 			assert.deepEqual((await leer(await respuesta)).campos, { pagado: 'formato' });
 			assert.equal(montaje.llamadas.length, 0);
 		}
+	});
+
+	const FILA_C7 = {
+		id: 'fila-c7',
+		tipo: 'C7',
+		equipo: { nombre: 'Los Rayos', categoria: 'juvenil-senior' },
+		jugador: { nombre: 'Marta García', correo: 'marta@example.test', idioma: 'es' },
+		consentimientos: [{ casilla: 'normas', aceptada: true }],
+	};
+	const marcado = (correos: unknown[]): ResultadoRpc => ({
+		ok: true,
+		enviar_confirmacion: correos.length > 0,
+		jugador: { id: JUGADOR, nombre: 'Marta García', estado: 'pagado', pagado: true, confirmacion_enviada: true },
+		correos,
+	});
+
+	it('la primera vez envía la confirmación al momento y la marca', async () => {
+		const proveedor = proveedorMemoria();
+		const { montaje, respuesta } = ejecutar(marcarPago(proveedor), { jugadorId: JUGADOR, pagado: true }, { admin_marcar_pago: marcado([FILA_C7]), marcar_correo: { ok: true } }, CON_CORREO);
+		assert.equal((await respuesta).status, 200);
+		assert.equal(proveedor.enviados.length, 1);
+		assert.equal(proveedor.enviados[0].para, 'marta@example.test');
+		assert.equal(proveedor.enviados[0].responderA, 'contacto@montca.example');
+		assert.match(proveedor.enviados[0].texto, /Torneo de Navidad|los días/);
+		assert.deepEqual(montaje.llamadas[1], { nombre: 'marcar_correo', parametros: { p_id: 'fila-c7', p_resultado: 'ok' } });
+	});
+
+	it('sin correo en la respuesta de la base no envía nada', async () => {
+		const proveedor = proveedorMemoria();
+		const { montaje, respuesta } = ejecutar(marcarPago(proveedor), { jugadorId: JUGADOR, pagado: true }, { admin_marcar_pago: marcado([]) }, CON_CORREO);
+		assert.equal((await respuesta).status, 200);
+		assert.equal(proveedor.enviados.length, 0);
+		assert.equal(montaje.llamadas.length, 1);
+	});
+
+	it('si el correo no sale, el pago queda marcado igual y la fila se anota para el reintento', async () => {
+		const caido: ProveedorCorreo = { enviar: async () => ({ ok: false, codigo: 'proveedor_caido', reintentable: true }) };
+		const { montaje, respuesta } = ejecutar(marcarPago(caido), { jugadorId: JUGADOR, pagado: true }, { admin_marcar_pago: marcado([FILA_C7]), marcar_correo: { ok: true } }, CON_CORREO);
+		const r = await respuesta;
+		assert.equal(r.status, 200);
+		assert.deepEqual(Object.keys(await leer(r)).sort(), ['jugador', 'ok']);
+		assert.deepEqual(montaje.llamadas[1].parametros, { p_id: 'fila-c7', p_resultado: 'error', p_error: 'proveedor_caido', p_reintentable: true });
 	});
 });
 

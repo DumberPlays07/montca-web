@@ -15,6 +15,11 @@ const TOKEN_INVITACION = 'Hk3AbCdEfGhIjKlMnOpQrS';
 const TOKEN_GESTION = 'Zx9YwVuTsRqPoNmLkJiHgF';
 const IBAN_DE_PRUEBA = 'ES00 PRUEBA NO REAL 0000';
 
+const DATOS_EVENTO = {
+	ca: { evento: 'Torneig de Nadal', fechas: 'els dies 27 i 28', lugar: 'el Poliesportiu' },
+	es: { evento: 'Torneo de Navidad', fechas: 'los días 27 y 28', lugar: 'el Polideportivo' },
+};
+
 function fila(id: string, cambios: { tipo?: string; equipo?: Record<string, unknown> } = {}): Record<string, unknown> {
 	return {
 		id,
@@ -49,7 +54,7 @@ function montar(correos: Record<string, unknown>[] | { ok: false; error: string 
 			origen: 'https://montca.example',
 			responderA: 'contacto@montca.example',
 			iban,
-			eventos: { ca: 'Torneig de Nadal', es: 'Torneo de Navidad' },
+			datosEvento: DATOS_EVENTO,
 		},
 	};
 }
@@ -63,7 +68,7 @@ describe('reintentarCorreos · qué se reclama', () => {
 		const { dependencias, llamadas } = montar([]);
 		await reintentarCorreos(dependencias);
 		const [reclamo] = llamadasA(llamadas, 'reclamar_correos');
-		assert.deepEqual(reclamo.parametros.p_tipos, ['C1', 'C3', 'C4', 'C5']);
+		assert.deepEqual(reclamo.parametros.p_tipos, ['C1', 'C3', 'C4', 'C5', 'C6', 'C7']);
 		assert.ok(!tiposQueSeReintentan(IBAN_DE_PRUEBA).includes('C2'), 'el código de C2 no se guarda: no se puede volver a construir (research R7)');
 		assert.equal(typeof reclamo.parametros.p_limite, 'number');
 	});
@@ -247,7 +252,7 @@ describe('reintentarCorreos · C4 y C5 (T142, FR-057, FR-060)', () => {
 			// Aunque la base los devolviera, no se envían ni se marcan: siguen pendientes.
 			const { dependencias, llamadas, proveedor } = montar([filaDePago(ID_1, 'C4'), filaDePago(ID_2, 'C5')], iban);
 			const resumen = await reintentarCorreos(dependencias);
-			assert.deepEqual(llamadasA(llamadas, 'reclamar_correos')[0].parametros.p_tipos, ['C1', 'C3']);
+			assert.deepEqual(llamadasA(llamadas, 'reclamar_correos')[0].parametros.p_tipos, ['C1', 'C3', 'C6', 'C7']);
 			assert.equal(proveedor.enviados.length, 0);
 			assert.equal(llamadasA(llamadas, 'marcar_correo').length, 0);
 			assert.equal(resumen.noEnviados, 0);
@@ -295,7 +300,7 @@ describe('reintentarCorreos · C3, el recordatorio a las 24 h (T129, FR-049)', (
 	it('saleTambienSinIban', async () => {
 		const { dependencias, proveedor, llamadas } = montar([filaC3()], null);
 		await reintentarCorreos(dependencias);
-		assert.deepEqual(llamadasA(llamadas, 'reclamar_correos')[0].parametros.p_tipos, ['C1', 'C3']);
+		assert.deepEqual(llamadasA(llamadas, 'reclamar_correos')[0].parametros.p_tipos, ['C1', 'C3', 'C6', 'C7']);
 		assert.equal(proveedor.enviados.length, 1);
 	});
 
@@ -309,3 +314,86 @@ describe('reintentarCorreos · C3, el recordatorio a las 24 h (T129, FR-049)', (
 		}
 	});
 });
+
+describe('reintentarCorreos · C6 y C7 (T158 y T161, FR-061, FR-062)', () => {
+	const filaC6 = (cambios: Record<string, unknown> = {}) => ({
+		...fila(ID_1, { tipo: 'C6' }),
+		// El nombre del equipo de hoy: el justificante usa el del registro.
+		equipo: { nombre: 'Nombre De Hoy', categoria: 'infantil-cadet' },
+		jugador: { id: ID_2, nombre: 'Menor de Prueba', correo: 'tutora.hoy@example.test', idioma: 'es' },
+		registro: {
+			tutor_correo: 'tutora.verificada@example.test',
+			menor_nombre: 'Menor de Prueba',
+			menor_fecha_nacimiento: '2013-04-05',
+			equipo: 'Els Xicotets',
+			categoria: 'infantil-cadet',
+			autorizado_en: '2026-12-04T17:30:00+00:00',
+			version_privacidad: 'privacidad-v1',
+			casillas: [{ texto: 'Autorizo la participación.', aceptada: true }, { texto: 'Autorizo las fotos.', aceptada: false }],
+		},
+		...cambios,
+	});
+	const filaC7 = (cambios: Record<string, unknown> = {}) => ({
+		...fila(ID_2, { tipo: 'C7' }),
+		equipo: { nombre: 'Los Rayos', categoria: 'juvenil-senior' },
+		jugador: { id: ID_1, nombre: 'Marta García', correo: 'marta@example.test', idioma: 'ca' },
+		consentimientos: [{ casilla: 'normas', aceptada: true }],
+		...cambios,
+	});
+
+	it('c6VaAlCorreoVerificadoConLosDatosDelRegistro', async () => {
+		const { construirC6 } = await import('./plantillas.ts');
+		const { dependencias, proveedor, llamadas } = montar([filaC6()]);
+		assert.equal((await reintentarCorreos(dependencias)).enviados, 1);
+		const [c6] = proveedor.enviados;
+		assert.equal(c6.para, 'tutora.verificada@example.test');
+		const esperado = construirC6({
+			idioma: 'es',
+			evento: 'Torneo de Navidad',
+			equipo: { nombre: 'Els Xicotets', categoria: 'infantil-cadet' },
+			menor: { nombre: 'Menor de Prueba', fechaNacimiento: '2013-04-05' },
+			correoVerificado: 'tutora.verificada@example.test',
+			autorizadoEn: new Date('2026-12-04T17:30:00Z'),
+			versionPrivacidad: 'privacidad-v1',
+			autorizaciones: [{ texto: 'Autorizo la participación.', aceptada: true }, { texto: 'Autorizo las fotos.', aceptada: false }],
+			urlBase: 'https://montca.example',
+			responderA: 'contacto@montca.example',
+		});
+		assert.deepEqual([c6.asunto, c6.texto, c6.html, c6.responderA], [esperado.asunto, esperado.texto, esperado.html, 'contacto@montca.example']);
+		assert.deepEqual(llamadasA(llamadas, 'marcar_correo').map((l) => l.parametros), [{ p_id: ID_1, p_resultado: 'ok' }]);
+	});
+
+	it('c7VaAlJugadorConLasFechasYElLugarDeSuIdioma', async () => {
+		const { dependencias, proveedor } = montar([filaC7()]);
+		assert.equal((await reintentarCorreos(dependencias)).enviados, 1);
+		const [c7] = proveedor.enviados;
+		assert.equal(c7.para, 'marta@example.test');
+		for (const dato of ['Torneig de Nadal', 'Los Rayos', 'els dies 27 i 28', 'el Poliesportiu', 'Acceptada: Normes i condicions']) {
+			assert.ok(c7.texto.includes(dato), dato);
+		}
+	});
+
+	it('salenTambienSinIban', async () => {
+		const { dependencias, proveedor } = montar([filaC6(), filaC7()], null);
+		await reintentarCorreos(dependencias);
+		assert.equal(proveedor.enviados.length, 2);
+	});
+
+	it('sinRegistroSinResumenOConUnaCasillaRara_noSeEnvia_ySeMarcaSinDatos', async () => {
+		for (const rota of [
+			filaC6({ registro: undefined }),
+			filaC6({ registro: { ...filaC6().registro, casillas: [{ texto: 'x', aceptada: 'true' }] } }),
+			filaC7({ consentimientos: undefined }),
+			filaC7({ consentimientos: [] }),
+		]) {
+			const { dependencias, proveedor, llamadas } = montar([rota]);
+			const resumen = await reintentarCorreos(dependencias);
+			assert.equal(proveedor.enviados.length, 0);
+			assert.equal(resumen.noEnviados, 1);
+			const marcas = llamadasA(llamadas, 'marcar_correo').map((l) => l.parametros);
+			assert.deepEqual(marcas.map((m) => m.p_error), ['no_se_pudo_construir']);
+			assert.doesNotMatch(JSON.stringify([marcas, resumen]), /Prueba|Marta|example/);
+		}
+	});
+});
+
