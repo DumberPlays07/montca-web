@@ -206,6 +206,8 @@ describe('E8 · el webmaster entra con dos pasos (US14, FR-109)', () => {
 		const alta = await webmaster.pedir('sesion/mfa/alta');
 		assert.equal(alta.estado, 200, JSON.stringify(alta.datos));
 		assert.match(alta.datos.uri, /^otpauth:\/\/totp\//);
+		// El QR de la pila real: confirma que Auth sigue mandando un SVG que la Function sabe envolver.
+		assert.match(alta.datos.qr, /^data:image\/svg\+xml;charset=utf-8,/);
 		claveTotp = claveDeUri(alta.datos.uri);
 
 		const codigoMalo = codigoTotp(claveTotp) === '000000' ? '111111' : '000000';

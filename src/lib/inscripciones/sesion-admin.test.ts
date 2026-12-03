@@ -231,6 +231,16 @@ describe('POST /api/admin/sesion/mfa/alta · alta del factor TOTP', () => {
 		assert.deepEqual(llamadas, ['usuario', 'borrar factor-a-medias', 'alta']);
 	});
 
+	it('con QR, la respuesta lo lleva y no se guarda en ninguna caché', async () => {
+		const { auth } = authFalso();
+		const uri = 'otpauth://totp/x?secret=S';
+		const qr = 'data:image/svg+xml;charset=utf-8,%3Csvg%2F%3E';
+		auth.altaTotp = async () => ({ ok: true, datos: { factorId: 'f', uri, qr } });
+		const respuesta = await altaMfa({ cookies: conSesion(ACCESO_1) }, { auth, repositorio: base().repositorio });
+		assert.equal(respuesta.headers.get('cache-control'), 'no-store');
+		assert.deepEqual(await leer(respuesta), { ok: true, factorId: 'f', uri, qr });
+	});
+
 	it('con un factor ya verificado no deja dar de alta otro: 409 mfa_ya_activa', async () => {
 		const { auth, llamadas } = authFalso({ factores: [VERIFICADO] });
 		const respuesta = await altaMfa({ cookies: conSesion(ACCESO_1) }, { auth, repositorio: base().repositorio });
@@ -453,8 +463,33 @@ describe('clienteAuth · las llamadas a Supabase Auth', () => {
 			'POST /auth/v1/factors': [200, { id: 'f9', type: 'totp', totp: { qr_code: '<svg/>', secret: 'S', uri: 'otpauth://totp/x?secret=S' } }],
 		});
 		const resultado = await clienteAuth({ url: 'https://x', clavePublica: 'k', peticion }).altaTotp(ACCESO_1);
-		assert.deepEqual(resultado, { ok: true, datos: { factorId: 'f9', uri: 'otpauth://totp/x?secret=S' } });
+		assert.deepEqual(resultado, { ok: true, datos: { factorId: 'f9', uri: 'otpauth://totp/x?secret=S', qr: 'data:image/svg+xml;charset=utf-8,%3Csvg%2F%3E' } });
 		assert.equal(pedidas[0].cuerpo.factor_type, 'totp');
+	});
+
+	const URI = 'otpauth://totp/x?secret=S';
+	const altaCon = async (qrCode: unknown) => {
+		const { peticion } = fetchFalso({ 'POST /auth/v1/factors': [200, { id: 'f9', type: 'totp', totp: { qr_code: qrCode, secret: 'S', uri: URI } }] });
+		return clienteAuth({ url: 'https://x', clavePublica: 'k', peticion }).altaTotp(ACCESO_1);
+	};
+	const comoDataUri = (svg: string) => `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`;
+	const SIN_QR = { ok: true, datos: { factorId: 'f9', uri: URI } };
+
+	it('alta: un SVG en crudo (empieza por <?xml o <svg, con o sin espacios) se envuelve en un data URI', async () => {
+		for (const svg of ['<?xml version="1.0"?>\n<svg width="219"><path fill="#000"/></svg>', '  \n<svg/>']) {
+			assert.deepEqual(await altaCon(svg), { ok: true, datos: { factorId: 'f9', uri: URI, qr: comoDataUri(svg.trim()) } });
+		}
+	});
+
+	it('alta: un data URI de SVG ya hecho se pasa tal cual', async () => {
+		const qr = 'data:image/svg+xml;utf-8,<svg/>';
+		assert.deepEqual(await altaCon(qr), { ok: true, datos: { factorId: 'f9', uri: URI, qr } });
+	});
+
+	it('alta: lo que no es un SVG, o pasa de 1 MB, se omite y queda la uri', async () => {
+		for (const otro of ['https://x/qr.png', 'data:image/png;base64,AAAA', 'data:text/html,<svg/>', '<html></html>', '', 7, undefined, `<svg>${'a'.repeat(1024 * 1024)}</svg>`]) {
+			assert.deepEqual(await altaCon(otro), SIN_QR);
+		}
 	});
 
 	it('verificar: desafío y verificación del factor; 422 mfa_verification_failed es «rechazado»', async () => {
