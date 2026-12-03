@@ -233,6 +233,11 @@ Formulario: vosté. Tres partes en una página: explicación, fecha del capitán
 │ [       Crear l'equip       ]       │  teja
 ```
 
+**Contacto de emergencia** (opcional): si se escribe algo, van el nombre y el teléfono. El error sale en la parte que falta, y en el resumen de errores la etiqueta va sin «(opcional)»:
+
+- Falta el teléfono: «Escriga també el telèfon del contacte d'emergència, o esborre'n el nom.» / «Escriba también el teléfono del contacto de emergencia, o borre su nombre.»
+- Falta el nombre: «Escriga també el nom del contacte d'emergència, o esborre'n el telèfon.» / «Escriba también el nombre del contacto de emergencia, o borre su teléfono.»
+
 **Variante infantil/cadete** (FR-014):
 
 ```
@@ -356,6 +361,7 @@ Vosté. Misma estructura que la variante juvenil/sénior de S1, sin el nombre de
 ```
 
 - El nombre del equipo es lo primero que se ve: confirma que el enlace es el bueno (HU-04).
+- **Contacto de emergencia a medias** (como en S1): falta el teléfono, «Escriga també el telèfon del contacte d'emergència, o esborre'n el nom.» / «Escriba también el teléfono del contacto de emergencia, o borre su nombre.»; falta el nombre, «Escriga també el nom del contacte d'emergència, o esborre'n el telèfon.» / «Escriba también el nombre del contacto de emergencia, o borre su teléfono.» En el resumen, la etiqueta sin «(opcional)».
 - **Año fuera de categoría** (al salir del campo y al enviar): «Pel seu any de naixement, la seua categoria és infantil/cadet: l'ha d'inscriure el seu tutor legal en un equip infantil/cadet.» Con 2015 o después: «Per a aquesta edat no hi ha categoria en el torneig.»
 
 | Estado | Qué se ve |
