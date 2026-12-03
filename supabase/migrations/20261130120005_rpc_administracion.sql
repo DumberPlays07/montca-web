@@ -254,7 +254,9 @@ begin
     'ok', true,
     'enviar_confirmacion', v_enviar,
     'jugador', jsonb_build_object('id', p_jugador, 'nombre', v_jugador.nombre_completo, 'estado', v_estado,
-                                  'pagado', p_pagado),
+                                  'pagado', p_pagado,
+                                  -- Si ya salió C6 o C7, el panel no vuelve a pedir confirmación (diseno.md S8, O5).
+                                  'confirmacion_enviada', v_enviar or v_jugador.confirmacion_enviada_en is not null),
     'correos', v_correos);
 end;
 $$;

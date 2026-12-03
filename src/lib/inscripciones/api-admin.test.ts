@@ -9,6 +9,7 @@ const ENTORNO = {
 	IP_HASH_PEPPER: 'pepper-ip-falso',
 	CODIGO_HASH_PEPPER: 'pepper-codigo-falso',
 	CORREO_PROVEEDOR: 'memoria',
+	PUBLIC_SUPABASE_ANON_KEY: 'clave-publica-falsa',
 };
 
 function peticion(
@@ -124,6 +125,28 @@ describe('manejarApiAdmin', () => {
 		assert.deepEqual(vistos[0].cuerpo, { pagado: true });
 		assert.match(vistos[0].ipHash, /^[0-9a-f]{64}$/);
 		assert.ok(!JSON.stringify(vistos[0]).includes('203.0.113.7'));
+	});
+
+	it('todasLasRutas_exigenLaClavePublicaDeSupabaseAuth', async () => {
+		const { PUBLIC_SUPABASE_ANON_KEY: _quitada, ...sinClave } = ENTORNO;
+		for (const ruta of Object.keys(RUTAS_ADMIN)) {
+			const { respuesta, vistos } = await ejecutar(peticion(`/api/admin/${ruta}`), { entorno: sinClave });
+			assert.equal(respuesta.status, 503, ruta);
+			assert.equal(vistos.length, 0);
+		}
+		const { vistos } = await ejecutar(peticion('/api/admin/panel'));
+		assert.equal(vistos[0].configuracion.clavePublica, 'clave-publica-falsa');
+	});
+
+	it('pasaAlCasoDeUsoLasCookiesYElMetodo', async () => {
+		const { vistos } = await ejecutar(
+			peticion('/api/admin/sesion', { metodo: 'DELETE', cabeceras: { cookie: 'montca_admin_acceso=a; otra=b' } }),
+		);
+		assert.equal(vistos[0].metodo, 'DELETE');
+		assert.deepEqual(vistos[0].cookies, { montca_admin_acceso: 'a', otra: 'b' });
+		const sinCookies = await ejecutar(peticion('/api/admin/panel'));
+		assert.equal(sinCookies.vistos[0].metodo, 'POST');
+		assert.deepEqual(sinCookies.vistos[0].cookies, {});
 	});
 
 	it('conDelete_elCuerpoVaVacio', async () => {

@@ -1,7 +1,7 @@
 -- pgTAP 21: las RPC del panel de webmaster (T144, spec 002 US14; contrato RPC, prueba 2; contracts/api-admin.md,
 -- FR-065 a FR-072). El webmaster es el de supabase/seed.sql.
 begin;
-select plan(70);
+select plan(71);
 
 delete from inscripciones.equipo;
 update inscripciones.torneo set cerrada_a_mano = false, cierre_efectivo = now() + interval '30 days';
@@ -150,7 +150,7 @@ create temp table p1 as select public.admin_marcar_pago(pg_temp.wm(), pg_temp.id
 select is((select r - 'correos' from p1),
   jsonb_build_object('ok', true, 'enviar_confirmacion', true,
     'jugador', jsonb_build_object('id', pg_temp.id_jugador('Pau Llinares'), 'nombre', 'Pau Llinares',
-                                  'estado', 'pagado', 'pagado', true)),
+                                  'estado', 'pagado', 'pagado', true, 'confirmacion_enviada', true)),
   'marcar: devuelve el jugador actualizado y pide la confirmación');
 select is((select r -> 'correos' -> 0 ->> 'tipo' from p1), 'C7', 'a un adulto, C7');
 select results_eq(
@@ -160,7 +160,8 @@ select results_eq(
 
 select is(public.admin_marcar_pago(pg_temp.wm(), pg_temp.id_jugador('Pau Llinares'), true) ->> 'enviar_confirmacion',
   'false', 'marcar lo ya marcado no hace nada');
-select public.admin_marcar_pago(pg_temp.wm(), pg_temp.id_jugador('Pau Llinares'), false);
+select is(public.admin_marcar_pago(pg_temp.wm(), pg_temp.id_jugador('Pau Llinares'), false) -> 'jugador' ->> 'confirmacion_enviada',
+  'true', 'al desmarcar sigue constando que la confirmación ya salió');
 select results_eq(
   $$ select estado::text, pagado_en is null, pagado_por is null from inscripciones.jugador where nombre_completo = 'Pau Llinares' $$,
   $$ values ('inscrito_pendiente_pago', true, true) $$, 'desmarcar vuelve a pendiente de pago');

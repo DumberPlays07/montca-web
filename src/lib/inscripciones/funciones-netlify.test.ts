@@ -21,6 +21,7 @@ const VARIABLES = [
 	'CORREO_REMITENTE',
 	'CORREO_RESPONDER_A',
 	'CONTEXT',
+	'PUBLIC_SUPABASE_ANON_KEY',
 ];
 let guardadas: Record<string, string | undefined> = {};
 let consolaOriginal: typeof console.log;
@@ -126,24 +127,19 @@ describe('rutas que todavía responden no_implementado', () => {
 	const PENDIENTES_DE_CASO_DE_USO = [
 		'/api/gestion/panel',
 		'/api/gestion/recuperar',
-		'/api/admin/sesion',
 		'/api/admin/sesion/mfa/alta',
 		'/api/admin/sesion/mfa',
-		'/api/admin/panel',
-		'/api/admin/jugador',
 		'/api/admin/sin-imagen',
-		'/api/admin/pago',
-		'/api/admin/equipo/renombrar',
-		'/api/admin/jugador/sacar',
-		'/api/admin/equipo/borrar',
 		'/api/admin/inscripciones',
-		'/api/admin/correos',
 		'/api/admin/borrado',
 	];
 
 	it('lasRutasDeLasFunctionsQueDan501SonLasDeLaLista', async () => {
-		process.env.SUPABASE_URL = 'https://ejemplo.supabase.co';
+		// Las rutas del panel ya hablan con Auth y con la base: una dirección cerrada hace que fallen al momento
+		// (503) en vez de esperar a la red. Aquí solo importa cuáles dan 501.
+		process.env.SUPABASE_URL = 'http://127.0.0.1:9';
 		process.env.SUPABASE_SERVICE_ROLE_KEY = 'clave-falsa';
+		process.env.PUBLIC_SUPABASE_ANON_KEY = 'clave-publica-falsa';
 		process.env.IP_HASH_PEPPER = 'pepper-ip-falso';
 		process.env.CODIGO_HASH_PEPPER = 'pepper-codigo-falso';
 		process.env.IBAN_ASOCIACION = 'IBAN-DE-PRUEBA';

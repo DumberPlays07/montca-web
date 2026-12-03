@@ -2,12 +2,12 @@
  * Reparto de rutas de la API de administración (`netlify/functions/api-admin.mts`,
  * contracts/api-admin.md).
  *
- * ESQUELETO: exige `X-Montca-Panel: 1` y `Content-Type: application/json` (si no, `400`), reparte
- * por ruta y todavía no valida la sesión del webmaster ni toca la base. Misma forma de respuestas
- * y de registro que `api-publica.ts`.
+ * Exige `X-Montca-Panel: 1` y `Content-Type: application/json` (si no, `400`) y reparte por ruta. Cada caso de
+ * uso recibe las cookies y el método: la sesión del webmaster la valida el caso de uso (`sesion-admin.ts`), que es
+ * de donde sale quién es el webmaster, nunca del cuerpo. Misma forma de respuestas y de registro que `api-publica.ts`.
  */
-import { hashearIp } from './codigos.ts';
-import type { CasoDeUso, ContextoApi, OpcionesApi } from './api-publica.ts';
+import { hashearIp, type Entorno } from './codigos.ts';
+import type { ContextoApi, PeticionApi } from './api-publica.ts';
 import { leerConfiguracion, type Requisitos } from './configuracion.ts';
 import {
 	conRegistro,
@@ -18,24 +18,39 @@ import {
 	noImplementado,
 	peticionNoValida,
 } from './http.ts';
+import { leerCookies } from './sesion-admin.ts';
 
-export type CasoDeUsoAdmin = CasoDeUso;
+/** Lo que recibe un caso de uso del panel: lo de la API pública más el método y las cookies de la sesión. */
+export interface PeticionAdmin extends PeticionApi {
+	metodo: string;
+	cookies: Record<string, string>;
+}
 
-/** Rutas bajo `/api/admin/`. `correo`: las que pueden enviar correo (pago envía C6/C7; correos reenvía). */
+export type CasoDeUsoAdmin = (peticion: PeticionAdmin) => Promise<Response>;
+
+export interface OpcionesApiAdmin {
+	entorno: Entorno;
+	casos?: Readonly<Record<string, CasoDeUsoAdmin>>;
+}
+
+/**
+ * Rutas bajo `/api/admin/`. `auth`: todas, porque la sesión pasa por Supabase Auth. `correo`: las que pueden enviar
+ * correo (pago envía C6/C7; correos reenvía).
+ */
 export const RUTAS_ADMIN: Readonly<Record<string, Requisitos>> = {
-	sesion: {},
-	'sesion/mfa/alta': {},
-	'sesion/mfa': {},
-	panel: {},
-	jugador: {},
-	'sin-imagen': {},
-	pago: { correo: true },
-	'equipo/renombrar': {},
-	'jugador/sacar': {},
-	'equipo/borrar': {},
-	inscripciones: {},
-	correos: { correo: true },
-	borrado: {},
+	sesion: { auth: true },
+	'sesion/mfa/alta': { auth: true },
+	'sesion/mfa': { auth: true },
+	panel: { auth: true },
+	jugador: { auth: true },
+	'sin-imagen': { auth: true },
+	pago: { auth: true, correo: true },
+	'equipo/renombrar': { auth: true },
+	'jugador/sacar': { auth: true },
+	'equipo/borrar': { auth: true },
+	inscripciones: { auth: true },
+	correos: { auth: true, correo: true },
+	borrado: { auth: true },
 };
 
 const PREFIJO = '/api/admin/';
@@ -59,7 +74,7 @@ function metodoPermitido(ruta: string, metodo: string): boolean {
 export async function manejarApiAdmin(
 	peticion: Request,
 	contexto: ContextoApi,
-	opciones: OpcionesApi,
+	opciones: OpcionesApiAdmin,
 ): Promise<Response> {
 	const ruta = rutaDe(peticion);
 	return conRegistro(ruta === null ? ENDPOINT_DESCONOCIDO : `admin/${ruta}`, async () => {
@@ -94,6 +109,8 @@ export async function manejarApiAdmin(
 		}
 		return caso({
 			ruta,
+			metodo: peticion.method,
+			cookies: leerCookies(peticion.headers.get('cookie')),
 			cuerpo,
 			ipHash: hashearIp(contexto.ip, opciones.entorno),
 			configuracion: resultado.configuracion,

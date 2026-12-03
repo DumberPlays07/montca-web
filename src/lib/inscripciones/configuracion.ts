@@ -26,12 +26,16 @@ export interface Configuracion {
 	iban: string | null;
 	/** `null` si el endpoint no exigió correo. */
 	correo: ConfiguracionCorreo | null;
+	/** Clave pública del proyecto (`PUBLIC_SUPABASE_ANON_KEY`), para Supabase Auth. `null` si el endpoint no la exigió. */
+	clavePublica: string | null;
 }
 
 export interface Requisitos {
 	/** Endpoints que crean o completan una inscripción: sin IBAN no hay C4 ni C5 (FR-060). */
 	iban?: boolean;
 	correo?: boolean;
+	/** El panel de webmaster: la sesión pasa por Supabase Auth, que pide la clave pública (research R9). */
+	auth?: boolean;
 }
 
 export type ResultadoConfiguracion =
@@ -60,6 +64,11 @@ export function leerConfiguracion(entorno: Entorno, requisitos: Requisitos = {})
 		faltan.push('IBAN_ASOCIACION');
 	}
 
+	const clavePublica = valor(entorno, 'PUBLIC_SUPABASE_ANON_KEY');
+	if (requisitos.auth && clavePublica === '') {
+		faltan.push('PUBLIC_SUPABASE_ANON_KEY');
+	}
+
 	let correo: ConfiguracionCorreo | null = null;
 	if (requisitos.correo) {
 		correo = leerCorreo(entorno, faltan);
@@ -75,6 +84,7 @@ export function leerConfiguracion(entorno: Entorno, requisitos: Requisitos = {})
 			claveServicio: valor(entorno, 'SUPABASE_SERVICE_ROLE_KEY'),
 			iban: iban === '' ? null : iban,
 			correo,
+			clavePublica: requisitos.auth ? clavePublica : null,
 		},
 	};
 }
