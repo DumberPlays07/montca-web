@@ -24,6 +24,8 @@ export interface Respuesta {
 
 export class Navegador {
 	readonly cookies = new Map<string, string>();
+	/** El handler real. Una prueba puede cambiarlo para enchufar un caso de uso con un correo que pueda leer. */
+	manejador: (peticion: Request, contexto: Context) => Promise<Response> = apiAdmin;
 	readonly ip: string;
 
 	constructor(ip: string) {
@@ -36,7 +38,7 @@ export class Navegador {
 			metodo,
 			cabeceras: { 'x-montca-panel': '1', ...(cookie === '' ? {} : { cookie }) },
 		});
-		const respuesta = await apiAdmin(peticion, { ip: this.ip } as Context);
+		const respuesta = await this.manejador(peticion, { ip: this.ip } as Context);
 		const setCookie = respuesta.headers.getSetCookie();
 		for (const linea of setCookie) {
 			const [par, ...atributos] = linea.split(';').map((parte) => parte.trim());

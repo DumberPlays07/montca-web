@@ -421,7 +421,7 @@ description: "Tareas de la spec 002: inscripciones del Torneo de Navidad"
 
 - [x] T160 [P] [US16] Saúl · En `correo/plantillas.test.ts`: C7 con equipo, categoría, fechas y lugar y resumen de lo aceptado (normas, aptitud, protección de datos y las opcionales marcadas) (FR-062)
 - [ ] T161 [US16] Saúl · Plantilla C7 en `correo/plantillas.ts`, datos en `reclamar_correos` y despacho en `casos-de-uso/admin-pago.ts`
-- [ ] T162 [US16] Saúl · En `pruebas/e2e/e8-webmaster.test.ts`: un solo C7 tras marcar, desmarcar y marcar (FR-063)
+- [x] T162 [US16] Saúl · En `pruebas/e2e/e8-webmaster.test.ts`: un solo C7 tras marcar, desmarcar y marcar (FR-063)
 
 ---
 
