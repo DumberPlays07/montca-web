@@ -40,6 +40,7 @@ export function textosFormularioAdulto(lang: Idioma, datos: { importe: string; h
 		exitoFrase: t(lang, 'adulto_exito_frase'),
 		exitoEtiqueta: t(lang, 'adulto_exito_etiqueta'),
 		exitoPago: rellenar(t(lang, 'adulto_exito_pago'), { importe: datos.importe }),
+		exitoSinCorreo: t(lang, 'adulto_exito_sin_correo'),
 	};
 }
 

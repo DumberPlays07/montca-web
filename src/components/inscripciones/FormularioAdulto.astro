@@ -39,8 +39,8 @@
  * Pantallas de estado (ocultas; sustituyen al formulario y su `h1` recibe el foco):
  *   - `#adulto-pantalla-completo`: el equipo se llenó mientras se rellenaba. `[data-frase-equipo-lleno]` lleva
  *     `{equipo}` y `{max}`.
- *   - `#adulto-pantalla-exito`: `[data-frase-exito]` lleva `{equipo}`; `[data-exito-pago]` se oculta si el correo
- *     no salió (`avisoCorreo`), para no decir que se envió.
+ *   - `#adulto-pantalla-exito`: `[data-frase-exito]` lleva `{equipo}`. Si el correo no salió (`avisoCorreo`), el
+ *     script cambia `[data-exito-pago]` por `[data-exito-sin-correo]` (oculto de inicio).
  */
 import { type Idioma } from '../textos-navegacion';
 import AvisoFormulario from './AvisoFormulario.astro';
@@ -189,6 +189,7 @@ const datosCategoria = textos.categoriaLinea.split(' · ');
 		<p data-frase-exito>{textos.exitoFrase}</p>
 		<p><EtiquetaEstado estado="inscrito_pendiente_pago" texto={textos.exitoEtiqueta} /></p>
 		<p data-exito-pago>{textos.exitoPago}</p>
+		<p data-exito-sin-correo hidden>{textos.exitoSinCorreo}</p>
 	</PantallaEstado>
 </div>
 

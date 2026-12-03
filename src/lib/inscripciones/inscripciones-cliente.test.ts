@@ -777,6 +777,11 @@ const CASILLAS_S4 = [
 	['infoActividades', 'Informació sobre futures activitats'],
 ] as const;
 
+function ocultoDeInicio(nodo: Nodo): Nodo {
+	nodo.hidden = true;
+	return nodo;
+}
+
 function pantallaFalsa(id: string, titulo: string, ...hijos: Nodo[]): Nodo {
 	const pantalla = el('section', { id }, el('h1', { id: `${id}-titulo` }, titulo), ...hijos);
 	pantalla.hidden = true;
@@ -831,9 +836,10 @@ function paginaDeUnirse() {
 		),
 		pantallaFalsa(
 			'adulto-pantalla-exito',
-			'✓ Inscripció feta',
+			'Inscripció feta',
 			el('p', { 'data-frase-exito': '' }, 'Ja forma part de {equipo}.'),
 			el('p', { 'data-exito-pago': '' }, 'Li hem enviat un correu amb les instruccions per a pagar els 10 €.'),
+			ocultoDeInicio(el('p', { 'data-exito-sin-correo': '' }, 'Ara mateix no hem pogut enviar el correu amb les instruccions de pagament.')),
 		),
 	);
 	adulto.hidden = true;
@@ -1108,15 +1114,17 @@ describe('S4 · respuestas del servidor', () => {
 		assert.equal(p.cabecera.hidden, true);
 		assert.equal(pantalla.querySelector('[data-frase-exito]')!.textContent, 'Ja forma part de Los Rayos.');
 		assert.equal(pantalla.querySelector('[data-exito-pago]')!.hidden, false);
+		assert.equal(pantalla.querySelector('[data-exito-sin-correo]')!.hidden, true);
 		assert.equal(Nodo.enfocado, pantalla.querySelector('h1'));
 		assert.equal(p.alSalir(), false);
 	});
 
-	it('éxito sin correo enviado (avisoCorreo): no se dice que se ha enviado', async () => {
+	it('éxito sin correo enviado (avisoCorreo): se dice que no ha salido, no que se ha enviado', async () => {
 		const p = await abrirS4({ ...EXITO_S4, avisoCorreo: true });
 		p.rellenarTodo();
 		await p.enviar();
 		assert.equal(p.campo('adulto-pantalla-exito').querySelector('[data-exito-pago]')!.hidden, true);
+		assert.equal(p.campo('adulto-pantalla-exito').querySelector('[data-exito-sin-correo]')!.hidden, false);
 	});
 
 	for (const [error, pantalla] of [

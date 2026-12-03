@@ -1304,6 +1304,7 @@ function iniciarFormularioAdulto(
 			fraseExito?.replaceChildren(rellenar(plantillaExito, { equipo: confirmado }));
 			// Si el correo no salió (FR-024), no se dice que se ha enviado.
 			mostrar(pantallaExito?.querySelector('[data-exito-pago]'), respuesta.avisoCorreo !== true);
+			mostrar(pantallaExito?.querySelector('[data-exito-sin-correo]'), respuesta.avisoCorreo === true);
 			mostrarPantalla(pantallaExito);
 			return;
 		}

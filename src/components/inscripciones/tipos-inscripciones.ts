@@ -194,4 +194,6 @@ export interface TextosFormularioAdulto {
 	exitoEtiqueta: string;
 	/** Con el importe ya puesto. Sin fecha límite de pago (FR-059). */
 	exitoPago: string;
+	/** En lugar de `exitoPago` cuando el correo no ha salido (`avisoCorreo`). */
+	exitoSinCorreo: string;
 }
