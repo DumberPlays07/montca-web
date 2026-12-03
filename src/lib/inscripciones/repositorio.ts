@@ -30,6 +30,7 @@ export const NOMBRES_RPC = [
 	'panel_capitan',
 	'recuperar_gestion',
 	// De administración
+	'admin_es_webmaster',
 	'admin_panel',
 	'admin_sin_imagen',
 	'admin_detalle_jugador',

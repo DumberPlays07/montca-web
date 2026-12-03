@@ -24,6 +24,12 @@ const ESTADO_POR_ERROR: Readonly<Record<string, number>> = {
 	salud_sin_consentimiento: 400,
 	casilla_obligatoria: 400,
 	no_disponible: 503,
+	// Sesión del panel de webmaster (api-admin.md «Sesión»).
+	credenciales: 401,
+	codigo_mfa: 401,
+	sin_sesion: 401,
+	mfa_requerida: 403,
+	no_autorizado: 403,
 };
 const ESTADO_ERROR_DE_NEGOCIO = 409;
 

@@ -40,6 +40,8 @@ export interface EntornoLocal {
 	supabaseUrl: string;
 	/** Clave de `service_role` de la pila local: solo existe en esta máquina. */
 	claveServicio: string;
+	/** Clave pública (`anon`) de la pila local, para Supabase Auth en el panel de webmaster. */
+	clavePublica: string;
 	/** Nombre del contenedor de Postgres, para ejecutar SQL con `psql`. */
 	contenedorDb: string;
 }
@@ -76,14 +78,15 @@ export function entornoLocal(): EntornoLocal {
 	// La CLI puede escribir avisos delante del JSON.
 	const inicio = salida.indexOf('{');
 	const fin = salida.lastIndexOf('}');
-	const estado: { API_URL?: string; SERVICE_ROLE_KEY?: string } =
+	const estado: { API_URL?: string; SERVICE_ROLE_KEY?: string; ANON_KEY?: string } =
 		inicio === -1 || fin === -1 ? {} : JSON.parse(salida.slice(inicio, fin + 1));
-	if (!estado.API_URL || !estado.SERVICE_ROLE_KEY) {
+	if (!estado.API_URL || !estado.SERVICE_ROLE_KEY || !estado.ANON_KEY) {
 		throw new Error(MENSAJE_SIN_BASE);
 	}
 	entornoEnCache = {
 		supabaseUrl: estado.API_URL,
 		claveServicio: estado.SERVICE_ROLE_KEY,
+		clavePublica: estado.ANON_KEY,
 		contenedorDb: `supabase_db_${idDelProyecto()}`,
 	};
 	return entornoEnCache;
@@ -246,6 +249,7 @@ export function entornoDeFunciones(local: EntornoLocal, cambios: Record<string, 
 	return {
 		SUPABASE_URL: local.supabaseUrl,
 		SUPABASE_SERVICE_ROLE_KEY: clave,
+		PUBLIC_SUPABASE_ANON_KEY: local.clavePublica,
 		IP_HASH_PEPPER: 'secreto-de-ip-solo-para-pruebas',
 		CODIGO_HASH_PEPPER: 'secreto-de-codigo-solo-para-pruebas',
 		IBAN_ASOCIACION: 'IBAN-DE-PRUEBA',

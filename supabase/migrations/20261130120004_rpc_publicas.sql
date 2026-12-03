@@ -169,7 +169,26 @@ as $$
   else false end;
 $$;
 
+-- El filtro de nombres de equipo (FR-010): «palabra» busca la palabra entera; «contiene», el término dentro de
+-- cualquier palabra. El nombre llega normalizado (minúsculas, sin tildes). Lo usan crear_equipo y
+-- admin_renombrar_equipo, para que las reglas sean las mismas.
+create function inscripciones.nombre_ofensivo(p_nombre_norm text)
+returns boolean
+language sql
+stable
+security definer
+set search_path = ''
+as $$
+  select exists (
+    select 1
+      from inscripciones.termino_prohibido t,
+           (select ' ' || btrim(regexp_replace(p_nombre_norm, '[^[:alnum:]]+', ' ', 'g')) || ' ' as limpio) n
+     where (t.modo = 'palabra' and position(' ' || t.termino_norm || ' ' in n.limpio) > 0)
+        or (t.modo = 'contiene' and position(t.termino_norm in p_nombre_norm) > 0));
+$$;
+
 -- Solo service_role las ejecuta (data-model §8, principio 3).
+revoke all on function inscripciones.nombre_ofensivo(text) from public, anon, authenticated;
 revoke all on function inscripciones.ahora_madrid() from public, anon, authenticated;
 revoke all on function inscripciones.inscripciones_abiertas(text) from public, anon, authenticated;
 revoke all on function inscripciones.estado_equipo(uuid) from public, anon, authenticated;
@@ -179,6 +198,7 @@ revoke all on function inscripciones.generar_codigo_equipo() from public, anon, 
 revoke all on function inscripciones.generar_token() from public, anon, authenticated;
 revoke all on function inscripciones.casillas_obligatorias_aceptadas(jsonb, text[]) from public, anon, authenticated;
 
+grant execute on function inscripciones.nombre_ofensivo(text) to service_role;
 grant execute on function inscripciones.ahora_madrid() to service_role;
 grant execute on function inscripciones.inscripciones_abiertas(text) to service_role;
 grant execute on function inscripciones.estado_equipo(uuid) to service_role;
@@ -321,7 +341,6 @@ declare
   v_jugador     uuid;
   v_fecha       date;
   v_anio        integer;
-  v_limpio      text;
   v_restriccion text;
   v_intento     integer;
   v_imagen      boolean := false;
@@ -380,14 +399,8 @@ begin
     return jsonb_build_object('ok', false, 'error', 'categoria_completa');
   end if;
 
-  -- 6 · Nombre: ni ofensivo ni repetido (FR-010). «palabra» busca la palabra entera; «contiene», el
-  -- término dentro de cualquier palabra. El nombre llega normalizado (minúsculas, sin tildes).
-  v_limpio := ' ' || btrim(regexp_replace(p_nombre_norm, '[^[:alnum:]]+', ' ', 'g')) || ' ';
-  if exists (
-    select 1
-      from inscripciones.termino_prohibido t
-     where (t.modo = 'palabra' and position(' ' || t.termino_norm || ' ' in v_limpio) > 0)
-        or (t.modo = 'contiene' and position(t.termino_norm in p_nombre_norm) > 0)) then
+  -- 6 · Nombre: ni ofensivo ni repetido (FR-010).
+  if inscripciones.nombre_ofensivo(p_nombre_norm) then
     return jsonb_build_object('ok', false, 'error', 'nombre_ofensivo');
   end if;
   if exists (

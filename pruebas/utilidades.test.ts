@@ -94,13 +94,18 @@ describe('lanzarSimultaneas', () => {
 });
 
 describe('entornoDeFunciones', () => {
-	const local = { supabaseUrl: 'http://127.0.0.1:54321', claveServicio: 'clave-de-prueba-local', contenedorDb: 'x' };
+	const local = { supabaseUrl: 'http://127.0.0.1:54321', claveServicio: 'clave-de-prueba-local', clavePublica: 'clave-publica-local', contenedorDb: 'x' };
 
 	it('cumple lo que pide la configuración de las Functions, con el proveedor de correo en memoria', () => {
 		const resultado = leerConfiguracion(entornoDeFunciones(local), { iban: true, correo: true });
 		assert.equal(resultado.ok, true);
 		assert.equal(resultado.ok && resultado.configuracion.correo?.proveedor, 'memoria');
 		assert.equal(resultado.ok && resultado.configuracion.supabaseUrl, 'http://127.0.0.1:54321');
+	});
+
+	it('lleva la clave pública que pide el panel de webmaster', () => {
+		const resultado = leerConfiguracion(entornoDeFunciones(local), { auth: true });
+		assert.equal(resultado.ok && resultado.configuracion.clavePublica, 'clave-publica-local');
 	});
 
 	it('no es de producción: así el proveedor de pruebas es válido', () => {

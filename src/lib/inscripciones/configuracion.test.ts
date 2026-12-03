@@ -27,6 +27,16 @@ describe('leerConfiguracion', () => {
 		}
 	});
 
+	it('conAuth_exigeLaClavePublicaYLaDevuelve', () => {
+		assert.deepEqual(leerConfiguracion(BASE, { auth: true }), { ok: false, faltan: ['PUBLIC_SUPABASE_ANON_KEY'] });
+		const resultado = leerConfiguracion({ ...BASE, PUBLIC_SUPABASE_ANON_KEY: ' clave-publica ' }, { auth: true });
+		assert.ok(resultado.ok);
+		assert.equal(resultado.configuracion.clavePublica, 'clave-publica');
+		const sinPedirla = leerConfiguracion({ ...BASE, PUBLIC_SUPABASE_ANON_KEY: 'clave-publica' });
+		assert.ok(sinPedirla.ok);
+		assert.equal(sinPedirla.configuracion.clavePublica, null);
+	});
+
 	it('sinNada_listaLosNombresQueFaltan', () => {
 		const resultado = leerConfiguracion({});
 		assert.deepEqual(resultado, {
