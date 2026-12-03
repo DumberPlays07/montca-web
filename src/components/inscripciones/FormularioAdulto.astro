@@ -96,13 +96,14 @@ const datosCategoria = textos.categoriaLinea.split(' · ');
 		<ResumenErrores id="adulto-errores" titulo="" />
 
 		<TramoFormulario id="adulto-datos" titulo={textos.tituloDatos}>
-			<CampoTexto id="adulto-nombre" name="nombre" etiqueta={textos.nombre} autocomplete="name" />
+			<CampoTexto id="adulto-nombre" name="nombre" etiqueta={textos.nombre} autocomplete="name" requerido />
 			<CampoFecha
 				id="adulto-fecha"
 				name="fecha"
 				etiqueta={textos.etiquetaFecha}
 				etiquetas={textos.etiquetasFecha}
 				autocompletar
+				requerido
 			/>
 			<CampoTexto
 				id="adulto-correo"
@@ -111,6 +112,7 @@ const datosCategoria = textos.categoriaLinea.split(' · ');
 				tipo="email"
 				autocomplete="email"
 				inputmode="email"
+				requerido
 			/>
 			<CampoTexto
 				id="adulto-telefono"
@@ -120,6 +122,7 @@ const datosCategoria = textos.categoriaLinea.split(' · ');
 				autocomplete="tel"
 				inputmode="tel"
 				corto
+				requerido
 			/>
 		</TramoFormulario>
 
