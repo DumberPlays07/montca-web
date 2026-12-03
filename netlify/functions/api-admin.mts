@@ -8,6 +8,7 @@
 import { manejarApiAdmin, type CasoDeUsoAdmin } from '../../src/lib/inscripciones/api-admin.ts';
 import { casoCorreos } from '../../src/lib/inscripciones/casos-de-uso/admin-correos.ts';
 import { casoBorrarEquipo, casoRenombrarEquipo } from '../../src/lib/inscripciones/casos-de-uso/admin-equipo.ts';
+import { casoCambiarInscripciones } from '../../src/lib/inscripciones/casos-de-uso/admin-inscripciones.ts';
 import { casoDetalleJugador, casoSacarJugador } from '../../src/lib/inscripciones/casos-de-uso/admin-jugador.ts';
 import { casoMarcarPago } from '../../src/lib/inscripciones/casos-de-uso/admin-pago.ts';
 import { casoPanel } from '../../src/lib/inscripciones/casos-de-uso/admin-panel.ts';
@@ -26,6 +27,7 @@ const casos: Record<string, CasoDeUsoAdmin> = {
 	'equipo/renombrar': casoRenombrarEquipo(),
 	'jugador/sacar': casoSacarJugador(),
 	'equipo/borrar': casoBorrarEquipo(),
+	inscripciones: casoCambiarInscripciones(),
 	correos: casoCorreos(),
 };
 

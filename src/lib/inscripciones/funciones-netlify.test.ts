@@ -127,7 +127,6 @@ describe('rutas que todavía responden no_implementado', () => {
 	const PENDIENTES_DE_CASO_DE_USO = [
 		'/api/gestion/panel',
 		'/api/gestion/recuperar',
-		'/api/admin/inscripciones',
 		'/api/admin/borrado',
 	];
 

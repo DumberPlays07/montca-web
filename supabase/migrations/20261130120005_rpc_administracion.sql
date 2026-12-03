@@ -507,3 +507,68 @@ $$;
 
 revoke all on function public.admin_es_webmaster(uuid) from public, anon, authenticated;
 grant execute on function public.admin_es_webmaster(uuid) to service_role;
+
+-- ---------------------------------------------------------------------------
+-- admin_cambiar_inscripciones (T164, FR-070, FR-071)
+-- ---------------------------------------------------------------------------
+-- `cerrar` cierra al momento y no toca la fecha. `abrir` quita el cierre a mano; con `p_cierre_efectivo`, esa pasa
+-- a ser la fecha de cierre, y sin ella vale la que haya. En los dos casos la fecha que quede tiene que ser futura:
+-- si ya pasó el cierre, hace falta una nueva. Que haya IBAN lo comprueba la Function antes de llamar (FR-060): la
+-- base no lo conoce.
+create function public.admin_cambiar_inscripciones(
+  p_webmaster uuid,
+  p_torneo text,
+  p_accion text,
+  p_cierre_efectivo timestamptz default null
+)
+returns jsonb
+language plpgsql
+volatile
+security definer
+set search_path = ''
+as $$
+declare
+  v_torneo inscripciones.torneo%rowtype;
+  v_abrir  boolean;
+  v_ahora  timestamptz := inscripciones.ahora_madrid();
+begin
+  if not inscripciones.es_webmaster(p_webmaster) then
+    return jsonb_build_object('ok', false, 'error', 'no_autorizado');
+  end if;
+  if p_accion is null or p_accion not in ('abrir', 'cerrar') then
+    return jsonb_build_object('ok', false, 'error', 'peticion_no_valida');
+  end if;
+  v_abrir := p_accion = 'abrir';
+
+  select t.* into v_torneo from inscripciones.torneo t where t.id = p_torneo for update;
+  if not found then
+    return jsonb_build_object('ok', false, 'error', 'no_encontrado');
+  end if;
+  if v_abrir and coalesce(p_cierre_efectivo, v_torneo.cierre_efectivo) <= v_ahora then
+    return jsonb_build_object('ok', false, 'error', 'cierre_en_el_pasado');
+  end if;
+
+  update inscripciones.torneo t
+     set cerrada_a_mano = not v_abrir,
+         cierre_efectivo = case when v_abrir then coalesce(p_cierre_efectivo, t.cierre_efectivo)
+                                else t.cierre_efectivo end,
+         actualizado_en = v_ahora
+   where t.id = p_torneo
+   returning t.* into v_torneo;
+
+  insert into inscripciones.registro_administracion (torneo, accion, webmaster_id)
+  values (p_torneo,
+          (case when v_abrir then 'abrir_inscripciones' else 'cerrar_inscripciones' end)::inscripciones.accion_admin,
+          p_webmaster);
+
+  return jsonb_build_object(
+    'ok', true,
+    'torneo', jsonb_build_object(
+      'inscripciones_abiertas', inscripciones.inscripciones_abiertas(p_torneo),
+      'cierre_efectivo', v_torneo.cierre_efectivo,
+      'cerrada_a_mano', v_torneo.cerrada_a_mano));
+end;
+$$;
+
+revoke all on function public.admin_cambiar_inscripciones(uuid, text, text, timestamptz) from public, anon, authenticated;
+grant execute on function public.admin_cambiar_inscripciones(uuid, text, text, timestamptz) to service_role;
