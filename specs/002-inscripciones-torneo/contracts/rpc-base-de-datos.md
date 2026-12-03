@@ -53,16 +53,17 @@ Todas reciben `p_webmaster` y **empiezan comprobando que está en `webmaster`** 
 
 | RPC | Hace |
 |---|---|
+| `admin_es_webmaster` | Solo `{ ok: true }` o `no_autorizado`. La usa la sesión del panel en cada petición, después de validar el token con Supabase Auth |
 | `admin_panel` | Devuelve el listado de [api-admin.md](api-admin.md) con el filtro único (`todos`, `creado`, `inscrito`, `completo`, `pendiente_pago`); el contacto solo con `pendiente_pago` |
 | `admin_sin_imagen` | Solo lectura. Lista `{ nombre, equipo }` de los jugadores `inscrito_pendiente_pago` o `pagado` con `imagen_aceptada = false`, ordenada por equipo (FR-108). Nada más |
 | `admin_detalle_jugador` | Jugador, tutor (DNI) y salud |
-| `admin_marcar_pago` | Cambia estado y anota en `pago_historial` (no en `registro_administracion`). Devuelve `enviar_confirmacion: true` **solo** si `confirmacion_enviada_en` pasó de nulo a fecha en esta llamada. Si hay confirmación, encola C6 o C7 |
+| `admin_marcar_pago` | Cambia estado y anota en `pago_historial` (no en `registro_administracion`). Devuelve `enviar_confirmacion: true` **solo** si `confirmacion_enviada_en` pasó de nulo a fecha en esta llamada. Si hay confirmación, encola C6 o C7. El jugador devuelto lleva `confirmacion_enviada` (ya salió alguna vez). Con el jugador en `pendiente_verificacion`, `jugador_no_verificado` |
 | `admin_renombrar_equipo` | Mismas reglas que al crear |
 | `admin_sacar_jugador` / `admin_borrar_equipo` | `DELETE` con cascada |
 | `admin_cambiar_inscripciones` | `abrir` (con fecha opcional) o `cerrar` |
 | `admin_borrar_datos_inscripcion` | Comprueba `ahora ≥ fecha_borrado_inscripciones` y la confirmación. Borra **todos los `equipo`** del torneo (la cascada lleva jugadores, tutores, salud, verificaciones, consentimientos, pagos, correos). **No toca** C ni D |
 | `admin_borrar_registros_autorizacion` | Comprueba `ahora ≥ fecha_borrado_registros`. Levanta la inmutabilidad en la transacción, borra `registro_autorizacion`, `registro_administracion` y `aviso_borrado` del torneo y **inserta su propia anotación** |
-| `admin_correos_fallidos` | Lista los `fallido` y deja reenviar: devuelve el correo a `pendiente` (intentos a 0, próximo intento ahora) |
+| `admin_correos_fallidos` | Lista los `fallido` y deja reenviar: devuelve el correo a `pendiente` (intentos a 0, próximo intento ahora). C2 da `correo_no_reenviable`: su código no se guarda |
 
 ## De tareas programadas
 
