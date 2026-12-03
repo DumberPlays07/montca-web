@@ -9,6 +9,7 @@ import { t, type ClaveTextoInscripcion } from '../../components/inscripciones/te
 type Fila = [ClaveTextoInscripcion, string, string];
 
 const PROPIAS: Fila[] = [
+	['verif_cargando', "Carregant l'equip…", 'Cargando el equipo…'],
 	['verif_titulo', 'Verifique el seu correu', 'Verifique su correo'],
 	['verif_enviado_a', 'Hem enviat un codi de 6 xifres a {correo}.', 'Hemos enviado un código de 6 cifras a {correo}.'],
 	['verif_codigo', 'Codi de verificació', 'Código de verificación'],
@@ -16,7 +17,7 @@ const PROPIAS: Fila[] = [
 	['verif_verificando', 'Verificant…', 'Verificando…'],
 	['verif_valido_hasta', 'El codi és vàlid fins a les {hora}.', 'El código es válido hasta las {hora}.'],
 	['verif_no_llega_titulo', 'No li ha arribat?', '¿No le ha llegado?'],
-	['verif_no_llega_texto', 'Mire en el correu brossa.', 'Mire en el correo no deseado.'],
+	['verif_no_llega_texto', 'Revise la carpeta de correu brossa.', 'Revise la carpeta de correo no deseado.'],
 	['verif_reenviar', 'Enviar un codi nou', 'Enviar un código nuevo'],
 	['verif_reenviar_espera', "Podrà demanar-ne un altre d'ací a 1 minut", 'Podrá pedir otro dentro de 1 minuto'],
 	['verif_reenviado', "Li hem enviat un codi nou. L'anterior ja no val.", 'Le hemos enviado un código nuevo. El anterior ya no vale.'],
@@ -39,7 +40,6 @@ const PROPIAS: Fila[] = [
 
 /** Estados de la tabla de S6 que ya tenían texto: no se duplican. */
 const COMPARTIDAS: ClaveTextoInscripcion[] = [
-	'comun_cargando_equipo',
 	'error_limite_intentos',
 	'error_codigo_incorrecto',
 	'error_codigo_incorrecto_uno',
@@ -53,8 +53,18 @@ const COMPARTIDAS: ClaveTextoInscripcion[] = [
 	'adulto_exito_pago',
 ];
 
+/** Frases que también salen en S3 y S4: el castellano se fija aquí porque sus tests solo miran el valenciano. */
+const CAMBIADAS_EN_S6: Fila[] = [
+	['codigo_error_formato', 'El codi té 6 xifres', 'El código tiene 6 cifras'],
+	[
+		'adulto_exito_pago',
+		'Li hem enviat un correu amb les instruccions per a pagar els {importe}. La plaça és vàlida quan Montca confirma el pagament.',
+		'Le hemos enviado un correo con las instrucciones para pagar los {importe}. La plaza es válida cuando Montca confirma el pago.',
+	],
+];
+
 describe('textos de S6 (verificación)', () => {
-	for (const [clave, ca, es] of PROPIAS) {
+	for (const [clave, ca, es] of [...PROPIAS, ...CAMBIADAS_EN_S6]) {
 		it(clave, () => {
 			assert.equal(t('ca', clave), ca);
 			assert.equal(t('es', clave), es);

@@ -207,7 +207,7 @@ export const textosInscripciones = {
 		unirse_servicio_caido_frase: "Ara no es pot obrir el formulari de l'equip. Torne-ho a provar d'ací a uns minuts.",
 		// Entrada por código (US6, diseno.md S3). «Codi no vàlid» y el aviso del límite son `error_codigo_no_valido` y
 		// `error_limite_intentos`.
-		codigo_error_formato: 'El codi té 6 números',
+		codigo_error_formato: 'El codi té 6 xifres',
 
 		// Inscripció juvenil/sènior (S4, US7 i US8, diseno.md S4). Els títols de tramo, els camps i les casilles són els de S1 (`crear_*`).
 		// «Ja inscrit en un altre equip» és `error_jugador_duplicado`; l'any fora de categoria, `error_fuera_de_categoria_jugador_infantil`.
@@ -221,7 +221,7 @@ export const textosInscripciones = {
 		adulto_exito_titulo: '✓ Inscripció feta',
 		adulto_exito_frase: 'Ja forma part de {equipo}.',
 		adulto_exito_etiqueta: 'inscrit, pendent de pagament',
-		adulto_exito_pago: 'Li hem enviat un correu amb com pagar els {importe}. La plaça és vàlida quan Montca confirma el pagament.',
+		adulto_exito_pago: 'Li hem enviat un correu amb les instruccions per a pagar els {importe}. La plaça és vàlida quan Montca confirma el pagament.',
 
 		// --- S5 · formulari del tutor, trams 1 a 3 (T112, diseno.md S5) ---
 		tutor_categoria_linea: 'Infantil/cadet · nascuts del {desde} al {hasta}',
@@ -266,6 +266,7 @@ export const textosInscripciones = {
 		tutor_boton: 'Enviar i rebre el codi',
 
 		// --- S6 · verificació del codi (T131, diseno.md S6). El que ja tenia text es compartix (textos-verificacion.test.ts) ---
+		verif_cargando: "Carregant l'equip…",
 		verif_titulo: 'Verifique el seu correu',
 		verif_enviado_a: 'Hem enviat un codi de 6 xifres a {correo}.',
 		verif_codigo: 'Codi de verificació',
@@ -273,7 +274,7 @@ export const textosInscripciones = {
 		verif_verificando: 'Verificant…',
 		verif_valido_hasta: 'El codi és vàlid fins a les {hora}.',
 		verif_no_llega_titulo: 'No li ha arribat?',
-		verif_no_llega_texto: 'Mire en el correu brossa.',
+		verif_no_llega_texto: 'Revise la carpeta de correu brossa.',
 		verif_reenviar: 'Enviar un codi nou',
 		verif_reenviar_espera: "Podrà demanar-ne un altre d'ací a 1 minut",
 		verif_reenviado: "Li hem enviat un codi nou. L'anterior ja no val.",
@@ -458,7 +459,7 @@ export const textosInscripciones = {
 		unirse_volver_inscripcion: 'Volver a la inscripción',
 		unirse_servicio_caido_frase:
 			'Ahora no se puede abrir el formulario del equipo. Vuelva a probarlo dentro de unos minutos.',
-		codigo_error_formato: 'El código tiene 6 números',
+		codigo_error_formato: 'El código tiene 6 cifras',
 
 		error_sin_categoria_jugador: 'Para esta edad no hay categoría en el torneo.',
 		adulto_categoria_linea: 'Juvenil/sénior · nacidos en {hasta} o antes',
@@ -468,7 +469,7 @@ export const textosInscripciones = {
 		adulto_exito_titulo: '✓ Inscripción hecha',
 		adulto_exito_frase: 'Ya forma parte de {equipo}.',
 		adulto_exito_etiqueta: 'inscrito, pendiente de pago',
-		adulto_exito_pago: 'Le hemos enviado un correo con cómo pagar los {importe}. La plaza es válida cuando Montca confirma el pago.',
+		adulto_exito_pago: 'Le hemos enviado un correo con las instrucciones para pagar los {importe}. La plaza es válida cuando Montca confirma el pago.',
 
 		// --- S5 · formulari del tutor, trams 1 a 3 (T112, diseno.md S5) ---
 		tutor_categoria_linea: 'Infantil/cadete · nacidos de {desde} a {hasta}',
@@ -513,6 +514,7 @@ export const textosInscripciones = {
 		tutor_boton: 'Enviar y recibir el código',
 
 		// --- S6 · verificación del código (T131, diseno.md S6) ---
+		verif_cargando: 'Cargando el equipo…',
 		verif_titulo: 'Verifique su correo',
 		verif_enviado_a: 'Hemos enviado un código de 6 cifras a {correo}.',
 		verif_codigo: 'Código de verificación',
@@ -520,7 +522,7 @@ export const textosInscripciones = {
 		verif_verificando: 'Verificando…',
 		verif_valido_hasta: 'El código es válido hasta las {hora}.',
 		verif_no_llega_titulo: '¿No le ha llegado?',
-		verif_no_llega_texto: 'Mire en el correo no deseado.',
+		verif_no_llega_texto: 'Revise la carpeta de correo no deseado.',
 		verif_reenviar: 'Enviar un código nuevo',
 		verif_reenviar_espera: 'Podrá pedir otro dentro de 1 minuto',
 		verif_reenviado: 'Le hemos enviado un código nuevo. El anterior ya no vale.',
