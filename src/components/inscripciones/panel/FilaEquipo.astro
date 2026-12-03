@@ -1,0 +1,151 @@
+---
+/**
+ * Plantilla de la fila de un equipo (T153, diseno.md S8, FR-065 y FR-069): se despliega con su botón. El script la
+ * clona, deja solo la etiqueta del estado y escribe los textos con datos.
+ *
+ * Un equipo `destacado` (creado con las inscripciones cerradas) va en plano Pedra y lo dice con palabras.
+ */
+import Icono from '../../Icono.astro';
+import type { Idioma } from '../../textos-navegacion';
+import EtiquetaEstado from '../EtiquetaEstado.astro';
+import '../formulario.css';
+import { t } from '../textos-inscripciones';
+
+interface Props {
+	lang: Idioma;
+}
+
+const { lang } = Astro.props;
+---
+
+<template data-plantilla-equipo>
+	<li class="equipo" data-equipo>
+		<h3>
+			<button class="desplegar" type="button" data-desplegar aria-expanded="false">
+				<span class="chevron" aria-hidden="true"><Icono nombre="seguir" /></span>
+				<span class="resumen">
+					<span class="cabecera">
+						<span class="nombre" data-nombre-equipo></span>
+						<span data-etiquetas-equipo>
+							<EtiquetaEstado estado="equipo_creado" texto={t(lang, 'estado_equipo_creado')} />
+							<EtiquetaEstado estado="equipo_inscrito" texto={t(lang, 'estado_equipo_inscrito')} />
+							<EtiquetaEstado estado="equipo_completo" texto={t(lang, 'estado_equipo_completo')} />
+						</span>
+					</span>
+					<span class="recuento">
+						<span data-n-jugadores></span>
+						<span class="punto-dato" aria-hidden="true"></span>
+						<span data-n-pagados></span>
+					</span>
+				</span>
+			</button>
+		</h3>
+		<p class="destacado-texto" data-destacado hidden>{t(lang, 'panel_equipo_destacado')}</p>
+		<div class="cuerpo" data-cuerpo-equipo hidden>
+			<ul class="jugadores" data-lista-jugadores></ul>
+		</div>
+	</li>
+</template>
+
+<style>
+	.equipo {
+		min-width: 0;
+		border-bottom: 1px solid var(--color-linea);
+	}
+
+	/* El script añade `destacado`: se distingue por el plano y por la frase, no solo por el color. */
+	.equipo:global(.destacado) {
+		background: var(--color-pedra);
+		border-radius: var(--radio-boton);
+	}
+
+	h3 {
+		margin: 0;
+		font-size: 1.125rem;
+	}
+
+	.desplegar {
+		display: flex;
+		align-items: flex-start;
+		gap: var(--espacio-2);
+		width: 100%;
+		min-height: var(--zona-tactil);
+		padding: var(--espacio-3) var(--espacio-2);
+		background: transparent;
+		color: var(--color-tinta);
+		font: inherit;
+		font-size: 1rem;
+		text-align: left;
+		border: 0;
+		border-radius: var(--radio-senal);
+		cursor: pointer;
+		transition: background-color var(--transicion);
+	}
+
+	.desplegar:hover,
+	.desplegar:active {
+		background: var(--color-herba-clara);
+	}
+
+	.chevron {
+		display: flex;
+		flex-shrink: 0;
+		color: var(--color-verd-bosc);
+	}
+
+	.desplegar[aria-expanded='true'] .chevron {
+		transform: rotate(90deg);
+	}
+
+	.resumen {
+		display: flex;
+		flex: 1;
+		flex-direction: column;
+		gap: var(--espacio-1);
+		min-width: 0;
+	}
+
+	.cabecera {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		justify-content: space-between;
+		gap: var(--espacio-2);
+	}
+
+	.nombre {
+		min-width: 0;
+		font-size: 1.125rem;
+		font-weight: 800;
+		overflow-wrap: anywhere;
+	}
+
+	.recuento {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		column-gap: var(--espacio-2);
+		font-weight: 400;
+	}
+
+	.destacado-texto {
+		margin: 0;
+		padding: 0 var(--espacio-3) var(--espacio-3);
+		font-weight: 600;
+	}
+
+	.destacado-texto[hidden],
+	.cuerpo[hidden] {
+		display: none;
+	}
+
+	.cuerpo {
+		padding: 0 var(--espacio-3) var(--espacio-3);
+	}
+
+	.jugadores {
+		margin: 0;
+		padding: 0;
+		list-style: none;
+	}
+</style>
