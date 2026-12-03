@@ -80,6 +80,15 @@ function contenidoFalso(): Nodo[] {
 	const contenido = el(
 		'div',
 		{ 'data-contenido-panel': '' },
+		oculto(
+			el(
+				'section',
+				{ 'data-correos': '' },
+				el('p', { 'data-correos-recuento': '' }),
+				el('button', { type: 'button', 'data-correos-revisar': '', 'aria-expanded': 'false' }, 'Revisar'),
+				oculto(el('ul', { 'data-correos-lista': '' })),
+			),
+		),
 		el('form', { 'data-filtro-panel': '' }, el('input', { id: 'panel-buscar', type: 'search' }), ...radios),
 		el('div', { 'data-anuncio': '' }),
 		oculto(el('div', { 'data-vacio': '' }, el('p', { 'data-texto-vacio': '' }), el('button', { 'data-borrar-busqueda': '' }, 'Esborrar la cerca'))),
@@ -116,7 +125,27 @@ function contenidoFalso(): Nodo[] {
 					),
 				),
 				oculto(el('p', { 'data-destacado': '' }, 'No arriba al mínim i les inscripcions estan tancades')),
-				oculto(el('div', { 'data-cuerpo-equipo': '' }, el('ul', { 'data-lista-jugadores': '' }))),
+				oculto(
+					el(
+						'div',
+						{ 'data-cuerpo-equipo': '' },
+						el('ul', { 'data-lista-jugadores': '' }),
+						el('button', { type: 'button', 'data-cambiar-nombre': '' }, 'Canviar el nom'),
+						el('button', { type: 'button', 'data-borrar-equipo': '' }, "Esborrar l'equip"),
+						oculto(
+							el(
+								'form',
+								{ 'data-renombrar': '' },
+								el('label', { 'data-etiqueta-nombre': '' }, "Nom de l'equip"),
+								oculto(el('p', { 'data-error': '' }, el('span', { 'data-texto-error': '' }))),
+								el('input', { 'data-nombre-nuevo': '' }),
+								el('button', { type: 'submit', 'data-desar': '' }, 'Desar'),
+								el('button', { type: 'button', 'data-cancelar-nombre': '' }, 'Cancel·lar'),
+							),
+						),
+						el('div', { 'data-hueco-equipo': '' }),
+					),
+				),
 			),
 		),
 		plantilla(
@@ -130,9 +159,43 @@ function contenidoFalso(): Nodo[] {
 				oculto(el('p', { 'data-no-verificado': '' }, 'No es pot marcar fins que el tutor verifique.')),
 				oculto(el('p', { 'data-contacto': '' })),
 				el('button', { type: 'button', 'data-ver-datos': '' }, 'Veure dades'),
+				el('div', { 'data-hueco-confirmacion': '' }),
+				oculto(el('p', { 'data-estado-fila': '' })),
 			),
 		),
 		plantilla('sin-imagen', el('tr', {}, el('td', { 'data-celda-nombre': '' }), el('td', { 'data-celda-equipo': '' }))),
+		plantilla(
+			'confirmacion',
+			el(
+				'div',
+				{ 'data-confirmacion': '' },
+				el('p', { 'data-pregunta': '' }),
+				el('button', { type: 'button', 'data-si': '' }),
+				el('button', { type: 'button', 'data-no': '' }, 'Cancel·lar'),
+				oculto(el('p', { 'data-fallo': '' })),
+			),
+		),
+		el(
+			'dialog',
+			{ 'data-dialogo': '' },
+			el('h2', { 'data-dialogo-titulo': '' }),
+			...['jugador', 'tutor', 'emergencia', 'salud'].map((cual) => oculto(el('section', { 'data-bloque': cual }, el('dl', { 'data-datos': '' })))),
+			el('div', { 'data-hueco-confirmacion': '' }),
+			el('button', { type: 'button', 'data-sacar': '' }, "Treure de l'equip"),
+			el('button', { type: 'button', 'data-cerrar': '' }, 'Tancar'),
+		),
+		plantilla(
+			'correo',
+			el(
+				'li',
+				{ 'data-correo': '' },
+				el('p', { 'data-correo-tipo': '' }),
+				el('p', { 'data-correo-quien': '' }),
+				el('p', { 'data-correo-fecha': '' }),
+				el('button', { type: 'button', 'data-reenviar-correo': '' }, 'Reenviar'),
+				oculto(el('p', { 'data-correo-nota': '' })),
+			),
+		),
 	];
 }
 
@@ -168,7 +231,8 @@ async function montar(respuestas: Record<string, Array<RespuestaApi | Promise<Re
 		async llamar(ruta, cuerpo, metodo = 'POST') {
 			llamadas.push({ ruta, cuerpo, metodo });
 			const cola = respuestas[metodo === 'DELETE' ? `DELETE ${ruta}` : ruta] ?? [];
-			return (cola.length > 1 ? cola.shift() : cola[0]) ?? { ok: true };
+			// Una copia, como el JSON de la API real: lo que el panel cambie no pasa a la respuesta siguiente.
+			return structuredClone(await ((cola.length > 1 ? cola.shift() : cola[0]) ?? { ok: true as const }));
 		},
 	};
 	const raiz = paginaFalsa();
@@ -798,6 +862,400 @@ describe('panel · al salir no queda nada', () => {
 		}
 		assert.equal(p.uno('input[value="todos"]').checked, true);
 		assert.ok(!p.visible('[data-sin-imagen-lista]'));
+	});
+});
+
+// --- Cambiar -----------------------------------------------------------------------------------------
+
+type Panel = Awaited<ReturnType<typeof montar>>;
+
+const abrirRayos = async (respuestas: Parameters<typeof montar>[0] = {}) => {
+	const p = await dentro(respuestas);
+	await p.pulsar(p.equipo('Los Rayos').querySelector('[data-desplegar]')!);
+	return p;
+};
+const casilla = (p: Panel, nombre: string) => p.jugador(nombre).querySelector('[data-casilla-pago]')!;
+const marcar = async (p: Panel, nombre: string, pagado: boolean) => {
+	casilla(p, nombre).checked = pagado;
+	casilla(p, nombre).emitir('change');
+	await tic();
+};
+const confirmacion = (p: Panel) => p.raiz.querySelector('[data-confirmacion]');
+const pregunta = (p: Panel) => confirmacion(p)?.querySelector('[data-pregunta]')!.textContent;
+const confirmar = (p: Panel) => p.pulsar(confirmacion(p)!.querySelector('[data-si]')!);
+const cancelar = (p: Panel) => p.pulsar(confirmacion(p)!.querySelector('[data-no]')!);
+const anuncio = (p: Panel) => p.uno('[data-anuncio]').textContent;
+const escrituras = (p: Panel) => p.llamadas.filter((l) => !['panel', 'sin-imagen'].includes(l.ruta));
+const pagoOk = (pagado: boolean): RespuestaApi => ({
+	ok: true,
+	jugador: { id: 'j2', estado: pagado ? 'pagado' : 'inscrito_pendiente_pago', pagado, confirmacionEnviada: true },
+});
+
+describe('panel · marcar el pago (FR-066, O5)', () => {
+	it('la primera vez pide confirmar en la fila y no manda nada hasta confirmar', async () => {
+		const p = await abrirRayos({ pago: [pagoOk(true)] });
+		await marcar(p, 'Pau Llinares', true);
+		assert.equal(escrituras(p).length, 0);
+		assert.equal(casilla(p, 'Pau Llinares').checked, false);
+		assert.equal(pregunta(p), "Marcar el pagament de Pau Llinares? S'enviarà un correu de confirmació.");
+		assert.equal(confirmacion(p)!.closest('li[data-jugador]'), p.jugador('Pau Llinares'));
+		assert.equal(Nodo.enfocado, confirmacion(p)!.querySelector('[data-pregunta]'));
+		await confirmar(p);
+		assert.deepEqual(escrituras(p), [{ ruta: 'pago', cuerpo: { jugadorId: 'j2', pagado: true }, metodo: 'POST' }]);
+		assert.equal(confirmacion(p), null);
+		assert.equal(casilla(p, 'Pau Llinares').checked, true);
+		assert.equal(p.jugador('Pau Llinares').querySelector('.etiqueta')!.getAttribute('data-estado'), 'pagado');
+		assert.equal(p.equipo('Los Rayos').querySelector('[data-n-pagados]')!.textContent, '2 pagats');
+		assert.equal(p.equipo('Los Rayos').querySelector('[data-cuerpo-equipo]')!.hidden, false, 'el equipo sigue desplegado');
+		assert.equal(anuncio(p), t('ca', 'panel_pago_guardado'));
+		assert.equal(Nodo.enfocado, casilla(p, 'Pau Llinares'));
+	});
+
+	it('«Cancel·lar» y Escape no mandan nada y devuelven el foco a la casilla', async () => {
+		const p = await abrirRayos();
+		await marcar(p, 'Pau Llinares', true);
+		await cancelar(p);
+		assert.equal(confirmacion(p), null);
+		assert.equal(Nodo.enfocado, casilla(p, 'Pau Llinares'));
+		await marcar(p, 'Pau Llinares', true);
+		confirmacion(p)!.emitir('keydown', { key: 'Escape' });
+		assert.equal(confirmacion(p), null);
+		assert.equal(escrituras(p).length, 0);
+	});
+
+	it('si ya salió el correo, marcar y desmarcar es directo', async () => {
+		const p = await abrirRayos({ pago: [{ ok: true, jugador: { id: 'j1', estado: 'inscrito_pendiente_pago', pagado: false, confirmacionEnviada: true } }] });
+		await marcar(p, 'Marta García', false);
+		assert.equal(confirmacion(p), null);
+		assert.deepEqual(escrituras(p)[0]!.cuerpo, { jugadorId: 'j1', pagado: false });
+		assert.equal(casilla(p, 'Marta García').checked, false);
+		assert.equal(p.equipo('Los Rayos').querySelector('[data-n-pagados]')!.textContent, '0 pagats');
+		await marcar(p, 'Marta García', true);
+		assert.equal(confirmacion(p), null);
+		assert.equal(escrituras(p).length, 2);
+	});
+
+	it('mientras guarda, «Desant…» y la casilla desactivada; si falla, vuelve como estaba y la fila lo dice', async () => {
+		let soltar!: (r: RespuestaApi) => void;
+		const p = await abrirRayos({ pago: [new Promise<RespuestaApi>((resolver) => (soltar = resolver))] });
+		await marcar(p, 'Marta García', false);
+		const linea = () => p.jugador('Marta García').querySelector('[data-estado-fila]')!;
+		assert.equal(linea().textContent, t('ca', 'panel_desando'));
+		assert.equal(casilla(p, 'Marta García').disabled, true);
+		soltar({ ok: false, error: 'no_disponible' });
+		await tic();
+		assert.equal(casilla(p, 'Marta García').checked, true);
+		assert.equal(casilla(p, 'Marta García').disabled, false);
+		assert.equal(linea().textContent, t('ca', 'panel_error_desar'));
+		assert.equal(linea().hidden, false);
+		assert.equal(anuncio(p), t('ca', 'panel_error_desar'));
+	});
+
+	it('si la sesión caduca al guardar, fuera y sin datos', async () => {
+		const p = await abrirRayos({ pago: [SIN_SESION] });
+		await marcar(p, 'Marta García', false);
+		assert.equal(p.aviso('[data-aviso-sesion]'), t('ca', 'panel_error_sin_sesion'));
+		assert.ok(!p.raiz.volcado().includes('Marta García'));
+	});
+
+	it('el filtro de pago pendiente conserva el contacto al repintar', async () => {
+		const p = await dentro({ pago: [pagoOk(true)] });
+		await p.filtrar('pendiente_pago');
+		await marcar(p, 'Pau Llinares', true);
+		await confirmar(p);
+		assert.ok(p.jugador('Pau Llinares').querySelector('[data-contacto]')!.textContent.includes('pau@local.test'));
+	});
+});
+
+const renombrar = async (p: Panel, nombre: string, nuevo: string) => {
+	const fila = p.equipo(nombre);
+	await p.pulsar(fila.querySelector('[data-cambiar-nombre]')!);
+	fila.querySelector('[data-nombre-nuevo]')!.value = nuevo;
+	fila.querySelector('[data-renombrar]')!.emitir('submit');
+	await tic();
+};
+
+describe('panel · cambiar el nombre (FR-067)', () => {
+	it('abre el campo con el nombre actual y «Cancel·lar» lo cierra con el foco en su botón', async () => {
+		const p = await abrirRayos();
+		const rayos = p.equipo('Los Rayos');
+		await p.pulsar(rayos.querySelector('[data-cambiar-nombre]')!);
+		const campo = rayos.querySelector('[data-nombre-nuevo]')!;
+		assert.equal(rayos.querySelector('[data-renombrar]')!.hidden, false);
+		assert.equal(campo.value, 'Los Rayos');
+		assert.equal(rayos.querySelector('[data-etiqueta-nombre]')!.getAttribute('for'), campo.id);
+		assert.equal(Nodo.enfocado, campo);
+		await p.pulsar(rayos.querySelector('[data-cancelar-nombre]')!);
+		assert.equal(rayos.querySelector('[data-renombrar]')!.hidden, true);
+		assert.equal(Nodo.enfocado, rayos.querySelector('[data-cambiar-nombre]'));
+	});
+
+	it('guarda, repinta con el equipo devuelto, lo anuncia y refresca la lista sin imagen', async () => {
+		const p = await abrirRayos({ 'equipo/renombrar': [{ ok: true, equipo: { ...RAYOS, nombre: 'Els Llamps' } }] });
+		await renombrar(p, 'Los Rayos', ' Els Llamps ');
+		assert.deepEqual(escrituras(p)[0], { ruta: 'equipo/renombrar', cuerpo: { equipoId: 'e1', nombre: 'Els Llamps' }, metodo: 'POST' });
+		const nuevo = p.equipo('Els Llamps');
+		assert.equal(nuevo.querySelector('[data-cuerpo-equipo]')!.hidden, false);
+		assert.equal(anuncio(p), t('ca', 'panel_nombre_cambiado'));
+		assert.equal(Nodo.enfocado, nuevo.querySelector('[data-cambiar-nombre]'));
+		assert.equal(p.llamadas.at(-1)!.ruta, 'sin-imagen');
+	});
+
+	it('nombre repetido u ofensivo: la frase en el campo, sin perder lo escrito', async () => {
+		for (const [error, clave] of [['nombre_repetido', 'error_nombre_repetido'], ['nombre_ofensivo', 'error_nombre_ofensivo']] as const) {
+			const p = await abrirRayos({ 'equipo/renombrar': [{ ok: false, error }] });
+			await renombrar(p, 'Los Rayos', 'Les Cabres');
+			const rayos = p.equipo('Los Rayos');
+			assert.equal(rayos.querySelector('[data-texto-error]')!.textContent, t('ca', clave));
+			assert.equal(rayos.querySelector('[data-nombre-nuevo]')!.getAttribute('aria-invalid'), 'true');
+			assert.equal(rayos.querySelector('[data-nombre-nuevo]')!.value, 'Les Cabres');
+			assert.equal(Nodo.enfocado, rayos.querySelector('[data-nombre-nuevo]'));
+		}
+	});
+
+	it('vacío no se manda', async () => {
+		const p = await abrirRayos();
+		await renombrar(p, 'Los Rayos', '   ');
+		assert.equal(escrituras(p).length, 0);
+		assert.equal(p.equipo('Los Rayos').querySelector('[data-texto-error]')!.textContent, t('ca', 'campo_obligatorio'));
+	});
+});
+
+describe('panel · borrar un equipo (FR-069)', () => {
+	const BORRADO: RespuestaApi = { ok: true, equipoId: 'e1', categoria: { id: 'juvenil-senior', equipos: 0, maxEquipos: 6 } };
+
+	it('pide confirmar diciendo qué se pierde; al confirmar desaparece y la categoría libera la plaza', async () => {
+		const p = await abrirRayos({ 'equipo/borrar': [BORRADO] });
+		await p.pulsar(p.equipo('Los Rayos').querySelector('[data-borrar-equipo]')!);
+		assert.equal(escrituras(p).length, 0);
+		assert.equal(pregunta(p), "Esborrar Los Rayos? S'esborraran els seus jugadors i les seues dades, i la plaça quedarà lliure. No es pot desfer.");
+		assert.equal(confirmacion(p)!.querySelector('[data-si]')!.textContent, t('ca', 'panel_borrar_equipo'));
+		await confirmar(p);
+		assert.deepEqual(escrituras(p)[0]!.cuerpo, { equipoId: 'e1' });
+		assert.equal(p.equipo('Los Rayos'), undefined);
+		assert.ok(!p.raiz.volcado().includes('Marta García'));
+		const juvenil = p.todos('[data-titulo-categoria]')[1]!;
+		assert.ok(juvenil.textContent.includes('0 de 6 equips'));
+		assert.equal(p.todos('[data-categoria-vacia]')[1]!.hidden, false);
+		assert.equal(anuncio(p), "S'ha esborrat Los Rayos.");
+		assert.equal(Nodo.enfocado, juvenil);
+		assert.equal(p.llamadas.at(-1)!.ruta, 'sin-imagen');
+	});
+
+	it('si falla, la frase en la confirmación y el equipo sigue', async () => {
+		const p = await abrirRayos({ 'equipo/borrar': [{ ok: false, error: 'no_disponible' }] });
+		await p.pulsar(p.equipo('Los Rayos').querySelector('[data-borrar-equipo]')!);
+		await confirmar(p);
+		assert.equal(confirmacion(p)!.querySelector('[data-fallo]')!.textContent, t('ca', 'panel_error_desar'));
+		assert.ok(p.equipo('Los Rayos'));
+	});
+});
+
+const DETALLE_JUGADOR = { id: 'j4', nombre: 'Nil Mas', fechaNacimiento: '2012-05-03', estado: 'inscrito_pendiente_pago', esCapitan: false, equipo: 'Les Cabres', categoria: 'infantil-cadet', correo: null, telefono: null, contactoEmergencia: { nombre: 'Iaia Rosa', telefono: '622000000' }, imagenAceptada: false };
+const DETALLE_MENOR: RespuestaApi = {
+	ok: true,
+	jugador: DETALLE_JUGADOR,
+	tutor: { nombre: 'Maria Mas', dni: '00000000T', fechaNacimiento: '1980-01-09', correo: 'tutora@local.test', telefono: '600000000', relacion: 'madre', contacto2: { nombre: 'Joan Mas', telefono: '633000000', relacion: 'Oncle' } },
+	salud: { alergias: 'Penicil·lina', lesiones: null, enfermedad: null, medicacion: 'Inhalador', observaciones: null },
+};
+const verDatos = (p: Panel, nombre: string) => p.pulsar(p.jugador(nombre).querySelector('[data-ver-datos]')!);
+const bloque = (p: Panel, cual: string) => p.uno(`[data-bloque="${cual}"]`);
+const datosDe = (p: Panel, cual: string) => {
+	const lista = bloque(p, cual).querySelector('[data-datos]')!;
+	const dd = lista.querySelectorAll('dd');
+	return lista.querySelectorAll('dt').map((dt, i) => [dt.textContent, dd[i]!.textContent]);
+};
+const SENSIBLES = ['00000000T', 'Penicil·lina', 'Inhalador', 'Maria Mas', 'Iaia Rosa', 'Joan Mas', '622000000', '09/01/1980'];
+
+describe('panel · ver los datos de un jugador (FR-089, FR-090)', () => {
+	it('abre el diálogo con el jugador, el tutor, los contactos y la salud en su bloque', async () => {
+		const p = await dentro({ jugador: [DETALLE_MENOR] });
+		await verDatos(p, 'Nil Mas');
+		assert.deepEqual(escrituras(p)[0], { ruta: 'jugador', cuerpo: { jugadorId: 'j4' }, metodo: 'POST' });
+		assert.equal(p.uno('[data-dialogo]').open, true);
+		assert.equal(p.uno('[data-dialogo-titulo]').textContent, 'Nil Mas');
+		assert.deepEqual(datosDe(p, 'jugador'), [
+			['Nom i cognoms', 'Nil Mas'],
+			['Data de naixement', '03/05/2012'],
+			['Equip', 'Les Cabres'],
+			['Categoria', 'Infantil/Cadet'],
+		]);
+		assert.deepEqual(datosDe(p, 'tutor'), [
+			['Nom i cognoms', 'Maria Mas'],
+			['DNI o NIE', '00000000T'],
+			['Data de naixement', '09/01/1980'],
+			['Correu electrònic', 'tutora@local.test'],
+			['Telèfon', '600000000'],
+			['Relació amb el menor', 'Mare'],
+		]);
+		assert.deepEqual(datosDe(p, 'emergencia'), [
+			['Nom i cognoms', 'Iaia Rosa'],
+			['Telèfon', '622000000'],
+			['Nom i cognoms', 'Joan Mas'],
+			['Telèfon', '633000000'],
+			['Relació amb el menor', 'Oncle'],
+		]);
+		assert.deepEqual(datosDe(p, 'salud'), [
+			['Al·lèrgies', 'Penicil·lina'],
+			["Medicació d'emergència", 'Inhalador'],
+		]);
+		assert.equal(bloque(p, 'salud').hidden, false);
+		assert.equal(p.uno('[data-dialogo]').querySelector('a'), null, 'enlaces de contacto solo con el filtro de pago pendiente');
+	});
+
+	it('un adulto no trae tutor ni salud: esos bloques no salen', async () => {
+		const adulto = { ...DETALLE_JUGADOR, correo: 'pau@local.test', telefono: '611111111', contactoEmergencia: null };
+		const p = await dentro({ jugador: [{ ok: true, jugador: adulto, tutor: null, salud: null }] });
+		await verDatos(p, 'Pau Llinares');
+		assert.equal(bloque(p, 'jugador').hidden, false);
+		for (const vacio of ['tutor', 'emergencia', 'salud']) {
+			assert.equal(bloque(p, vacio).hidden, true, vacio);
+		}
+		assert.ok(datosDe(p, 'jugador').some(([campo]) => campo === 'Correu electrònic'));
+	});
+
+	it('al cerrar (con «Tancar» o Escape) se borra todo del DOM y el foco vuelve a la fila', async () => {
+		const p = await dentro({ jugador: [DETALLE_MENOR] });
+		assert.ok(SENSIBLES.every((dato) => !p.raiz.volcado().includes(dato)), 'nada sensible antes de abrir');
+		// Escape en un `<dialog>` modal acaba en `close`, igual que el botón.
+		for (const cierre of [() => p.pulsar(p.uno('[data-cerrar]')), async () => p.uno('[data-dialogo]').close()]) {
+			await verDatos(p, 'Nil Mas');
+			assert.ok(p.raiz.volcado().includes('00000000T'));
+			await cierre();
+			assert.equal(p.uno('[data-dialogo]').open, false);
+			for (const dato of SENSIBLES) {
+				assert.ok(!p.raiz.volcado().includes(dato), dato);
+			}
+			assert.equal(Nodo.enfocado, p.jugador('Nil Mas').querySelector('[data-ver-datos]'));
+		}
+	});
+
+	it('si no se puede cargar, no se abre y la fila lo dice', async () => {
+		const p = await dentro({ jugador: [{ ok: false, error: 'no_disponible' }] });
+		await verDatos(p, 'Nil Mas');
+		assert.equal(p.uno('[data-dialogo]').open, false);
+		assert.equal(p.jugador('Nil Mas').querySelector('[data-estado-fila]')!.textContent, t('ca', 'panel_error_cargar'));
+	});
+
+	it('si la sesión caduca con el diálogo abierto, se cierra y no queda nada', async () => {
+		const p = await dentro({ panel: [PANEL, SIN_SESION], jugador: [DETALLE_MENOR] });
+		await verDatos(p, 'Nil Mas');
+		await p.filtrar('creado');
+		assert.equal(p.uno('[data-dialogo]').open, false);
+		assert.ok(!p.raiz.volcado().includes('00000000T'));
+		assert.equal(Nodo.enfocado, p.campo('acceso-correo'));
+	});
+
+	it('una respuesta que llega después de salir no pinta ni abre nada', async () => {
+		let soltar!: (r: RespuestaApi) => void;
+		const p = await dentro({ jugador: [new Promise<RespuestaApi>((resolver) => (soltar = resolver))] });
+		await verDatos(p, 'Nil Mas');
+		await p.salir();
+		soltar(DETALLE_MENOR);
+		await tic();
+		assert.equal(p.uno('[data-dialogo]').open, false);
+		assert.ok(!p.raiz.volcado().includes('00000000T'));
+	});
+});
+
+describe('panel · sacar a un jugador (FR-068)', () => {
+	const SACADO: RespuestaApi = { ok: true, jugadorId: 'j4', equipo: { ...CABRES, inscritos: 0, jugadores: [] } };
+
+	it('desde el diálogo, con confirmación; al sacar se cierra, se repinta el equipo y se anuncia', async () => {
+		const p = await dentro({ jugador: [DETALLE_MENOR], 'jugador/sacar': [SACADO] });
+		await p.pulsar(p.equipo('Les Cabres').querySelector('[data-desplegar]')!);
+		await verDatos(p, 'Nil Mas');
+		await p.pulsar(p.uno('[data-sacar]'));
+		assert.equal(pregunta(p), "Treure Nil Mas de Les Cabres? S'esborraran les seues dades i no es pot desfer.");
+		assert.equal(confirmacion(p)!.closest('dialog'), p.uno('[data-dialogo]'));
+		await confirmar(p);
+		assert.deepEqual(escrituras(p).at(-1), { ruta: 'jugador/sacar', cuerpo: { jugadorId: 'j4' }, metodo: 'POST' });
+		assert.equal(p.uno('[data-dialogo]').open, false);
+		assert.equal(confirmacion(p), null);
+		assert.equal(p.jugador('Nil Mas'), undefined);
+		assert.ok(!p.raiz.volcado().includes('00000000T'));
+		assert.equal(p.equipo('Les Cabres').querySelector('[data-n-jugadores]')!.textContent, '0 jugadors (5–10)');
+		assert.equal(anuncio(p), "S'ha tret Nil Mas de Les Cabres.");
+		assert.equal(Nodo.enfocado, p.equipo('Les Cabres').querySelector('[data-desplegar]'));
+		assert.equal(p.llamadas.at(-1)!.ruta, 'sin-imagen');
+	});
+
+	it('cancelar deja el diálogo abierto; un fallo se dice en la confirmación', async () => {
+		const p = await dentro({ jugador: [DETALLE_MENOR], 'jugador/sacar': [{ ok: false, error: 'no_disponible' }] });
+		await verDatos(p, 'Nil Mas');
+		await p.pulsar(p.uno('[data-sacar]'));
+		await cancelar(p);
+		assert.equal(confirmacion(p), null);
+		assert.equal(p.uno('[data-dialogo]').open, true);
+		assert.equal(Nodo.enfocado, p.uno('[data-sacar]'));
+		await p.pulsar(p.uno('[data-sacar]'));
+		await confirmar(p);
+		assert.equal(confirmacion(p)!.querySelector('[data-fallo]')!.textContent, t('ca', 'panel_error_desar'));
+		assert.ok(p.jugador('Nil Mas'));
+	});
+});
+
+describe('panel · correos fallidos (FR-072)', () => {
+	const CON_FALLOS: RespuestaApi = { ...PANEL, ok: true, correosFallidos: 2 };
+	const LISTA: RespuestaApi = {
+		ok: true,
+		correos: [
+			{ id: 'c1', tipo: 'C4', equipo: 'Los Rayos', jugador: 'Pau Llinares', creadoEn: '2026-12-03T17:12:00Z', reenviable: true },
+			{ id: 'c2', tipo: 'C2', equipo: 'Les Cabres', jugador: 'Nil Mas', creadoEn: '2026-12-02T10:00:00Z', reenviable: false },
+		],
+	};
+
+	it('sin fallidos no sale el aviso', async () => {
+		const p = await dentro();
+		assert.equal(p.uno('[data-correos]').hidden, true);
+	});
+
+	it('«Revisar» lista tipo, a quién y cuándo falló; C2 sin botón y con su explicación', async () => {
+		const p = await dentro({ panel: [CON_FALLOS], correos: [LISTA] });
+		assert.equal(p.uno('[data-correos]').hidden, false);
+		assert.equal(p.uno('[data-correos-recuento]').textContent, "2 correus no s'han pogut enviar");
+		await p.pulsar(p.uno('[data-correos-revisar]'));
+		assert.deepEqual(escrituras(p)[0], { ruta: 'correos', cuerpo: { accion: 'listar' }, metodo: 'POST' });
+		assert.equal(p.uno('[data-correos-revisar]').getAttribute('aria-expanded'), 'true');
+		const [pago, codigo] = p.todos('li[data-correo]');
+		assert.equal(pago!.querySelector('[data-correo-tipo]')!.textContent, t('ca', 'panel_correo_tipo_c4'));
+		assert.ok(pago!.querySelector('[data-correo-quien]')!.textContent.includes('Pau Llinares'));
+		assert.ok(pago!.querySelector('[data-correo-quien]')!.textContent.includes('Los Rayos'));
+		assert.equal(pago!.querySelector('[data-correo-fecha]')!.textContent, 'Ha fallat el 03/12');
+		assert.equal(codigo!.querySelector('[data-reenviar-correo]'), null);
+		assert.equal(codigo!.querySelector('[data-correo-nota]')!.textContent, t('ca', 'panel_correo_no_reenviable'));
+		await p.pulsar(p.uno('[data-correos-revisar]'));
+		assert.equal(p.uno('[data-correos-lista]').hidden, true);
+	});
+
+	it('«Reenviar» lo manda a la cola, quita el botón, lo dice y descuenta', async () => {
+		const p = await dentro({ panel: [CON_FALLOS], correos: [LISTA, { ok: true, correo: { id: 'c1', tipo: 'C4', estado: 'pendiente' } }] });
+		await p.pulsar(p.uno('[data-correos-revisar]'));
+		await p.pulsar(p.uno('[data-reenviar-correo]'));
+		assert.deepEqual(escrituras(p)[1]!.cuerpo, { accion: 'reenviar', id: 'c1' });
+		const [pago] = p.todos('li[data-correo]');
+		assert.equal(pago!.querySelector('[data-reenviar-correo]'), null);
+		assert.equal(pago!.querySelector('[data-correo-nota]')!.textContent, t('ca', 'panel_correo_reenviado'));
+		assert.equal(anuncio(p), t('ca', 'panel_correo_reenviado'));
+		assert.equal(Nodo.enfocado, pago!.querySelector('[data-correo-nota]'));
+		assert.equal(p.uno('[data-correos-recuento]').textContent, "1 correu no s'ha pogut enviar");
+	});
+
+	it('si el reenvío falla, el botón sigue y la fila lo dice', async () => {
+		const p = await dentro({ panel: [CON_FALLOS], correos: [LISTA, { ok: false, error: 'no_disponible' }] });
+		await p.pulsar(p.uno('[data-correos-revisar]'));
+		await p.pulsar(p.uno('[data-reenviar-correo]'));
+		const [pago] = p.todos('li[data-correo]');
+		assert.ok(pago!.querySelector('[data-reenviar-correo]'));
+		assert.equal(pago!.querySelector('[data-correo-nota]')!.textContent, t('ca', 'panel_error_desar'));
+	});
+
+	it('al salir, la lista se borra', async () => {
+		const p = await dentro({ panel: [CON_FALLOS], correos: [LISTA] });
+		await p.pulsar(p.uno('[data-correos-revisar]'));
+		await p.salir();
+		assert.ok(!p.raiz.volcado().includes('Pau Llinares'));
+		assert.equal(p.uno('[data-correos]').hidden, true);
 	});
 });
 

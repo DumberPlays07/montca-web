@@ -136,6 +136,19 @@ export function iniciarPanel(raiz: HTMLElement, opciones: OpcionesPanel): void {
 	/** Cada consulta del listado lleva un número: la respuesta de una anterior se ignora. */
 	let consulta = 0;
 	let temporizador: ReturnType<typeof setTimeout> | undefined;
+	/** Cambia cada vez que se vacía el panel: lo que responda después ya no se pinta. */
+	let generacion = 0;
+	/** Lo que se está viendo: con qué filtro se pidió y los equipos pintados. */
+	let pedidoPintado = { filtro: 'todos', busqueda: '' };
+	const equipos = new Map<string, Equipo>();
+	const dialogo = uno<HTMLDialogElement>('[data-dialogo]');
+	/** El jugador del diálogo abierto, para devolver el foco a su fila al cerrarlo. */
+	let enDialogo: { jugador: Jugador; equipo: Equipo } | null = null;
+	let cerrarConfirmacion: (() => void) | null = null;
+	let correosPendientes = 0;
+	const correos = uno('[data-correos]');
+	const correosLista = uno('[data-correos-lista]');
+	const correosRevisar = uno<HTMLButtonElement>('[data-correos-revisar]');
 
 	/** El QR y la clave son el segundo factor: en cuanto dejan de hacer falta, se quitan del DOM. */
 	function quitarAlta(): void {
@@ -245,6 +258,15 @@ export function iniciarPanel(raiz: HTMLElement, opciones: OpcionesPanel): void {
 	/** Quita del DOM todo lo que trae nombres o contactos y olvida filtro y búsqueda. */
 	function vaciarPanel(): void {
 		consulta += 1;
+		generacion += 1;
+		cerrarConfirmacion?.();
+		cerrarDialogo();
+		equipos.clear();
+		anunciar('');
+		correosPendientes = 0;
+		correosLista.replaceChildren();
+		desplegarCorreos(false);
+		correos.hidden = true;
 		clearTimeout(temporizador);
 		filtro = 'todos';
 		busqueda = '';
@@ -281,6 +303,7 @@ export function iniciarPanel(raiz: HTMLElement, opciones: OpcionesPanel): void {
 		carga.hidden = true;
 		if (respuesta.ok) {
 			pintar(respuesta.categorias as Categoria[], pedido);
+			pintarRecuentoCorreos(Number(respuesta.correosFallidos ?? 0));
 			if (primera) {
 				acceso.hidden = true;
 				contenido.hidden = false;
@@ -332,6 +355,10 @@ export function iniciarPanel(raiz: HTMLElement, opciones: OpcionesPanel): void {
 	}
 
 	function pintar(categorias: Categoria[], pedido: { filtro: string; busqueda: string }): void {
+		cerrarConfirmacion?.();
+		anunciar('');
+		pedidoPintado = pedido;
+		equipos.clear();
 		const acotado = pedido.filtro !== 'todos' || pedido.busqueda !== '';
 		const visibles = acotado ? categorias.filter((categoria) => categoria.equiposList.length > 0) : categorias;
 		listaCategorias.replaceChildren(...visibles.map((categoria) => seccionDe(categoria, pedido)));
@@ -347,17 +374,23 @@ export function iniciarPanel(raiz: HTMLElement, opciones: OpcionesPanel): void {
 
 	function seccionDe(categoria: Categoria, pedido: { filtro: string; busqueda: string }): HTMLElement {
 		const seccion = clonar('categoria');
-		const nombre = nombresCategorias[categoria.id] ?? categoria.id;
-		conPuntos(
-			uno('[data-titulo-categoria]', seccion),
-			texto('panel_categoria_equipos', { categoria: nombre, n: categoria.equipos, max: categoria.maxEquipos }).split(' · '),
-		);
+		seccion.dataset.categoria = categoria.id;
+		titularCategoria(seccion, categoria);
 		uno('[data-categoria-vacia]', seccion).hidden = categoria.equiposList.length > 0;
 		uno('[data-lista-equipos]', seccion).append(...categoria.equiposList.map((equipo) => filaDeEquipo(equipo, pedido)));
 		return seccion;
 	}
 
-	function filaDeEquipo(equipo: Equipo, pedido: { filtro: string; busqueda: string }): HTMLElement {
+	function titularCategoria(seccion: HTMLElement, categoria: { id: string; equipos: number; maxEquipos: number }): void {
+		const nombre = nombresCategorias[categoria.id] ?? categoria.id;
+		conPuntos(
+			uno('[data-titulo-categoria]', seccion),
+			texto('panel_categoria_equipos', { categoria: nombre, n: categoria.equipos, max: categoria.maxEquipos }).split(' · '),
+		);
+	}
+
+	function filaDeEquipo(equipo: Equipo, pedido: { filtro: string; busqueda: string }, abierta?: boolean): HTMLElement {
+		equipos.set(equipo.id, equipo);
 		const fila = clonar('equipo');
 		fila.dataset.equipo = equipo.id;
 		uno('[data-nombre-equipo]', fila).textContent = equipo.nombre;
@@ -380,7 +413,7 @@ export function iniciarPanel(raiz: HTMLElement, opciones: OpcionesPanel): void {
 			boton.setAttribute('aria-expanded', String(abierto));
 		};
 		// Al buscar, los equipos que devuelve la API son los que coinciden: salen desplegados.
-		desplegar(pedido.busqueda !== '' || abiertos.has(equipo.id));
+		desplegar(abierta ?? (pedido.busqueda !== '' || abiertos.has(equipo.id)));
 		boton.addEventListener('click', () => {
 			const abrir = cuerpo.hidden;
 			desplegar(abrir);
@@ -392,6 +425,9 @@ export function iniciarPanel(raiz: HTMLElement, opciones: OpcionesPanel): void {
 		});
 
 		uno('[data-lista-jugadores]', fila).append(...equipo.jugadores.map((jugador) => filaDeJugador(jugador, equipo, pedido)));
+		prepararRenombrado(fila, equipo);
+		const borrar = uno<HTMLButtonElement>('[data-borrar-equipo]', fila);
+		borrar.addEventListener('click', () => pedirBorrado(equipo, uno('[data-hueco-equipo]', fila), borrar));
 		return fila;
 	}
 
@@ -419,7 +455,28 @@ export function iniciarPanel(raiz: HTMLElement, opciones: OpcionesPanel): void {
 			casilla.checked = jugador.pagado;
 			uno('[data-etiqueta-pago]', pago).setAttribute('for', casilla.id);
 			uno('[data-pago-de]', pago).textContent = jugador.nombre;
+			casilla.addEventListener('change', () => {
+				const pagado = casilla.checked;
+				// La primera vez sale un correo (C6 o C7): se confirma antes, y la casilla espera (diseno.md S8, O5).
+				if (pagado && !jugador.confirmacionEnviada) {
+					casilla.checked = false;
+					confirmar({
+						hueco: uno('[data-hueco-confirmacion]', fila),
+						pregunta: texto('panel_pago_confirmar', { nombre: jugador.nombre }),
+						boton: texto('panel_confirmar'),
+						volverA: casilla,
+						accion: async () => {
+							void guardarPago(jugador, equipo, true);
+							return null;
+						},
+					});
+				} else {
+					void guardarPago(jugador, equipo, pagado);
+				}
+			});
 		}
+		const verDatos = uno<HTMLButtonElement>('[data-ver-datos]', fila);
+		verDatos.addEventListener('click', () => void abrirDialogo(jugador, equipo, verDatos));
 		uno('[data-no-verificado]', fila).hidden = jugador.estado !== 'pendiente_verificacion';
 
 		// El contacto solo se enseña con el filtro de pago pendiente (FR-065), venga lo que venga.
@@ -457,6 +514,511 @@ export function iniciarPanel(raiz: HTMLElement, opciones: OpcionesPanel): void {
 		);
 		linea.hidden = false;
 	}
+
+	// --- Cambiar -------------------------------------------------------------------------------------
+
+	function anunciar(mensaje: string): void {
+		uno('[data-anuncio]').textContent = mensaje;
+	}
+
+	/** Una respuesta que echa fuera del panel (sesión, segundo paso o permiso). `true` si lo ha hecho. */
+	function expulsado(fallo: Fallo): boolean {
+		if (fallo.error === 'sin_sesion') {
+			pedirContrasena('panel_error_sin_sesion');
+		} else if (fallo.error === 'no_autorizado') {
+			pedirContrasena('panel_error_no_autorizado');
+		} else if (fallo.error === 'mfa_requerida') {
+			void darDeAlta();
+		} else {
+			return false;
+		}
+		return true;
+	}
+
+	const filaPintada = (tipo: 'equipo' | 'jugador', id: string) => raiz.querySelector<HTMLElement>(`li[data-${tipo}="${id}"]`);
+
+	function estadoDeFila(jugadorId: string, mensaje: string): void {
+		const fila = filaPintada('jugador', jugadorId);
+		if (fila !== null) {
+			const linea = uno('[data-estado-fila]', fila);
+			linea.textContent = mensaje;
+			linea.hidden = mensaje === '';
+		}
+	}
+
+	/** Cambia la fila de un equipo por otra con lo nuevo, sin plegarla. */
+	function repintarEquipo(equipo: Equipo): HTMLElement | null {
+		const vieja = filaPintada('equipo', equipo.id);
+		if (vieja === null) {
+			return null;
+		}
+		cerrarConfirmacion?.();
+		const nueva = filaDeEquipo(equipo, pedidoPintado, !uno('[data-cuerpo-equipo]', vieja).hidden);
+		vieja.replaceWith(nueva);
+		return nueva;
+	}
+
+	/**
+	 * El equipo que devuelve una escritura trae a todos sus jugadores y sin contacto. Con el filtro de pago pendiente
+	 * se sigue viendo solo a los pendientes, con el contacto que ya se tenía.
+	 */
+	function segunElFiltro(nuevo: Equipo): Equipo {
+		if (pedidoPintado.filtro !== 'pendiente_pago') {
+			return nuevo;
+		}
+		const contactos = new Map(equipos.get(nuevo.id)?.jugadores.map((jugador) => [jugador.id, jugador.contacto]));
+		return {
+			...nuevo,
+			jugadores: nuevo.jugadores
+				.filter((jugador) => jugador.estado === 'inscrito_pendiente_pago')
+				.map((jugador) => ({ ...jugador, contacto: contactos.get(jugador.id) })),
+		};
+	}
+
+	/**
+	 * Confirmación en línea (`ConfirmacionEnLinea`): una a la vez, con «Cancel·lar» y Escape, que devuelven el foco.
+	 * `accion` devuelve `null` si ya está hecho o la frase del fallo, que se enseña aquí mismo.
+	 */
+	function confirmar(opcionesDe: { hueco: HTMLElement; pregunta: string; boton: string; volverA: HTMLElement; accion: () => Promise<string | null> }): void {
+		cerrarConfirmacion?.();
+		const caja = clonar('confirmacion');
+		const pregunta = uno('[data-pregunta]', caja);
+		const si = uno<HTMLButtonElement>('[data-si]', caja);
+		const cerrar = () => {
+			caja.remove();
+			if (cerrarConfirmacion === cerrar) {
+				cerrarConfirmacion = null;
+			}
+		};
+		const cancelar = () => {
+			cerrar();
+			opcionesDe.volverA.focus();
+		};
+		pregunta.textContent = opcionesDe.pregunta;
+		si.textContent = opcionesDe.boton;
+		uno('[data-no]', caja).addEventListener('click', cancelar);
+		caja.addEventListener('keydown', (evento) => {
+			if ((evento as KeyboardEvent).key === 'Escape') {
+				// Que Escape cierre la confirmación y no el diálogo que pueda tener debajo.
+				evento.preventDefault();
+				evento.stopPropagation();
+				cancelar();
+			}
+		});
+		si.addEventListener('click', () => {
+			if (si.disabled) {
+				return;
+			}
+			si.disabled = true;
+			void opcionesDe.accion().then((fallo) => {
+				if (fallo === null) {
+					cerrar();
+					return;
+				}
+				si.disabled = false;
+				const linea = uno('[data-fallo]', caja);
+				linea.textContent = fallo;
+				linea.hidden = false;
+				anunciar(fallo);
+			});
+		});
+		cerrarConfirmacion = cerrar;
+		opcionesDe.hueco.append(caja);
+		pregunta.focus();
+	}
+
+	async function guardarPago(jugador: Jugador, equipo: Equipo, pagado: boolean): Promise<void> {
+		const casillaActual = () => {
+			const fila = filaPintada('jugador', jugador.id);
+			return fila === null ? null : fila.querySelector<HTMLInputElement>('[data-casilla-pago]');
+		};
+		const antes = casillaActual();
+		if (antes !== null) {
+			antes.checked = pagado;
+			antes.disabled = true;
+		}
+		anunciar('');
+		estadoDeFila(jugador.id, texto('panel_desando'));
+		const sesion = generacion;
+		const respuesta = await cliente.llamar('pago', { jugadorId: jugador.id, pagado });
+		if (sesion !== generacion) {
+			return;
+		}
+		if (!respuesta.ok) {
+			if (expulsado(respuesta)) {
+				return;
+			}
+			const casilla = casillaActual();
+			if (casilla !== null) {
+				casilla.checked = jugador.pagado;
+				casilla.disabled = false;
+			}
+			estadoDeFila(jugador.id, texto('panel_error_desar'));
+			anunciar(texto('panel_error_desar'));
+			return;
+		}
+		const nuevo = respuesta.jugador as Pick<Jugador, 'estado' | 'pagado' | 'confirmacionEnviada'>;
+		const pintado = equipos.get(equipo.id);
+		const afectado = pintado?.jugadores.find((otro) => otro.id === jugador.id);
+		if (pintado === undefined || afectado === undefined) {
+			return;
+		}
+		pintado.pagados += Number(nuevo.pagado) - Number(afectado.pagado);
+		Object.assign(afectado, { estado: nuevo.estado, pagado: nuevo.pagado, confirmacionEnviada: nuevo.confirmacionEnviada });
+		repintarEquipo(pintado);
+		anunciar(texto('panel_pago_guardado'));
+		casillaActual()?.focus();
+	}
+
+	function prepararRenombrado(fila: HTMLElement, equipo: Equipo): void {
+		const abrir = uno<HTMLButtonElement>('[data-cambiar-nombre]', fila);
+		const formulario = uno<HTMLFormElement>('[data-renombrar]', fila);
+		const campo = uno<HTMLInputElement>('[data-nombre-nuevo]', formulario);
+		campo.id = `panel-nombre-${equipo.id}`;
+		uno('[data-etiqueta-nombre]', formulario).setAttribute('for', campo.id);
+		const error = uno('[data-error]', formulario);
+		error.id = `${campo.id}-error`;
+		campo.setAttribute('aria-describedby', error.id);
+		const fallar = (mensaje: string | null) => {
+			pintarErrorCampo(fila, campo.id, mensaje);
+			if (mensaje !== null) {
+				campo.focus();
+			}
+		};
+		const cerrar = () => {
+			fallar(null);
+			formulario.hidden = true;
+		};
+		abrir.addEventListener('click', () => {
+			cerrarConfirmacion?.();
+			formulario.hidden = false;
+			campo.value = equipo.nombre;
+			campo.focus();
+		});
+		uno('[data-cancelar-nombre]', formulario).addEventListener('click', () => {
+			cerrar();
+			abrir.focus();
+		});
+		formulario.addEventListener('keydown', (evento) => {
+			if ((evento as KeyboardEvent).key === 'Escape') {
+				cerrar();
+				abrir.focus();
+			}
+		});
+		const desar = uno<HTMLButtonElement>('[data-desar]', formulario);
+		formulario.addEventListener('submit', (evento) => {
+			evento.preventDefault();
+			if (desar.disabled) {
+				return;
+			}
+			const nombre = campo.value.trim();
+			if (nombre === '') {
+				fallar(texto('campo_obligatorio'));
+				return;
+			}
+			void (async () => {
+				fallar(null);
+				desar.disabled = true;
+				const sesion = generacion;
+				const respuesta = await cliente.llamar('equipo/renombrar', { equipoId: equipo.id, nombre });
+				desar.disabled = false;
+				if (sesion !== generacion) {
+					return;
+				}
+				if (!respuesta.ok) {
+					if (!expulsado(respuesta)) {
+						const conocido = respuesta.error === 'nombre_repetido' || respuesta.error === 'nombre_ofensivo';
+						fallar(texto(conocido ? (`error_${respuesta.error}` as ClaveTextoInscripcion) : 'panel_error_desar'));
+					}
+					return;
+				}
+				const nueva = repintarEquipo(segunElFiltro(respuesta.equipo as Equipo));
+				anunciar(texto('panel_nombre_cambiado'));
+				if (nueva !== null) {
+					uno('[data-cambiar-nombre]', nueva).focus();
+				}
+				await cargarSinImagen();
+			})();
+		});
+	}
+
+	function pedirBorrado(equipo: Equipo, hueco: HTMLElement, boton: HTMLElement): void {
+		confirmar({
+			hueco,
+			pregunta: texto('panel_borrar_equipo_confirmar', { equipo: equipo.nombre }),
+			boton: texto('panel_borrar_equipo'),
+			volverA: boton,
+			accion: async () => {
+				const sesion = generacion;
+				const respuesta = await cliente.llamar('equipo/borrar', { equipoId: equipo.id });
+				if (sesion !== generacion) {
+					return null;
+				}
+				if (!respuesta.ok) {
+					return expulsado(respuesta) ? null : texto('panel_error_desar');
+				}
+				const categoria = respuesta.categoria as { id: string; equipos: number; maxEquipos: number };
+				filaPintada('equipo', equipo.id)?.remove();
+				equipos.delete(equipo.id);
+				abiertos.delete(equipo.id);
+				const seccion = listaCategorias.querySelector<HTMLElement>(`[data-categoria="${categoria.id}"]`);
+				if (seccion !== null) {
+					titularCategoria(seccion, categoria);
+					uno('[data-categoria-vacia]', seccion).hidden = categoria.equipos > 0;
+					uno('[data-titulo-categoria]', seccion).focus();
+				}
+				anunciar(texto('panel_equipo_borrado', { equipo: equipo.nombre }));
+				void cargarSinImagen();
+				return null;
+			},
+		});
+	}
+
+	// --- El diálogo de un jugador (FR-089, FR-090) ---------------------------------------------------
+
+	/** El DNI y la salud solo están en el DOM mientras el diálogo está abierto. */
+	function vaciarDialogo(): void {
+		uno('[data-dialogo-titulo]', dialogo).textContent = '';
+		for (const bloque of dialogo.querySelectorAll<HTMLElement>('[data-bloque]')) {
+			uno('[data-datos]', bloque).replaceChildren();
+			bloque.hidden = true;
+		}
+		uno('[data-hueco-confirmacion]', dialogo).replaceChildren();
+	}
+
+	/** Cierra sin devolver el foco a ninguna fila (la ha quitado la acción, o se sale del panel). */
+	function cerrarDialogo(): void {
+		enDialogo = null;
+		vaciarDialogo();
+		if (dialogo.open) {
+			dialogo.close();
+		}
+	}
+
+	// Aquí acaban «Tancar» y Escape.
+	dialogo.addEventListener('close', () => {
+		const abierto = enDialogo;
+		enDialogo = null;
+		cerrarConfirmacion?.();
+		vaciarDialogo();
+		if (abierto !== null) {
+			const fila = filaPintada('jugador', abierto.jugador.id);
+			if (fila !== null) {
+				uno('[data-ver-datos]', fila).focus();
+			}
+		}
+	});
+	uno('[data-cerrar]', dialogo).addEventListener('click', () => dialogo.close());
+
+	/** «2012-05-03» → «03/05/2012». */
+	const fechaCorta = (iso: unknown) => String(iso ?? '').split('-').reverse().join('/');
+
+	function pintarBloque(cual: string, datos: Array<[ClaveTextoInscripcion, unknown]>): void {
+		const bloque = uno(`[data-bloque="${cual}"]`, dialogo);
+		const conValor = datos.filter(([, valor]) => typeof valor === 'string' && valor !== '');
+		uno('[data-datos]', bloque).replaceChildren(
+			...conValor.flatMap(([clave, valor]) => {
+				const termino = raiz.ownerDocument.createElement('dt');
+				const definicion = raiz.ownerDocument.createElement('dd');
+				termino.textContent = texto(clave);
+				definicion.textContent = String(valor);
+				return [termino, definicion];
+			}),
+		);
+		bloque.hidden = conValor.length === 0;
+	}
+
+	async function abrirDialogo(jugador: Jugador, equipo: Equipo, boton: HTMLButtonElement): Promise<void> {
+		if (boton.disabled) {
+			return;
+		}
+		cerrarConfirmacion?.();
+		estadoDeFila(jugador.id, '');
+		boton.disabled = true;
+		const sesion = generacion;
+		const respuesta = await cliente.llamar('jugador', { jugadorId: jugador.id });
+		boton.disabled = false;
+		if (sesion !== generacion) {
+			return;
+		}
+		if (!respuesta.ok) {
+			if (!expulsado(respuesta)) {
+				estadoDeFila(jugador.id, texto('panel_error_cargar'));
+				anunciar(texto('panel_error_cargar'));
+			}
+			return;
+		}
+		type Datos = Record<string, any>;
+		const detalle = respuesta.jugador as Datos;
+		const tutor = (respuesta.tutor ?? null) as Datos | null;
+		const salud = (respuesta.salud ?? null) as Datos | null;
+		const emergencia = detalle.contactoEmergencia as Datos | null;
+		const segundo = (tutor?.contacto2 ?? null) as Datos | null;
+		vaciarDialogo();
+		enDialogo = { jugador, equipo };
+		uno('[data-dialogo-titulo]', dialogo).textContent = detalle.nombre;
+		pintarBloque('jugador', [
+			['crear_nombre_capitan', detalle.nombre],
+			['crear_etiqueta_fecha', fechaCorta(detalle.fechaNacimiento)],
+			['panel_columna_equipo', detalle.equipo],
+			['crear_resumen_categoria', nombresCategorias[detalle.categoria] ?? detalle.categoria],
+			['crear_correo_capitan', detalle.correo],
+			['crear_telefono_capitan', detalle.telefono],
+		]);
+		pintarBloque(
+			'tutor',
+			tutor === null
+				? []
+				: [
+						['crear_nombre_capitan', tutor.nombre],
+						['tutor_dni', tutor.dni],
+						['crear_etiqueta_fecha', fechaCorta(tutor.fechaNacimiento)],
+						['crear_correo_capitan', tutor.correo],
+						['crear_telefono_capitan', tutor.telefono],
+						['tutor_relacion', texto(`tutor_relacion_${tutor.relacion}` as ClaveTextoInscripcion)],
+					],
+		);
+		pintarBloque('emergencia', [
+			['crear_nombre_capitan', emergencia?.nombre],
+			['crear_telefono_capitan', emergencia?.telefono],
+			['crear_nombre_capitan', segundo?.nombre],
+			['crear_telefono_capitan', segundo?.telefono],
+			['tutor_relacion', segundo?.relacion],
+		]);
+		pintarBloque('salud', [
+			['tutor_salud_alergias', salud?.alergias],
+			['tutor_salud_lesiones', salud?.lesiones],
+			['tutor_salud_enfermedad', salud?.enfermedad],
+			['tutor_salud_medicacion', salud?.medicacion],
+			['tutor_salud_observaciones', salud?.observaciones],
+		]);
+		dialogo.showModal();
+	}
+
+	const sacar = uno<HTMLButtonElement>('[data-sacar]', dialogo);
+	sacar.addEventListener('click', () => {
+		if (enDialogo === null) {
+			return;
+		}
+		const { jugador, equipo } = enDialogo;
+		confirmar({
+			hueco: uno('[data-hueco-confirmacion]', dialogo),
+			pregunta: texto('panel_sacar_confirmar', { nombre: jugador.nombre, equipo: equipo.nombre }),
+			boton: texto('panel_sacar_boton'),
+			volverA: sacar,
+			accion: async () => {
+				const sesion = generacion;
+				const respuesta = await cliente.llamar('jugador/sacar', { jugadorId: jugador.id });
+				if (sesion !== generacion) {
+					return null;
+				}
+				if (!respuesta.ok) {
+					return expulsado(respuesta) ? null : texto('panel_error_desar');
+				}
+				cerrarDialogo();
+				const nueva = repintarEquipo(segunElFiltro(respuesta.equipo as Equipo));
+				anunciar(texto('panel_jugador_sacado', { nombre: jugador.nombre, equipo: equipo.nombre }));
+				if (nueva !== null) {
+					uno('[data-desplegar]', nueva).focus();
+				}
+				void cargarSinImagen();
+				return null;
+			},
+		});
+	});
+
+	// --- Correos que no han salido (FR-072) ----------------------------------------------------------
+
+	function pintarRecuentoCorreos(pendientes: number): void {
+		correosPendientes = pendientes;
+		const recuento = uno('[data-correos-recuento]');
+		recuento.textContent = texto(pendientes === 1 ? 'panel_correos_fallidos_uno' : 'panel_correos_fallidos', { n: pendientes });
+		recuento.hidden = pendientes === 0;
+		correosRevisar.hidden = pendientes === 0;
+		// Con la lista abierta el bloque se queda, aunque ya no falte ninguno: ahí dice «Correu reenviat».
+		correos.hidden = pendientes === 0 && correosLista.hidden;
+	}
+
+	function desplegarCorreos(abierta: boolean): void {
+		correosLista.hidden = !abierta;
+		correosRevisar.setAttribute('aria-expanded', String(abierta));
+	}
+
+	function filaDeCorreo(correo: Record<string, any>): HTMLElement {
+		const fila = clonar('correo');
+		uno('[data-correo-tipo]', fila).textContent = texto(`panel_correo_tipo_${String(correo.tipo).toLowerCase()}` as ClaveTextoInscripcion);
+		conPuntos(uno('[data-correo-quien]', fila), [correo.jugador, correo.equipo].filter(Boolean));
+		const fecha = new Date(correo.creadoEn);
+		uno('[data-correo-fecha]', fila).textContent = Number.isNaN(fecha.getTime())
+			? ''
+			: texto('panel_correo_fallo', {
+					fecha: new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/Madrid', day: '2-digit', month: '2-digit' }).format(fecha),
+				});
+		const boton = uno<HTMLButtonElement>('[data-reenviar-correo]', fila);
+		const nota = uno('[data-correo-nota]', fila);
+		const anotar = (mensaje: string) => {
+			nota.textContent = mensaje;
+			nota.hidden = false;
+		};
+		if (!correo.reenviable) {
+			boton.remove();
+			anotar(texto('panel_correo_no_reenviable'));
+			return fila;
+		}
+		boton.addEventListener('click', () => {
+			if (boton.disabled) {
+				return;
+			}
+			void (async () => {
+				boton.disabled = true;
+				const sesion = generacion;
+				const respuesta = await cliente.llamar('correos', { accion: 'reenviar', id: correo.id });
+				boton.disabled = false;
+				if (sesion !== generacion) {
+					return;
+				}
+				if (!respuesta.ok) {
+					if (!expulsado(respuesta)) {
+						const sinReenvio = respuesta.error === 'correo_no_reenviable';
+						if (sinReenvio) {
+							boton.remove();
+						}
+						anotar(texto(sinReenvio ? 'panel_correo_no_reenviable' : 'panel_error_desar'));
+						anunciar(nota.textContent ?? '');
+					}
+					return;
+				}
+				boton.remove();
+				anotar(texto('panel_correo_reenviado'));
+				anunciar(texto('panel_correo_reenviado'));
+				pintarRecuentoCorreos(Math.max(0, correosPendientes - 1));
+				nota.focus();
+			})();
+		});
+		return fila;
+	}
+
+	correosRevisar.addEventListener('click', () => {
+		if (!correosLista.hidden) {
+			desplegarCorreos(false);
+			return;
+		}
+		void (async () => {
+			const sesion = generacion;
+			const respuesta = await cliente.llamar('correos', { accion: 'listar' });
+			if (sesion !== generacion) {
+				return;
+			}
+			if (!respuesta.ok) {
+				if (!expulsado(respuesta)) {
+					anunciar(texto('panel_error_cargar'));
+				}
+				return;
+			}
+			correosLista.replaceChildren(...(respuesta.correos as Array<Record<string, any>>).map(filaDeCorreo));
+			desplegarCorreos(true);
+		})();
+	});
 
 	// --- «Sense permís d'imatge» (FR-108) ------------------------------------------------------------
 

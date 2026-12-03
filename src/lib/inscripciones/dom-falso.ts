@@ -9,6 +9,7 @@ export class Nodo {
 	hidden = false;
 	disabled = false;
 	checked = false;
+	open = false;
 	value = '';
 	hijos: Nodo[] = [];
 	padre: Nodo | null = null;
@@ -162,6 +163,16 @@ export class Nodo {
 	}
 	focus(): void {
 		Nodo.enfocado = this;
+	}
+	showModal(): void {
+		this.open = true;
+	}
+	/** Como el `<dialog>` real: cerrar (con el botón o con Escape) dispara `close`. */
+	close(): void {
+		if (this.open) {
+			this.open = false;
+			this.emitir('close');
+		}
 	}
 	reset(): void {
 		for (const control of this.querySelectorAll('input, textarea')) {
