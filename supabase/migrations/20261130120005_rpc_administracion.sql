@@ -486,3 +486,22 @@ $$;
 
 revoke all on function public.admin_sin_imagen(uuid, text) from public, anon, authenticated;
 grant execute on function public.admin_sin_imagen(uuid, text) to service_role;
+
+-- ---------------------------------------------------------------------------
+-- admin_es_webmaster (T147, research R9)
+-- ---------------------------------------------------------------------------
+-- La comprobación de la sesión: la Function la llama con el id que da Supabase Auth, al entrar y en cada petición
+-- del panel, antes de dejar ver o cambiar nada. Las demás RPC de administración lo vuelven a comprobar.
+create function public.admin_es_webmaster(p_webmaster uuid)
+returns jsonb
+language sql
+stable
+security definer
+set search_path = ''
+as $$
+  select case when inscripciones.es_webmaster(p_webmaster) then jsonb_build_object('ok', true)
+              else jsonb_build_object('ok', false, 'error', 'no_autorizado') end;
+$$;
+
+revoke all on function public.admin_es_webmaster(uuid) from public, anon, authenticated;
+grant execute on function public.admin_es_webmaster(uuid) to service_role;

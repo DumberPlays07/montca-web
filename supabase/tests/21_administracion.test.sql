@@ -1,7 +1,7 @@
 -- pgTAP 21: las RPC del panel de webmaster (T144, spec 002 US14; contrato RPC, prueba 2; contracts/api-admin.md,
 -- FR-065 a FR-072). El webmaster es el de supabase/seed.sql.
 begin;
-select plan(68);
+select plan(70);
 
 delete from inscripciones.equipo;
 update inscripciones.torneo set cerrada_a_mano = false, cierre_efectivo = now() + interval '30 days';
@@ -345,6 +345,10 @@ select results_eq(
 select is((select count(*)::int from inscripciones.registro_administracion where accion not in
     ('renombrar_equipo', 'sacar_jugador', 'borrar_equipo', 'reenviar_correo')), 0, 'es de solo lectura');
 select ok(not has_function_privilege('anon', 'public.admin_sin_imagen(uuid, text)', 'execute'), 'anon no la ejecuta');
+
+-- La comprobación de la sesión (T147) --------------------------------------------------------------
+select is(public.admin_es_webmaster(pg_temp.wm()), '{"ok": true}'::jsonb, 'admin_es_webmaster: el de la tabla, sí');
+select is(public.admin_es_webmaster(gen_random_uuid()), '{"ok": false, "error": "no_autorizado"}'::jsonb, 'otro usuario, no');
 
 select * from finish();
 rollback;
