@@ -42,7 +42,7 @@ class Falso {
 	foco = 0;
 	porSelector = new Map<string, Falso>();
 	escuchas: Array<{ tipo: string; funcion: (evento: unknown) => void }> = [];
-	ownerDocument = { createElement: (etiqueta: string) => new Falso(etiqueta) };
+	ownerDocument = { createElement: (etiqueta: string) => new Falso(etiqueta), getElementById: () => null };
 
 	etiqueta: string;
 
@@ -632,7 +632,8 @@ describe('datos personales fuera del navegador', () => {
 
 /**
  * Árbol mínimo con los ids y `data-*` de `PaginaUnirse` y `FormularioAdulto`, para probar `iniciarUnirse` de
- * punta a punta en Node. Entiende los selectores que usa el script: `etiqueta`, `#id` y `[atributo="valor"]`.
+ * punta a punta en Node. Entiende los selectores que usa el script: `etiqueta`, `#id`, `.clase`,
+ * `[atributo="valor"]` y listas separadas por comas.
  */
 class Nodo {
 	hidden = false;
@@ -640,6 +641,7 @@ class Nodo {
 	checked = false;
 	value = '';
 	hijos: Nodo[] = [];
+	padre: Nodo | null = null;
 	escuchas: Array<{ tipo: string; funcion: (evento: unknown) => void }> = [];
 	dataset: Record<string, string | undefined> = {};
 	atributos: Map<string, string>;
@@ -683,10 +685,12 @@ class Nodo {
 	}
 	append(...nodos: Nodo[]): void {
 		this.hijos.push(...nodos);
+		nodos.forEach((nodo) => (nodo.padre = this));
 	}
 	replaceChildren(...nodos: Array<Nodo | string>): void {
 		this.texto = nodos.filter((nodo) => typeof nodo === 'string').join('');
 		this.hijos = nodos.filter((nodo) => typeof nodo !== 'string');
+		this.hijos.forEach((hijo) => (hijo.padre = this));
 	}
 	setAttribute(nombre: string, valor: string): void {
 		this.atributos.set(nombre, valor);
@@ -697,7 +701,17 @@ class Nodo {
 	getAttribute(nombre: string): string | null {
 		return this.atributos.get(nombre) ?? null;
 	}
-	private coincide(selector: string): boolean {
+	closest(selector: string): Nodo | null {
+		return this.coincide(selector) ? this : (this.padre?.closest(selector) ?? null);
+	}
+	private coincide(lista: string): boolean {
+		return lista.split(', ').some((selector) => this.coincideUno(selector));
+	}
+	private coincideUno(selector: string): boolean {
+		const clase = /\.([\w-]+)/.exec(selector.replace(/\[[^\]]*\]/g, ''))?.[1];
+		if (clase !== undefined && !(this.atributos.get('class') ?? '').split(' ').includes(clase)) {
+			return false;
+		}
 		const etiqueta = /^[a-z0-9]+/.exec(selector)?.[0];
 		if (etiqueta !== undefined && etiqueta !== this.etiqueta) {
 			return false;
@@ -745,11 +759,23 @@ function errorFalso(id: string): Nodo {
 	return error;
 }
 
-function campoFalso(id: string, name: string, tipo = 'text'): Nodo[] {
-	return [errorFalso(`${id}-error`), el('input', { id, name, type: tipo })];
+function campoFalso(id: string, name: string, etiqueta: string, tipo = 'text', clase = 'campo-etiqueta'): Nodo {
+	return el(
+		'div',
+		{ 'data-campo': '' },
+		el('label', { class: clase, for: id }, etiqueta),
+		errorFalso(`${id}-error`),
+		el('input', { id, name, type: tipo }),
+	);
 }
 
-const CASILLAS_S4 = ['normas', 'aptitud', 'proteccionDatos', 'imagen', 'infoActividades'];
+const CASILLAS_S4 = [
+	['normas', 'Normes i condicions'],
+	['aptitud', "Declaració d'aptitud"],
+	['proteccionDatos', 'Protecció de dades'],
+	['imagen', "Drets d'imatge"],
+	['infoActividades', 'Informació sobre futures activitats'],
+] as const;
 
 function pantallaFalsa(id: string, titulo: string, ...hijos: Nodo[]): Nodo {
 	const pantalla = el('section', { id }, el('h1', { id: `${id}-titulo` }, titulo), ...hijos);
@@ -776,16 +802,21 @@ function paginaDeUnirse() {
 		'form',
 		{ id: 'adulto-formulario', 'data-formulario': 'adulto' },
 		resumen,
-		...campoFalso('adulto-nombre', 'nombre'),
-		errorFalso('adulto-fecha-error'),
-		el('input', { id: 'adulto-fecha-dia', name: 'fecha-dia' }),
-		el('input', { id: 'adulto-fecha-mes', name: 'fecha-mes' }),
-		el('input', { id: 'adulto-fecha-anyo', name: 'fecha-anyo' }),
-		...campoFalso('adulto-correo', 'correo', 'email'),
-		...campoFalso('adulto-telefono', 'telefono', 'tel'),
-		...campoFalso('adulto-emergencia-nombre', 'emergenciaNombre'),
-		...campoFalso('adulto-emergencia-telefono', 'emergenciaTelefono', 'tel'),
-		...CASILLAS_S4.flatMap((nombre) => campoFalso(`adulto-${nombre}`, nombre, 'checkbox')),
+		campoFalso('adulto-nombre', 'nombre', 'Nom i cognoms'),
+		el(
+			'fieldset',
+			{ 'data-campo': '' },
+			el('legend', { class: 'campo-etiqueta' }, 'Data de naixement'),
+			errorFalso('adulto-fecha-error'),
+			el('input', { id: 'adulto-fecha-dia', name: 'fecha-dia' }),
+			el('input', { id: 'adulto-fecha-mes', name: 'fecha-mes' }),
+			el('input', { id: 'adulto-fecha-anyo', name: 'fecha-anyo' }),
+		),
+		campoFalso('adulto-correo', 'correo', 'Correu electrònic', 'email'),
+		campoFalso('adulto-telefono', 'telefono', 'Telèfon', 'tel'),
+		campoFalso('adulto-emergencia-nombre', 'emergenciaNombre', 'Nom (opcional)'),
+		campoFalso('adulto-emergencia-telefono', 'emergenciaTelefono', 'Telèfon (opcional)', 'tel'),
+		...CASILLAS_S4.map(([nombre, titulo]) => campoFalso(`adulto-${nombre}`, nombre, titulo, 'checkbox', 'casilla-titulo')),
 		aviso,
 		boton,
 	);
@@ -951,7 +982,7 @@ describe('S4 · envío', () => {
 		await p.enviar();
 		assert.equal(p.envios.length, 0);
 		const frase = t('ca', 'error_casilla_obligatoria');
-		assert.deepEqual(p.enlacesDelResumen(), [['#adulto-aptitud', frase]]);
+		assert.deepEqual(p.enlacesDelResumen(), [['#adulto-aptitud', "Declaració d'aptitud: ha de marcar aquesta casella per a continuar"]]);
 		assert.equal(p.errorDe('adulto-aptitud'), frase);
 		assert.equal(p.campo('adulto-nombre').value, ' Pau Vilaplana ');
 	});
@@ -973,6 +1004,7 @@ describe('S4 · año fuera de categoría', () => {
 		['2020', FRASE_SIN_CATEGORIA],
 	] as const) {
 		it(`${anyo}: se dice al salir del campo del año y también al enviar, sin llamar al servidor`, async () => {
+			const enResumen = `Data de naixement: ${frase[0]!.toLowerCase()}${frase.slice(1)}`;
 			const p = await abrirS4();
 			p.rellenarTodo();
 			p.escribir({ 'adulto-fecha-anyo': anyo });
@@ -981,7 +1013,7 @@ describe('S4 · año fuera de categoría', () => {
 			assert.equal(p.resumen.hidden, true, 'al salir del campo no sale el resumen');
 			await p.enviar();
 			assert.equal(p.envios.length, 0);
-			assert.deepEqual(p.enlacesDelResumen(), [['#adulto-fecha-dia', frase]]);
+			assert.deepEqual(p.enlacesDelResumen(), [['#adulto-fecha-dia', enResumen]]);
 		});
 	}
 
@@ -1013,7 +1045,7 @@ describe('S4 · año fuera de categoría', () => {
 			p.rellenarTodo();
 			await p.enviar();
 			assert.equal(p.errorDe('adulto-fecha'), frase);
-			assert.deepEqual(p.enlacesDelResumen(), [['#adulto-fecha-dia', frase]]);
+			assert.deepEqual(p.enlacesDelResumen(), [['#adulto-fecha-dia', `Data de naixement: ${frase[0]!.toLowerCase()}${frase.slice(1)}`]]);
 		});
 	}
 });
@@ -1034,7 +1066,7 @@ describe('S4 · respuestas del servidor', () => {
 		const p = await abrirS4({ ok: false, error: 'jugador_duplicado' });
 		p.rellenarTodo();
 		await p.enviar();
-		assert.deepEqual(p.enlacesDelResumen(), [['#adulto-nombre', 'Aquest jugador ja està inscrit en un altre equip del torneig']]);
+		assert.deepEqual(p.enlacesDelResumen(), [['#adulto-nombre', 'Nom i cognoms: aquest jugador ja està inscrit en un altre equip del torneig']]);
 		assert.equal(p.errorDe('adulto-nombre'), null, 'el nombre no está mal: solo el resumen');
 		assert.equal(Nodo.enfocado, p.resumen);
 	});
@@ -1159,5 +1191,38 @@ describe('página de unirse · cambios de fragmento con el equipo ya cargado', (
 		const p = await abrirS4();
 		await irA(p, `#t=roto`);
 		assert.equal(p.campo('unirse-enlace-no-valido').hidden, false, 'no se queda el equipo anterior');
+	});
+});
+
+describe('resumen de errores · cada línea dice qué campo es (WCAG 3.3.1)', () => {
+	it('lleva la etiqueta del campo delante; el error del campo se queda igual', async () => {
+		const p = await abrirS4();
+		await p.enviar();
+		assert.deepEqual(
+			p.enlacesDelResumen().map(([, texto]) => texto),
+			[
+				'Nom i cognoms: aquest camp és obligatori',
+				'Data de naixement: aquest camp és obligatori',
+				'Correu electrònic: aquest camp és obligatori',
+				'Telèfon: aquest camp és obligatori',
+				'Normes i condicions: ha de marcar aquesta casella per a continuar',
+				"Declaració d'aptitud: ha de marcar aquesta casella per a continuar",
+				'Protecció de dades: ha de marcar aquesta casella per a continuar',
+			],
+		);
+		assert.equal(p.errorDe('adulto-nombre'), 'Aquest camp és obligatori');
+	});
+
+	it('una sigla al principio del mensaje no se pasa a minúscula, y sin etiqueta el texto va tal cual', () => {
+		const resumen = el('section', {}, el('ul', { 'data-lista-errores': '' }));
+		Nodo.raiz = el('div', {}, campoFalso('x', 'x', 'Document'), resumen);
+		mostrarResumenErrores(comoDom(resumen), 'Hi ha 2 coses per corregir', [
+			{ campo: 'x', texto: 'DNI no vàlid' },
+			{ campo: 'sin-campo', texto: 'Aquest camp és obligatori' },
+		]);
+		assert.deepEqual(
+			resumen.querySelectorAll('a').map((enlace) => enlace.textContent),
+			['Document: DNI no vàlid', 'Aquest camp és obligatori'],
+		);
 	});
 });

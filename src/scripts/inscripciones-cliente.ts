@@ -322,6 +322,25 @@ export interface ErrorDeCampo {
 }
 
 /**
+ * La línea del resumen con el campo delante («Nom i cognoms: aquest camp és obligatori», WCAG 3.3.1): la etiqueta
+ * visible del campo, o el título corto de una casilla. La inicial del mensaje pasa a minúscula salvo en una sigla
+ * («DNI»). Sin etiqueta, el mensaje va tal cual.
+ */
+function lineaDeResumen(documento: Document, campo: string, texto: string): string {
+	const etiqueta = documento
+		.getElementById(campo)
+		?.closest('[data-campo]')
+		?.querySelector('.campo-etiqueta, .casilla-titulo')
+		?.textContent?.trim();
+	if (!etiqueta) {
+		return texto;
+	}
+	const [primera = '', segunda = ''] = texto;
+	const enMinuscula = segunda !== segunda.toUpperCase() || segunda === ' ';
+	return `${etiqueta}: ${enMinuscula ? primera.toLowerCase() + texto.slice(1) : texto}`;
+}
+
+/**
  * Rellena `ResumenErrores`, lo muestra y le da el foco (diseno.md §2). Los textos se escriben como
  * texto, nunca como HTML. Con la lista vacía lo oculta. Cada enlace lleva el foco al campo sin tocar la
  * dirección de la página: cambiar su fragmento borraría el token del enlace.
@@ -336,7 +355,7 @@ export function mostrarResumenErrores(resumen: HTMLElement, titulo: string, erro
 		const elemento = documento.createElement('li');
 		const enlace = documento.createElement('a');
 		enlace.setAttribute('href', `#${campo}`);
-		enlace.textContent = texto;
+		enlace.textContent = lineaDeResumen(documento, campo, texto);
 		enlace.addEventListener('click', (evento) => {
 			evento.preventDefault();
 			documento.getElementById(campo)?.focus();
