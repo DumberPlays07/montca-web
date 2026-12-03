@@ -16,7 +16,9 @@
  *   - `[data-que-pasa="juvenil-senior"]` y `[data-que-pasa="infantil-cadet"]`: las dos variantes de
  *     «Què passa ara», ambas con `hidden`; se quita `hidden` a la de la categoría. Los textos pueden llevar
  *     el hueco `{importe}` (10 €), que rellena el script.
- *   - `[data-aviso-correo]` (con `hidden`): se muestra si la respuesta trae `avisoCorreo: true` (FR-024).
+ *   - `[data-aviso-correo]` (con `hidden`): se muestra si la respuesta trae `avisoCorreo: true` (FR-024). Está
+ *     dentro de una región `role="status"` fija (`[data-zona-aviso]`): el script quita `hidden` al aviso, no a la
+ *     región. Si la pantalla entera aparece ya con el aviso visible, el foco al `h1` es lo que lee el lector.
  *   - `[data-enlace-gestion]`: el `href` del enlace «Obrir el panell» es `enlaceGestion` de la respuesta.
  *     Es un enlace para abrir, nunca se muestra su dirección ni va a «Compartir».
  *   - `BloqueCompartir` (`#<id>-compartir`): enlace de invitación, grupos del código y
@@ -42,18 +44,22 @@ const { id, textos, oculta = true } = Astro.props;
 
 <PantallaEstado id={id} titulo={textos.titulo} tipo="correcto" oculta={oculta}>
 	<div class="contenido">
-		<div data-aviso-correo hidden>
-			<AvisoFormulario rol="status">
-				<p>{textos.avisoCorreo}</p>
-			</AvisoFormulario>
-		</div>
+		<div class="cabecera">
+			<div role="status" data-zona-aviso>
+				<div data-aviso-correo hidden>
+					<AvisoFormulario>
+						<p>{textos.avisoCorreo}</p>
+					</AvisoFormulario>
+				</div>
+			</div>
 
-		<p class="equipo">
-			<span class="nombre" data-equipo-nombre></span>
-			<span class="punto-dato" aria-hidden="true"></span>
-			{" "}
-			<span data-equipo-categoria></span>
-		</p>
+			<p class="equipo">
+				<span class="nombre" data-equipo-nombre></span>
+				<span class="punto-dato" aria-hidden="true"></span>
+				{" "}
+				<span data-equipo-categoria></span>
+			</p>
+		</div>
 
 		<p>{textos.introCompartir}</p>
 
@@ -94,8 +100,15 @@ const { id, textos, oculta = true } = Astro.props;
 		margin: 0;
 	}
 
-	.contenido > div[hidden] {
-		display: none;
+	/* El aviso del correo vive en una región `role="status"` fija y vacía desde la carga; sin `gap` para que no deje
+	   hueco con el aviso oculto: el espacio lo da el propio aviso al verse. */
+	.cabecera {
+		display: flex;
+		flex-direction: column;
+	}
+
+	[data-aviso-correo]:not([hidden]) {
+		margin-bottom: var(--espacio-4);
 	}
 
 	/* Nombre del equipo y categoría: el punto que los separa se dibuja con CSS (`.punto-dato` de `formulario.css`, Floating Dot Rule de DESIGN.md). */

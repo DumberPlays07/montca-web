@@ -8,7 +8,9 @@
  * franja lateral de color. El icono y el título dicen qué tipo de aviso es: el plano no lleva el
  * significado (FR-096). El contenido va en el `slot`.
  *
- * - `rol="status"`: avisos que aparecen tras una acción (correo no enviado, reenvío).
+ * - `rol="status"`: solo para un aviso que ya está en la página y cuyo texto cambia. **No lo uses junto con
+ *   `oculto`/`hidden`** ni dentro de un contenedor oculto: una región que aparece ya con su texto puede no
+ *   anunciarse. Para un aviso que sale y se oculta, pon una región `role="status"` fija y vacía alrededor.
  * - `rol="alert"`: solo si interrumpe lo que se está haciendo; el resumen de errores ya usa `alert`.
  */
 import Icono from '../Icono.astro';
