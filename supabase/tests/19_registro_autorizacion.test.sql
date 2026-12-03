@@ -1,7 +1,7 @@
 -- pgTAP 19: la prueba de la autorización (T137 y T138, spec 002 US12, HU-10, FR-053 a FR-055, SC-005;
 -- data-model §2 y §5). El registro se crea con las RPC de verdad: inscribir_menor y verificar_inscripcion.
 begin;
-select plan(15);
+select plan(21);
 
 delete from inscripciones.equipo;
 update inscripciones.torneo set cerrada_a_mano = false, cierre_efectivo = now() + interval '30 days';
@@ -138,6 +138,51 @@ select is(pg_temp.como('service_role', $q$ delete from inscripciones.registro_au
   'denegado', 'ni borrarlo');
 select is(pg_temp.como('anon', $q$ select * from inscripciones.registro_autorizacion $q$),
   'denegado', 'anon no lo lee');
+
+-- T138 · Ningún camino inscribe a un menor sin registro (SC-005) -------------------------------
+
+create temp table p as select pg_temp.pendiente('Menor Pendiente') as token;
+
+select throws_ok(
+  $$ update inscripciones.jugador set estado = 'inscrito_pendiente_pago' where id = pg_temp.jugador('Menor Pendiente') $$,
+  '23514', null, 'UPDATE directo a inscrito: lo impide el disparador');
+select throws_ok(
+  $$ update inscripciones.jugador set estado = 'pagado' where id = pg_temp.jugador('Menor Pendiente') $$,
+  '23514', null, 'UPDATE directo a pagado: también');
+select throws_ok(
+  $$ insert into inscripciones.jugador
+       (equipo_id, torneo, nombre_completo, fecha_nacimiento, identidad_norm, estado, idioma, clave_envio)
+     select id, torneo, 'Menor Colado', date '2012-03-01', 'menor colado|2012-03-01', 'inscrito_pendiente_pago', 'es',
+            gen_random_uuid()
+       from inscripciones.equipo where codigo = '400001' $$,
+  '23514', null, 'INSERT directo ya inscrito: tampoco');
+
+-- La RPC de adultos con los datos de un menor, por el enlace de su equipo y por el de un equipo de adultos.
+create function pg_temp.como_adulto(p_token text)
+returns jsonb
+language sql
+as $$
+  select public.inscribir_jugador_adulto(
+    p_token => p_token, p_idioma => 'es', p_clave_envio => gen_random_uuid(),
+    p_jugador => jsonb_build_object('nombre', 'Menor Disfrazado', 'fecha_nacimiento', '2012-03-01',
+      'identidad_norm', 'menor disfrazado|2012-03-01', 'correo', 'm@example.test', 'correo_norm', 'm@example.test',
+      'telefono', '600111222', 'emergencia_nombre', 'X', 'emergencia_telefono', '600111333',
+      'casillas', jsonb_build_array(
+        jsonb_build_object('codigo', 'normas', 'id_texto', 'n', 'idioma', 'es', 'texto', 't', 'sha256', 'h', 'obligatoria', true, 'aceptada', true),
+        jsonb_build_object('codigo', 'aptitud', 'id_texto', 'a', 'idioma', 'es', 'texto', 't', 'sha256', 'h', 'obligatoria', true, 'aceptada', true),
+        jsonb_build_object('codigo', 'proteccion_datos', 'id_texto', 'p', 'idioma', 'es', 'texto', 't', 'sha256', 'h', 'obligatoria', true, 'aceptada', true))));
+$$;
+
+select is(pg_temp.como_adulto('inv-400001') ->> 'error', 'fuera_de_categoria',
+  'inscribir_jugador_adulto con el enlace de un equipo infantil: rechazado');
+select is(pg_temp.como_adulto('inv-400002') ->> 'error', 'fuera_de_categoria',
+  'y con el de un equipo de adultos, por la fecha');
+
+select is(
+  (select count(*)::int from inscripciones.jugador j
+    where j.fecha_nacimiento = date '2012-03-01' and j.estado <> 'pendiente_verificacion'
+      and not exists (select 1 from inscripciones.registro_autorizacion r where r.jugador_id = j.id)),
+  0, 'después de todo, ningún menor inscrito sin registro');
 
 select * from finish();
 rollback;
