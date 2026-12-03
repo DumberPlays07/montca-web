@@ -449,7 +449,7 @@ description: "Tareas de la spec 002: inscripciones del Torneo de Navidad"
 
 ### Tests de US18
 
-- [ ] T168 [P] [US18] Saúl · pgTAP `supabase/tests/23_plazas_publicas.test.sql`: los 10 casos de `specs/001-eventos-torneo/contracts/vista-publica.md` y los casos 11 a 14 de contracts/plazas-publica.md (la base nace cerrada, exactamente 5 columnas, `anon` no lee tablas ni RPC) (FR-076, FR-077)
+- [x] T168 [P] [US18] Saúl · pgTAP `supabase/tests/23_plazas_publicas.test.sql`: los 10 casos de `specs/001-eventos-torneo/contracts/vista-publica.md` y los casos 11 a 14 de contracts/plazas-publica.md (la base nace cerrada, exactamente 5 columnas, `anon` no lee tablas ni RPC) (FR-076, FR-077)
 - [ ] T169 [P] [US18] Pablo · Ampliar `src/lib/eventos/fuente-plazas.test.ts`, `fuente-supabase.test.ts`, `datos-prueba.test.ts` y `estado.test.ts`: las dos columnas nuevas (booleano, fecha válida, iguales en todas las filas; si no, `error`), la fuente `prueba` con `{ plazas, estado }` y `calcularEstado` con estado remoto en cada rama (`proximament` → `tancades` → `completes` → `obertes`). **Los tests actuales siguen sin tocarse** (contracts/plazas-publica.md §3, plan §1)
 
 ### Implementación de US18 (código de la 001, zona de Pablo)

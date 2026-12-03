@@ -176,6 +176,8 @@ describe('Concurrencia de la última plaza (SC-003)', () => {
 				assert.equal(contarPorCodigo(resultados, 'categoria_completa'), LLAMADAS_SIMULTANEAS - 1);
 				assert.equal(ejecutarSql("select count(*) from inscripciones.equipo where categoria = 'juvenil-senior'"), '1');
 				assert.equal(ejecutarSql('select count(*) from inscripciones.jugador'), '1', 'solo el capitán del equipo que entró');
+				// Caso 12 de plazas-publica.md (T168): el recuento público tampoco pasa del máximo.
+				assert.equal(ejecutarSql("select equipos_actuales from public.plazas_por_categoria where categoria = 'juvenil-senior'"), '1');
 			} finally {
 				ejecutarSql("update inscripciones.categoria_torneo set max_equipos = 6 where categoria = 'juvenil-senior'");
 			}
