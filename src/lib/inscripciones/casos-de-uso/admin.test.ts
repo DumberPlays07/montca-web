@@ -17,6 +17,7 @@ import { accionBorrarEquipo, accionRenombrarEquipo } from './admin-equipo.ts';
 import { accionDetalleJugador, accionSacarJugador } from './admin-jugador.ts';
 import { accionMarcarPago } from './admin-pago.ts';
 import { accionPanel } from './admin-panel.ts';
+import { accionSinImagen } from './admin-sin-imagen.ts';
 import { casoMfa, casoMfaAlta, casoSesion } from './admin-sesion.ts';
 
 const WEBMASTER = '00000000-0000-0000-0000-00000000aa01';
@@ -374,6 +375,21 @@ describe('POST /api/admin/correos', () => {
 			assert.deepEqual((await leer(await respuesta)).campos, { [campo]: 'formato' });
 			assert.equal(montaje.llamadas.length, 0);
 		}
+	});
+});
+
+describe('POST /api/admin/sin-imagen', () => {
+	it('solo nombre y equipo de cada jugador, aunque la base mandase más', async () => {
+		const { montaje, respuesta } = ejecutar(accionSinImagen, {}, {
+			admin_sin_imagen: { ok: true, jugadores: [{ nombre: 'Ana', equipo: 'Alfa', correo: 'ana@example.test', estado: 'pagado' }] },
+		});
+		assert.deepEqual(await leer(await respuesta), { ok: true, jugadores: [{ nombre: 'Ana', equipo: 'Alfa' }] });
+		assert.deepEqual(montaje.llamadas[0], { nombre: 'admin_sin_imagen', parametros: { p_webmaster: WEBMASTER, p_torneo: TORNEO_ACTUAL } });
+	});
+
+	it('sin nadie, la lista vacía', async () => {
+		const { respuesta } = ejecutar(accionSinImagen, {}, { admin_sin_imagen: { ok: true, jugadores: [] } });
+		assert.deepEqual(await leer(await respuesta), { ok: true, jugadores: [] });
 	});
 });
 
