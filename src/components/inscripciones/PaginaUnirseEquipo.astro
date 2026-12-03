@@ -12,8 +12,8 @@
  * `noindex` (research R10); la cabecera `X-Robots-Tag` va además en `netlify.toml`. Sin JavaScript no hay nada
  * que hacer (el equipo se resuelve con `fetch`): sale un aviso con el contacto de Montca (diseno.md §2).
  *
- * En el slot va el formulario juvenil/sénior (S4, `FormularioAdulto`), oculto hasta que el script ve que el equipo
- * pide `adulto`. El del tutor (S5, US9) todavía no existe; el hueco lleva `data-formulario="adulto|tutor"`.
+ * En el slot van el formulario juvenil/sénior (S4, `FormularioAdulto`) y el del tutor (S5, `FormularioTutor`),
+ * ocultos hasta que el script ve cuál pide el equipo (el hueco lleva `data-formulario="adulto|tutor"`).
  */
 import { getEntry } from 'astro:content';
 import textosLegalesGenerados from '../../content/legal/textos-legales.generated.json';
@@ -25,9 +25,11 @@ import { t as tEvento } from '../textos-eventos';
 import { type Idioma } from '../textos-navegacion';
 import AvisoFormulario from './AvisoFormulario.astro';
 import FormularioAdulto from './FormularioAdulto.astro';
+import FormularioTutor from './FormularioTutor.astro';
 import PaginaUnirse from './PaginaUnirse.astro';
 import { textosFormularioAdulto, textosLegalesAdulto } from './textos-adulto';
 import { t } from './textos-inscripciones';
+import { textosFormularioTutor, textosLegalesTutor } from './textos-tutor';
 import { textosPaginaUnirse } from './textos-unirse';
 
 interface Props {
@@ -58,8 +60,15 @@ const hasta = evento.categorias.find((categoria) => categoria.id === 'juvenil-se
 if (hasta === undefined) {
 	throw new Error('PaginaUnirseEquipo: falta anioNacimientoHasta de «juvenil-senior» en los datos del evento.');
 }
+const infantil = evento.categorias.find((categoria) => categoria.id === 'infantil-cadet');
+if (infantil?.anioNacimientoDesde === undefined || infantil.anioNacimientoHasta === undefined) {
+	throw new Error('PaginaUnirseEquipo: faltan los años de «infantil-cadet» en los datos del evento.');
+}
+const aniosInfantil = { desde: infantil.anioNacimientoDesde, hasta: infantil.anioNacimientoHasta };
 const importe = evento.precio.confirmado ? evento.precio.texto[lang] : tEvento(lang, 'precioPendiente');
-const legales = textosLegalesAdulto(leerTextosLegales(textosLegalesGenerados), TORNEO, lang);
+const textosLegales = leerTextosLegales(textosLegalesGenerados);
+const legales = textosLegalesAdulto(textosLegales, TORNEO, lang);
+const legalesTutor = textosLegalesTutor(textosLegales, TORNEO, lang);
 ---
 
 <BaseLayout
@@ -86,6 +95,12 @@ const legales = textosLegalesAdulto(leerTextosLegales(textosLegalesGenerados), T
 				casillas={legales.casillas}
 				capa={legales.capa}
 				urlPortal={urlPortal}
+			/>
+			<FormularioTutor
+				lang={lang}
+				textos={textosFormularioTutor(lang, aniosInfantil)}
+				casillas={legalesTutor.casillas}
+				capa={legalesTutor.capa}
 			/>
 		</PaginaUnirse>
 	</main>

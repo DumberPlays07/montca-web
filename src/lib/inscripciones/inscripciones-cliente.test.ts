@@ -734,8 +734,11 @@ class Nodo {
 		Nodo.enfocado = this;
 	}
 	reset(): void {
-		for (const control of this.querySelectorAll('input')) {
-			control.value = '';
+		for (const control of this.querySelectorAll('input, textarea')) {
+			// Como el `reset` real: un radio o una casilla conserva su `value` y solo se desmarca.
+			if (!['radio', 'checkbox'].includes(control.getAttribute('type') ?? '')) {
+				control.value = '';
+			}
 			control.checked = false;
 		}
 	}
@@ -1250,4 +1253,611 @@ describe('contacto de emergencia a medias en S4', () => {
 			assert.deepEqual(p.enlacesDelResumen(), [[`#${vacio}`, linea]]);
 		});
 	}
+});
+
+// --- S5 · formulario del tutor (T114) -----------------------------------------------------------------
+
+const CAMPOS_DE_SALUD = ['alergias', 'lesiones', 'enfermedad', 'medicacion', 'observaciones'];
+
+/** El desplegable de salud: cinco áreas de texto y «Esborrar», como `DesplegableOpcional` en el tramo 4. */
+function desplegableDeSaludFalso(): Nodo {
+	const desplegable = desplegableFalso(
+		'tutor-salud',
+		{
+			'data-texto-anadir': 'Afegir informació de salut',
+			'data-texto-resumen': 'Informació de salut ({n} camps emplenats)',
+			'data-texto-resumen-uno': 'Informació de salut (1 camp emplenat)',
+		},
+		...CAMPOS_DE_SALUD.map((name) =>
+			el('div', { 'data-campo': '' }, el('textarea', { id: `tutor-salud-${name}`, name })),
+		),
+		el('button', { id: 'tutor-salud-borrar', 'data-borrar-desplegable': '' }, 'Esborrar la informació de salut'),
+	);
+	return desplegable;
+}
+
+/** Un `DesplegableOpcional` con los ids y `data-*` del componente. */
+function desplegableFalso(id: string, textos: Record<string, string>, ...hijos: Nodo[]): Nodo {
+	const boton = el('button', { id: `${id}-boton`, 'data-boton-desplegable': '', 'aria-expanded': 'false', ...textos }, textos['data-texto-anadir']!);
+	const contenido = el('div', { id: `${id}-contenido`, 'data-contenido-desplegable': '' }, ...hijos);
+	contenido.hidden = true;
+	return el('div', { id, 'data-desplegable': '' }, boton, contenido);
+}
+
+function fechaFalsa(id: string, name: string): Nodo {
+	return el(
+		'fieldset',
+		{ 'data-campo': '' },
+		el('legend', { class: 'campo-etiqueta' }, 'Data de naixement'),
+		errorFalso(`${id}-error`),
+		...['dia', 'mes', 'anyo'].map((parte) => el('input', { id: `${id}-${parte}`, name: `${name}-${parte}` })),
+	);
+}
+
+const CASILLAS_S5 = ['a1', 'a2', 'a3', 'a4', 'a5', 'a6', 'a7'];
+
+function formularioDelTutorFalso() {
+	const aviso = el('div', { 'data-aviso-envio': '' }, el('p', { 'data-texto-aviso': '' }));
+	aviso.hidden = true;
+	const resumen = el(
+		'section',
+		{ id: 'tutor-errores', 'data-resumen-errores': '' },
+		el('span', { 'data-titulo-resumen': '' }),
+		el('ul', { 'data-lista-errores': '' }),
+	);
+	resumen.hidden = true;
+	const radios = ['padre', 'madre', 'tutor_legal'].map((valor, indice) => {
+		const radio = el('input', { id: `tutor-relacion-${indice + 1}`, name: 'relacion', type: 'radio' });
+		radio.value = valor;
+		return radio;
+	});
+	const indice = el('nav', { 'data-indice': '' }, el('a', { href: '#tutor-tramo-2' }, 'Dades del menor'));
+	const formulario = el(
+		'form',
+		{ id: 'tutor-formulario', 'data-formulario': 'tutor' },
+		indice,
+		resumen,
+		campoFalso('tutor-nombre', 'nombre', 'Nom i cognoms'),
+		campoFalso('tutor-dni', 'dni', 'DNI o NIE'),
+		fechaFalsa('tutor-fecha', 'fecha'),
+		campoFalso('tutor-correo', 'correo', 'Correu electrònic', 'email'),
+		campoFalso('tutor-telefono', 'telefono', 'Telèfon', 'tel'),
+		el('fieldset', { 'data-campo': '' }, el('legend', { class: 'campo-etiqueta' }, 'Relació amb el menor'), errorFalso('tutor-relacion-error'), ...radios),
+		el(
+			'fieldset',
+			{ id: 'tutor-tramo-2' },
+			el('span', { 'data-titulo-tramo': '' }, 'Dades del menor'),
+			campoFalso('tutor-menor-nombre', 'menorNombre', 'Nom i cognoms'),
+			fechaFalsa('tutor-menor-fecha', 'menorFecha'),
+		),
+		desplegableFalso(
+			'tutor-contacto2',
+			{ 'data-texto-anadir': 'Afegir un segon contacte', 'data-texto-quitar': 'Llevar el segon contacte' },
+			campoFalso('tutor-contacto2-nombre', 'contacto2Nombre', 'Nom i cognoms'),
+			campoFalso('tutor-contacto2-telefono', 'contacto2Telefono', 'Telèfon', 'tel'),
+			campoFalso('tutor-contacto2-relacion', 'contacto2Relacion', 'Relació amb el menor'),
+		),
+		desplegableDeSaludFalso(),
+		el('p', { id: 'aviso-a4', 'data-aviso-a4': '' }, 'Com ha emplenat dades de salut, en les autoritzacions apareix la casella A4, que és obligatòria.'),
+		...CASILLAS_S5.map((nombre) => {
+			const casilla = campoFalso(`tutor-${nombre}`, nombre, nombre.toUpperCase(), 'checkbox', 'casilla-titulo');
+			return nombre === 'a4' ? ocultoDeInicio(el('div', { id: 'fila-a4', 'data-casilla-salud': '' }, casilla)) : casilla;
+		}),
+		aviso,
+		el('button', { id: 'tutor-enviar', 'data-boton-enviar': '', 'data-texto': 'Enviar i rebre el codi', 'data-texto-ocupado': 'Enviant…' }, el('span', { 'data-texto-boton': '' })),
+	);
+	formulario.querySelector('#aviso-a4')!.hidden = true;
+	const tutor = el('div', { 'data-formulario-tutor': '' }, formulario);
+	tutor.hidden = true;
+	return { tutor, formulario, resumen, aviso, indice };
+}
+
+const EXITO_S5: RespuestaApi = {
+	ok: true,
+	tokenReanudacion: OTRO_TOKEN,
+	caduca: { codigoEn: '2026-12-03T12:30:00Z', inscripcionEn: '2026-12-05T12:00:00Z' },
+	reutilizado: false,
+	sustituida: false,
+};
+
+/** Abre la página de un equipo infantil/cadete con `#t=` (o el fragmento que se pase). */
+async function abrirS5(opciones: { hash?: string; respuestas?: RespuestaApi[]; sinInyectarPaso?: boolean } = {}) {
+	const pagina = paginaDeUnirse();
+	const s5 = formularioDelTutorFalso();
+	pagina.hueco.append(s5.tutor);
+	pagina.raiz.setAttribute('data-maximos', '[]');
+	pagina.raiz.dataset.maximos = JSON.stringify([{ id: 'infantil-cadet', maxJugadores: 10 }]);
+	const navegaciones: string[] = [];
+	const ventana = Object.assign(new Nodo('window'), {
+		location: { hash: opciones.hash ?? `#t=${TOKEN}`, assign: (url: string) => navegaciones.push(url) },
+	});
+	Object.assign(globalThis, { HTMLElement: Nodo, window: ventana });
+	const envios: Array<Record<string, any>> = [];
+	const accesos: object[] = [];
+	const pasos: Array<Record<string, any>> = [];
+	const respuestas = opciones.respuestas ?? [];
+	const cliente: ClienteApi = {
+		async llamar(ruta, cuerpo) {
+			if (ruta === '/api/acceso') {
+				accesos.push(cuerpo);
+				return { ok: true, equipo: { nombre: 'Les Llúdrigues', categoria: 'infantil-cadet' }, formulario: 'tutor', admite: true };
+			}
+			assert.equal(ruta, '/api/inscripciones/menor');
+			envios.push(cuerpo as Record<string, any>);
+			return respuestas.shift() ?? EXITO_S5;
+		},
+	};
+	iniciarUnirse(pagina.raiz as unknown as HTMLElement, {
+		cliente,
+		ahora: () => new Date('2026-12-03T12:00:00Z'),
+		...(opciones.sinInyectarPaso ? {} : { pasarAVerificacion: (datos: object) => pasos.push(datos as Record<string, any>) }),
+	});
+	await tic();
+
+	const campo = (id: string) => pagina.raiz.querySelector(`#${id}`)!;
+	const escribir = (valores: Record<string, string>) => {
+		for (const [id, valor] of Object.entries(valores)) {
+			campo(id).value = valor;
+			s5.formulario.emitir('input');
+		}
+	};
+	const marcar = (...ids: string[]) => ids.forEach((id) => (campo(id).checked = true));
+	const rellenarTodo = () => {
+		escribir({
+			'tutor-nombre': ' Maria Garcia ',
+			'tutor-dni': ' 12345678-z ',
+			'tutor-fecha-dia': '3',
+			'tutor-fecha-mes': '5',
+			'tutor-fecha-anyo': '1985',
+			'tutor-correo': 'maria@example.org',
+			'tutor-telefono': '600111222',
+			'tutor-menor-nombre': 'Pau Garcia',
+			'tutor-menor-fecha-dia': '1',
+			'tutor-menor-fecha-mes': '2',
+			'tutor-menor-fecha-anyo': '2012',
+		});
+		marcar('tutor-relacion-2', 'tutor-a1', 'tutor-a2', 'tutor-a3', 'tutor-a5');
+	};
+	const enviar = async () => {
+		s5.formulario.emitir('submit');
+		await tic();
+	};
+	const salir = (id: string) => campo(id).emitir('blur');
+	const pulsar = (id: string) => campo(id).emitir('click');
+	const errorDe = (id: string) => (campo(`${id}-error`).hidden ? null : campo(`${id}-error`).textContent);
+	const enlacesDelResumen = () =>
+		s5.resumen.querySelectorAll('a').map((enlace) => [enlace.getAttribute('href'), enlace.textContent]);
+	const alSalir = () => {
+		let avisa = false;
+		ventana.escuchas.filter((e) => e.tipo === 'beforeunload').forEach((e) => e.funcion({ preventDefault: () => (avisa = true) }));
+		return avisa;
+	};
+	return { ...pagina, ...s5, adultoRaiz: pagina.adulto, ventana, envios, accesos, pasos, navegaciones, campo, escribir, marcar, rellenarTodo, enviar, salir, pulsar, errorDe, enlacesDelResumen, alSalir };
+}
+
+describe('S5 · abrir el enlace de un equipo infantil/cadete', () => {
+	it('enseña el formulario del tutor y no el de adulto', async () => {
+		const p = await abrirS5();
+		assert.equal(p.tutor.hidden, false);
+		assert.equal(p.adultoRaiz.hidden, true);
+		assert.equal(p.cabecera.textContent, 'Les Llúdrigues');
+	});
+
+	it('el índice lleva el foco al título del tramo sin cambiar la dirección, que lleva el token', async () => {
+		const p = await abrirS5();
+		let evitado = false;
+		for (const escucha of p.indice.querySelector('a')!.escuchas) {
+			escucha.funcion({ preventDefault: () => (evitado = true) });
+		}
+		assert.equal(evitado, true);
+		assert.equal(Nodo.enfocado?.textContent, 'Dades del menor');
+	});
+});
+
+describe('S5 · al salir de cada campo', () => {
+	it('el DNI pasa a mayúsculas y se comprueba la letra de control', async () => {
+		const p = await abrirS5();
+		p.escribir({ 'tutor-dni': '12345678a' });
+		p.salir('tutor-dni');
+		assert.equal(p.campo('tutor-dni').value, '12345678A');
+		assert.equal(p.errorDe('tutor-dni'), t('ca', 'error_dni_no_valido'));
+		p.escribir({ 'tutor-dni': 'x-1234567 l' });
+		p.salir('tutor-dni');
+		assert.equal(p.errorDe('tutor-dni'), null);
+		p.escribir({ 'tutor-dni': '' });
+		p.salir('tutor-dni');
+		assert.equal(p.errorDe('tutor-dni'), null);
+	});
+
+	it('tutor que cumple 18 mañana: error en su fecha; hoy: vale', async () => {
+		const p = await abrirS5();
+		p.escribir({ 'tutor-fecha-dia': '4', 'tutor-fecha-mes': '12', 'tutor-fecha-anyo': '2008' });
+		p.salir('tutor-fecha-anyo');
+		assert.equal(p.errorDe('tutor-fecha'), t('ca', 'error_tutor_menor_de_edad'));
+		p.escribir({ 'tutor-fecha-dia': '3' });
+		p.salir('tutor-fecha-anyo');
+		assert.equal(p.errorDe('tutor-fecha'), null);
+	});
+
+	it('año del menor fuera de 2011-2014: la frase con los años, también sin día ni mes', async () => {
+		const p = await abrirS5();
+		const frase = 'En aquest equip només es poden inscriure nascuts del 2011 al 2014.';
+		for (const anyo of ['2010', '2015']) {
+			p.escribir({ 'tutor-menor-fecha-anyo': anyo });
+			p.salir('tutor-menor-fecha-anyo');
+			assert.equal(p.errorDe('tutor-menor-fecha'), frase, anyo);
+		}
+		for (const anyo of ['2011', '2014']) {
+			p.escribir({ 'tutor-menor-fecha-anyo': anyo });
+			p.salir('tutor-menor-fecha-anyo');
+			assert.equal(p.errorDe('tutor-menor-fecha'), null, anyo);
+		}
+	});
+
+	it('correo mal escrito', async () => {
+		const p = await abrirS5();
+		p.escribir({ 'tutor-correo': 'maria@' });
+		p.salir('tutor-correo');
+		assert.equal(p.errorDe('tutor-correo'), t('ca', 'campo_correo'));
+	});
+});
+
+describe('S5 · segundo contacto', () => {
+	it('«Afegir» despliega y «Llevar» vacía los tres campos, quita sus errores y pliega', async () => {
+		const p = await abrirS5();
+		const boton = p.campo('tutor-contacto2-boton');
+		p.pulsar('tutor-contacto2-boton');
+		assert.equal(p.campo('tutor-contacto2-contenido').hidden, false);
+		assert.equal(boton.getAttribute('aria-expanded'), 'true');
+		assert.equal(boton.textContent, 'Llevar el segon contacte');
+		p.rellenarTodo();
+		p.escribir({ 'tutor-contacto2-nombre': 'Joan' });
+		await p.enviar();
+		p.pulsar('tutor-contacto2-boton');
+		assert.equal(p.campo('tutor-contacto2-contenido').hidden, true);
+		assert.equal(boton.getAttribute('aria-expanded'), 'false');
+		assert.equal(boton.textContent, 'Afegir un segon contacte');
+		assert.equal(p.campo('tutor-contacto2-nombre').value, '');
+		assert.equal(p.errorDe('tutor-contacto2-telefono'), null);
+		await p.enviar();
+		assert.equal(p.envios.length, 1);
+		assert.equal('contacto2' in p.envios[0]!, false);
+	});
+
+	it('a medias no se envía: cada dato que falta se marca, con su etiqueta delante en el resumen', async () => {
+		const p = await abrirS5();
+		p.rellenarTodo();
+		p.escribir({ 'tutor-contacto2-nombre': 'Joan' });
+		await p.enviar();
+		assert.equal(p.envios.length, 0);
+		assert.deepEqual(p.enlacesDelResumen(), [
+			['#tutor-contacto2-telefono', "Telèfon del segon contacte: escriga també el telèfon del segon contacte, o lleve'l."],
+			['#tutor-contacto2-relacion', "Relació del segon contacte amb el menor: escriga també la relació del segon contacte amb el menor, o lleve'l."],
+		]);
+		// Al costat del camp, la frase sense l'etiqueta del resum.
+		assert.equal(p.errorDe('tutor-contacto2-telefono'), "Escriga també el telèfon del segon contacte, o lleve'l.");
+	});
+
+	it('sin el nombre, con su frase', async () => {
+		const p = await abrirS5();
+		p.rellenarTodo();
+		p.escribir({ 'tutor-contacto2-telefono': '600333444', 'tutor-contacto2-relacion': 'Iaio' });
+		await p.enviar();
+		assert.deepEqual(p.enlacesDelResumen(), [
+			['#tutor-contacto2-nombre', "Nom i cognoms del segon contacte: escriga també el nom del segon contacte, o lleve'l."],
+		]);
+	});
+
+	it('en castellano, las tres frases', () => {
+		for (const [clave, frase] of [
+			['campo_contacto2_falta_nombre', 'Escriba también el nombre del segundo contacto, o quítelo.'],
+			['campo_contacto2_falta_telefono', 'Escriba también el teléfono del segundo contacto, o quítelo.'],
+			['campo_contacto2_falta_relacion', 'Escriba también la relación del segundo contacto con el menor, o quítelo.'],
+		] as const) {
+			assert.equal(t('es', clave), frase);
+		}
+	});
+
+	it('completo va en `contacto2`', async () => {
+		const p = await abrirS5();
+		p.rellenarTodo();
+		p.escribir({ 'tutor-contacto2-nombre': ' Joan ', 'tutor-contacto2-telefono': '600333444', 'tutor-contacto2-relacion': 'Iaio' });
+		await p.enviar();
+		assert.deepEqual(p.envios[0]!.contacto2, { nombre: 'Joan', telefono: '600333444', relacion: 'Iaio' });
+	});
+});
+
+describe('S5 · envío', () => {
+	it('manda el token, un claveEnvio y los campos del contrato, con el DNI limpio', async () => {
+		const p = await abrirS5();
+		p.rellenarTodo();
+		await p.enviar();
+		const { claveEnvio, ...resto } = p.envios[0]!;
+		assert.match(claveEnvio, /^[0-9a-f-]{36}$/);
+		assert.deepEqual(resto, {
+			idioma: 'ca',
+			token: TOKEN,
+			tutor: { nombre: 'Maria Garcia', dni: '12345678Z', fechaNacimiento: '1985-05-03', correo: 'maria@example.org', telefono: '600111222', relacion: 'madre' },
+			menor: { nombre: 'Pau Garcia', fechaNacimiento: '2012-02-01' },
+			casillas: { a1: true, a2: true, a3: true, a4: false, a5: true, a6: false, a7: false },
+		});
+	});
+
+	it('entrando con #r= manda tokenReanudacion y no token (FR-104)', async () => {
+		const p = await abrirS5({ hash: `#r=${OTRO_TOKEN}` });
+		assert.deepEqual(p.accesos, [{ tokenReanudacion: OTRO_TOKEN }]);
+		p.rellenarTodo();
+		await p.enviar();
+		assert.equal(p.envios[0]!.tokenReanudacion, OTRO_TOKEN);
+		assert.equal('token' in p.envios[0]!, false);
+	});
+
+	it('vacío: no llama al servidor y el resumen va en el orden de la pantalla y recibe el foco', async () => {
+		const p = await abrirS5();
+		await p.enviar();
+		assert.equal(p.envios.length, 0);
+		assert.equal(Nodo.enfocado, p.resumen);
+		assert.deepEqual(
+			p.enlacesDelResumen().map(([href]) => href),
+			['nombre', 'dni', 'fecha-dia', 'correo', 'telefono', 'relacion-1', 'menor-nombre', 'menor-fecha-dia', 'a1', 'a2', 'a3', 'a5'].map((id) => `#tutor-${id}`),
+		);
+		assert.equal(p.errorDe('tutor-relacion'), t('ca', 'campo_obligatorio'));
+		assert.equal(p.errorDe('tutor-dni'), t('ca', 'campo_obligatorio'));
+	});
+
+	it('éxito: pasa a S6 con #v=, el correo escrito y las horas; el formulario queda vacío y no avisa al salir', async () => {
+		const p = await abrirS5();
+		p.rellenarTodo();
+		await p.enviar();
+		assert.deepEqual(p.pasos, [
+			{
+				url: `/inscripcio/verificar/#v=${OTRO_TOKEN}`,
+				tokenReanudacion: OTRO_TOKEN,
+				correo: 'maria@example.org',
+				caduca: { codigoEn: '2026-12-03T12:30:00Z', inscripcionEn: '2026-12-05T12:00:00Z' },
+				avisoCorreo: false,
+			},
+		]);
+		assert.ok(!p.pasos[0]!.url.includes('maria'), 'el correo no va en la dirección');
+		assert.equal(p.campo('tutor-dni').value, '');
+		assert.equal(p.alSalir(), false);
+	});
+
+	it('volver atrás y enviar otra vez es otro envío: claveEnvio nuevo', async () => {
+		const p = await abrirS5();
+		p.rellenarTodo();
+		await p.enviar();
+		p.rellenarTodo();
+		await p.enviar();
+		assert.notEqual(p.envios[1]!.claveEnvio, p.envios[0]!.claveEnvio);
+	});
+
+	it('sin nadie que recoja el paso, navega a la página de verificación', async () => {
+		const p = await abrirS5({ sinInyectarPaso: true });
+		p.rellenarTodo();
+		await p.enviar();
+		assert.deepEqual(p.navegaciones, [`/inscripcio/verificar/#v=${OTRO_TOKEN}`]);
+	});
+
+	it('un éxito sin un token válido no navega: avisa y conserva los datos', async () => {
+		const p = await abrirS5({ respuestas: [{ ok: true, tokenReanudacion: '<x>' }] });
+		p.rellenarTodo();
+		await p.enviar();
+		assert.equal(p.pasos.length, 0);
+		assert.equal(p.aviso.textContent, t('ca', 'error_no_disponible'));
+		assert.equal(p.campo('tutor-nombre').value, ' Maria Garcia ');
+	});
+});
+
+describe('S5 · respuestas del servidor', () => {
+	async function enviarY(respuesta: RespuestaApi) {
+		const p = await abrirS5({ respuestas: [respuesta] });
+		p.rellenarTodo();
+		await p.enviar();
+		return p;
+	}
+
+	it('servicio caído: aviso y nada se pierde; el reintento repite el claveEnvio', async () => {
+		const p = await enviarY({ ok: false, error: 'no_disponible' });
+		assert.equal(p.aviso.hidden, false);
+		assert.equal(p.aviso.textContent, t('ca', 'error_no_disponible'));
+		assert.equal(p.campo('tutor-dni').value.trim(), '12345678-z');
+		assert.equal(p.alSalir(), true);
+		await p.enviar();
+		assert.equal(p.envios[1]!.claveEnvio, p.envios[0]!.claveEnvio);
+	});
+
+	it('límite de formularios: la frase de FR-106 con la espera', async () => {
+		const p = await enviarY({ ok: false, error: 'limite_intentos', reintentarEnSegundos: 2400 });
+		assert.equal(p.aviso.textContent, "Des d'aquesta connexió s'han enviat molts formularis en poc de temps. Torne-ho a provar d'ací a 40 minuts.");
+	});
+
+	it('equipo lleno: la pantalla de estado de la página, con el nombre y el máximo', async () => {
+		const p = await enviarY({ ok: false, error: 'equipo_completo' });
+		const pantalla = p.raiz.querySelector('#unirse-completo')!;
+		assert.equal(pantalla.hidden, false);
+		assert.equal(p.hueco.hidden, true);
+		assert.match(pantalla.textContent, /Les Llúdrigues ja està complet/);
+		assert.equal(Nodo.enfocado, p.raiz.querySelector('#unirse-completo-titulo'));
+		assert.equal(p.alSalir(), false);
+	});
+
+	for (const [error, pantalla] of [['inscripciones_cerradas', 'unirse-cerradas'], ['enlace_no_valido', 'unirse-enlace-no-valido']] as const) {
+		it(`${error}: pantalla de estado`, async () => {
+			const p = await enviarY({ ok: false, error });
+			assert.equal(p.raiz.querySelector(`#${pantalla}`)!.hidden, false);
+			assert.equal(p.hueco.hidden, true);
+		});
+	}
+
+	it('jugador_duplicado: solo en el resumen', async () => {
+		const p = await enviarY({ ok: false, error: 'jugador_duplicado' });
+		assert.deepEqual(p.enlacesDelResumen().map(([href]) => href), ['#tutor-menor-nombre']);
+		assert.equal(p.errorDe('tutor-menor-nombre'), null);
+	});
+
+	for (const error of ['fuera_de_categoria', 'sin_categoria']) {
+		it(`${error}: en la fecha del menor`, async () => {
+			const p = await enviarY({ ok: false, error });
+			assert.equal(p.errorDe('tutor-menor-fecha'), 'En aquest equip només es poden inscriure nascuts del 2011 al 2014.');
+		});
+	}
+
+	it('campos del servidor: DNI y tutor menor de edad, cada uno en su sitio', async () => {
+		const p = await enviarY({ ok: false, error: 'datos_no_validos', campos: { 'tutor.dni': 'dni_no_valido', 'tutor.fechaNacimiento': 'tutor_menor_de_edad' } });
+		assert.equal(p.errorDe('tutor-dni'), t('ca', 'error_dni_no_valido'));
+		assert.equal(p.errorDe('tutor-fecha'), t('ca', 'error_tutor_menor_de_edad'));
+	});
+
+	it('salud_sin_consentimiento: en la casilla A4, con las dos salidas', async () => {
+		const p = await enviarY({ ok: false, error: 'salud_sin_consentimiento', campos: { 'casillas.a4': 'obligatoria' } });
+		assert.equal(p.errorDe('tutor-a4'), t('ca', 'error_salud_sin_consentimiento'));
+		assert.deepEqual(p.enlacesDelResumen().map(([href]) => href), ['#tutor-a4']);
+	});
+});
+
+describe('S5 · salud y casilla A4 (T121)', () => {
+	const a4 = (p: Awaited<ReturnType<typeof abrirS5>>) => ({
+		fila: !p.campo('fila-a4').hidden,
+		aviso: !p.campo('aviso-a4').hidden,
+		marcada: p.campo('tutor-a4').checked,
+	});
+
+	it('sin datos de salud, A4 no se ve y la petición no lleva `salud`', async () => {
+		const p = await abrirS5();
+		assert.deepEqual(a4(p), { fila: false, aviso: false, marcada: false });
+		p.rellenarTodo();
+		await p.enviar();
+		assert.equal('salud' in p.envios[0]!, false);
+		assert.equal(p.envios[0]!.casillas.a4, false);
+	});
+
+	it('A4 aparece y se anuncia con el primer dato de salud', async () => {
+		const p = await abrirS5();
+		p.escribir({ 'tutor-salud-lesiones': 'Turmell' });
+		assert.deepEqual(a4(p), { fila: true, aviso: true, marcada: false });
+	});
+
+	it('solo espacios y saltos de línea cuenta como vacío', async () => {
+		const p = await abrirS5();
+		p.escribir({ 'tutor-salud-alergias': '  \n\t ' });
+		assert.deepEqual(a4(p), { fila: false, aviso: false, marcada: false });
+		assert.equal(p.campo('tutor-salud-boton').textContent, 'Afegir informació de salut');
+		p.rellenarTodo();
+		await p.enviar();
+		assert.equal('salud' in p.envios[0]!, false);
+	});
+
+	it('al vaciar todos los datos, A4 se oculta y se DESMARCA', async () => {
+		const p = await abrirS5();
+		p.escribir({ 'tutor-salud-alergias': 'Pol·len', 'tutor-salud-medicacion': 'Inhalador' });
+		p.marcar('tutor-a4');
+		p.escribir({ 'tutor-salud-alergias': '' });
+		assert.deepEqual(a4(p), { fila: true, aviso: true, marcada: true });
+		p.escribir({ 'tutor-salud-medicacion': ' ' });
+		assert.deepEqual(a4(p), { fila: false, aviso: false, marcada: false });
+		p.escribir({ 'tutor-salud-medicacion': 'Inhalador' });
+		assert.equal(p.campo('tutor-a4').checked, false, 'al volver sale sin marcar');
+	});
+
+	it('plegar el tramo no borra: el botón cuenta los campos y A4 sigue en su sitio', async () => {
+		const p = await abrirS5();
+		const boton = p.campo('tutor-salud-boton');
+		p.pulsar('tutor-salud-boton');
+		assert.equal(p.campo('tutor-salud-contenido').hidden, false);
+		assert.equal(boton.getAttribute('aria-expanded'), 'true');
+		p.escribir({ 'tutor-salud-alergias': 'Pol·len' });
+		assert.equal(boton.textContent, 'Informació de salut (1 camp emplenat)');
+		p.escribir({ 'tutor-salud-observaciones': 'Ulleres' });
+		p.marcar('tutor-a4');
+		p.pulsar('tutor-salud-boton');
+		assert.equal(p.campo('tutor-salud-contenido').hidden, true);
+		assert.equal(boton.getAttribute('aria-expanded'), 'false');
+		assert.equal(boton.textContent, 'Informació de salut (2 camps emplenats)');
+		assert.equal(p.campo('tutor-salud-alergias').value, 'Pol·len');
+		assert.deepEqual(a4(p), { fila: true, aviso: true, marcada: true });
+	});
+
+	it('«Esborrar la informació de salut» vacía los cinco, desmarca A4 y la oculta', async () => {
+		const p = await abrirS5();
+		p.pulsar('tutor-salud-boton');
+		p.escribir(Object.fromEntries(CAMPOS_DE_SALUD.map((campo) => [`tutor-salud-${campo}`, 'x'])));
+		p.marcar('tutor-a4');
+		p.pulsar('tutor-salud-borrar');
+		assert.deepEqual(CAMPOS_DE_SALUD.map((campo) => p.campo(`tutor-salud-${campo}`).value), ['', '', '', '', '']);
+		assert.deepEqual(a4(p), { fila: false, aviso: false, marcada: false });
+		assert.equal(p.campo('tutor-salud-boton').textContent, 'Afegir informació de salut');
+		assert.equal(p.campo('tutor-salud-contenido').hidden, false, 'borrar no pliega');
+	});
+
+	it('con salud y sin A4 no se envía: el error explica las dos salidas, en su fila y en el resumen en su orden', async () => {
+		const p = await abrirS5();
+		p.rellenarTodo();
+		p.campo('tutor-a3').checked = false;
+		p.campo('tutor-a5').checked = false;
+		p.escribir({ 'tutor-salud-alergias': 'Pol·len' });
+		await p.enviar();
+		assert.equal(p.envios.length, 0);
+		assert.equal(p.errorDe('tutor-a4'), t('ca', 'error_salud_sin_consentimiento'));
+		assert.deepEqual(p.enlacesDelResumen().map(([href]) => href), ['#tutor-a3', '#tutor-a4', '#tutor-a5']);
+		p.escribir({ 'tutor-salud-alergias': '' });
+		assert.equal(p.errorDe('tutor-a4'), null, 'sin datos, el error de A4 se va con la casilla');
+	});
+
+	it('con salud y A4 se envían solo los campos escritos, sin los espacios de los extremos', async () => {
+		const p = await abrirS5();
+		p.rellenarTodo();
+		p.escribir({ 'tutor-salud-alergias': '  Pol·len\n', 'tutor-salud-lesiones': '   ' });
+		p.marcar('tutor-a4');
+		await p.enviar();
+		assert.deepEqual(p.envios[0]!.salud, { alergias: 'Pol·len' });
+		assert.equal(p.envios[0]!.casillas.a4, true);
+	});
+
+	it('si el envío falla, los datos de salud siguen; tras el éxito no queda ninguno', async () => {
+		const p = await abrirS5({ respuestas: [{ ok: false, error: 'no_disponible' }] });
+		p.rellenarTodo();
+		p.pulsar('tutor-salud-boton');
+		p.escribir({ 'tutor-salud-enfermedad': 'Asma' });
+		p.marcar('tutor-a4');
+		await p.enviar();
+		assert.equal(p.campo('tutor-salud-enfermedad').value, 'Asma');
+		await p.enviar();
+		assert.equal(p.campo('tutor-salud-enfermedad').value, '');
+		assert.equal(p.campo('tutor-salud-contenido').hidden, true);
+		assert.equal(p.campo('tutor-salud-boton').textContent, 'Afegir informació de salut');
+		assert.deepEqual(a4(p), { fila: false, aviso: false, marcada: false });
+		assert.ok(!JSON.stringify(p.pasos).includes('Asma'), 'la salud no pasa a S6');
+	});
+});
+
+describe('S5 · el resumen dice de quién es cada dato', () => {
+	it('tutor y menor, con la etiqueta propia del resumen', async () => {
+		const p = await abrirS5();
+		await p.enviar();
+		const textos = Object.fromEntries(p.enlacesDelResumen().map(([href, texto]) => [href, texto!.split(':')[0]]));
+		assert.equal(textos['#tutor-nombre'], 'Nom i cognoms del tutor');
+		assert.equal(textos['#tutor-fecha-dia'], 'Data de naixement del tutor');
+		assert.equal(textos['#tutor-telefono'], 'Telèfon del tutor');
+		assert.equal(textos['#tutor-menor-nombre'], 'Nom i cognoms del menor');
+		assert.equal(textos['#tutor-menor-fecha-dia'], 'Data de naixement del menor');
+		assert.equal(textos['#tutor-relacion-1'], 'Relació del tutor amb el menor');
+		assert.equal(textos['#tutor-dni'], 'DNI o NIE');
+	});
+
+	it('en castellano, las nueve etiquetas', () => {
+		for (const [clave, etiqueta] of [
+			['tutor_resumen_nombre_tutor', 'Nombre y apellidos del tutor'],
+			['tutor_resumen_nombre_menor', 'Nombre y apellidos del menor'],
+			['tutor_resumen_nombre_contacto2', 'Nombre y apellidos del segundo contacto'],
+			['tutor_resumen_fecha_tutor', 'Fecha de nacimiento del tutor'],
+			['tutor_resumen_fecha_menor', 'Fecha de nacimiento del menor'],
+			['tutor_resumen_telefono_tutor', 'Teléfono del tutor'],
+			['tutor_resumen_telefono_contacto2', 'Teléfono del segundo contacto'],
+			['tutor_resumen_relacion_tutor', 'Relación del tutor con el menor'],
+			['tutor_resumen_relacion_contacto2', 'Relación del segundo contacto con el menor'],
+		] as const) {
+			assert.equal(t('es', clave), etiqueta);
+		}
+	});
 });

@@ -197,3 +197,55 @@ export interface TextosFormularioAdulto {
 	/** En lugar de `exitoPago` cuando el correo no ha salido (`avisoCorreo`). */
 	exitoSinCorreo: string;
 }
+
+/** Una casilla de menores, con su código del Anexo A (`A1`…`A7`). */
+export interface CasillaTutorProp extends CasillaLegalProp {
+	codigo: 'A1' | 'A2' | 'A3' | 'A4' | 'A5' | 'A6' | 'A7';
+}
+
+/** Textos de interfaz de `FormularioTutor` (diseno.md S5). */
+export interface TextosFormularioTutor {
+	/** «Infantil/cadet · nascuts del 2011 al 2014», con los años ya puestos. */
+	categoriaLinea: string;
+	avisoTitulo: string;
+	avisoTexto: string;
+	indiceTitulo: string;
+	tramoTutor: string;
+	tramoMenor: string;
+	tramoEmergencia: string;
+	tramoSalud: string;
+	tramoAutorizaciones: string;
+	/** Nombre y apellidos: del tutor, del menor y del segundo contacto. */
+	nombre: string;
+	dni: string;
+	dniAyuda: string;
+	etiquetaFecha: string;
+	etiquetasFecha: { dia: string; mes: string; anyo: string };
+	correo: string;
+	correoAyuda: string;
+	telefono: string;
+	telefonoAyuda: string;
+	relacion: string;
+	relaciones: { valor: string; etiqueta: string }[];
+	menorFechaAyuda: string;
+	emergenciaTexto: string;
+	contacto2Anadir: string;
+	contacto2Quitar: string;
+	saludTexto: string;
+	saludAnadir: string;
+	saludAlergias: string;
+	saludLesiones: string;
+	saludEnfermedad: string;
+	saludMedicacion: string;
+	saludObservaciones: string;
+	/** Lleva el hueco `{n}`: lo sustituye el script. */
+	saludResumen: string;
+	saludResumenUno: string;
+	saludBorrar: string;
+	saludAvisoA4: string;
+	autorizacionesTexto: string;
+	enviar: string;
+	enviando: string;
+	/** «s'obri en una pestanya nova», para los enlaces de los textos legales. */
+	nuevaPestana: string;
+}

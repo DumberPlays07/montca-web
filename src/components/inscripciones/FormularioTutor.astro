@@ -1,0 +1,339 @@
+---
+/**
+ * Formulario del tutor para infantil/cadete (T113 y T120, diseno.md S5, FR-035 a FR-043). Va en el hueco de la página
+ * de unirse (`PaginaUnirse`), debajo de la cabecera con el nombre del equipo.
+ *
+ * De arriba abajo: línea de la categoría, aviso para el tutor, índice, los tramos 1 (tutor), 2 (menor), 3 (contactos
+ * de emergencia, con el segundo contacto plegado), 4 (salud, plegado) y 5 (casillas A1 a A7 en el orden del Anexo A),
+ * la capa `capa-inscripcion-infantil-cadet` entera y el botón. **El nombre del equipo no está en este HTML** (FR-088).
+ * Ningún texto está escrito aquí: los de interfaz llegan en `textos` y los legales en `casillas` y `capa`.
+ *
+ * ── Lo que usa el script (ids y atributos `data-*`) ──
+ *
+ * Raíz: `[data-formulario-tutor]`, con `hidden`: la muestra el script solo si el equipo pide `tutor`.
+ *
+ * Formulario: `form#tutor-formulario[data-formulario="tutor"]`. Dentro:
+ *   - `#tutor-errores`: `ResumenErrores`.
+ *   - `[data-indice]`: enlaces a `#tutor-tramo-<n>`; el script lleva el foco al título sin tocar el fragmento de la
+ *     dirección, que lleva el token.
+ *   - Fechas: `#tutor-fecha-dia|mes|anyo` y `#tutor-menor-fecha-dia|mes|anyo`; errores `#tutor-fecha-error` y
+ *     `#tutor-menor-fecha-error`.
+ *   - Relación: radios `#tutor-relacion-1|2|3`; error `#tutor-relacion-error`.
+ *   - `#tutor-contacto2`: `DesplegableOpcional` (llevar vacía y pliega).
+ *   - `#tutor-salud`: `DesplegableOpcional` (plegar no borra; `[data-borrar-desplegable]` vacía los cinco).
+ *   - `[data-aviso-a4]` (oculto): anuncio de que aparece A4, dentro de una región `role="status"` fija del tramo 4.
+ *   - `[data-casilla-salud]` (oculto): la fila de A4; sale en cuanto hay algún dato de salud.
+ *   - `[data-aviso-envio]` (oculto) dentro de la región `role="status"` fija `[data-zona-aviso]`; texto en
+ *     `[data-texto-aviso]`.
+ *   - `#tutor-enviar[data-boton-enviar]`.
+ *
+ * Campos (el `name` sale del contrato `POST /api/inscripciones/menor`):
+ *
+ *   | name                          | id                         | va en la petición como   |
+ *   | ----------------------------- | -------------------------- | ------------------------ |
+ *   | `nombre`                      | `tutor-nombre`             | `tutor.nombre`           |
+ *   | `dni`                         | `tutor-dni`                | `tutor.dni`              |
+ *   | `fecha-dia/mes/anyo`          | `tutor-fecha-…`            | `tutor.fechaNacimiento`  |
+ *   | `correo`                      | `tutor-correo`             | `tutor.correo`           |
+ *   | `telefono`                    | `tutor-telefono`           | `tutor.telefono`         |
+ *   | `relacion`                    | `tutor-relacion-1…3`       | `tutor.relacion`         |
+ *   | `menorNombre`                 | `tutor-menor-nombre`       | `menor.nombre`           |
+ *   | `menorFecha-dia/mes/anyo`     | `tutor-menor-fecha-…`      | `menor.fechaNacimiento`  |
+ *   | `contacto2Nombre`             | `tutor-contacto2-nombre`   | `contacto2.nombre`       |
+ *   | `contacto2Telefono`           | `tutor-contacto2-telefono` | `contacto2.telefono`     |
+ *   | `contacto2Relacion`           | `tutor-contacto2-relacion` | `contacto2.relacion`     |
+ *   | `alergias`, `lesiones`, `enfermedad`, `medicacion`, `observaciones` | `tutor-salud-<name>` | `salud.<name>` |
+ *   | `a1` … `a7`                   | `tutor-a1` … `tutor-a7`    | `casillas.<name>`        |
+ *
+ * El token (`#t=` o `#r=`) y el `claveEnvio` los pone el script.
+ */
+import { type Idioma } from '../textos-navegacion';
+import AvisoFormulario from './AvisoFormulario.astro';
+import BotonEnviar from './BotonEnviar.astro';
+import CampoFecha from './CampoFecha.astro';
+import CampoTexto from './CampoTexto.astro';
+import CasillaLegal from './CasillaLegal.astro';
+import DesplegableOpcional from './DesplegableOpcional.astro';
+import './formulario.css';
+import GrupoOpciones from './GrupoOpciones.astro';
+import RecuadroInformativo from './RecuadroInformativo.astro';
+import ResumenErrores from './ResumenErrores.astro';
+import TramoFormulario from './TramoFormulario.astro';
+import type { CasillaTutorProp, TextoLegalProp, TextosFormularioTutor } from './tipos-inscripciones';
+
+interface Props {
+	lang: Idioma;
+	textos: TextosFormularioTutor;
+	/** A1 a A7, en el orden del Anexo A. */
+	casillas: CasillaTutorProp[];
+	/** Capa `capa-inscripcion-infantil-cadet`. */
+	capa: TextoLegalProp;
+}
+
+const { lang, textos, casillas, capa } = Astro.props;
+
+const datosCategoria = textos.categoriaLinea.split(' · ');
+const tramos = [
+	textos.tramoTutor,
+	textos.tramoMenor,
+	textos.tramoEmergencia,
+	textos.tramoSalud,
+	textos.tramoAutorizaciones,
+];
+
+// Los `name` y las claves de `salud` del contrato, en el orden de la pantalla.
+const camposDeSalud = [
+	['alergias', textos.saludAlergias],
+	['lesiones', textos.saludLesiones],
+	['enfermedad', textos.saludEnfermedad],
+	['medicacion', textos.saludMedicacion],
+	['observaciones', textos.saludObservaciones],
+] as const;
+---
+
+<div class="inscripcion-tutor" data-formulario-tutor data-idioma={lang} hidden>
+	<form class="formulario" id="tutor-formulario" data-formulario="tutor" novalidate>
+		<p class="categoria">
+			{
+				datosCategoria.map((dato, indice) => (
+					<>
+						{indice > 0 && (
+							<>
+								<span class="punto-dato" aria-hidden="true" />
+								{' '}
+							</>
+						)}
+						<span>{dato}</span>
+					</>
+				))
+			}
+		</p>
+
+		<AvisoFormulario titulo={textos.avisoTitulo}>
+			<p>{textos.avisoTexto}</p>
+		</AvisoFormulario>
+
+		<nav class="indice" aria-labelledby="tutor-indice-titulo" data-indice>
+			<p class="indice-titulo" id="tutor-indice-titulo">{textos.indiceTitulo}</p>
+			<ol>
+				{
+					tramos.map((tramo, indice) => (
+						<li>
+							<a href={`#tutor-tramo-${indice + 1}`}>{tramo}</a>
+						</li>
+					))
+				}
+			</ol>
+		</nav>
+
+		<ResumenErrores id="tutor-errores" titulo="" />
+
+		<TramoFormulario id="tutor-tramo-1" numero={1} titulo={textos.tramoTutor} enfocable>
+			<CampoTexto id="tutor-nombre" name="nombre" etiqueta={textos.nombre} autocomplete="name" requerido />
+			<CampoTexto
+				id="tutor-dni"
+				name="dni"
+				etiqueta={textos.dni}
+				ayuda={textos.dniAyuda}
+				autocomplete="off"
+				autocapitalize="characters"
+				corto
+				requerido
+			/>
+			<CampoFecha
+				id="tutor-fecha"
+				name="fecha"
+				etiqueta={textos.etiquetaFecha}
+				etiquetas={textos.etiquetasFecha}
+				autocompletar
+				requerido
+			/>
+			<CampoTexto
+				id="tutor-correo"
+				name="correo"
+				etiqueta={textos.correo}
+				ayuda={textos.correoAyuda}
+				tipo="email"
+				autocomplete="email"
+				inputmode="email"
+				requerido
+			/>
+			<CampoTexto
+				id="tutor-telefono"
+				name="telefono"
+				etiqueta={textos.telefono}
+				ayuda={textos.telefonoAyuda}
+				tipo="tel"
+				autocomplete="tel"
+				inputmode="tel"
+				corto
+				requerido
+			/>
+			<GrupoOpciones id="tutor-relacion" name="relacion" etiqueta={textos.relacion} opciones={textos.relaciones} requerido />
+		</TramoFormulario>
+
+		<TramoFormulario id="tutor-tramo-2" numero={2} titulo={textos.tramoMenor} enfocable>
+			<CampoTexto id="tutor-menor-nombre" name="menorNombre" etiqueta={textos.nombre} autocomplete="off" requerido />
+			<CampoFecha
+				id="tutor-menor-fecha"
+				name="menorFecha"
+				etiqueta={textos.etiquetaFecha}
+				etiquetas={textos.etiquetasFecha}
+				ayuda={textos.menorFechaAyuda}
+				requerido
+			/>
+		</TramoFormulario>
+
+		<TramoFormulario id="tutor-tramo-3" numero={3} titulo={textos.tramoEmergencia} enfocable>
+			<p class="texto-tramo">{textos.emergenciaTexto}</p>
+			<DesplegableOpcional id="tutor-contacto2" textoAnadir={textos.contacto2Anadir} textoQuitar={textos.contacto2Quitar}>
+				<CampoTexto id="tutor-contacto2-nombre" name="contacto2Nombre" etiqueta={textos.nombre} autocomplete="off" />
+				<CampoTexto
+					id="tutor-contacto2-telefono"
+					name="contacto2Telefono"
+					etiqueta={textos.telefono}
+					tipo="tel"
+					autocomplete="off"
+					inputmode="tel"
+					corto
+				/>
+				<CampoTexto id="tutor-contacto2-relacion" name="contacto2Relacion" etiqueta={textos.relacion} autocomplete="off" />
+			</DesplegableOpcional>
+		</TramoFormulario>
+
+		<TramoFormulario id="tutor-tramo-4" numero={4} titulo={textos.tramoSalud} enfocable>
+			<p class="texto-tramo">{textos.saludTexto}</p>
+			<div>
+				<DesplegableOpcional
+					id="tutor-salud"
+					textoAnadir={textos.saludAnadir}
+					resumen={textos.saludResumen}
+					resumenUno={textos.saludResumenUno}
+					textoBorrar={textos.saludBorrar}
+				>
+					{
+						camposDeSalud.map(([nombre, etiqueta]) => (
+							<div class="campo" data-campo>
+								<label class="campo-etiqueta" for={`tutor-salud-${nombre}`}>
+									{etiqueta}
+								</label>
+								{/* Sin `autocomplete`: el navegador no recuerda ni restaura datos de salud. */}
+								<textarea class="campo-entrada area" id={`tutor-salud-${nombre}`} name={nombre} rows="3" autocomplete="off" />
+							</div>
+						))
+					}
+				</DesplegableOpcional>
+				<div role="status">
+					<p class="aviso-a4" data-aviso-a4 hidden>{textos.saludAvisoA4}</p>
+				</div>
+			</div>
+		</TramoFormulario>
+
+		<TramoFormulario id="tutor-tramo-5" numero={5} titulo={textos.tramoAutorizaciones} enfocable>
+			<p class="texto-tramo">{textos.autorizacionesTexto}</p>
+			{
+				casillas.map((casilla) => {
+					const nombre = casilla.codigo.toLowerCase();
+					const fila = (
+						<CasillaLegal
+							id={`tutor-${nombre}`}
+							name={nombre}
+							codigo={casilla.codigo}
+							titulo={casilla.titulo}
+							texto={casilla.texto}
+							nota={casilla.nota}
+							borrador={casilla.borrador}
+							textoNuevaPestana={textos.nuevaPestana}
+						/>
+					);
+					return casilla.codigo === 'A4' ? (
+						<div data-casilla-salud hidden>
+							{fila}
+						</div>
+					) : (
+						fila
+					);
+				})
+			}
+		</TramoFormulario>
+
+		<RecuadroInformativo id="tutor-capa" texto={capa.texto} borrador={capa.borrador} textoNuevaPestana={textos.nuevaPestana} />
+
+		<div class="envio">
+			<div role="status" data-zona-aviso>
+				<div data-aviso-envio hidden>
+					<AvisoFormulario tipo="error">
+						<p data-texto-aviso></p>
+					</AvisoFormulario>
+				</div>
+			</div>
+			<BotonEnviar id="tutor-enviar" texto={textos.enviar} textoOcupado={textos.enviando} />
+		</div>
+	</form>
+</div>
+
+<style>
+	.inscripcion-tutor[hidden],
+	.formulario[hidden] {
+		display: none;
+	}
+
+	.formulario {
+		display: flex;
+		flex-direction: column;
+		gap: var(--espacio-6);
+	}
+
+	.categoria {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: var(--espacio-1) var(--espacio-2);
+		margin: 0;
+		font-weight: 600;
+	}
+
+	.indice-titulo {
+		margin: 0;
+		font-weight: 600;
+	}
+
+	.indice ol {
+		margin: 0;
+		padding-left: var(--espacio-6);
+	}
+
+	/* Cada enlace del índice mide 44 px de alto. */
+	.indice a {
+		display: inline-flex;
+		align-items: center;
+		min-height: var(--zona-tactil);
+		overflow-wrap: anywhere;
+	}
+
+	.texto-tramo {
+		max-width: 60ch;
+		margin: 0;
+	}
+
+	/* Área de texto de salud: solo crece hacia abajo, para no provocar desplazamiento horizontal. */
+	.area {
+		resize: vertical;
+	}
+
+	.aviso-a4 {
+		max-width: 60ch;
+		margin: var(--espacio-4) 0 0;
+		font-weight: 600;
+	}
+
+	/* Región de aviso y botón de envío, juntos: sin hueco con el aviso oculto, y 24 px entre los dos cuando se ve. */
+	.envio {
+		display: flex;
+		flex-direction: column;
+	}
+
+	.envio [data-aviso-envio]:not([hidden]) {
+		margin-bottom: var(--espacio-6);
+	}
+</style>

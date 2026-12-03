@@ -5,7 +5,10 @@
  */
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
+import textosLegalesGenerados from '../../content/legal/textos-legales.generated.json' with { type: 'json' };
+import { textosFormularioTutor, textosLegalesTutor } from '../../components/inscripciones/textos-tutor.ts';
 import { t, type ClaveTextoInscripcion } from '../../components/inscripciones/textos-inscripciones.ts';
+import { leerTextosLegales } from './textos-legales.ts';
 
 type Fila = [ClaveTextoInscripcion, string, string];
 
@@ -101,4 +104,38 @@ describe('S5 · tramos 4 y 5 (T119)', () => {
 			assert.notEqual(t('ca', clave).trim(), '', clave);
 		}
 	});
+});
+
+describe('S5 · textos que recibe FormularioTutor (T113)', () => {
+	for (const idioma of ['ca', 'es'] as const) {
+		it(`${idioma}: los años salen del evento y lo demás del diccionario`, () => {
+			const textos = textosFormularioTutor(idioma, { desde: 2011, hasta: 2014 });
+			assert.match(textos.categoriaLinea, /2011.*2014/);
+			assert.match(textos.menorFechaAyuda, /2011.*2014/);
+			assert.doesNotMatch(textos.categoriaLinea + textos.menorFechaAyuda, /[{}]/);
+			assert.equal(textos.enviar, t(idioma, 'tutor_boton'));
+			assert.equal(textos.avisoTitulo, t(idioma, 'tutor_aviso_titulo'));
+			// El contador lo rellena el script.
+			assert.match(textos.saludResumen, /\{n\}/);
+		});
+
+		it(`${idioma}: las siete casillas en el orden del Anexo A y la capa infantil/cadete, desde el JSON legal`, () => {
+			const generados = leerTextosLegales(textosLegalesGenerados);
+			const legales = textosLegalesTutor(generados, 'torneig-nadal-2026', idioma);
+			assert.deepEqual(legales.casillas.map((casilla) => casilla.codigo), ['A1', 'A2', 'A3', 'A4', 'A5', 'A6', 'A7']);
+			assert.deepEqual(legales.casillas.map((casilla) => casilla.titulo), [
+				'casilla_titulo_representacion', 'casilla_titulo_participacion', 'casilla_titulo_proteccion_datos',
+				'casilla_titulo_salud', 'casilla_titulo_emergencias', 'casilla_titulo_imagen', 'casilla_titulo_info_actividades',
+			].map((clave) => t(idioma, clave as ClaveTextoInscripcion)));
+			for (const casilla of legales.casillas) {
+				assert.notEqual(casilla.texto.trim(), '');
+				assert.notEqual(casilla.nota.trim(), '');
+				assert.doesNotMatch(casilla.texto, /\{(evento|fechas|lugar)\}/);
+			}
+			// A3 enlaza a la política (FR-042).
+			assert.match(legales.casillas[2]!.texto, /\]\(\/(es\/)?privacitat\)/);
+			const plantilla = generados.capas['capa-inscripcion-infantil-cadet']![idioma].plantilla;
+			assert.equal(legales.capa.texto.split(/\n{2,}/).length, plantilla.split(/\n{2,}/).length);
+		});
+	}
 });
