@@ -9,6 +9,7 @@
 import { t, type ClaveTextoInscripcion } from '../components/inscripciones/textos-inscripciones.ts';
 import { rellenar } from '../components/textos-eventos.ts';
 import type { Idioma } from '../components/textos-navegacion';
+import { normalizarNombre } from '../lib/inscripciones/normalizar.ts';
 import { limitarTiempo } from '../lib/tiempo-maximo.ts';
 import { ejecutarOcupado, formatearEspera, pintarErrorCampo, type RespuestaApi } from './inscripciones-cliente.ts';
 
@@ -58,8 +59,40 @@ export function crearClienteAdmin(opciones: { peticion?: typeof fetch; tiempoMax
 
 type Fallo = Extract<RespuestaApi, { ok: false }>;
 
+// Las formas del listado (contracts/api-admin.md, «Lectura»). Sin DNI ni salud: eso solo sale por el detalle.
+interface Jugador {
+	id: string;
+	nombre: string;
+	estado: 'pagado' | 'inscrito_pendiente_pago' | 'pendiente_verificacion';
+	pagado: boolean;
+	esCapitan: boolean;
+	confirmacionEnviada: boolean;
+	contacto?: { correo: string; telefono: string; tutor: boolean };
+}
+interface Equipo {
+	id: string;
+	nombre: string;
+	estado: 'creado' | 'inscrito' | 'completo';
+	minimo: number;
+	maximo: number;
+	inscritos: number;
+	pagados: number;
+	destacado: boolean;
+	jugadores: Jugador[];
+}
+interface Categoria {
+	id: string;
+	equipos: number;
+	maxEquipos: number;
+	equiposList: Equipo[];
+}
+
+const ESPERA_BUSQUEDA_MS = 300;
+
 export interface OpcionesPanel {
 	cliente: ClienteAdmin;
+	/** Lo que se espera desde la última pulsación antes de buscar (para las pruebas). */
+	esperaBusquedaMs?: number;
 }
 
 export function iniciarPanel(raiz: HTMLElement, opciones: OpcionesPanel): void {
@@ -84,6 +117,25 @@ export function iniciarPanel(raiz: HTMLElement, opciones: OpcionesPanel): void {
 	const contrasena = uno<HTMLInputElement>('#acceso-contrasena');
 	const codigo = uno<HTMLInputElement>('#acceso-codigo');
 	const alta = uno('[data-alta]');
+	const carga = uno('[data-carga-panel]');
+	const pantallaError = uno('#panel-error-carga');
+	const buscador = uno<HTMLInputElement>('#panel-buscar');
+	const formularioFiltro = uno<HTMLFormElement>('[data-filtro-panel]');
+	const listaCategorias = uno('[data-categorias]');
+	const vacio = uno('[data-vacio]');
+	const borrarBusqueda = uno<HTMLButtonElement>('[data-borrar-busqueda]');
+	const sinImagenVer = uno<HTMLButtonElement>('[data-sin-imagen-ver]');
+	const sinImagenLista = uno('[data-sin-imagen-lista]');
+	const nombresCategorias = JSON.parse(raiz.dataset.nombresCategorias ?? '{}') as Record<string, string>;
+
+	/** Lo que se ha elegido en el panel. Solo vive en memoria. */
+	let filtro = 'todos';
+	let busqueda = '';
+	/** Equipos que la persona ha desplegado: se conservan al repintar. */
+	const abiertos = new Set<string>();
+	/** Cada consulta del listado lleva un número: la respuesta de una anterior se ignora. */
+	let consulta = 0;
+	let temporizador: ReturnType<typeof setTimeout> | undefined;
 
 	/** El QR y la clave son el segundo factor: en cuanto dejan de hacer falta, se quitan del DOM. */
 	function quitarAlta(): void {
@@ -102,6 +154,7 @@ export function iniciarPanel(raiz: HTMLElement, opciones: OpcionesPanel): void {
 
 	/** El primer paso, sin nada de la sesión anterior. Con `motivo`, la frase de por qué se ha vuelto. */
 	function pedirContrasena(motivo?: ClaveTextoInscripcion): void {
+		vaciarPanel();
 		limpiarAvisos();
 		quitarAlta();
 		formularioContrasena.reset();
@@ -118,7 +171,9 @@ export function iniciarPanel(raiz: HTMLElement, opciones: OpcionesPanel): void {
 	}
 
 	function pedirCodigo(): void {
+		vaciarPanel();
 		limpiarAvisos();
+		contenido.hidden = true;
 		acceso.hidden = false;
 		formularioContrasena.hidden = true;
 		formularioCodigo.hidden = false;
@@ -182,10 +237,296 @@ export function iniciarPanel(raiz: HTMLElement, opciones: OpcionesPanel): void {
 		quitarAlta();
 		acceso.hidden = true;
 		formularioCodigo.reset();
-		contenido.hidden = false;
 		salirBoton.hidden = false;
 		uno('[data-titulo-panel]').focus();
+		void cargar();
 	}
+
+	/** Quita del DOM todo lo que trae nombres o contactos y olvida filtro y búsqueda. */
+	function vaciarPanel(): void {
+		consulta += 1;
+		clearTimeout(temporizador);
+		filtro = 'todos';
+		busqueda = '';
+		abiertos.clear();
+		buscador.value = '';
+		for (const radio of formularioFiltro.querySelectorAll<HTMLInputElement>('input[name="filtro"]')) {
+			radio.checked = radio.value === 'todos';
+		}
+		listaCategorias.replaceChildren();
+		vacio.hidden = true;
+		uno('[data-texto-vacio]').textContent = '';
+		uno('[data-sin-imagen-filas]').replaceChildren();
+		uno('[data-sin-imagen-recuento]').textContent = '';
+		desplegarSinImagen(false);
+		carga.hidden = true;
+		pantallaError.hidden = true;
+	}
+
+	/**
+	 * Pide el listado con el filtro y la búsqueda y lo pinta. `inicial` es la consulta con la que, al abrir la
+	 * página, se mira si ya hay sesión.
+	 */
+	async function cargar({ inicial = false } = {}): Promise<void> {
+		consulta += 1;
+		const numero = consulta;
+		const pedido = { filtro, busqueda: busqueda.trim() };
+		pantallaError.hidden = true;
+		const primera = contenido.hidden;
+		carga.hidden = !primera;
+		const respuesta = await cliente.llamar('panel', pedido.busqueda === '' ? { filtro: pedido.filtro } : pedido);
+		if (numero !== consulta) {
+			return;
+		}
+		carga.hidden = true;
+		if (respuesta.ok) {
+			pintar(respuesta.categorias as Categoria[], pedido);
+			if (primera) {
+				acceso.hidden = true;
+				contenido.hidden = false;
+				salirBoton.hidden = false;
+				await cargarSinImagen();
+			}
+		} else if (respuesta.error === 'sin_sesion') {
+			pedirContrasena(inicial ? undefined : 'panel_error_sin_sesion');
+		} else if (respuesta.error === 'mfa_requerida') {
+			// Si ya tiene factor, el alta responde `mfa_ya_activa` y solo se pide el código.
+			await darDeAlta();
+		} else if (respuesta.error === 'no_autorizado') {
+			pedirContrasena('panel_error_no_autorizado');
+		} else {
+			contenido.hidden = true;
+			pantallaError.hidden = false;
+			uno('h1', pantallaError).focus();
+		}
+	}
+
+	// --- El listado --------------------------------------------------------------------------------
+
+	const clonar = (nombre: string) => uno<HTMLTemplateElement>(`template[data-plantilla-${nombre}]`).content.firstElementChild!.cloneNode(true) as HTMLElement;
+
+	/** Escribe `partes` separadas por el punto dibujado (Floating Dot Rule de DESIGN.md). */
+	function conPuntos(nodo: HTMLElement, partes: string[]): void {
+		nodo.replaceChildren(
+			...partes.flatMap((parte, indice) => {
+				const span = raiz.ownerDocument.createElement('span');
+				span.textContent = parte;
+				if (indice === 0) {
+					return [span];
+				}
+				const punto = raiz.ownerDocument.createElement('span');
+				punto.setAttribute('class', 'punto-dato');
+				punto.setAttribute('aria-hidden', 'true');
+				return [punto, span];
+			}),
+		);
+	}
+
+	/** De las etiquetas que trae la plantilla (una por estado), deja la del estado. */
+	function soloEstado(hueco: HTMLElement, estado: string): void {
+		for (const etiqueta of hueco.querySelectorAll<HTMLElement>('.etiqueta')) {
+			if (etiqueta.getAttribute('data-estado') !== estado) {
+				etiqueta.remove();
+			}
+		}
+	}
+
+	function pintar(categorias: Categoria[], pedido: { filtro: string; busqueda: string }): void {
+		const acotado = pedido.filtro !== 'todos' || pedido.busqueda !== '';
+		const visibles = acotado ? categorias.filter((categoria) => categoria.equiposList.length > 0) : categorias;
+		listaCategorias.replaceChildren(...visibles.map((categoria) => seccionDe(categoria, pedido)));
+		const nada = acotado && visibles.length === 0;
+		vacio.hidden = !nada;
+		borrarBusqueda.hidden = pedido.busqueda === '';
+		uno('[data-texto-vacio]').textContent = !nada
+			? ''
+			: pedido.busqueda === ''
+				? texto('panel_filtro_vacio')
+				: texto('panel_busqueda_vacia', { busqueda: pedido.busqueda });
+	}
+
+	function seccionDe(categoria: Categoria, pedido: { filtro: string; busqueda: string }): HTMLElement {
+		const seccion = clonar('categoria');
+		const nombre = nombresCategorias[categoria.id] ?? categoria.id;
+		conPuntos(
+			uno('[data-titulo-categoria]', seccion),
+			texto('panel_categoria_equipos', { categoria: nombre, n: categoria.equipos, max: categoria.maxEquipos }).split(' · '),
+		);
+		uno('[data-categoria-vacia]', seccion).hidden = categoria.equiposList.length > 0;
+		uno('[data-lista-equipos]', seccion).append(...categoria.equiposList.map((equipo) => filaDeEquipo(equipo, pedido)));
+		return seccion;
+	}
+
+	function filaDeEquipo(equipo: Equipo, pedido: { filtro: string; busqueda: string }): HTMLElement {
+		const fila = clonar('equipo');
+		fila.dataset.equipo = equipo.id;
+		uno('[data-nombre-equipo]', fila).textContent = equipo.nombre;
+		soloEstado(uno('[data-etiquetas-equipo]', fila), `equipo_${equipo.estado}`);
+		uno('[data-n-jugadores]', fila).textContent = texto(equipo.inscritos === 1 ? 'panel_equipo_jugadores_uno' : 'panel_equipo_jugadores', {
+			n: equipo.inscritos,
+			minimo: equipo.minimo,
+			maximo: equipo.maximo,
+		});
+		uno('[data-n-pagados]', fila).textContent = texto(equipo.pagados === 1 ? 'panel_equipo_pagados_uno' : 'panel_equipo_pagados', { n: equipo.pagados });
+		uno('[data-destacado]', fila).hidden = !equipo.destacado;
+		fila.classList.toggle('destacado', equipo.destacado);
+
+		const boton = uno<HTMLButtonElement>('[data-desplegar]', fila);
+		const cuerpo = uno('[data-cuerpo-equipo]', fila);
+		cuerpo.id = `panel-equipo-${equipo.id}`;
+		boton.setAttribute('aria-controls', cuerpo.id);
+		const desplegar = (abierto: boolean) => {
+			cuerpo.hidden = !abierto;
+			boton.setAttribute('aria-expanded', String(abierto));
+		};
+		// Al buscar, los equipos que devuelve la API son los que coinciden: salen desplegados.
+		desplegar(pedido.busqueda !== '' || abiertos.has(equipo.id));
+		boton.addEventListener('click', () => {
+			const abrir = cuerpo.hidden;
+			desplegar(abrir);
+			if (abrir) {
+				abiertos.add(equipo.id);
+			} else {
+				abiertos.delete(equipo.id);
+			}
+		});
+
+		uno('[data-lista-jugadores]', fila).append(...equipo.jugadores.map((jugador) => filaDeJugador(jugador, equipo, pedido)));
+		return fila;
+	}
+
+	/** Si lo buscado señala a esta persona: su nombre o el concepto «equipo - nombre», no solo el equipo. */
+	function coincide(jugador: Jugador, equipo: Equipo, buscado: string): boolean {
+		const aguja = normalizarNombre(buscado);
+		const nombreEquipo = normalizarNombre(equipo.nombre);
+		return aguja !== '' && !nombreEquipo.includes(aguja) && `${nombreEquipo} - ${normalizarNombre(jugador.nombre)}`.includes(aguja);
+	}
+
+	function filaDeJugador(jugador: Jugador, equipo: Equipo, pedido: { filtro: string; busqueda: string }): HTMLElement {
+		const fila = clonar('jugador');
+		fila.dataset.jugador = jugador.id;
+		fila.classList.toggle('resaltado', coincide(jugador, equipo, pedido.busqueda));
+		uno('[data-nombre-jugador]', fila).textContent = jugador.nombre;
+		uno('[data-capitan]', fila).hidden = !jugador.esCapitan;
+		soloEstado(uno('[data-etiquetas-jugador]', fila), jugador.estado);
+
+		const pago = uno('[data-pago]', fila);
+		if (jugador.estado === 'pendiente_verificacion') {
+			pago.remove();
+		} else {
+			const casilla = uno<HTMLInputElement>('[data-casilla-pago]', pago);
+			casilla.id = `panel-pago-${jugador.id}`;
+			casilla.checked = jugador.pagado;
+			uno('[data-etiqueta-pago]', pago).setAttribute('for', casilla.id);
+			uno('[data-pago-de]', pago).textContent = jugador.nombre;
+		}
+		uno('[data-no-verificado]', fila).hidden = jugador.estado !== 'pendiente_verificacion';
+
+		// El contacto solo se enseña con el filtro de pago pendiente (FR-065), venga lo que venga.
+		if (pedido.filtro === 'pendiente_pago' && jugador.contacto !== undefined) {
+			pintarContacto(uno('[data-contacto]', fila), jugador.contacto);
+		}
+		return fila;
+	}
+
+	function pintarContacto(linea: HTMLElement, contacto: NonNullable<Jugador['contacto']>): void {
+		const enlaces: Record<string, [string, string]> = {
+			'{telefono}': [`tel:${contacto.telefono.replace(/\s/g, '')}`, contacto.telefono],
+			// Codificado para que nada del correo pueda añadir asunto ni cuerpo al enlace.
+			'{correo}': [`mailto:${encodeURIComponent(contacto.correo).replace(/%40/g, '@')}`, contacto.correo],
+		};
+		const plantilla = t(lang, contacto.tutor ? 'panel_contacto_tutor' : 'panel_contacto');
+		linea.replaceChildren(
+			...plantilla
+				.split(/(\{telefono\}|\{correo\}| · )/)
+				.filter((trozo) => trozo !== '')
+				.map((trozo) => {
+					const enlace = enlaces[trozo];
+					const nodo = raiz.ownerDocument.createElement(enlace === undefined ? 'span' : 'a');
+					if (enlace !== undefined) {
+						nodo.setAttribute('href', enlace[0]);
+						nodo.textContent = enlace[1];
+					} else if (trozo === ' · ') {
+						nodo.setAttribute('class', 'punto-dato');
+						nodo.setAttribute('aria-hidden', 'true');
+					} else {
+						nodo.textContent = trozo.trim();
+					}
+					return nodo;
+				}),
+		);
+		linea.hidden = false;
+	}
+
+	// --- «Sense permís d'imatge» (FR-108) ------------------------------------------------------------
+
+	function desplegarSinImagen(abierta: boolean): void {
+		sinImagenLista.hidden = !abierta;
+		sinImagenVer.setAttribute('aria-expanded', String(abierta));
+	}
+
+	async function cargarSinImagen(): Promise<void> {
+		const numero = consulta;
+		const respuesta = await cliente.llamar('sin-imagen', {});
+		// Si mientras tanto se ha salido o se ha pedido otra cosa, no se pintan nombres.
+		if (numero !== consulta) {
+			return;
+		}
+		const jugadores = respuesta.ok ? (respuesta.jugadores as Array<{ nombre: string; equipo: string }>) : [];
+		uno('[data-sin-imagen-recuento]').textContent = !respuesta.ok
+			? texto('panel_error_cargar')
+			: jugadores.length === 0
+				? texto('panel_sin_imagen_vacia')
+				: texto(jugadores.length === 1 ? 'panel_sin_imagen_recuento_uno' : 'panel_sin_imagen_recuento', { n: jugadores.length });
+		sinImagenVer.hidden = jugadores.length === 0;
+		if (jugadores.length === 0) {
+			desplegarSinImagen(false);
+		}
+		uno('[data-sin-imagen-filas]').replaceChildren(
+			...jugadores.map((jugador) => {
+				const fila = clonar('sin-imagen');
+				uno('[data-celda-nombre]', fila).textContent = jugador.nombre;
+				uno('[data-celda-equipo]', fila).textContent = jugador.equipo;
+				return fila;
+			}),
+		);
+	}
+
+	sinImagenVer.addEventListener('click', () => desplegarSinImagen(sinImagenLista.hidden));
+
+	// --- Filtro y búsqueda ---------------------------------------------------------------------------
+
+	formularioFiltro.addEventListener('change', (evento) => {
+		const control = evento.target as HTMLInputElement;
+		if (control.getAttribute('name') === 'filtro') {
+			filtro = control.value;
+			void cargar();
+		}
+	});
+	buscador.addEventListener('input', () => {
+		clearTimeout(temporizador);
+		temporizador = setTimeout(() => {
+			busqueda = buscador.value;
+			void cargar();
+		}, opciones.esperaBusquedaMs ?? ESPERA_BUSQUEDA_MS);
+	});
+	formularioFiltro.addEventListener('submit', (evento) => {
+		evento.preventDefault();
+		clearTimeout(temporizador);
+		busqueda = buscador.value;
+		void cargar();
+	});
+	borrarBusqueda.addEventListener('click', () => {
+		clearTimeout(temporizador);
+		buscador.value = '';
+		busqueda = '';
+		buscador.focus();
+		void cargar();
+	});
+	uno('[data-reintentar]').addEventListener('click', () => {
+		uno('[data-titulo-panel]').focus();
+		void cargar();
+	});
 
 	formularioContrasena.addEventListener('submit', (evento) => {
 		evento.preventDefault();
@@ -257,7 +598,7 @@ export function iniciarPanel(raiz: HTMLElement, opciones: OpcionesPanel): void {
 		})();
 	});
 
-	acceso.hidden = false;
+	void cargar({ inicial: true });
 }
 
 /** La clave para escribirla a mano, del `otpauth://`. */
