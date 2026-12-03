@@ -355,7 +355,7 @@ description: "Tareas de la spec 002: inscripciones del Torneo de Navidad"
 
 - [x] T137 [P] [US12] Saúl · pgTAP `supabase/tests/19_registro_autorizacion.test.sql`: tras verificar, el registro tiene nombre del tutor, correo verificado (**sin DNI**: no hay columna de DNI en `registro_autorizacion`), `autorizado_en` con zona, menor, equipo, categoría, `version_privacidad`, las 7 casillas (también las no marcadas, con texto y `sha256`, idénticas a las que se guardaron al enviar) y los tres datos de la verificación; `UPDATE` y `DELETE` fallan con `service_role`; `anon` no lo lee; `consentimiento_imagen` y `lista_futuras_actividades` solo si A6/A7 (FR-053 a FR-055, SC-005)
 - [ ] T138 [P] [US12] Saúl · pgTAP en el mismo archivo: ningún camino pasa un menor a `inscrito_pendiente_pago` sin registro (UPDATE directo, `inscribir_jugador_adulto` con datos de menor, `admin_marcar_pago` sobre pendiente cuando exista) (data-model §2, SC-005)
-- [ ] T139 [US12] Saúl · En `pruebas/e2e/e5-menor.test.ts`: tras cambiar un texto en el JSON generado de prueba, el registro antiguo conserva su texto y su versión (FR-054, US12 crit. 2)
+- [x] T139 [US12] Saúl · En `pruebas/e2e/e5-menor.test.ts`: tras cambiar un texto en el JSON generado de prueba, el registro antiguo conserva su texto y su versión (FR-054, US12 crit. 2)
 
 ---
 

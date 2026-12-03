@@ -503,3 +503,51 @@ describe('E5 · el tutor verifica su correo (US11)', () => {
 		assert.equal((await pedir('verificar', { tokenReanudacion, codigo }, ip)).estado, 200);
 	});
 });
+
+/** Lo que el registro de autorización de un menor dice que se aceptó: el texto de A1 y la versión de la privacidad. */
+function aceptadoPor(menor: string): { version: string; a1: { id_texto: string; texto: string; sha256: string } } {
+	return JSON.parse(
+		ejecutarSql(
+			`select json_build_object('version', r.version_privacidad,
+			          'a1', (select json_build_object('id_texto', c ->> 'id_texto', 'texto', c ->> 'texto', 'sha256', c ->> 'sha256')
+			                   from jsonb_array_elements(r.casillas) c where c ->> 'codigo' = 'A1'))
+			   from inscripciones.registro_autorizacion r where r.menor_nombre = :'menor'`,
+			{ menor },
+		),
+	);
+}
+
+describe('E5 · la prueba de la autorización no cambia con los textos (US12)', () => {
+	it('tras cambiar un texto, el registro antiguo conserva su texto y su versión, y el nuevo lleva los nuevos', async () => {
+		const equipo = await crearEquipo('Els Antics E5', '203.0.113.171');
+		const ip = '203.0.113.172';
+
+		const inscribirYVerificar = async (menor: string, correo: string, textos: unknown) => {
+			const proveedor = proveedorMemoria();
+			const opciones = { textosLegales: leerTextosLegales(textos), torneo: TORNEO_ACTUAL, origen: 'https://montca.test', proveedor };
+			const alta = await manejarApiPublica(crearPeticion(RUTA, formulario(equipo.token, menor, correo)), { ip }, {
+				entorno: process.env,
+				casos: { 'inscripciones/menor': casoInscribirMenor(opciones) },
+			});
+			const { tokenReanudacion } = (await alta.json()) as Record<string, any>;
+			const verificado = await pedir('verificar', { tokenReanudacion, codigo: codigoDe(proveedor.enviados[0]) }, ip);
+			assert.equal(verificado.estado, 200, JSON.stringify(verificado.datos));
+		};
+
+		await inscribirYVerificar('Menor Texto Antiguo Prueba', 'tutora.antigua.e5@example.test', textosLegalesGenerados);
+		const antiguo = aceptadoPor('Menor Texto Antiguo Prueba');
+		assert.equal(antiguo.version, textosLegalesGenerados.versionPrivacidad);
+
+		const cambiados = structuredClone(textosLegalesGenerados);
+		cambiados.versionPrivacidad = 'privacidad-v99';
+		cambiados.casillas['representacion-tutor-v2'].es.plantilla = 'Texto cambiado solo para la prueba.';
+		await inscribirYVerificar('Menor Texto Nuevo Prueba', 'tutora.nueva.e5@example.test', cambiados);
+
+		const nuevo = aceptadoPor('Menor Texto Nuevo Prueba');
+		assert.equal(nuevo.version, 'privacidad-v99');
+		assert.equal(nuevo.a1.texto, 'Texto cambiado solo para la prueba.');
+		assert.notEqual(nuevo.a1.sha256, antiguo.a1.sha256);
+		assert.notEqual(antiguo.a1.texto, nuevo.a1.texto);
+		assert.deepEqual(aceptadoPor('Menor Texto Antiguo Prueba'), antiguo, 'el registro antiguo no ha cambiado');
+	});
+});
