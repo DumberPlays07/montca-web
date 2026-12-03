@@ -23,9 +23,13 @@ Fuente: [historias de usuario, 8.2](../../../docs/historias-usuario-inscripcione
 | **C4** | Al enviar su formulario (también el capitán). Jugador juvenil/sénior | **Importe 10 €**, método (transferencia bancaria), **IBAN** de la asociación, **concepto exacto «Nombre equipo - Nombre jugador»** con datos reales, y el aviso de que **la plaza solo es válida cuando Montca confirma el pago** y de que se recibirá un correo cuando ocurra. Sin fecha límite | Sí |
 | **C5** | Al verificar el código. Tutor, **nunca antes** | Lo mismo que C4, con el nombre del menor en el concepto | Sí |
 | **C6** | La primera vez que un webmaster marca el pago de un menor. Tutor | **Justificante**: datos del menor, equipo, fecha y hora de la autorización, correo verificado, autorizaciones aceptadas y rechazadas **con su texto** y versión de la política (se leen del `registro_autorizacion`) (FR-061) | Sí |
-| **C7** | La primera vez que un webmaster marca el pago de un adulto. Jugador | Equipo, categoría, datos del torneo y resumen de lo aceptado (normas, aptitud, protección de datos y las opcionales marcadas) (FR-062) | Sí |
+| **C7** | La primera vez que un webmaster marca el pago de un adulto. Jugador | Equipo, categoría, datos del torneo y resumen de lo aceptado (normas, aptitud, protección de datos y las opcionales marcadas), con el **título corto** de cada casilla y «Acceptada» (FR-062) | Sí |
 | **C8** | Al pedirlo con código y correo. Capitán o tutor | Enlace de gestión | Sí |
 | *Aviso de borrado* | El día de cada fecha de borrado. **Los webmasters** | Qué botón del panel toca pulsar y que **hay que borrar también las exportaciones fuera de la web** (hojas de cálculo, listas para la aseguradora…) (FR-085) | Sí, sin cola: la función programada lo envía directamente y lo marca en `aviso_borrado` solo cuando sale, así que lo vuelve a intentar en cada pasada |
+
+### Cuándo salen C6 y C7
+
+Salen **al marcar el pago**: `POST /api/admin/pago` los envía en la misma petición, solo la primera vez que se marca (`admin_marcar_pago` devuelve entonces el correo en `correos`; FR-063). Si el envío falla, el pago queda marcado, la fila sigue en la cola y **la función programada lo reintenta** (`reclamar_correos`, que devuelve los mismos datos, así que es el mismo correo). Un fallo no reintentable la deja `fallido`, visible en el panel.
 
 ## Interfaz del proveedor
 
@@ -50,4 +54,4 @@ Implementaciones, elegidas por `CORREO_PROVEEDOR`: `brevo` (producción), `memor
 Un fallo `reintentable` (red, 5xx, límite diario) deja el correo `pendiente`; uno que no lo es (dirección rechazada) lo deja `fallido` y visible en el panel. El detalle de la API de Brevo (punto de acceso, cabecera de clave y formato) **se confirma con su documentación al implementar**; no está fijado aquí.
 
 ## Textos de correo
-Un diccionario por idioma en `src/lib/inscripciones/correo/textos-correos.ts` (provisional hasta B-07, como los demás `textos-*.ts`). Los textos de las autorizaciones que lleva C6 y C7 **no son del diccionario**: son los guardados en el registro (los de [textos-legales.md](textos-legales.md)).
+Un diccionario por idioma en `src/lib/inscripciones/correo/textos-correos.ts` (provisional hasta B-07, como los demás `textos-*.ts`). Los textos de las autorizaciones que lleva C6 **no son del diccionario**: son los guardados en el registro (los de [textos-legales.md](textos-legales.md)), porque es el justificante. C7 resume con los títulos cortos de las casillas de `textos-inscripciones.ts`.
