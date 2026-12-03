@@ -365,7 +365,7 @@ Vosté. Misma estructura que la variante juvenil/sénior de S1, sin el nombre de
 | Se llena mientras rellena | Pantalla de estado: «L'equip s'ha completat mentre emplenava el formulari» · «Los Rayos ha arribat al màxim de 12 jugadors.» |
 | Casilla obligatoria sin marcar | Resumen y error en la fila de la casilla |
 | Servicio caído | Aviso encima del botón; los datos se quedan |
-| Éxito | Pantalla de estado: «✓ Inscripció feta» · «Ja forma part de Los Rayos.» Etiqueta «inscrit, pendent de pagament» · «Li hem enviat un correu amb les instruccions per a pagar els 10 €. La plaça és vàlida quan Montca confirma el pagament.» **Sin fecha límite de pago** (FR-059) |
+| Éxito | Pantalla de estado con el icono «correcte»: «Inscripció feta» · «Ja forma part de Los Rayos.» Etiqueta «inscrit, pendent de pagament» · «Li hem enviat un correu amb les instruccions per a pagar els 10 €. La plaça és vàlida quan Montca confirma el pagament.» **Sin fecha límite de pago** (FR-059). Si el correo no ha salido (`avisoCorreo`), en lugar de la frase del correo: «Ara mateix no hem pogut enviar el correu amb les instruccions de pagament; ho tornarem a intentar. La plaça és vàlida quan Montca confirma el pagament.» (FR-024) |
 
 ### S5 · Inscripción infantil/cadete para el tutor (HU-07, HU-08)
 
@@ -520,7 +520,7 @@ Vosté. Se llega justo después de enviar S5 o desde el enlace de C2 y C3.
 | Límite por conexión al verificar o reenviar (FR-107) | El aviso de S3: «Massa intents seguits. Torne-ho a provar d'ací a 8 minuts.» |
 | Enlace no válido, o sustituida por un envío nuevo (`sustituido` al cargar) | Pantalla de estado: «Aquest enllaç ja no funciona» · «Pot ser que la inscripció haja caducat o que s'haja tornat a emplenar el formulari del menor. Si ha rebut un codi més nou, use l'enllaç d'aquell correu.» y la pieza S3 debajo |
 | Verificando | «Verificant…» en el botón |
-| Éxito | Pantalla de estado: «✓ Inscripció completada» · «El menor ja està inscrit a Los Rayos.» Etiqueta «inscrit, pendent de pagament» · «Li hem enviat un correu amb les instruccions per a pagar els 10 €. La plaça és vàlida quan Montca confirma el pagament.» Con las inscripciones ya cerradas se completa igual y no se dice nada distinto (FR-052) |
+| Éxito | Pantalla de estado con el icono «correcte»: «Inscripció completada» · «El menor ja està inscrit a Los Rayos.» Etiqueta «inscrit, pendent de pagament» · «Li hem enviat un correu amb les instruccions per a pagar els 10 €. La plaça és vàlida quan Montca confirma el pagament.» Con las inscripciones ya cerradas se completa igual y no se dice nada distinto (FR-052) |
 | Ya verificada (`verificado` al cargar) | La pantalla de éxito, con el equipo de la consulta, **sin la etiqueta de estado**: el pago puede haber cambiado desde entonces y la consulta no lo da |
 
 ### S7 · Panel del capitán (HU-15) · `/inscripcio/gestio/#g=…`
