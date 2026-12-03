@@ -16,6 +16,7 @@ import BarraPanel from './BarraPanel.astro';
 import ConfirmacionEnLinea from './ConfirmacionEnLinea.astro';
 import CorreosFallidos from './CorreosFallidos.astro';
 import DialogoJugador from './DialogoJugador.astro';
+import EstadoInscripciones from './EstadoInscripciones.astro';
 import FilaEquipo from './FilaEquipo.astro';
 import FilaJugador from './FilaJugador.astro';
 import FiltroEquipos from './FiltroEquipos.astro';
@@ -70,6 +71,7 @@ const nombresCategorias = Object.fromEntries(entrada.data.categorias.map((catego
 			</PantallaEstado>
 
 			<div class="contenido-panel" data-contenido-panel hidden>
+				<EstadoInscripciones lang={lang} />
 				<CorreosFallidos lang={lang} />
 				<FiltroEquipos lang={lang} />
 				<div role="status" data-anuncio></div>
