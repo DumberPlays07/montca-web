@@ -1,0 +1,90 @@
+---
+/**
+ * Bloque opcional plegado (T113, diseno.md S5, D1 y §6): un botón señal con `aria-expanded` que abre y pliega lo que
+ * va en el `slot`. El script (`inscripciones-cliente.ts`) hace todo; aquí solo está el marcado.
+ *
+ * - Segundo contacto (con `textoQuitar`): abierto, el botón dice «Llevar el segon contacte» y pulsarlo **vacía** y pliega.
+ * - Salud (con `textoBorrar`): plegar **no borra**; con campos escritos el botón dice cuántos hay (`resumen`, con `{n}`,
+ *   y `resumenUno`). Para vaciar está el botón de borrar, dentro del bloque.
+ *
+ * ── Lo que usa el script ──
+ * Raíz: `#<id>[data-desplegable]`. `#<id>-boton[data-boton-desplegable]` lleva `data-texto-anadir` y, según el caso,
+ * `data-texto-quitar` o `data-texto-resumen` y `data-texto-resumen-uno`. `#<id>-contenido[data-contenido-desplegable]`
+ * está oculto de inicio. `[data-borrar-desplegable]` solo existe con `textoBorrar`. El contenido no se anima (§5).
+ */
+interface Props {
+	id: string;
+	textoAnadir: string;
+	textoQuitar?: string;
+	resumen?: string;
+	resumenUno?: string;
+	textoBorrar?: string;
+}
+
+const { id, textoAnadir, textoQuitar, resumen, resumenUno, textoBorrar } = Astro.props;
+---
+
+<div class="desplegable" id={id} data-desplegable>
+	<button
+		class="boton-senal"
+		type="button"
+		id={`${id}-boton`}
+		aria-expanded="false"
+		aria-controls={`${id}-contenido`}
+		data-boton-desplegable
+		data-texto-anadir={textoAnadir}
+		data-texto-quitar={textoQuitar}
+		data-texto-resumen={resumen}
+		data-texto-resumen-uno={resumenUno}
+	>
+		{textoAnadir}
+	</button>
+	<div class="desplegable-contenido" id={`${id}-contenido`} data-contenido-desplegable hidden>
+		<slot />
+		{
+			textoBorrar && (
+				<button class="boton-senal" type="button" data-borrar-desplegable>
+					{textoBorrar}
+				</button>
+			)
+		}
+	</div>
+</div>
+
+<style>
+	.desplegable,
+	.desplegable-contenido {
+		display: flex;
+		flex-direction: column;
+		gap: var(--espacio-4);
+		min-width: 0;
+	}
+
+	.desplegable-contenido[hidden] {
+		display: none;
+	}
+
+	/* Botón señal de DESIGN.md: boira con texto Verd bosc, 44 px de alto. */
+	.boton-senal {
+		align-self: flex-start;
+		max-width: 100%;
+		min-height: var(--zona-tactil);
+		padding: var(--espacio-2) var(--espacio-4);
+		background: transparent;
+		color: var(--color-verd-bosc);
+		font: inherit;
+		font-size: 1rem;
+		font-weight: 600;
+		text-align: left;
+		overflow-wrap: anywhere;
+		border: 1px solid var(--color-linea);
+		border-radius: var(--radio-senal);
+		cursor: pointer;
+		transition: background-color var(--transicion);
+	}
+
+	.boton-senal:hover,
+	.boton-senal:active {
+		background: var(--color-herba-clara);
+	}
+</style>
