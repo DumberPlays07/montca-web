@@ -164,3 +164,34 @@ export interface TextosConfirmacionEquipo {
 	/** «Obrir el panell». */
 	abrirPanel: string;
 }
+
+/** Textos de interfaz de `FormularioAdulto` (diseno.md S4). */
+export interface TextosFormularioAdulto {
+	/** «Juvenil/sènior · nascuts el 2010 o abans», con el año ya puesto. */
+	categoriaLinea: string;
+	tituloDatos: string;
+	nombre: string;
+	etiquetaFecha: string;
+	etiquetasFecha: { dia: string; mes: string; anyo: string };
+	correo: string;
+	telefono: string;
+	tituloEmergencia: string;
+	nombreEmergencia: string;
+	telefonoEmergencia: string;
+	tituloCondiciones: string;
+	enviar: string;
+	enviando: string;
+	/** «s'obri en una pestanya nova», para los enlaces de los textos legales. */
+	nuevaPestana: string;
+	// Pantallas de estado (las muestra el script en lugar del formulario)
+	completoTitulo: string;
+	/** Lleva los huecos `{equipo}` y `{max}`: los sustituye el script. */
+	completoFrase: string;
+	volverInscripcion: string;
+	exitoTitulo: string;
+	/** Lleva el hueco `{equipo}`: lo sustituye el script. */
+	exitoFrase: string;
+	exitoEtiqueta: string;
+	/** Con el importe ya puesto. Sin fecha límite de pago (FR-059). */
+	exitoPago: string;
+}

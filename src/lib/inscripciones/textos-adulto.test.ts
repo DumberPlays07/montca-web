@@ -8,7 +8,10 @@
  */
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
+import textosLegalesGenerados from '../../content/legal/textos-legales.generated.json' with { type: 'json' };
+import { textosFormularioAdulto, textosLegalesAdulto } from '../../components/inscripciones/textos-adulto.ts';
 import { rellenar, t, type ClaveTextoInscripcion } from '../../components/inscripciones/textos-inscripciones.ts';
+import { leerTextosLegales } from './textos-legales.ts';
 
 const IDIOMAS = ['ca', 'es'] as const;
 
@@ -97,4 +100,36 @@ describe('S4 · inscripción juvenil/sénior · textos', () => {
 			assert.doesNotMatch(t(idioma, 'error_fuera_de_categoria_jugador_infantil'), /\{/);
 		}
 	});
+});
+
+describe('S4 · textos que recibe FormularioAdulto (T103)', () => {
+	const datos = { importe: '10 €', hasta: 2010 };
+
+	for (const idioma of IDIOMAS) {
+		it(`${idioma}: rellena en el build el año y el importe, y deja al script el equipo y el máximo (FR-088)`, () => {
+			const textos = textosFormularioAdulto(idioma, datos);
+			assert.equal(textos.categoriaLinea, rellenar(t(idioma, 'adulto_categoria_linea'), { hasta: 2010 }));
+			assert.equal(textos.exitoPago, rellenar(t(idioma, 'adulto_exito_pago'), { importe: '10 €' }));
+			assert.equal(textos.completoFrase, t(idioma, 'adulto_completo_frase'));
+			assert.match(textos.completoFrase, /\{equipo\}.*\{max\}/);
+			assert.match(textos.exitoFrase, /\{equipo\}/);
+			assert.equal(textos.enviar, t(idioma, 'adulto_boton'));
+			assert.equal(textos.enviando, t(idioma, 'comun_enviando'));
+			assert.equal(textos.exitoEtiqueta, t(idioma, 'adulto_exito_etiqueta'));
+		});
+
+		it(`${idioma}: las cinco casillas de adulto y la capa de inscripción juvenil/sénior, desde el JSON legal`, () => {
+			const generados = leerTextosLegales(textosLegalesGenerados);
+			const legales = textosLegalesAdulto(generados, 'torneig-nadal-2026', idioma);
+			assert.deepEqual(Object.keys(legales.casillas), ['normas', 'aptitud', 'proteccionDatos', 'imagen', 'infoActividades']);
+			for (const casilla of Object.values(legales.casillas)) {
+				assert.notEqual(casilla.texto.trim(), '');
+				assert.doesNotMatch(casilla.texto, /\{(evento|fechas|lugar)\}/);
+			}
+			const plantilla = generados.capas['capa-inscripcion-juvenil-senior']![idioma].plantilla;
+			const parrafos = new RegExp('\\n{2,}');
+			assert.equal(legales.capa.texto.split(parrafos).length, plantilla.split(parrafos).length);
+			assert.notEqual(legales.capa.texto.trim(), '');
+		});
+	}
 });

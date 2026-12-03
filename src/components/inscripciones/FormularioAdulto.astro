@@ -1,0 +1,222 @@
+---
+/**
+ * Formulario de inscripción juvenil/sénior (T103, diseno.md S4, FR-032, FR-041 y FR-043). Va en el hueco de la
+ * página de unirse (`PaginaUnirse`), debajo de la cabecera con el nombre del equipo.
+ *
+ * De arriba abajo: línea de la categoría, «Les seues dades», contacto de emergencia (opcional), las cinco
+ * casillas, la capa `capa-inscripcion-juvenil-senior` entera y «Enviar la inscripció». **El nombre del equipo no
+ * está en este HTML** (FR-088): lo escribe el script en la cabecera y en las frases con `{equipo}`. Ningún texto
+ * está escrito aquí: los de interfaz llegan en `textos` y los legales en `casillas` y `capa` (JSON generado de
+ * `docs/legal/`).
+ *
+ * ── Lo que usa el script (ids y atributos `data-*`) ──
+ *
+ * Raíz: `[data-formulario-adulto]`, con `hidden`: la muestra el script solo si el equipo pide `adulto`.
+ *
+ * Formulario: `form#adulto-formulario[data-formulario="adulto"]`. Dentro:
+ *   - `#adulto-errores`: `ResumenErrores` (`role="alert"`, `tabindex="-1"`, `[data-titulo-resumen]`,
+ *     `[data-lista-errores]`); el script escribe el título y los enlaces.
+ *   - Fecha: `#adulto-fecha-dia`, `#adulto-fecha-mes`, `#adulto-fecha-anyo`; error: `#adulto-fecha-error`.
+ *   - `[data-aviso-envio]` (oculto): error de envío; texto en `[data-texto-aviso]`. Vive dentro de una región
+ *     `role="status"` fija y vacía (`[data-zona-aviso]`): el script solo quita `hidden` al aviso.
+ *   - `#adulto-enviar[data-boton-enviar]`: botón de envío con `data-texto` y `data-texto-ocupado`.
+ *   - Cada campo tiene su error en `#<id-campo>-error` y `aria-describedby`/`aria-invalid` ya puestos.
+ *
+ * Campos (el `name` sale del contrato `POST /api/jugadores/adulto`, contracts/api-publica.md):
+ *
+ *   | name                 | id                          | va en la petición como                 |
+ *   | -------------------- | --------------------------- | -------------------------------------- |
+ *   | `nombre`             | `adulto-nombre`             | `jugador.nombre`                       |
+ *   | `fecha-dia/mes/anyo` | `adulto-fecha-…`            | `jugador.fechaNacimiento` (AAAA-MM-DD) |
+ *   | `correo`             | `adulto-correo`             | `jugador.correo`                       |
+ *   | `telefono`           | `adulto-telefono`           | `jugador.telefono`                     |
+ *   | `emergenciaNombre`   | `adulto-emergencia-nombre`  | `jugador.contactoEmergencia.nombre`    |
+ *   | `emergenciaTelefono` | `adulto-emergencia-telefono`| `jugador.contactoEmergencia.telefono`  |
+ *   | `normas`, `aptitud`, `proteccionDatos`, `imagen`, `infoActividades` | `adulto-<name>` | `casillas.<name>` |
+ *
+ * El `token` (de `#t=`) y el `claveEnvio` los pone el script.
+ *
+ * Pantallas de estado (ocultas; sustituyen al formulario y su `h1` recibe el foco):
+ *   - `#adulto-pantalla-completo`: el equipo se llenó mientras se rellenaba. `[data-frase-equipo-lleno]` lleva
+ *     `{equipo}` y `{max}`.
+ *   - `#adulto-pantalla-exito`: `[data-frase-exito]` lleva `{equipo}`; `[data-exito-pago]` se oculta si el correo
+ *     no salió (`avisoCorreo`), para no decir que se envió.
+ */
+import { type Idioma } from '../textos-navegacion';
+import AvisoFormulario from './AvisoFormulario.astro';
+import BotonEnviar from './BotonEnviar.astro';
+import CampoFecha from './CampoFecha.astro';
+import CampoTexto from './CampoTexto.astro';
+import CasillaLegal from './CasillaLegal.astro';
+import EtiquetaEstado from './EtiquetaEstado.astro';
+import './formulario.css';
+import PantallaEstado from './PantallaEstado.astro';
+import RecuadroInformativo from './RecuadroInformativo.astro';
+import ResumenErrores from './ResumenErrores.astro';
+import TramoFormulario from './TramoFormulario.astro';
+import type { CasillasJuvenilSenior, TextoLegalProp, TextosFormularioAdulto } from './tipos-inscripciones';
+
+interface Props {
+	lang: Idioma;
+	textos: TextosFormularioAdulto;
+	casillas: CasillasJuvenilSenior;
+	/** Capa `capa-inscripcion-juvenil-senior`. */
+	capa: TextoLegalProp;
+	/** Portal de inscripción: acción de la pantalla de equipo completo. */
+	urlPortal: string;
+}
+
+const { lang, textos, casillas, capa, urlPortal } = Astro.props;
+
+// Orden de las casillas del formulario juvenil/sénior (FR-041, consentimientos.md §1).
+const ordenCasillas = ['normas', 'aptitud', 'proteccionDatos', 'imagen', 'infoActividades'] as const;
+
+// Los datos de la línea se separan con el punto dibujado con CSS (Floating Dot Rule de DESIGN.md).
+const datosCategoria = textos.categoriaLinea.split(' · ');
+---
+
+<div class="inscripcion-adulto" data-formulario-adulto data-idioma={lang} hidden>
+	<form class="formulario" id="adulto-formulario" data-formulario="adulto" novalidate>
+		<p class="categoria">
+			{
+				datosCategoria.map((dato, indice) => (
+					<>
+						{indice > 0 && (
+							<>
+								<span class="punto-dato" aria-hidden="true" />
+								{' '}
+							</>
+						)}
+						<span>{dato}</span>
+					</>
+				))
+			}
+		</p>
+
+		<ResumenErrores id="adulto-errores" titulo="" />
+
+		<TramoFormulario id="adulto-datos" titulo={textos.tituloDatos}>
+			<CampoTexto id="adulto-nombre" name="nombre" etiqueta={textos.nombre} autocomplete="name" />
+			<CampoFecha
+				id="adulto-fecha"
+				name="fecha"
+				etiqueta={textos.etiquetaFecha}
+				etiquetas={textos.etiquetasFecha}
+				autocompletar
+			/>
+			<CampoTexto
+				id="adulto-correo"
+				name="correo"
+				etiqueta={textos.correo}
+				tipo="email"
+				autocomplete="email"
+				inputmode="email"
+			/>
+			<CampoTexto
+				id="adulto-telefono"
+				name="telefono"
+				etiqueta={textos.telefono}
+				tipo="tel"
+				autocomplete="tel"
+				inputmode="tel"
+				corto
+			/>
+		</TramoFormulario>
+
+		<TramoFormulario id="adulto-emergencia" titulo={textos.tituloEmergencia}>
+			<CampoTexto
+				id="adulto-emergencia-nombre"
+				name="emergenciaNombre"
+				etiqueta={textos.nombreEmergencia}
+				autocomplete="off"
+			/>
+			<CampoTexto
+				id="adulto-emergencia-telefono"
+				name="emergenciaTelefono"
+				etiqueta={textos.telefonoEmergencia}
+				tipo="tel"
+				autocomplete="off"
+				inputmode="tel"
+				corto
+			/>
+		</TramoFormulario>
+
+		<TramoFormulario id="adulto-condiciones" titulo={textos.tituloCondiciones}>
+			{
+				ordenCasillas.map((clave) => (
+					<CasillaLegal
+						id={`adulto-${clave}`}
+						name={clave}
+						codigo={clave}
+						titulo={casillas[clave].titulo}
+						texto={casillas[clave].texto}
+						nota={casillas[clave].nota}
+						borrador={casillas[clave].borrador}
+						textoNuevaPestana={textos.nuevaPestana}
+					/>
+				))
+			}
+		</TramoFormulario>
+
+		<RecuadroInformativo
+			id="adulto-capa"
+			texto={capa.texto}
+			borrador={capa.borrador}
+			textoNuevaPestana={textos.nuevaPestana}
+		/>
+
+		<div class="envio">
+			<div role="status" data-zona-aviso>
+				<div data-aviso-envio hidden>
+					<AvisoFormulario tipo="error">
+						<p data-texto-aviso></p>
+					</AvisoFormulario>
+				</div>
+			</div>
+			<BotonEnviar id="adulto-enviar" texto={textos.enviar} textoOcupado={textos.enviando} />
+		</div>
+	</form>
+
+	<!-- Pantallas de estado: sustituyen al formulario (las muestra el script) -->
+	<PantallaEstado id="adulto-pantalla-completo" titulo={textos.completoTitulo} oculta>
+		<p data-frase-equipo-lleno>{textos.completoFrase}</p>
+		<a slot="accion" href={urlPortal}>{textos.volverInscripcion}</a>
+	</PantallaEstado>
+	<PantallaEstado id="adulto-pantalla-exito" titulo={textos.exitoTitulo} tipo="correcto" oculta>
+		<p data-frase-exito>{textos.exitoFrase}</p>
+		<p><EtiquetaEstado estado="inscrito_pendiente_pago" texto={textos.exitoEtiqueta} /></p>
+		<p data-exito-pago>{textos.exitoPago}</p>
+	</PantallaEstado>
+</div>
+
+<style>
+	.inscripcion-adulto[hidden],
+	.formulario[hidden] {
+		display: none;
+	}
+
+	.formulario {
+		display: flex;
+		flex-direction: column;
+		gap: var(--espacio-6);
+	}
+
+	.categoria {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: var(--espacio-1) var(--espacio-2);
+		margin: 0;
+		font-weight: 600;
+	}
+
+	/* Región de aviso y botón de envío, juntos: sin hueco con el aviso oculto, y 24 px entre los dos cuando se ve. */
+	.envio {
+		display: flex;
+		flex-direction: column;
+	}
+
+	.envio [data-aviso-envio]:not([hidden]) {
+		margin-bottom: var(--espacio-6);
+	}
+</style>
