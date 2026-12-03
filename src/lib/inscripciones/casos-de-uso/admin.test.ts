@@ -17,7 +17,7 @@ import { accionBorrarEquipo, accionRenombrarEquipo } from './admin-equipo.ts';
 import { accionDetalleJugador, accionSacarJugador } from './admin-jugador.ts';
 import { accionMarcarPago } from './admin-pago.ts';
 import { accionPanel } from './admin-panel.ts';
-import { casoSesion } from './admin-sesion.ts';
+import { casoMfa, casoMfaAlta, casoSesion } from './admin-sesion.ts';
 
 const WEBMASTER = '00000000-0000-0000-0000-00000000aa01';
 const JUGADOR = '11111111-1111-4111-8111-111111111111';
@@ -146,6 +146,28 @@ describe('POST /api/admin/sesion', () => {
 		assert.equal(respuesta.status, 200);
 		assert.equal(respuesta.headers.getSetCookie().length, 2);
 		assert.equal(montaje.llamadas.length, 0);
+	});
+});
+
+describe('POST /api/admin/sesion/mfa y /sesion/mfa/alta', () => {
+	it('el código cuenta el intento con la IP de la petición y usa las cookies de la sesión', async () => {
+		const montaje = montar({ registrar_intento: { ok: true, permitido: true, intentos: 1, reintentar_en: 600 } });
+		const vistos: string[] = [];
+		const auth = { usuario: async (acceso: string) => (vistos.push(acceso), { ok: false, motivo: 'rechazado' }) } as unknown as ClienteAuth;
+		const respuesta = await casoMfa(() => ({ auth, repositorio: montaje.repositorio }))({
+			ruta: 'sesion/mfa', metodo: 'POST', cuerpo: { codigo: '123456' }, cookies: { [COOKIE_ACCESO]: 'a' }, ipHash: 'hmac', configuracion: CONFIGURACION,
+		});
+		assert.equal(respuesta.status, 401);
+		assert.deepEqual(montaje.llamadas[0].parametros, { p_ip_hash: 'hmac', p_accion: 'sesion_admin', p_contar: true });
+		assert.deepEqual(vistos, ['a']);
+	});
+
+	it('el alta, sin sesión, es 401', async () => {
+		const auth = {} as ClienteAuth;
+		const respuesta = await casoMfaAlta(() => ({ auth, repositorio: montar({}).repositorio }))({
+			ruta: 'sesion/mfa/alta', metodo: 'POST', cuerpo: {}, cookies: {}, ipHash: 'h', configuracion: CONFIGURACION,
+		});
+		assert.equal(respuesta.status, 401);
 	});
 });
 

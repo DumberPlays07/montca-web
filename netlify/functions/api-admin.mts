@@ -11,11 +11,13 @@ import { casoBorrarEquipo, casoRenombrarEquipo } from '../../src/lib/inscripcion
 import { casoDetalleJugador, casoSacarJugador } from '../../src/lib/inscripciones/casos-de-uso/admin-jugador.ts';
 import { casoMarcarPago } from '../../src/lib/inscripciones/casos-de-uso/admin-pago.ts';
 import { casoPanel } from '../../src/lib/inscripciones/casos-de-uso/admin-panel.ts';
-import { casoSesion } from '../../src/lib/inscripciones/casos-de-uso/admin-sesion.ts';
+import { casoMfa, casoMfaAlta, casoSesion } from '../../src/lib/inscripciones/casos-de-uso/admin-sesion.ts';
 import type { Config, Context } from '../../src/lib/inscripciones/netlify-tipos.ts';
 
 const casos: Record<string, CasoDeUsoAdmin> = {
 	sesion: casoSesion(),
+	'sesion/mfa/alta': casoMfaAlta(),
+	'sesion/mfa': casoMfa(),
 	panel: casoPanel(),
 	jugador: casoDetalleJugador(),
 	pago: casoMarcarPago(),
