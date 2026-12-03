@@ -343,7 +343,7 @@ description: "Tareas de la spec 002: inscripciones del Torneo de Navidad"
 - [ ] T133 [US11] Compartido · Páginas `src/pages/inscripcio/verificar.astro` y `src/pages/es/inscripcio/verificar.astro` (research R10)
 - [ ] T134 [US11] Saúl · En `src/scripts/inscripciones-cliente.ts`: S6 pide `/estado` al cargar y muestra la pantalla que toque (también `bloqueado`); verificar, reenviar con freno de 1 minuto anunciado una vez, cambio de teja con código anulado o caducado, enlace a `/inscripcio/equip/#r=<token>`; y en la página de unirse, entrada con `#r=` que envía con `tokenReanudacion` (diseno.md S5 y S6, FR-048, FR-104)
 - [x] T135 [US11] Saúl · En `pruebas/concurrencia/ultima-plaza.test.ts`: 2 `verificar_inscripcion` de dos menores para la última plaza → 1 inscrito y el otro `equipo_completo` con sus datos borrados; y una sustitución y la verificación del pendiente del mismo menor a la vez → nunca quedan un inscrito y un pendiente del mismo menor (SC-003, plan §3)
-- [ ] T136 [US11] Saúl · En `pruebas/e2e/e5-menor.test.ts` (verificación, sustitución y estado) y `pruebas/e2e/e6-plazos.test.ts` (a las 25 h desde el envío del formulario **un** C3 aunque la tarea corra dos veces y aunque se haya reenviado el código; a las 49 h `purgar_caducados` lo borra todo y el código no vale ni antes del *cron*) (plan §4, E5 y E6)
+- [x] T136 [US11] Saúl · En `pruebas/e2e/e5-menor.test.ts` (verificación, sustitución y estado) y `pruebas/e2e/e6-plazos.test.ts` (a las 25 h desde el envío del formulario **un** C3 aunque la tarea corra dos veces y aunque se haya reenviado el código; a las 49 h `purgar_caducados` lo borra todo y el código no vale ni antes del *cron*) (plan §4, E5 y E6)
 
 ---
 

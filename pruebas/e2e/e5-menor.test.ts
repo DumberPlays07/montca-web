@@ -7,7 +7,7 @@
  * prueba no puede leer: el alta va por el mismo reparto (`manejarApiPublica`) y el mismo caso de uso con un proveedor
  * en memoria, para leer C2. Una prueba pasa por el handler real para comprobar que la ruta está enchufada.
  *
- * La verificación del código (US11) y lo que viene después todavía no se prueban aquí.
+ * La tercera es la verificación (T136, US11): el código, la sustitución, el reenvío, y el estado del enlace.
  */
 import assert from 'node:assert/strict';
 import { randomUUID } from 'node:crypto';
@@ -15,7 +15,10 @@ import { after, before, describe, it } from 'node:test';
 import apiPublica from '../../netlify/functions/api-publica.mts';
 import textosLegalesGenerados from '../../src/content/legal/textos-legales.generated.json' with { type: 'json' };
 import { manejarApiPublica } from '../../src/lib/inscripciones/api-publica.ts';
+import { casoEstadoVerificacion } from '../../src/lib/inscripciones/casos-de-uso/estado-verificacion.ts';
 import { casoInscribirMenor } from '../../src/lib/inscripciones/casos-de-uso/inscribir-menor.ts';
+import { casoReenviar } from '../../src/lib/inscripciones/casos-de-uso/reenviar.ts';
+import { casoVerificar } from '../../src/lib/inscripciones/casos-de-uso/verificar.ts';
 import { hashearCodigoVerificacion } from '../../src/lib/inscripciones/codigos.ts';
 import type { CorreoSaliente } from '../../src/lib/inscripciones/correo/proveedor.ts';
 import type { Context } from '../../src/lib/inscripciones/netlify-tipos.ts';
@@ -360,5 +363,118 @@ describe('E5 · salud y A4 (US10)', () => {
 			ejecutarSql('select count(*) from inscripciones.verificacion where token_reanudacion = :\'token\'', { token: previo.datos.tokenReanudacion }),
 			'1',
 		);
+	});
+});
+
+/** Una petición a una de las rutas de la verificación, con su caso de uso y un proveedor que la prueba lee. */
+async function pedir(ruta: 'verificar' | 'reenviar' | 'estado', cuerpo: object, ip: string): Promise<Envio> {
+	const proveedor = proveedorMemoria();
+	const opciones = { textosLegales: leerTextosLegales(textosLegalesGenerados), torneo: TORNEO_ACTUAL, origen: 'https://montca.test', proveedor };
+	const caso = ruta === 'verificar' ? casoVerificar(opciones) : ruta === 'reenviar' ? casoReenviar(opciones) : casoEstadoVerificacion();
+	const respuesta = await manejarApiPublica(crearPeticion(`${RUTA}/${ruta}`, cuerpo), { ip }, {
+		entorno: process.env,
+		casos: { [`inscripciones/menor/${ruta}`]: caso },
+	});
+	return { estado: respuesta.status, datos: (await respuesta.json()) as Record<string, any>, correos: proveedor.enviados };
+}
+
+async function entrarConEnlace(tokenReanudacion: string): Promise<{ estado: number; datos: Record<string, any> }> {
+	const respuesta = await apiPublica(crearPeticion('/api/acceso', { tokenReanudacion }), { ip: '203.0.113.160' } as Context);
+	return { estado: respuesta.status, datos: (await respuesta.json()) as Record<string, any> };
+}
+
+describe('E5 · el tutor verifica su correo (US11)', () => {
+	let equipo: Equipo;
+
+	before(async () => {
+		equipo = await crearEquipo('Els Verificats E5', '203.0.113.161');
+	});
+
+	it('de un envío a la inscripción: pendiente, código malo, código bueno y el estado «verificado»', async () => {
+		const menor = 'Menor Verificado Prueba';
+		const correo = 'tutora.verifica.e5@example.test';
+		const ip = '203.0.113.162';
+		const alta = await enviar(formulario(equipo.token, menor, correo, { casillas: CON_A4, salud: { alergias: TEXTO_DE_SALUD } }), ip);
+		assert.equal(alta.estado, 200, JSON.stringify(alta.datos));
+		const { tokenReanudacion } = alta.datos;
+		const codigo = codigoDe(alta.correos[0]);
+		const antes = await pedir('estado', { tokenReanudacion }, ip);
+		assert.deepEqual(antes.datos, { ok: true, estado: 'pendiente', equipo: { nombre: equipo.nombre, categoria: 'infantil-cadet' } });
+		assert.deepEqual((await entrarConEnlace(tokenReanudacion)).datos, {
+			ok: true,
+			equipo: { nombre: equipo.nombre, categoria: 'infantil-cadet' },
+			formulario: 'tutor',
+			admite: true,
+		});
+
+		const malo = codigo === '000000' ? '000001' : '000000';
+		const fallo = await pedir('verificar', { tokenReanudacion, codigo: malo }, ip);
+		assert.deepEqual(fallo.datos, { ok: false, error: 'codigo_incorrecto', intentosRestantes: 4 });
+
+		const bueno = await pedir('verificar', { tokenReanudacion, codigo }, ip);
+		assert.equal(bueno.estado, 200, JSON.stringify(bueno.datos));
+		assert.deepEqual(bueno.datos, { ok: true, jugador: { estado: 'inscrito_pendiente_pago' }, equipo: { nombre: equipo.nombre } });
+		assert.equal(inscripcionesDe(menor).split(',').slice(0, 5).join(), `${equipo.nombre},inscrito_pendiente_pago,1,0,0`);
+		assert.equal(
+			ejecutarSql(
+				`select r.salud_declarada || ' ' || s.alergias from inscripciones.registro_autorizacion r
+				   join inscripciones.datos_salud s on s.jugador_id = r.jugador_id where r.menor_nombre = :'menor'`,
+				{ menor },
+			),
+			`true ${TEXTO_DE_SALUD}`,
+		);
+
+		assert.equal((await pedir('estado', { tokenReanudacion }, ip)).datos.estado, 'verificado');
+		assert.deepEqual((await entrarConEnlace(tokenReanudacion)).datos, { ok: false, error: 'enlace_no_valido' });
+	});
+
+	it('sustitución con el enlace de reanudación: el anterior queda «sustituido» y su código no vale; el nuevo, sí', async () => {
+		const menor = 'Menor Corregido Prueba';
+		const ip = '203.0.113.163';
+		const primero = await enviar(formulario(equipo.token, menor, 'tutora.errata.e5@example.test'), ip);
+		assert.equal(primero.estado, 200, JSON.stringify(primero.datos));
+		const { token: _, ...sinToken } = formulario(equipo.token, menor, 'tutora.corregida.e5@example.test');
+		const segundo = await enviar({ ...sinToken, tokenReanudacion: primero.datos.tokenReanudacion }, ip);
+		assert.equal(segundo.estado, 200, JSON.stringify(segundo.datos));
+
+		const anterior = primero.datos.tokenReanudacion;
+		assert.equal((await pedir('estado', { tokenReanudacion: anterior }, ip)).datos.estado, 'sustituido');
+		const conElViejo = await pedir('verificar', { tokenReanudacion: anterior, codigo: codigoDe(primero.correos[0]) }, ip);
+		assert.deepEqual(conElViejo.datos, { ok: false, error: 'enlace_no_valido' });
+		const conElNuevo = await pedir(
+			'verificar',
+			{ tokenReanudacion: segundo.datos.tokenReanudacion, codigo: codigoDe(segundo.correos[0]) },
+			ip,
+		);
+		assert.equal(conElNuevo.estado, 200, JSON.stringify(conElNuevo.datos));
+	});
+
+	it('reenviar: uno por minuto, el código anterior deja de valer y el nuevo verifica', async () => {
+		const menor = 'Menor Reenvio Prueba';
+		const ip = '203.0.113.164';
+		const alta = await enviar(formulario(equipo.token, menor, 'tutora.reenvio.e5@example.test'), ip);
+		const { tokenReanudacion } = alta.datos;
+
+		const pronto = await pedir('reenviar', { tokenReanudacion, idioma: 'es' }, ip);
+		assert.equal(pronto.estado, 429, JSON.stringify(pronto.datos));
+		assert.equal(pronto.datos.error, 'reenvio_demasiado_pronto');
+		assert.equal(pronto.correos.length, 0);
+
+		ejecutarSql(
+			`update inscripciones.verificacion set ultimo_envio_en = ultimo_envio_en - interval '2 minutes'
+			  where token_reanudacion = :'token'`,
+			{ token: tokenReanudacion },
+		);
+		const nuevo = await pedir('reenviar', { tokenReanudacion, idioma: 'es' }, ip);
+		assert.equal(nuevo.estado, 200, JSON.stringify(nuevo.datos));
+		assert.equal(nuevo.correos.length, 1);
+		const anterior = codigoDe(alta.correos[0]);
+		const codigo = codigoDe(nuevo.correos[0]);
+		assert.ok(!JSON.stringify(nuevo.datos).includes(codigo));
+		// Uno entre un millón: si el azar repite el código, el anterior es el mismo y no hay nada que comprobar.
+		if (anterior !== codigo) {
+			assert.equal((await pedir('verificar', { tokenReanudacion, codigo: anterior }, ip)).datos.error, 'codigo_incorrecto');
+		}
+		assert.equal((await pedir('verificar', { tokenReanudacion, codigo }, ip)).estado, 200);
 	});
 });
