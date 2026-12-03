@@ -657,6 +657,10 @@ const C6: DatosC6 = {
 
 /** Como la escribe `Intl`: en valenciano, con el apóstrofo tipográfico. */
 const NACIMIENTO = { ca: '5 d’abril del 2013', es: '5 de abril de 2013' };
+const ROTULOS_C6 = {
+	ca: ['Naixement', "Data i hora de l'autorització", 'Correu verificat', 'Versió de la política de privacitat'],
+	es: ['Nacimiento', 'Fecha y hora de la autorización', 'Correo verificado', 'Versión de la política de privacidad'],
+};
 /** Nada de esto puede verse en la bandeja antes de abrir el correo. */
 const DATOS_DEL_MENOR = /Xènia|Provamenor|provamenor|2013|abril/;
 
@@ -681,6 +685,16 @@ describe('construirC6 · justificante al tutor (contracts/correos.md, diseno.md 
 				assert.ok(texto.includes(dato), `falta «${dato}»`);
 			}
 			assert.ok(texto.includes(NACIMIENTO[idioma]), `falta la fecha de nacimiento ${NACIMIENTO[idioma]}`);
+			// Cada dato con su rótulo, con las palabras aprobadas.
+			const [nacimiento, autorizado, correo, version] = ROTULOS_C6[idioma];
+			for (const linea of [
+				`${nacimiento}: ${NACIMIENTO[idioma]}`,
+				`${autorizado}: ${BORRADO[idioma]}`,
+				`${correo}: tutora.provamenor@example.test`,
+				`${version}: privacidad-v1`,
+			]) {
+				assert.ok(texto.includes(`${linea}`), `falta «${linea}»`);
+			}
 			for (const dato of ['Xènia Provamenor Inventada', 'Els Xicotets', BORRADO[idioma], 'tutora.provamenor@example.test', 'privacidad-v1']) {
 				assert.ok(html.includes(dato), `falta «${dato}» (html)`);
 			}

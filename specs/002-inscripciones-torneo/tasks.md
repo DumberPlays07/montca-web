@@ -408,7 +408,7 @@ description: "Tareas de la spec 002: inscripciones del Torneo de Navidad"
 **Independent Test**: marcar como pagado a un menor y comprobar un solo C6 con cada autorización «Acceptada» o «No acceptada» y su texto completo; desmarcar y volver a marcar no reenvía.
 
 - [x] T157 [P] [US15] Saúl · En `correo/plantillas.test.ts`: C6 con menor, equipo, fecha y hora con zona, correo verificado, cada autorización con su estado en palabra y su texto del registro, y versión de la política (FR-061)
-- [ ] T158 [US15] Saúl · Plantilla C6 en `correo/plantillas.ts` (textos de las casillas desde `registro_autorizacion`, no del diccionario), datos de C6 en `reclamar_correos` (`…_rpc_tareas.sql`) y despacho en `casos-de-uso/admin-pago.ts` (contracts/correos.md)
+- [x] T158 [US15] Saúl · Plantilla C6 en `correo/plantillas.ts` (textos de las casillas desde `registro_autorizacion`, no del diccionario), datos de C6 en `reclamar_correos` (`…_rpc_tareas.sql`) y despacho en `casos-de-uso/admin-pago.ts` (contracts/correos.md)
 - [x] T159 [US15] Saúl · En `pruebas/e2e/e8-webmaster.test.ts`: un solo C6 tras marcar, desmarcar y marcar (FR-063)
 
 ---

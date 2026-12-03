@@ -29,6 +29,10 @@ export const textosCorreos = {
 		detalle_categoria: 'Categoria',
 		detalle_menor: 'Menor',
 		detalle_lugar: 'Lloc',
+		detalle_nacimiento: 'Naixement',
+		detalle_autorizado: "Data i hora de l'autorització",
+		detalle_correo_verificado: 'Correu verificat',
+		detalle_version_privacidad: 'Versió de la política de privacitat',
 		// C6: cada autorización va con su palabra, no solo con una marca de color (diseno.md pieza 10).
 		autorizacion_aceptada: 'Acceptada',
 		autorizacion_no_aceptada: 'No acceptada',
@@ -108,6 +112,10 @@ export const textosCorreos = {
 		detalle_categoria: 'Categoría',
 		detalle_menor: 'Menor',
 		detalle_lugar: 'Lugar',
+		detalle_nacimiento: 'Nacimiento',
+		detalle_autorizado: 'Fecha y hora de la autorización',
+		detalle_correo_verificado: 'Correo verificado',
+		detalle_version_privacidad: 'Versión de la política de privacidad',
 		autorizacion_aceptada: 'Aceptada',
 		autorizacion_no_aceptada: 'No aceptada',
 
