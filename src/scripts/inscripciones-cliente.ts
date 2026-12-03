@@ -31,7 +31,14 @@ import { equiposPorCategoria, fechaEnMadrid, plazasCategoria } from '../lib/even
 import type { FuentePlazas } from '../lib/eventos/fuente-plazas.ts';
 import { LIMITES_POR_DEFECTO, categoriaPorAnio, categoriaPorFecha } from '../lib/inscripciones/categoria.ts';
 import { LONGITUD_MAXIMA_NOMBRE, limpiarNombre } from '../lib/inscripciones/normalizar.ts';
-import { esCorreoValido, esFechaFutura, esFechaValida, esTelefonoValido } from '../lib/inscripciones/validaciones.ts';
+import {
+	esCorreoValido,
+	esFechaFutura,
+	esFechaValida,
+	esMayorDeEdad,
+	esTelefonoValido,
+	validarDniNie,
+} from '../lib/inscripciones/validaciones.ts';
 import { limitarTiempo } from '../lib/tiempo-maximo.ts';
 
 // ---------------------------------------------------------------------------------------------
@@ -1174,8 +1181,9 @@ function textoDeErrorDeS4(lang: Idioma, ruta: string, codigo: string): string {
 
 type ValoresAdulto = ValoresPersona & { fecha: PartesDeFecha; casillas: Readonly<Record<string, boolean>> };
 
-function leerFechaDe(formulario: ParentNode): PartesDeFecha {
-	return { dia: valorDe(formulario, 'fecha-dia'), mes: valorDe(formulario, 'fecha-mes'), anyo: valorDe(formulario, 'fecha-anyo') };
+/** `nombre` es el `name` del `CampoFecha`: `{nombre}-dia`, `-mes` y `-anyo`. */
+function leerFechaDe(formulario: ParentNode, nombre = 'fecha'): PartesDeFecha {
+	return { dia: valorDe(formulario, `${nombre}-dia`), mes: valorDe(formulario, `${nombre}-mes`), anyo: valorDe(formulario, `${nombre}-anyo`) };
 }
 
 /** Los `campos` salen en el orden de la pantalla: así los lista el resumen. */
@@ -1192,6 +1200,53 @@ function validarAdulto(valores: ValoresAdulto, hoy: string): Record<string, stri
 	emergencia('jugador', valores);
 	casillasObligatorias(valores.casillas);
 	return campos;
+}
+
+/**
+ * Lo que S4 y S5 hacen igual: pintar cada error en su campo, el resumen y el aviso de envío. `campos` va de la ruta en
+ * la petición al `id` del primer control; `idDeError`, de ese `id` al de su mensaje.
+ */
+function piezasDeEnvio(
+	lang: Idioma,
+	formulario: HTMLFormElement,
+	opciones: {
+		campos: Readonly<Record<string, string>>;
+		idDeError: (campo: string) => string;
+		textoDe: (ruta: string, codigo: string) => string;
+	},
+) {
+	const aviso = formulario.querySelector<HTMLElement>('[data-aviso-envio]');
+	const pintarError = (campo: string, texto: string | null) => pintarErrorCampo(formulario, campo, texto, opciones.idDeError(campo));
+	const mostrarErroresEnResumen = (errores: ErrorDeCampo[]) => {
+		const resumen = formulario.querySelector<HTMLElement>('[data-resumen-errores]');
+		if (resumen !== null) {
+			mostrarResumenErrores(resumen, tituloResumenErrores(lang, errores.length), errores);
+		}
+	};
+	return {
+		pintarError,
+		mostrarErroresEnResumen,
+		/** Falso si ninguno de los `campos` es de este formulario. */
+		pintarCampos(campos: Readonly<Record<string, string>>): boolean {
+			const errores = Object.entries(campos)
+				.filter(([ruta]) => opciones.campos[ruta] !== undefined)
+				.map(([ruta, codigo]) => ({ campo: opciones.campos[ruta]!, texto: opciones.textoDe(ruta, codigo) }));
+			if (errores.length > 0) {
+				for (const error of errores) {
+					pintarError(error.campo, error.texto);
+				}
+				mostrarErroresEnResumen(errores);
+			}
+			return errores.length > 0;
+		},
+		avisar(texto: string): void {
+			aviso?.querySelector('[data-texto-aviso]')?.replaceChildren(texto);
+			mostrar(aviso, true);
+		},
+		quitarAviso(): void {
+			mostrar(aviso, false);
+		},
+	};
 }
 
 interface EquipoDeS4 {
@@ -1231,45 +1286,20 @@ function iniciarFormularioAdulto(
 	// Las plantillas se guardan antes de rellenarlas: otro equipo no hereda el nombre del anterior.
 	const plantillaCompleta = fraseCompleta?.textContent ?? '';
 	const plantillaExito = fraseExito?.textContent ?? '';
-	const aviso = formulario.querySelector<HTMLElement>('[data-aviso-envio]');
 	const proteccion = protegerDatosSinEnviar(window, [formulario]);
 	const hoy = () => fechaEnMadrid((opciones.ahora ?? (() => new Date()))());
+
+	const { pintarError, pintarCampos, mostrarErroresEnResumen, avisar, quitarAviso } = piezasDeEnvio(lang, formulario, {
+		campos: CAMPOS_DE_S4,
+		idDeError: idDeErrorDeS4,
+		textoDe: (ruta, codigo) => textoDeErrorDeS4(lang, ruta, codigo),
+	});
 
 	let equipo: EquipoDeS4 | null = null;
 	let claveEnvio = '';
 	let terminado = false;
 	/** Cambia cada vez que la página vuelve a resolver el enlace: una respuesta anterior ya no se pinta. */
 	let turno = 0;
-
-	function pintarError(campo: string, texto: string | null): void {
-		pintarErrorCampo(formulario!, campo, texto, idDeErrorDeS4(campo));
-	}
-
-	function mostrarErroresEnResumen(errores: ErrorDeCampo[]): void {
-		const resumen = formulario!.querySelector<HTMLElement>('[data-resumen-errores]');
-		if (resumen !== null) {
-			mostrarResumenErrores(resumen, tituloResumenErrores(lang, errores.length), errores);
-		}
-	}
-
-	/** Falso si ninguno de los `campos` es de este formulario. */
-	function pintarCampos(campos: Readonly<Record<string, string>>): boolean {
-		const errores = Object.entries(campos)
-			.filter(([ruta]) => CAMPOS_DE_S4[ruta] !== undefined)
-			.map(([ruta, codigo]) => ({ campo: CAMPOS_DE_S4[ruta]!, texto: textoDeErrorDeS4(lang, ruta, codigo) }));
-		if (errores.length > 0) {
-			for (const error of errores) {
-				pintarError(error.campo, error.texto);
-			}
-			mostrarErroresEnResumen(errores);
-		}
-		return errores.length > 0;
-	}
-
-	function avisar(texto: string): void {
-		aviso?.querySelector('[data-texto-aviso]')?.replaceChildren(texto);
-		mostrar(aviso, true);
-	}
 
 	function mostrarPantalla(pantalla: HTMLElement | null): void {
 		terminado = true;
@@ -1281,7 +1311,7 @@ function iniciarFormularioAdulto(
 	}
 
 	async function enviar(): Promise<void> {
-		mostrar(aviso, false);
+		quitarAviso();
 		limpiarErrores(formulario!);
 		const valores: ValoresAdulto = { ...leerValores(formulario!), fecha: leerFechaDe(formulario!) };
 		const locales = validarAdulto(valores, hoy());
@@ -1367,7 +1397,7 @@ function iniciarFormularioAdulto(
 					formulario.reset();
 				}
 				terminado = false;
-				mostrar(aviso, false);
+				quitarAviso();
 				limpiarErrores(formulario);
 			}
 			equipo = nuevo;
@@ -1377,6 +1407,391 @@ function iniciarFormularioAdulto(
 			mostrar(raiz, true);
 		},
 		ocultar() {
+			turno += 1;
+			mostrar(raiz, false);
+		},
+	};
+}
+
+// ---------------------------------------------------------------------------------------------
+// S5 · Formulario del tutor (T114, diseno.md S5, FR-035 a FR-038)
+// ---------------------------------------------------------------------------------------------
+
+const RUTA_MENOR = '/api/inscripciones/menor';
+
+/** Ruta del campo en la petición → `id` del primer control en `FormularioTutor`. */
+const CAMPOS_DE_S5: Readonly<Record<string, string>> = {
+	'tutor.nombre': 'tutor-nombre',
+	'tutor.dni': 'tutor-dni',
+	'tutor.fechaNacimiento': 'tutor-fecha-dia',
+	'tutor.correo': 'tutor-correo',
+	'tutor.telefono': 'tutor-telefono',
+	'tutor.relacion': 'tutor-relacion-1',
+	'menor.nombre': 'tutor-menor-nombre',
+	'menor.fechaNacimiento': 'tutor-menor-fecha-dia',
+	'contacto2.nombre': 'tutor-contacto2-nombre',
+	'contacto2.telefono': 'tutor-contacto2-telefono',
+	'contacto2.relacion': 'tutor-contacto2-relacion',
+	'casillas.a1': 'tutor-a1',
+	'casillas.a2': 'tutor-a2',
+	'casillas.a3': 'tutor-a3',
+	'casillas.a4': 'tutor-a4',
+	'casillas.a5': 'tutor-a5',
+};
+
+/** Las fechas y la relación son varios controles con un solo error. */
+const ERRORES_DE_GRUPO_DE_S5: Readonly<Record<string, string>> = {
+	'tutor-fecha-dia': 'tutor-fecha-error',
+	'tutor-menor-fecha-dia': 'tutor-menor-fecha-error',
+	'tutor-relacion-1': 'tutor-relacion-error',
+};
+
+const CASILLAS_DE_S5 = ['a1', 'a2', 'a3', 'a4', 'a5', 'a6', 'a7'] as const;
+const CASILLAS_OBLIGATORIAS_DE_S5 = ['a1', 'a2', 'a3', 'a5'] as const;
+
+function textoDeErrorDeS5(lang: Idioma, ruta: string, codigo: string): string {
+	if (codigo === 'dni_no_valido' || codigo === 'tutor_menor_de_edad') {
+		return diccionario(lang)[`error_${codigo}`]!;
+	}
+	// En el menor, cualquier año fuera del equipo se dice igual (diseno.md S5).
+	if (codigo === 'fuera_de_categoria' || codigo === 'sin_categoria') {
+		return rellenar(diccionario(lang).error_fuera_de_categoria_equipo_infantil, {
+			desde: LIMITES_POR_DEFECTO.infantilDesde,
+			hasta: LIMITES_POR_DEFECTO.infantilHasta,
+		});
+	}
+	return textoDeErrorDeCampo(lang, ruta, codigo);
+}
+
+function errorDeDni(texto: string): string | null {
+	const dni = validarDniNie(texto);
+	if (dni.ok) {
+		return null;
+	}
+	return dni.motivo === 'vacio' ? 'obligatorio' : 'dni_no_valido';
+}
+
+function errorDeFechaTutor(partes: PartesDeFecha, hoy: string): string | null {
+	const fecha = leerFechaCapitan(partes, hoy);
+	if (!fecha.ok) {
+		return fecha.motivo;
+	}
+	return esMayorDeEdad(fecha.fecha, hoy) ? null : 'tutor_menor_de_edad';
+}
+
+function errorDeAnyoMenor(anio: number): 'fuera_de_categoria' | null {
+	return categoriaPorAnio(anio) === 'infantil-cadet' ? null : 'fuera_de_categoria';
+}
+
+function errorDeFechaMenor(partes: PartesDeFecha, hoy: string): string | null {
+	const fecha = leerFechaCapitan(partes, hoy);
+	return fecha.ok ? errorDeAnyoMenor(fecha.anio) : fecha.motivo;
+}
+
+/**
+ * Al salir del año, como en S4: con la fecha completa se comprueba entera; si faltan el día o el mes, solo lo que el
+ * año ya dice (`porAnyo`).
+ */
+function errorAlSalirDelAnyo(
+	partes: PartesDeFecha,
+	hoy: string,
+	entera: (partes: PartesDeFecha, hoy: string) => string | null,
+	porAnyo: (anio: number) => string | null,
+): string | null {
+	const anyo = partes.anyo.trim();
+	if (anyo === '') {
+		return null;
+	}
+	if (!/^\d{4}$/.test(anyo)) {
+		return 'formato';
+	}
+	if (partes.dia.trim() !== '' && partes.mes.trim() !== '') {
+		return entera(partes, hoy);
+	}
+	return Number(anyo) > Number(hoy.slice(0, 4)) ? 'futura' : porAnyo(Number(anyo));
+}
+
+function leerValoresDelTutor(formulario: ParentNode) {
+	const radios = Array.from(formulario.querySelectorAll<HTMLInputElement>('[name="relacion"]'));
+	const casillas = {} as Record<(typeof CASILLAS_DE_S5)[number], boolean>;
+	for (const nombre of CASILLAS_DE_S5) {
+		casillas[nombre] = marcadaEn(formulario, nombre);
+	}
+	const limpio = (nombre: string) => valorDe(formulario, nombre).trim();
+	return {
+		tutor: {
+			nombre: limpio('nombre'),
+			dni: limpio('dni'),
+			fecha: leerFechaDe(formulario),
+			correo: limpio('correo'),
+			telefono: limpio('telefono'),
+			relacion: radios.find((radio) => radio.checked)?.value ?? '',
+		},
+		menor: { nombre: limpio('menorNombre'), fecha: leerFechaDe(formulario, 'menorFecha') },
+		contacto2: { nombre: limpio('contacto2Nombre'), telefono: limpio('contacto2Telefono'), relacion: limpio('contacto2Relacion') },
+		casillas,
+	};
+}
+
+type ValoresTutor = ReturnType<typeof leerValoresDelTutor>;
+
+function hayContacto2(valores: ValoresTutor): boolean {
+	return Object.values(valores.contacto2).some((dato) => dato !== '');
+}
+
+/** Los `campos` salen en el orden de la pantalla: así los lista el resumen. */
+function validarTutor(valores: ValoresTutor, hoy: string): Record<string, string> {
+	const campos: Record<string, string> = {};
+	const { nombre, correo, telefono } = comprobadores(campos);
+	const anotar = (ruta: string, codigo: string | null) => {
+		if (codigo !== null) {
+			campos[ruta] = codigo;
+		}
+	};
+	nombre('tutor.nombre', valores.tutor.nombre);
+	anotar('tutor.dni', errorDeDni(valores.tutor.dni));
+	anotar('tutor.fechaNacimiento', errorDeFechaTutor(valores.tutor.fecha, hoy));
+	correo('tutor.correo', valores.tutor.correo);
+	telefono('tutor.telefono', valores.tutor.telefono);
+	anotar('tutor.relacion', valores.tutor.relacion === '' ? 'obligatorio' : null);
+	nombre('menor.nombre', valores.menor.nombre);
+	anotar('menor.fechaNacimiento', errorDeFechaMenor(valores.menor.fecha, hoy));
+	// El segundo contacto es opcional: los tres datos o ninguno (FR-037).
+	if (hayContacto2(valores)) {
+		nombre('contacto2.nombre', valores.contacto2.nombre);
+		telefono('contacto2.telefono', valores.contacto2.telefono);
+		nombre('contacto2.relacion', valores.contacto2.relacion);
+	}
+	for (const casilla of CASILLAS_OBLIGATORIAS_DE_S5) {
+		anotar(`casillas.${casilla}`, valores.casillas[casilla] ? null : 'obligatoria');
+	}
+	return campos;
+}
+
+/**
+ * Un `DesplegableOpcional` que al cerrarse con «Llevar» vacía lo que lleva dentro (segundo contacto). `plegar` lo deja
+ * como recién cargado sin tocar los valores: lo usa el formulario al vaciarse entero.
+ */
+function iniciarDesplegable(formulario: HTMLFormElement, id: string, pintarError: (campo: string, texto: string | null) => void) {
+	const boton = formulario.querySelector<HTMLElement>(`#${id}-boton`);
+	const contenido = formulario.querySelector<HTMLElement>(`#${id}-contenido`);
+	if (boton === null || contenido === null) {
+		return { plegar: () => undefined };
+	}
+	function abrir(abierto: boolean): void {
+		mostrar(contenido, abierto);
+		boton!.setAttribute('aria-expanded', String(abierto));
+		boton!.replaceChildren((abierto ? boton!.dataset.textoQuitar : boton!.dataset.textoAnadir) ?? '');
+	}
+	boton.addEventListener('click', () => {
+		const abierto = boton.getAttribute('aria-expanded') === 'true';
+		if (abierto) {
+			for (const control of contenido.querySelectorAll<HTMLInputElement>('input')) {
+				control.value = '';
+				pintarError(control.id, null);
+			}
+		}
+		abrir(!abierto);
+	});
+	return { plegar: () => abrir(false) };
+}
+
+/** Lo que S6 necesita al venir de S5. No se guarda en el navegador ni va en la dirección, salvo el token. */
+export interface PasoAVerificacion {
+	/** `/inscripcio/verificar/#v=<token>`, con `/es/` en castellano (el mismo enlace que C2). */
+	url: string;
+	tokenReanudacion: string;
+	correo: string;
+	caduca: { codigoEn: string; inscripcionEn: string } | undefined;
+	avisoCorreo: boolean;
+}
+
+interface EquipoDeS5 {
+	/** `{ token }` o `{ tokenReanudacion }`, según el enlace: el formulario no admite el código (FR-028, FR-104). */
+	acceso: { token: string } | { tokenReanudacion: string };
+}
+
+/**
+ * `FormularioTutor` dentro de la página de unirse: validación, envío a `/api/inscripciones/menor` y paso a S6.
+ * `completo` enseña la pantalla de equipo lleno de la propia página. `null` si la página no lleva el formulario.
+ * Nada de lo escrito se guarda en el navegador.
+ */
+function iniciarFormularioTutor(
+	marco: HTMLElement,
+	opciones: OpcionesUnirse & {
+		lang: Idioma;
+		bloquear: (pantalla: 'unirse-cerradas' | 'unirse-enlace-no-valido') => void;
+		completo: () => void;
+	},
+) {
+	const { lang } = opciones;
+	const raiz = marco.querySelector<HTMLElement>('[data-formulario-tutor]');
+	const formulario = raiz?.querySelector<HTMLFormElement>('form[data-formulario="tutor"]');
+	const boton = formulario?.querySelector<HTMLElement>('[data-boton-enviar]');
+	if (!raiz || !formulario || !boton) {
+		return null;
+	}
+	const { pintarError, pintarCampos, mostrarErroresEnResumen, avisar, quitarAviso } = piezasDeEnvio(lang, formulario, {
+		campos: CAMPOS_DE_S5,
+		idDeError: (campo) => ERRORES_DE_GRUPO_DE_S5[campo] ?? `${campo}-error`,
+		textoDe: (ruta, codigo) => textoDeErrorDeS5(lang, ruta, codigo),
+	});
+	const proteccion = protegerDatosSinEnviar(window, [formulario]);
+	const hoy = () => fechaEnMadrid((opciones.ahora ?? (() => new Date()))());
+	const pasar = opciones.pasarAVerificacion ?? ((paso: PasoAVerificacion) => window.location.assign(paso.url));
+	const contacto2 = iniciarDesplegable(formulario, 'tutor-contacto2', pintarError);
+
+	let equipo: EquipoDeS5 | null = null;
+	let claveEnvio = '';
+	/** Cambia cada vez que la página vuelve a resolver el enlace: una respuesta anterior ya no se pinta. */
+	let turno = 0;
+
+	function vaciar(): void {
+		formulario!.reset();
+		contacto2.plegar();
+		quitarAviso();
+		limpiarErrores(formulario!);
+		proteccion.marcarEnviado();
+		claveEnvio = crearClaveEnvio();
+	}
+
+	function exito(respuesta: RespuestaApi, correo: string): void {
+		const token = respuesta.tokenReanudacion;
+		if (typeof token !== 'string' || !TOKEN.test(token)) {
+			avisar(textoDeError(lang, { ok: false, error: 'no_disponible' }));
+			return;
+		}
+		const paso: PasoAVerificacion = {
+			url: `${lang === 'es' ? '/es' : ''}/inscripcio/verificar/#v=${token}`,
+			tokenReanudacion: token,
+			correo,
+			caduca: respuesta.caduca as PasoAVerificacion['caduca'],
+			avisoCorreo: respuesta.avisoCorreo === true,
+		};
+		// Antes de salir: «Atrás» no debe devolver un formulario con datos del menor, y otro envío es otra inscripción.
+		vaciar();
+		pasar(paso);
+	}
+
+	async function enviar(): Promise<void> {
+		quitarAviso();
+		limpiarErrores(formulario!);
+		const valores = leerValoresDelTutor(formulario!);
+		const locales = validarTutor(valores, hoy());
+		const fechaTutor = leerFechaCapitan(valores.tutor.fecha, hoy());
+		const fechaMenor = leerFechaCapitan(valores.menor.fecha, hoy());
+		const dni = validarDniNie(valores.tutor.dni);
+		if (Object.keys(locales).length > 0 || !fechaTutor.ok || !fechaMenor.ok || !dni.ok) {
+			pintarCampos(locales);
+			return;
+		}
+		const miTurno = turno;
+		const respuesta = await opciones.cliente.llamar(RUTA_MENOR, {
+			idioma: lang,
+			claveEnvio,
+			...equipo!.acceso,
+			tutor: {
+				nombre: valores.tutor.nombre,
+				dni: dni.valor,
+				fechaNacimiento: fechaTutor.fecha,
+				correo: valores.tutor.correo,
+				telefono: valores.tutor.telefono,
+				relacion: valores.tutor.relacion,
+			},
+			menor: { nombre: valores.menor.nombre, fechaNacimiento: fechaMenor.fecha },
+			...(hayContacto2(valores) ? { contacto2: valores.contacto2 } : {}),
+			casillas: valores.casillas,
+		});
+		if (miTurno !== turno) {
+			return;
+		}
+		if (respuesta.ok) {
+			exito(respuesta, valores.tutor.correo);
+			return;
+		}
+		switch (respuesta.error) {
+			case 'inscripciones_cerradas':
+				proteccion.marcarEnviado();
+				opciones.bloquear('unirse-cerradas');
+				return;
+			case 'enlace_no_valido':
+				proteccion.marcarEnviado();
+				opciones.bloquear('unirse-enlace-no-valido');
+				return;
+			case 'equipo_completo':
+				proteccion.marcarEnviado();
+				opciones.completo();
+				return;
+			case 'jugador_duplicado':
+				// Solo en el resumen (diseno.md S5): el nombre escrito no está mal.
+				mostrarErroresEnResumen([{ campo: 'tutor-menor-nombre', texto: textoDeError(lang, respuesta) }]);
+				return;
+			case 'fuera_de_categoria':
+			case 'sin_categoria':
+				pintarCampos({ 'menor.fechaNacimiento': respuesta.error });
+				return;
+			case 'salud_sin_consentimiento':
+				// La frase explica las dos salidas, no la genérica de casilla obligatoria (FR-040).
+				pintarError('tutor-a4', textoDeError(lang, respuesta));
+				mostrarErroresEnResumen([{ campo: 'tutor-a4', texto: textoDeError(lang, respuesta) }]);
+				return;
+			default:
+				if (!pintarCampos(respuesta.campos ?? {})) {
+					avisar(textoDeError(lang, respuesta, { formulario: 'formulario_tutor' }));
+				}
+		}
+	}
+
+	formulario.addEventListener('submit', (evento) => {
+		evento.preventDefault();
+		if (equipo !== null) {
+			void ejecutarOcupado(boton, enviar);
+		}
+	});
+	// El índice lleva el foco al título del tramo sin tocar la dirección, cuyo fragmento lleva el token.
+	for (const enlace of formulario.querySelector('[data-indice]')?.querySelectorAll('a') ?? []) {
+		enlace.addEventListener('click', (evento) => {
+			evento.preventDefault();
+			formulario.querySelector(`${enlace.getAttribute('href')}`)?.querySelector<HTMLElement>('[data-titulo-tramo]')?.focus();
+		});
+	}
+	// Al salir de un campo, solo el formato (diseno.md §2).
+	const alSalir = (id: string, revisar: () => void) => formulario.querySelector(`#${id}`)?.addEventListener('blur', revisar);
+	const pintarCodigo = (ruta: string, codigo: string | null) =>
+		pintarError(CAMPOS_DE_S5[ruta]!, codigo === null ? null : textoDeErrorDeS5(lang, ruta, codigo));
+	alSalir('tutor-dni', () => {
+		const campo = formulario.querySelector<HTMLInputElement>('#tutor-dni')!;
+		campo.value = campo.value.toUpperCase();
+		pintarCodigo('tutor.dni', campo.value.trim() === '' ? null : errorDeDni(campo.value));
+	});
+	alSalir('tutor-fecha-anyo', () => {
+		// El año solo no dice si ya ha cumplido los 18.
+		pintarCodigo('tutor.fechaNacimiento', errorAlSalirDelAnyo(leerFechaDe(formulario), hoy(), errorDeFechaTutor, () => null));
+	});
+	alSalir('tutor-correo', () => {
+		const correo = valorDe(formulario, 'correo').trim();
+		pintarCodigo('tutor.correo', correo === '' || esCorreoValido(correo) ? null : 'formato');
+	});
+	alSalir('tutor-menor-fecha-anyo', () => {
+		pintarCodigo('menor.fechaNacimiento', errorAlSalirDelAnyo(leerFechaDe(formulario, 'menorFecha'), hoy(), errorDeFechaMenor, errorDeAnyoMenor));
+	});
+
+	return {
+		preparar(nuevo: EquipoDeS5): void {
+			turno += 1;
+			if (JSON.stringify(nuevo.acceso) !== JSON.stringify(equipo?.acceso)) {
+				// Otro equipo es otro envío; si antes había otro, el formulario empieza vacío.
+				if (equipo !== null) {
+					vaciar();
+				} else {
+					claveEnvio = crearClaveEnvio();
+				}
+			}
+			equipo = nuevo;
+			mostrar(formulario, true);
+			mostrar(raiz, true);
+		},
+		ocultar(): void {
 			turno += 1;
 			mostrar(raiz, false);
 		},
@@ -1442,6 +1857,8 @@ export function maximoDeJugadores(categorias: ReadonlyArray<{ id: string; maxJug
 
 export interface OpcionesUnirse {
 	cliente: ClienteApi;
+	/** Paso de S5 a S6. Por defecto navega; S6 en la misma página llega con T132 a T134. */
+	pasarAVerificacion?: (paso: PasoAVerificacion) => void;
 	/** Solo para las pruebas. */
 	ahora?: () => Date;
 }
@@ -1454,7 +1871,7 @@ const PANTALLAS_DE_UNIRSE = ['unirse-enlace-no-valido', 'unirse-cerradas', 'unir
  *
  * El nombre del equipo se escribe como texto con la respuesta de la API: no está nunca en el HTML publicado
  * (FR-088). El hueco del formulario lleva `data-formulario="adulto|tutor"`: con `adulto` se enseña S4
- * (`iniciarFormularioAdulto`); S5 (US9) todavía no existe.
+ * (`iniciarFormularioAdulto`) y con `tutor`, S5 (`iniciarFormularioTutor`).
  * Si la dirección cambia de fragmento (el código canjeado desde esta misma página), se vuelve a resolver.
  */
 export function iniciarUnirse(raiz: HTMLElement, opciones: OpcionesUnirse): void {
@@ -1483,12 +1900,21 @@ export function iniciarUnirse(raiz: HTMLElement, opciones: OpcionesUnirse): void
 		lang: raiz.dataset.idioma === 'es' ? 'es' : 'ca',
 		bloquear: (id) => verPantalla(id),
 	});
+	/** El equipo que se está viendo, para la pantalla de equipo lleno si pasa al enviar S5. */
+	let equipoVisto = { nombre: '', categoria: '' };
+	const tutor = iniciarFormularioTutor(marco, {
+		...opciones,
+		lang: raiz.dataset.idioma === 'es' ? 'es' : 'ca',
+		bloquear: (id) => verPantalla(id),
+		completo: () => pintar({ tipo: 'completo', ...equipoVisto }),
+	});
 
 	function verSoloCarga(): void {
 		mostrar(cabecera, true);
 		mostrar(carga, true);
 		mostrar(hueco, false);
 		adulto?.ocultar();
+		tutor?.ocultar();
 		for (const pantalla of pantallas) {
 			mostrar(pantalla, false);
 		}
@@ -1518,10 +1944,16 @@ export function iniciarUnirse(raiz: HTMLElement, opciones: OpcionesUnirse): void
 					hueco.dataset.categoria = pantalla.categoria;
 					mostrar(hueco, true);
 				}
+				equipoVisto = { nombre: pantalla.nombre, categoria: pantalla.categoria };
 				if (pantalla.formulario === 'adulto') {
 					const { t: token } = leerFragmento(window.location.hash);
 					if (token !== undefined) {
 						adulto?.preparar({ token, nombre: pantalla.nombre, max: maximoDeJugadores(maximos, pantalla.categoria) });
+					}
+				} else {
+					const acceso = cuerpoDeAcceso(window.location.hash);
+					if (acceso !== null) {
+						tutor?.preparar({ acceso });
 					}
 				}
 				nombreEquipo?.focus();
