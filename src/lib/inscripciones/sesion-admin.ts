@@ -1,5 +1,5 @@
 /**
- * Sesión del webmaster en el panel (T147, US14, contracts/api-admin.md «Sesión», research R9, FR-064, FR-109).
+ * Sesión del webmaster en el panel (T147 y T150, US14, contracts/api-admin.md «Sesión», research R9, FR-064, FR-109).
  *
  * SOLO DE SERVIDOR. El acceso pasa por la Function: la contraseña y el código TOTP llegan aquí y se mandan a Supabase
  * Auth con la clave pública; los tokens que devuelve Auth se guardan en dos cookies `HttpOnly; Secure;
@@ -254,10 +254,12 @@ export interface EntradaSesion {
 
 /** Límite de FR-109: 5 intentos cada 10 minutos por IP real, en la contraseña y en el código (data-model §7). */
 const ACCION_LIMITE = 'sesion_admin';
+const FORMATO_CODIGO_TOTP = /^[0-9]{6}$/;
 
 const credenciales = () => errorDeNegocio('credenciales');
 
 const esTotpVerificado = (factor: FactorAuth) => factor.tipo === 'totp' && factor.estado === 'verified';
+const esTotpSinVerificar = (factor: FactorAuth) => factor.tipo === 'totp' && factor.estado !== 'verified';
 
 export type ResultadoSesion =
 	| { ok: true; webmasterId: string; usuario: UsuarioAuth; acceso: string; cookies: string[] }
@@ -350,6 +352,64 @@ export async function iniciarSesion(
 
 	const mfa = usuario.datos.factores.some(esTotpVerificado) ? 'verificar' : 'alta';
 	return conCookies(exito({ mfa }), cookiesDeSesion(acceso.datos));
+}
+
+/**
+ * `POST /api/admin/sesion/mfa/alta`. Con sesión (de primer paso o de dos) y sin factor TOTP verificado: borra los
+ * que se quedaron a medias (Auth no deja dar de alta otro con el mismo nombre) y da de alta uno nuevo. Devuelve el
+ * `otpauth://` para el QR, que lleva la clave para escribirla a mano. No se guarda nada fuera de Supabase Auth.
+ */
+export async function altaMfa(entrada: EntradaSesion, dependencias: DependenciasSesion): Promise<Response> {
+	const sesion = await exigirSesion(entrada, dependencias, { exigirDosPasos: false });
+	if (!sesion.ok) {
+		return sesion.respuesta;
+	}
+	if (sesion.usuario.factores.some(esTotpVerificado)) {
+		return conCookies(errorDeNegocio('mfa_ya_activa'), sesion.cookies);
+	}
+	for (const factor of sesion.usuario.factores.filter(esTotpSinVerificar)) {
+		const borrado = await dependencias.auth.borrarFactor(sesion.acceso, factor.id);
+		if (!borrado.ok) {
+			return conCookies(noDisponible(), sesion.cookies);
+		}
+	}
+	const alta = await dependencias.auth.altaTotp(sesion.acceso);
+	if (!alta.ok) {
+		return conCookies(noDisponible(), sesion.cookies);
+	}
+	return conCookies(exito({ factorId: alta.datos.factorId, uri: alta.datos.uri }), sesion.cookies);
+}
+
+/**
+ * `POST /api/admin/sesion/mfa { codigo }`. Cuenta el intento antes de nada. Verifica el factor TOTP (el verificado o,
+ * la primera vez, el recién dado de alta) y, con el código bueno, deja en las cookies la sesión de dos pasos.
+ */
+export async function verificarMfa(
+	entrada: EntradaSesion & { cuerpo: Record<string, unknown>; ipHash: string },
+	dependencias: DependenciasSesion,
+): Promise<Response> {
+	const frenado = await contarIntento(dependencias.repositorio, entrada.ipHash, ACCION_LIMITE);
+	if (frenado !== null) {
+		return frenado;
+	}
+	const sesion = await exigirSesion(entrada, dependencias, { exigirDosPasos: false });
+	if (!sesion.ok) {
+		return sesion.respuesta;
+	}
+	const codigo = (texto(entrada.cuerpo.codigo) ?? '').replace(/\s/g, '');
+	if (!FORMATO_CODIGO_TOTP.test(codigo)) {
+		return conCookies(errorDeNegocio('codigo_mfa'), sesion.cookies);
+	}
+	const factor = sesion.usuario.factores.find(esTotpVerificado) ?? sesion.usuario.factores.findLast(esTotpSinVerificar);
+	if (factor === undefined) {
+		return conCookies(errorDeNegocio('mfa_sin_alta'), sesion.cookies);
+	}
+	const verificado = await dependencias.auth.verificarTotp(sesion.acceso, factor.id, codigo);
+	if (!verificado.ok) {
+		const respuesta = verificado.motivo === 'rechazado' ? errorDeNegocio('codigo_mfa') : noDisponible();
+		return conCookies(respuesta, sesion.cookies);
+	}
+	return conCookies(exito(), cookiesDeSesion(verificado.datos));
 }
 
 /** `DELETE /api/admin/sesion`: revoca la sesión en Auth si la hay y borra las cookies, siempre. */
