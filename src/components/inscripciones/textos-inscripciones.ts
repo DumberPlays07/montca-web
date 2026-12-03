@@ -148,6 +148,12 @@ export const textosInscripciones = {
 		portal_crear_titulo: 'Crear un equip',
 		portal_crear_intro: "Qui crea l'equip n'és el capità.",
 		portal_crear_boton: 'Crear un equip',
+		// Nombre accesible del botón de cada categoría: hay dos con el mismo texto visible (diseno.md, pieza 9).
+		portal_crear_boton_categoria: 'Crear un equip {categoria}',
+		// Estados de las plazas (diseno.md P). Dicen lo mismo que la página del torneo (`textos-eventos.ts`).
+		portal_completas: 'Places completes',
+		portal_cerradas: 'Inscripcions tancades',
+		portal_error_plazas: "No s'han pogut carregar les places",
 
 		// --- S2 · Confirmación de equipo creado (diseno.md S2) ----------------------------------
 		conf_titulo: 'Equip creat',
@@ -504,6 +510,10 @@ export const textosInscripciones = {
 		portal_crear_titulo: 'Crear un equipo',
 		portal_crear_intro: 'Quien crea el equipo es el capitán.',
 		portal_crear_boton: 'Crear un equipo',
+		portal_crear_boton_categoria: 'Crear un equipo {categoria}',
+		portal_completas: 'Plazas completas',
+		portal_cerradas: 'Inscripciones cerradas',
+		portal_error_plazas: 'No se han podido cargar las plazas',
 
 		conf_titulo: 'Equipo creado',
 		conf_intro_compartir: 'Pase el enlace o el código a los compañeros para que se apunten.',
