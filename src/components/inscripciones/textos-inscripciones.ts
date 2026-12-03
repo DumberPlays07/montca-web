@@ -399,6 +399,9 @@ export const textosInscripciones = {
 		panel_error_iban_no_configurado:
 			'No es poden obrir les inscripcions: falta el compte bancari (IBAN) per als correus de pagament. Cal configurar-lo a Netlify.',
 		panel_error_cierre_en_el_pasado: 'La data de tancament ha de ser posterior a ara',
+		panel_nueva_fecha_cierre: 'Nova data de tancament',
+		panel_hora_cierre: 'Hora (de Madrid, per exemple 23:59)',
+		panel_aviso_inscripciones_abiertas: 'Inscripcions obertes',
 	},
 	es: {
 		error_inscripciones_cerradas: 'Las inscripciones están cerradas.',
@@ -750,6 +753,9 @@ export const textosInscripciones = {
 		panel_error_iban_no_configurado:
 			'No se pueden abrir las inscripciones: falta la cuenta bancaria (IBAN) para los correos de pago. Hay que configurarla en Netlify.',
 		panel_error_cierre_en_el_pasado: 'La fecha de cierre tiene que ser posterior a ahora',
+		panel_nueva_fecha_cierre: 'Nueva fecha de cierre',
+		panel_hora_cierre: 'Hora (de Madrid, por ejemplo 23:59)',
+		panel_aviso_inscripciones_abiertas: 'Inscripciones abiertas',
 	},
 } as const;
 
