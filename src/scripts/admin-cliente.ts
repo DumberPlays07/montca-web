@@ -660,6 +660,7 @@ export function iniciarPanel(raiz: HTMLElement, opciones: OpcionesPanel): void {
 					return;
 				}
 				si.disabled = false;
+				si.focus();
 				const linea = uno('[data-fallo]', caja);
 				linea.textContent = fallo;
 				linea.hidden = false;
@@ -696,6 +697,7 @@ export function iniciarPanel(raiz: HTMLElement, opciones: OpcionesPanel): void {
 			if (casilla !== null) {
 				casilla.checked = jugador.pagado;
 				casilla.disabled = false;
+				casilla.focus();
 			}
 			estadoDeFila(jugador.id, texto('panel_error_desar'));
 			anunciar(texto('panel_error_desar'));
@@ -887,6 +889,7 @@ export function iniciarPanel(raiz: HTMLElement, opciones: OpcionesPanel): void {
 		}
 		if (!respuesta.ok) {
 			if (!expulsado(respuesta)) {
+				boton.focus();
 				estadoDeFila(jugador.id, texto('panel_error_cargar'));
 				anunciar(texto('panel_error_cargar'));
 			}
@@ -937,6 +940,8 @@ export function iniciarPanel(raiz: HTMLElement, opciones: OpcionesPanel): void {
 			['tutor_salud_observaciones', salud?.observaciones],
 		]);
 		dialogo.showModal();
+		// El foco empieza en el nombre, no en «Treure de l'equip».
+		uno('[data-dialogo-titulo]', dialogo).focus();
 	}
 
 	const sacar = uno<HTMLButtonElement>('[data-sacar]', dialogo);
@@ -1028,6 +1033,7 @@ export function iniciarPanel(raiz: HTMLElement, opciones: OpcionesPanel): void {
 							boton.remove();
 						}
 						anotar(texto(sinReenvio ? 'panel_correo_no_reenviable' : 'panel_error_desar'));
+						(sinReenvio ? nota : boton).focus();
 						anunciar(nota.textContent ?? '');
 					}
 					return;
@@ -1093,7 +1099,7 @@ export function iniciarPanel(raiz: HTMLElement, opciones: OpcionesPanel): void {
 		formularioAbrir.reset();
 		fallarCierre(null);
 		formularioAbrir.hidden = true;
-		alternar.setAttribute('aria-expanded', 'false');
+		alternar.removeAttribute('aria-expanded');
 	}
 
 	function pedirFechaDeCierre(): void {
@@ -1123,6 +1129,12 @@ export function iniciarPanel(raiz: HTMLElement, opciones: OpcionesPanel): void {
 		const sinIban = !nuevo.inscripcionesAbiertas && !nuevo.ibanConfigurado;
 		alternar.disabled = sinIban;
 		uno('[data-aviso-iban]').hidden = !sinIban;
+		// Un texto oculto también se lee como descripción: solo se enlaza cuando hace falta.
+		if (sinIban) {
+			alternar.setAttribute('aria-describedby', 'panel-aviso-iban');
+		} else {
+			alternar.removeAttribute('aria-describedby');
+		}
 	}
 
 	/** Repinta con lo que devuelve la API y vuelve a pedir la lista: el destacado de los equipos depende de esto. */
@@ -1155,6 +1167,7 @@ export function iniciarPanel(raiz: HTMLElement, opciones: OpcionesPanel): void {
 			fallarCierre('panel_error_cierre_en_el_pasado');
 		} else {
 			avisarAlAbrir(respuesta.error === 'iban_no_configurado' ? 'panel_error_iban_no_configurado' : 'panel_error_desar');
+			alternar.focus();
 		}
 	}
 

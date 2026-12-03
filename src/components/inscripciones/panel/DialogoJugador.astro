@@ -26,7 +26,7 @@ const bloques: Array<[string, ClaveTextoInscripcion | null]> = [
 
 <dialog class="dialogo" data-dialogo aria-labelledby="panel-dialogo-titulo">
 	<div class="interior">
-		<h2 id="panel-dialogo-titulo" data-dialogo-titulo></h2>
+		<h2 id="panel-dialogo-titulo" data-dialogo-titulo tabindex="-1"></h2>
 		{
 			bloques.map(([cual, titulo]) => (
 				<section class:list={['bloque', { salud: cual === 'salud' }]} data-bloque={cual} hidden>

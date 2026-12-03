@@ -21,7 +21,7 @@ const { lang } = Astro.props;
 
 <section class="estado" data-estado-inscripciones>
 	<p class="linea" data-linea-estado></p>
-	<button class="panel-senal" type="button" data-alternar aria-describedby="panel-aviso-iban"></button>
+	<button class="panel-senal" type="button" data-alternar></button>
 	<p class="aviso" id="panel-aviso-iban" data-aviso-iban hidden>{t(lang, 'panel_error_iban_no_configurado')}</p>
 	<div role="status">
 		<p class="aviso" data-aviso-abrir hidden></p>

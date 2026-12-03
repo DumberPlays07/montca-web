@@ -1101,6 +1101,7 @@ describe('panel · ver los datos de un jugador (FR-089, FR-090)', () => {
 		assert.deepEqual(escrituras(p)[0], { ruta: 'jugador', cuerpo: { jugadorId: 'j4' }, metodo: 'POST' });
 		assert.equal(p.uno('[data-dialogo]').open, true);
 		assert.equal(p.uno('[data-dialogo-titulo]').textContent, 'Nil Mas');
+		assert.equal(Nodo.enfocado, p.uno('[data-dialogo-titulo]'), 'el foco empieza en el nombre, no en «Treure»');
 		assert.deepEqual(datosDe(p, 'jugador'), [
 			['Nom i cognoms', 'Nil Mas'],
 			['Data de naixement', '03/05/2012'],
@@ -1416,6 +1417,47 @@ describe('panel · abrir y cerrar las inscripciones (FR-070, FR-060)', () => {
 		await p.salir();
 		assert.equal(p.uno('[data-formulario-abrir]').hidden, true);
 		assert.equal(p.campo('panel-cierre-hora').value, '');
+	});
+});
+
+describe('panel · el foco no se pierde cuando algo falla', () => {
+	const FALLO: RespuestaApi = { ok: false, error: 'no_disponible' };
+
+	it('al fallar un pago, vuelve a la casilla', async () => {
+		const p = await abrirRayos({ pago: [FALLO] });
+		Nodo.enfocado = null;
+		await marcar(p, 'Marta García', false);
+		assert.equal(Nodo.enfocado, casilla(p, 'Marta García'));
+	});
+
+	it('al fallar una acción confirmada, vuelve a su botón', async () => {
+		const p = await abrirRayos({ 'equipo/borrar': [FALLO] });
+		await p.pulsar(p.equipo('Los Rayos').querySelector('[data-borrar-equipo]')!);
+		Nodo.enfocado = null;
+		await confirmar(p);
+		assert.equal(Nodo.enfocado, confirmacion(p)!.querySelector('[data-si]'));
+	});
+
+	it('al fallar «Veure dades», «Reenviar» u «Obrir», vuelve al botón pulsado', async () => {
+		const p = await dentro({ panel: [{ ...CERRADAS_A_MANO, ok: true, correosFallidos: 1 }], jugador: [FALLO], inscripciones: [FALLO], correos: [{ ok: true, correos: [{ id: 'c1', tipo: 'C4', creadoEn: '2026-12-03T17:12:00Z', reenviable: true }] }, FALLO] });
+		Nodo.enfocado = null;
+		await verDatos(p, 'Nil Mas');
+		assert.equal(Nodo.enfocado, p.jugador('Nil Mas').querySelector('[data-ver-datos]'));
+		await p.pulsar(p.uno('[data-correos-revisar]'));
+		Nodo.enfocado = null;
+		await p.pulsar(p.uno('[data-reenviar-correo]'));
+		assert.equal(Nodo.enfocado, p.uno('[data-reenviar-correo]'));
+		Nodo.enfocado = null;
+		await p.pulsar(alternar(p));
+		assert.equal(Nodo.enfocado, alternar(p));
+	});
+
+	it('«Obrir» solo se describe con el aviso del IBAN cuando falta', async () => {
+		const sin = await dentro({ panel: [conTorneo({ inscripcionesAbiertas: false, ibanConfigurado: false })] });
+		assert.equal(alternar(sin).getAttribute('aria-describedby'), 'panel-aviso-iban');
+		const con = await dentro();
+		assert.equal(alternar(con).getAttribute('aria-describedby'), null);
+		assert.equal(alternar(con).getAttribute('aria-expanded'), null);
 	});
 });
 
