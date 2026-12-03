@@ -142,6 +142,11 @@ const legalesTutor = textosLegalesTutor(textosLegales, TORNEO, lang);
 		padding: var(--espacio-4) var(--margen-lateral) var(--espacio-8);
 	}
 
+	/* Al pasar a S6 se oculta el marco de unirse; su `display: flex` ganaría al atributo `hidden`. */
+	.pagina-inscripcion :global(#unirse[hidden]) {
+		display: none;
+	}
+
 	/* Un formulario largo se lee mejor en columna estrecha (diseno.md §2). */
 	.pagina-inscripcion :global(#unirse),
 	.pagina-inscripcion :global([data-verificacion]) {

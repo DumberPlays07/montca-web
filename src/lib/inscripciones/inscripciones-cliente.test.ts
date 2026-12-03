@@ -2228,3 +2228,115 @@ describe('S6 · «Enviar un codi nou» (FR-047)', () => {
 		assert.equal(Nodo.enfocado, caido.senal);
 	});
 });
+
+/** S5 → S6 sin recargar: la página de unirse con las dos piezas y sin inyectar el paso. */
+async function enviarS5YPasar(exito: RespuestaApi = EXITO_S5) {
+	const pagina = paginaDeUnirse();
+	const s5 = formularioDelTutorFalso();
+	pagina.hueco.append(s5.tutor);
+	const vista = pantallaDeVerificacionFalsa();
+	pagina.raiz.append(vista);
+	pagina.raiz.dataset.maximos = MAXIMOS_S6;
+	const navegaciones: string[] = [];
+	const historial: Array<[unknown, string]> = [];
+	const location = { hash: `#t=${TOKEN}`, pathname: '/inscripcio/equip/', assign: (url: string) => navegaciones.push(url) };
+	const ir = (url: string) => {
+		const [pathname = '', hash = ''] = url.split('#');
+		Object.assign(location, { pathname, hash: `#${hash}` });
+	};
+	const ventana = Object.assign(new Nodo('window'), {
+		location,
+		history: {
+			pushState: (estado: unknown, _titulo: string, url: string) => {
+				historial.push([estado, url]);
+				ir(url);
+			},
+		},
+	});
+	Object.assign(globalThis, { HTMLElement: Nodo, window: ventana });
+	const llamadas: string[] = [];
+	const cliente: ClienteApi = {
+		async llamar(ruta) {
+			llamadas.push(ruta);
+			if (ruta === '/api/acceso') {
+				return { ok: true, equipo: EQUIPO_S6, formulario: 'tutor', admite: true };
+			}
+			return ruta === '/api/inscripciones/menor' ? exito : estadoS6('pendiente');
+		},
+	};
+	iniciarUnirse(pagina.raiz as unknown as HTMLElement, { cliente, ahora: () => new Date('2026-12-03T12:00:00Z') });
+	await tic();
+	for (const [id, valor] of Object.entries({
+		'tutor-nombre': 'Maria Garcia',
+		'tutor-dni': '12345678Z',
+		'tutor-fecha-dia': '3',
+		'tutor-fecha-mes': '5',
+		'tutor-fecha-anyo': '1985',
+		'tutor-correo': 'maria@example.org',
+		'tutor-telefono': '600111222',
+		'tutor-menor-nombre': 'Pau Garcia',
+		'tutor-menor-fecha-dia': '1',
+		'tutor-menor-fecha-mes': '2',
+		'tutor-menor-fecha-anyo': '2012',
+	})) {
+		pagina.raiz.querySelector(`#${id}`)!.value = valor;
+	}
+	for (const id of ['tutor-relacion-2', 'tutor-a1', 'tutor-a2', 'tutor-a3', 'tutor-a5']) {
+		pagina.raiz.querySelector(`#${id}`)!.checked = true;
+	}
+	s5.formulario.emitir('submit');
+	await tic();
+	const marco = pagina.raiz.querySelector('[data-pagina-unirse]')!;
+	const volver = async (url: string) => {
+		ir(url);
+		ventana.emitir('popstate');
+		ventana.emitir('hashchange');
+		await tic();
+	};
+	return { ...ayudasS6(vista), marco, historial, navegaciones, llamadas, volver, pagina };
+}
+
+describe('S5 → S6 en la misma página (diseno.md S6)', () => {
+	it('la página de unirse oculta de verdad su parte: su `display: flex` no puede ganar a `hidden`', () => {
+		const pagina = readFileSync(new URL('../../components/inscripciones/PaginaUnirseEquipo.astro', import.meta.url), 'utf8');
+		assert.match(pagina, /#unirse\[hidden\]\)\s*\{\s*display: none;/);
+	});
+
+	it('sin recargar: S6 con el correo y las horas de la respuesta, y el foco en su título', async () => {
+		const p = await enviarS5YPasar();
+		assert.deepEqual(p.navegaciones, []);
+		assert.equal(p.vista.hidden, false);
+		assert.equal(p.marco.hidden, true);
+		assert.equal(p.textoDe('[data-enviado-a]'), 'Hem enviat un codi de 6 xifres a maria@example.org.');
+		assert.equal(p.textoDe('[data-valido-hasta]'), 'El codi és vàlid fins a les 13:30.');
+		assert.equal(p.textoDe('[data-aviso-plazo]'), 'Si no verifica abans del dissabte 05/12 a les 13:00, esborrarem la inscripció i les dades.');
+		assert.equal(Nodo.enfocado, p.uno('[data-titulo-verificacion]'));
+		assert.deepEqual(p.llamadas, ['/api/acceso', '/api/inscripciones/menor', '/api/inscripciones/menor/estado']);
+	});
+
+	it('la dirección pasa a #v= sin nada en el estado del historial ni el correo', async () => {
+		const p = await enviarS5YPasar();
+		assert.deepEqual(p.historial, [[null, `/inscripcio/verificar/#v=${OTRO_TOKEN}`]]);
+	});
+
+	it('con avisoCorreo no dice que el correo se ha enviado', async () => {
+		const p = await enviarS5YPasar({ ...EXITO_S5, avisoCorreo: true });
+		assert.equal(p.uno('[data-enviado-a]').hidden, true);
+		assert.equal(p.uno('[data-aviso-enlace]').hidden, true);
+		assert.equal(p.uno('[data-pendiente]').hidden, false);
+	});
+
+	it('atrás vuelve al formulario vacío sin recargar el equipo; adelante, a S6', async () => {
+		const p = await enviarS5YPasar();
+		await p.volver(`/inscripcio/equip/#t=${TOKEN}`);
+		assert.equal(p.vista.hidden, true);
+		assert.equal(p.marco.hidden, false);
+		assert.equal(p.pagina.raiz.querySelector('#tutor-dni')!.value, '');
+		assert.equal(Nodo.enfocado, p.pagina.raiz.querySelector('[data-equipo-nombre]'));
+		await p.volver(`/inscripcio/verificar/#v=${OTRO_TOKEN}`);
+		assert.equal(p.vista.hidden, false);
+		assert.equal(p.marco.hidden, true);
+		assert.equal(Nodo.enfocado, p.uno('[data-titulo-verificacion]'));
+		assert.equal(p.llamadas.length, 3);
+	});
+});

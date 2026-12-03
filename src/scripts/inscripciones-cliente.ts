@@ -2254,6 +2254,11 @@ function iniciarVerificacion(raiz: HTMLElement, opciones: OpcionesVerificacion &
 
 	return {
 		abrir,
+		/** El título de lo que se está viendo: el de la cabecera o el de la pantalla de estado. */
+		enfocar(): void {
+			const pantalla = PANTALLAS_DE_VERIFICACION.find((id) => !uno(`#verificacion-${id}`).hidden);
+			(pantalla === undefined ? titulo : uno(`#verificacion-${pantalla}-titulo`)).focus();
+		},
 		ver(visible: boolean): void {
 			mostrar(vista, visible);
 		},
@@ -2340,7 +2345,7 @@ export function maximoDeJugadores(categorias: ReadonlyArray<{ id: string; maxJug
 
 export interface OpcionesUnirse {
 	cliente: ClienteApi;
-	/** Paso de S5 a S6. Por defecto navega; S6 en la misma página llega con T132 a T134. */
+	/** Paso de S5 a S6. Por defecto, S6 en la misma página; si la página no la lleva, navega. */
 	pasarAVerificacion?: (paso: PasoAVerificacion) => void;
 	/** Solo para las pruebas. */
 	ahora?: () => Date;
@@ -2385,8 +2390,39 @@ export function iniciarUnirse(raiz: HTMLElement, opciones: OpcionesUnirse): void
 	});
 	/** El equipo que se está viendo, para la pantalla de equipo lleno si pasa al enviar S5. */
 	let equipoVisto = { nombre: '', categoria: '' };
+	const verificacion = iniciarVerificacion(raiz, { ...opciones, lang: raiz.dataset.idioma === 'es' ? 'es' : 'ca' });
+	/** Con S5 enviado, la página tiene dos caras: S6 y, al volver atrás, el formulario ya vacío. */
+	let hayVerificacion = false;
+	function verVerificacion(visible: boolean): void {
+		verificacion?.ver(visible);
+		mostrar(marco, !visible);
+	}
+	/** S6 sin recargar (diseno.md S6). La dirección pasa a la de su página, sin nada en el estado del historial. */
+	function pasarEnLaPagina(paso: PasoAVerificacion): void {
+		hayVerificacion = true;
+		window.history.pushState(null, '', paso.url);
+		verVerificacion(true);
+		void verificacion?.abrir(paso.tokenReanudacion, { ...paso, equipo: equipoVisto });
+	}
+	if (verificacion !== null) {
+		window.addEventListener('popstate', () => {
+			if (!hayVerificacion) {
+				return;
+			}
+			const enVerificacion = window.location.pathname.endsWith('/inscripcio/verificar/');
+			// Solo si cambia de cara: «Salta al contingut» también dispara `popstate`.
+			const cambia = marco.hidden !== enVerificacion;
+			verVerificacion(enVerificacion);
+			if (cambia && enVerificacion) {
+				verificacion.enfocar();
+			} else if (cambia) {
+				nombreEquipo?.focus();
+			}
+		});
+	}
 	const tutor = iniciarFormularioTutor(marco, {
 		...opciones,
+		pasarAVerificacion: opciones.pasarAVerificacion ?? (verificacion === null ? undefined : pasarEnLaPagina),
 		lang: raiz.dataset.idioma === 'es' ? 'es' : 'ca',
 		bloquear: (id) => verPantalla(id),
 		completo: () => pintar({ tipo: 'completo', ...equipoVisto }),
