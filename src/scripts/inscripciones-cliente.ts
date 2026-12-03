@@ -1447,11 +1447,15 @@ const ERRORES_DE_GRUPO_DE_S5: Readonly<Record<string, string>> = {
 };
 
 const CASILLAS_DE_S5 = ['a1', 'a2', 'a3', 'a4', 'a5', 'a6', 'a7'] as const;
-const CASILLAS_OBLIGATORIAS_DE_S5 = ['a1', 'a2', 'a3', 'a5'] as const;
+/** Los `name` de las áreas de texto, que son las claves de `salud` en la petición. */
+const CAMPOS_DE_SALUD = ['alergias', 'lesiones', 'enfermedad', 'medicacion', 'observaciones'] as const;
 
 function textoDeErrorDeS5(lang: Idioma, ruta: string, codigo: string): string {
 	if (codigo === 'dni_no_valido' || codigo === 'tutor_menor_de_edad') {
 		return diccionario(lang)[`error_${codigo}`]!;
+	}
+	if (codigo === 'salud_sin_consentimiento') {
+		return diccionario(lang).error_salud_sin_consentimiento;
 	}
 	// En el menor, cualquier año fuera del equipo se dice igual (diseno.md S5).
 	if (codigo === 'fuera_de_categoria' || codigo === 'sin_categoria') {
@@ -1530,7 +1534,15 @@ function leerValoresDelTutor(formulario: ParentNode) {
 		menor: { nombre: limpio('menorNombre'), fecha: leerFechaDe(formulario, 'menorFecha') },
 		contacto2: { nombre: limpio('contacto2Nombre'), telefono: limpio('contacto2Telefono'), relacion: limpio('contacto2Relacion') },
 		casillas,
+		salud: leerSalud(formulario),
 	};
+}
+
+/** Solo los campos con algo más que espacios (FR-040). Los datos de salud no salen de aquí más que en la petición. */
+function leerSalud(formulario: ParentNode): Partial<Record<(typeof CAMPOS_DE_SALUD)[number], string>> {
+	return Object.fromEntries(
+		CAMPOS_DE_SALUD.map((nombre) => [nombre, valorDe(formulario, nombre).trim()]).filter(([, dato]) => dato !== ''),
+	);
 }
 
 type ValoresTutor = ReturnType<typeof leerValoresDelTutor>;
@@ -1562,38 +1574,77 @@ function validarTutor(valores: ValoresTutor, hoy: string): Record<string, string
 		telefono('contacto2.telefono', valores.contacto2.telefono);
 		nombre('contacto2.relacion', valores.contacto2.relacion);
 	}
-	for (const casilla of CASILLAS_OBLIGATORIAS_DE_S5) {
+	const obligatoria = (casilla: (typeof CASILLAS_DE_S5)[number]) =>
 		anotar(`casillas.${casilla}`, valores.casillas[casilla] ? null : 'obligatoria');
+	obligatoria('a1');
+	obligatoria('a2');
+	obligatoria('a3');
+	// A4 solo con datos de salud, y con su propia frase: dice las dos salidas (FR-040).
+	if (Object.keys(valores.salud).length > 0 && !valores.casillas.a4) {
+		campos['casillas.a4'] = 'salud_sin_consentimiento';
 	}
+	obligatoria('a5');
 	return campos;
 }
 
 /**
- * Un `DesplegableOpcional` que al cerrarse con «Llevar» vacía lo que lleva dentro (segundo contacto). `plegar` lo deja
- * como recién cargado sin tocar los valores: lo usa el formulario al vaciarse entero.
+ * Un `DesplegableOpcional`. Con `data-texto-quitar` (segundo contacto), cerrarlo vacía lo que lleva dentro. Sin él
+ * (salud), plegar no borra: el botón cuenta lo escrito y «Esborrar» lo vacía. `alCambiar` se llama cada vez que cambia
+ * lo escrito, con cuántos campos tienen algo más que espacios. `plegar` lo deja como recién cargado sin tocar los
+ * valores: lo usa el formulario al vaciarse entero.
  */
-function iniciarDesplegable(formulario: HTMLFormElement, id: string, pintarError: (campo: string, texto: string | null) => void) {
+function iniciarDesplegable(
+	formulario: HTMLFormElement,
+	id: string,
+	pintarError: (campo: string, texto: string | null) => void,
+	alCambiar: (rellenados: number) => void = () => undefined,
+) {
 	const boton = formulario.querySelector<HTMLElement>(`#${id}-boton`);
 	const contenido = formulario.querySelector<HTMLElement>(`#${id}-contenido`);
 	if (boton === null || contenido === null) {
 		return { plegar: () => undefined };
 	}
-	function abrir(abierto: boolean): void {
+	const controles = () => Array.from(contenido.querySelectorAll<HTMLInputElement>('input, textarea'));
+	let abierto = false;
+
+	function pintar(): void {
+		const rellenados = controles().filter((control) => control.value.trim() !== '').length;
+		const { textoAnadir = '', textoQuitar, textoResumen, textoResumenUno } = boton!.dataset;
+		let texto = abierto && textoQuitar !== undefined ? textoQuitar : textoAnadir;
+		if (textoResumen !== undefined && rellenados > 0) {
+			texto = rellenados === 1 ? (textoResumenUno ?? '') : rellenar(textoResumen, { n: rellenados });
+		}
 		mostrar(contenido, abierto);
 		boton!.setAttribute('aria-expanded', String(abierto));
-		boton!.replaceChildren((abierto ? boton!.dataset.textoQuitar : boton!.dataset.textoAnadir) ?? '');
+		boton!.replaceChildren(texto);
+		alCambiar(rellenados);
 	}
-	boton.addEventListener('click', () => {
-		const abierto = boton.getAttribute('aria-expanded') === 'true';
-		if (abierto) {
-			for (const control of contenido.querySelectorAll<HTMLInputElement>('input')) {
-				control.value = '';
-				pintarError(control.id, null);
-			}
+	function vaciar(): void {
+		for (const control of controles()) {
+			control.value = '';
+			pintarError(control.id, null);
 		}
-		abrir(!abierto);
+	}
+
+	boton.addEventListener('click', () => {
+		if (abierto && boton.dataset.textoQuitar !== undefined) {
+			vaciar();
+		}
+		abierto = !abierto;
+		pintar();
 	});
-	return { plegar: () => abrir(false) };
+	// En el formulario: los `input` de cada control suben hasta él.
+	formulario.addEventListener('input', pintar);
+	contenido.querySelector('[data-borrar-desplegable]')?.addEventListener('click', () => {
+		vaciar();
+		pintar();
+	});
+	return {
+		plegar(): void {
+			abierto = false;
+			pintar();
+		},
+	};
 }
 
 /** Lo que S6 necesita al venir de S5. No se guarda en el navegador ni va en la dirección, salvo el token. */
@@ -1640,6 +1691,19 @@ function iniciarFormularioTutor(
 	const hoy = () => fechaEnMadrid((opciones.ahora ?? (() => new Date()))());
 	const pasar = opciones.pasarAVerificacion ?? ((paso: PasoAVerificacion) => window.location.assign(paso.url));
 	const contacto2 = iniciarDesplegable(formulario, 'tutor-contacto2', pintarError);
+	const filaA4 = formulario.querySelector<HTMLElement>('[data-casilla-salud]');
+	const avisoA4 = formulario.querySelector<HTMLElement>('[data-aviso-a4]');
+	// A4 sale con el primer dato de salud; sin ninguno se quita **desmarcada**: no queda un consentimiento sin datos.
+	const salud = iniciarDesplegable(formulario, 'tutor-salud', pintarError, (rellenados) => {
+		const hay = rellenados > 0;
+		const casilla = formulario.querySelector<HTMLInputElement>('#tutor-a4');
+		if (!hay && casilla !== null) {
+			casilla.checked = false;
+			pintarError('tutor-a4', null);
+		}
+		mostrar(filaA4, hay);
+		mostrar(avisoA4, hay);
+	});
 
 	let equipo: EquipoDeS5 | null = null;
 	let claveEnvio = '';
@@ -1649,6 +1713,7 @@ function iniciarFormularioTutor(
 	function vaciar(): void {
 		formulario!.reset();
 		contacto2.plegar();
+		salud.plegar();
 		quitarAviso();
 		limpiarErrores(formulario!);
 		proteccion.marcarEnviado();
@@ -1700,6 +1765,7 @@ function iniciarFormularioTutor(
 			},
 			menor: { nombre: valores.menor.nombre, fechaNacimiento: fechaMenor.fecha },
 			...(hayContacto2(valores) ? { contacto2: valores.contacto2 } : {}),
+			...(Object.keys(valores.salud).length > 0 ? { salud: valores.salud } : {}),
 			casillas: valores.casillas,
 		});
 		if (miTurno !== turno) {

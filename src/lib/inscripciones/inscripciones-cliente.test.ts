@@ -1257,6 +1257,25 @@ describe('contacto de emergencia a medias en S4', () => {
 
 // --- S5 · formulario del tutor (T114) -----------------------------------------------------------------
 
+const CAMPOS_DE_SALUD = ['alergias', 'lesiones', 'enfermedad', 'medicacion', 'observaciones'];
+
+/** El desplegable de salud: cinco áreas de texto y «Esborrar», como `DesplegableOpcional` en el tramo 4. */
+function desplegableDeSaludFalso(): Nodo {
+	const desplegable = desplegableFalso(
+		'tutor-salud',
+		{
+			'data-texto-anadir': 'Afegir informació de salut',
+			'data-texto-resumen': 'Informació de salut ({n} camps emplenats)',
+			'data-texto-resumen-uno': 'Informació de salut (1 camp emplenat)',
+		},
+		...CAMPOS_DE_SALUD.map((name) =>
+			el('div', { 'data-campo': '' }, el('textarea', { id: `tutor-salud-${name}`, name })),
+		),
+		el('button', { id: 'tutor-salud-borrar', 'data-borrar-desplegable': '' }, 'Esborrar la informació de salut'),
+	);
+	return desplegable;
+}
+
 /** Un `DesplegableOpcional` con los ids y `data-*` del componente. */
 function desplegableFalso(id: string, textos: Record<string, string>, ...hijos: Nodo[]): Nodo {
 	const boton = el('button', { id: `${id}-boton`, 'data-boton-desplegable': '', 'aria-expanded': 'false', ...textos }, textos['data-texto-anadir']!);
@@ -1318,10 +1337,16 @@ function formularioDelTutorFalso() {
 			campoFalso('tutor-contacto2-telefono', 'contacto2Telefono', 'Telèfon', 'tel'),
 			campoFalso('tutor-contacto2-relacion', 'contacto2Relacion', 'Relació amb el menor'),
 		),
-		...CASILLAS_S5.map((nombre) => campoFalso(`tutor-${nombre}`, nombre, nombre.toUpperCase(), 'checkbox', 'casilla-titulo')),
+		desplegableDeSaludFalso(),
+		el('p', { id: 'aviso-a4', 'data-aviso-a4': '' }, 'Com ha emplenat dades de salut, en les autoritzacions apareix la casella A4, que és obligatòria.'),
+		...CASILLAS_S5.map((nombre) => {
+			const casilla = campoFalso(`tutor-${nombre}`, nombre, nombre.toUpperCase(), 'checkbox', 'casilla-titulo');
+			return nombre === 'a4' ? ocultoDeInicio(el('div', { id: 'fila-a4', 'data-casilla-salud': '' }, casilla)) : casilla;
+		}),
 		aviso,
 		el('button', { id: 'tutor-enviar', 'data-boton-enviar': '', 'data-texto': 'Enviar i rebre el codi', 'data-texto-ocupado': 'Enviant…' }, el('span', { 'data-texto-boton': '' })),
 	);
+	formulario.querySelector('#aviso-a4')!.hidden = true;
 	const tutor = el('div', { 'data-formulario-tutor': '' }, formulario);
 	tutor.hidden = true;
 	return { tutor, formulario, resumen, aviso, indice };
@@ -1666,5 +1691,120 @@ describe('S5 · respuestas del servidor', () => {
 		const p = await enviarY({ ok: false, error: 'salud_sin_consentimiento', campos: { 'casillas.a4': 'obligatoria' } });
 		assert.equal(p.errorDe('tutor-a4'), t('ca', 'error_salud_sin_consentimiento'));
 		assert.deepEqual(p.enlacesDelResumen().map(([href]) => href), ['#tutor-a4']);
+	});
+});
+
+describe('S5 · salud y casilla A4 (T121)', () => {
+	const a4 = (p: Awaited<ReturnType<typeof abrirS5>>) => ({
+		fila: !p.campo('fila-a4').hidden,
+		aviso: !p.campo('aviso-a4').hidden,
+		marcada: p.campo('tutor-a4').checked,
+	});
+
+	it('sin datos de salud, A4 no se ve y la petición no lleva `salud`', async () => {
+		const p = await abrirS5();
+		assert.deepEqual(a4(p), { fila: false, aviso: false, marcada: false });
+		p.rellenarTodo();
+		await p.enviar();
+		assert.equal('salud' in p.envios[0]!, false);
+		assert.equal(p.envios[0]!.casillas.a4, false);
+	});
+
+	it('A4 aparece y se anuncia con el primer dato de salud', async () => {
+		const p = await abrirS5();
+		p.escribir({ 'tutor-salud-lesiones': 'Turmell' });
+		assert.deepEqual(a4(p), { fila: true, aviso: true, marcada: false });
+	});
+
+	it('solo espacios y saltos de línea cuenta como vacío', async () => {
+		const p = await abrirS5();
+		p.escribir({ 'tutor-salud-alergias': '  \n\t ' });
+		assert.deepEqual(a4(p), { fila: false, aviso: false, marcada: false });
+		assert.equal(p.campo('tutor-salud-boton').textContent, 'Afegir informació de salut');
+		p.rellenarTodo();
+		await p.enviar();
+		assert.equal('salud' in p.envios[0]!, false);
+	});
+
+	it('al vaciar todos los datos, A4 se oculta y se DESMARCA', async () => {
+		const p = await abrirS5();
+		p.escribir({ 'tutor-salud-alergias': 'Pol·len', 'tutor-salud-medicacion': 'Inhalador' });
+		p.marcar('tutor-a4');
+		p.escribir({ 'tutor-salud-alergias': '' });
+		assert.deepEqual(a4(p), { fila: true, aviso: true, marcada: true });
+		p.escribir({ 'tutor-salud-medicacion': ' ' });
+		assert.deepEqual(a4(p), { fila: false, aviso: false, marcada: false });
+		p.escribir({ 'tutor-salud-medicacion': 'Inhalador' });
+		assert.equal(p.campo('tutor-a4').checked, false, 'al volver sale sin marcar');
+	});
+
+	it('plegar el tramo no borra: el botón cuenta los campos y A4 sigue en su sitio', async () => {
+		const p = await abrirS5();
+		const boton = p.campo('tutor-salud-boton');
+		p.pulsar('tutor-salud-boton');
+		assert.equal(p.campo('tutor-salud-contenido').hidden, false);
+		assert.equal(boton.getAttribute('aria-expanded'), 'true');
+		p.escribir({ 'tutor-salud-alergias': 'Pol·len' });
+		assert.equal(boton.textContent, 'Informació de salut (1 camp emplenat)');
+		p.escribir({ 'tutor-salud-observaciones': 'Ulleres' });
+		p.marcar('tutor-a4');
+		p.pulsar('tutor-salud-boton');
+		assert.equal(p.campo('tutor-salud-contenido').hidden, true);
+		assert.equal(boton.getAttribute('aria-expanded'), 'false');
+		assert.equal(boton.textContent, 'Informació de salut (2 camps emplenats)');
+		assert.equal(p.campo('tutor-salud-alergias').value, 'Pol·len');
+		assert.deepEqual(a4(p), { fila: true, aviso: true, marcada: true });
+	});
+
+	it('«Esborrar la informació de salut» vacía los cinco, desmarca A4 y la oculta', async () => {
+		const p = await abrirS5();
+		p.pulsar('tutor-salud-boton');
+		p.escribir(Object.fromEntries(CAMPOS_DE_SALUD.map((campo) => [`tutor-salud-${campo}`, 'x'])));
+		p.marcar('tutor-a4');
+		p.pulsar('tutor-salud-borrar');
+		assert.deepEqual(CAMPOS_DE_SALUD.map((campo) => p.campo(`tutor-salud-${campo}`).value), ['', '', '', '', '']);
+		assert.deepEqual(a4(p), { fila: false, aviso: false, marcada: false });
+		assert.equal(p.campo('tutor-salud-boton').textContent, 'Afegir informació de salut');
+		assert.equal(p.campo('tutor-salud-contenido').hidden, false, 'borrar no pliega');
+	});
+
+	it('con salud y sin A4 no se envía: el error explica las dos salidas, en su fila y en el resumen en su orden', async () => {
+		const p = await abrirS5();
+		p.rellenarTodo();
+		p.campo('tutor-a3').checked = false;
+		p.campo('tutor-a5').checked = false;
+		p.escribir({ 'tutor-salud-alergias': 'Pol·len' });
+		await p.enviar();
+		assert.equal(p.envios.length, 0);
+		assert.equal(p.errorDe('tutor-a4'), t('ca', 'error_salud_sin_consentimiento'));
+		assert.deepEqual(p.enlacesDelResumen().map(([href]) => href), ['#tutor-a3', '#tutor-a4', '#tutor-a5']);
+		p.escribir({ 'tutor-salud-alergias': '' });
+		assert.equal(p.errorDe('tutor-a4'), null, 'sin datos, el error de A4 se va con la casilla');
+	});
+
+	it('con salud y A4 se envían solo los campos escritos, sin los espacios de los extremos', async () => {
+		const p = await abrirS5();
+		p.rellenarTodo();
+		p.escribir({ 'tutor-salud-alergias': '  Pol·len\n', 'tutor-salud-lesiones': '   ' });
+		p.marcar('tutor-a4');
+		await p.enviar();
+		assert.deepEqual(p.envios[0]!.salud, { alergias: 'Pol·len' });
+		assert.equal(p.envios[0]!.casillas.a4, true);
+	});
+
+	it('si el envío falla, los datos de salud siguen; tras el éxito no queda ninguno', async () => {
+		const p = await abrirS5({ respuestas: [{ ok: false, error: 'no_disponible' }] });
+		p.rellenarTodo();
+		p.pulsar('tutor-salud-boton');
+		p.escribir({ 'tutor-salud-enfermedad': 'Asma' });
+		p.marcar('tutor-a4');
+		await p.enviar();
+		assert.equal(p.campo('tutor-salud-enfermedad').value, 'Asma');
+		await p.enviar();
+		assert.equal(p.campo('tutor-salud-enfermedad').value, '');
+		assert.equal(p.campo('tutor-salud-contenido').hidden, true);
+		assert.equal(p.campo('tutor-salud-boton').textContent, 'Afegir informació de salut');
+		assert.deepEqual(a4(p), { fila: false, aviso: false, marcada: false });
+		assert.ok(!JSON.stringify(p.pasos).includes('Asma'), 'la salud no pasa a S6');
 	});
 });
