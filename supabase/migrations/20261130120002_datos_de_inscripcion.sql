@@ -142,9 +142,13 @@ create trigger jugador_validar_categoria
   before insert or update of equipo_id, torneo, fecha_nacimiento on inscripciones.jugador
   for each row execute function inscripciones.jugador_validar_categoria();
 
--- Un menor (sin correo propio) no pasa a inscrito ni a pagado sin su registro de
--- autorización (constitución IV, SC-005). La tabla registro_autorizacion se crea
--- en la migración 3; la función se resuelve al ejecutarse, no al crearse.
+-- Un menor no pasa a inscrito ni a pagado sin su registro de autorización
+-- (constitución IV, SC-005). Es menor quien tiene una fila en `tutor` (una por menor,
+-- data-model §4): está en otra tabla, así que el mismo UPDATE que cambia el estado no
+-- puede quitarla, como sí podría poner un correo en la fila nueva. Al insertar aún no
+-- hay tutor (va después, por la clave foránea): ahí vale la falta de correo propio.
+-- La tabla registro_autorizacion se crea en la migración 3; la función se resuelve al
+-- ejecutarse, no al crearse.
 create function inscripciones.jugador_menor_exige_autorizacion()
 returns trigger
 language plpgsql
@@ -152,7 +156,9 @@ security definer
 set search_path = ''
 as $$
 begin
-  if new.correo is null and new.estado <> 'pendiente_verificacion' then
+  if new.estado <> 'pendiente_verificacion'
+     and (new.correo is null
+          or exists (select 1 from inscripciones.tutor t where t.jugador_id = new.id)) then
     if not exists (
       select 1 from inscripciones.registro_autorizacion r
        where r.jugador_id = new.id

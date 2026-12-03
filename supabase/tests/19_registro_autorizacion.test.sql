@@ -1,7 +1,7 @@
 -- pgTAP 19: la prueba de la autorización (T137 y T138, spec 002 US12, HU-10, FR-053 a FR-055, SC-005;
 -- data-model §2 y §5). El registro se crea con las RPC de verdad: inscribir_menor y verificar_inscripcion.
 begin;
-select plan(23);
+select plan(25);
 
 delete from inscripciones.equipo;
 update inscripciones.torneo set cerrada_a_mano = false, cierre_efectivo = now() + interval '30 days';
@@ -66,8 +66,11 @@ begin
   begin
     execute p_sql;
     v_resultado := 'permitido';
-  exception when insufficient_privilege then
-    v_resultado := 'denegado';
+  exception
+    when insufficient_privilege then
+      v_resultado := 'denegado';
+    when check_violation then
+      v_resultado := 'rechazado';
   end;
   reset role;
   return v_resultado;
@@ -162,6 +165,14 @@ select is(
   'jugador_no_verificado', 'admin_marcar_pago sobre un pendiente de verificación: rechazado');
 select is((select estado::text from inscripciones.jugador where id = pg_temp.jugador('Menor Pendiente')),
   'pendiente_verificacion', 'y sigue pendiente');
+
+-- Con la clave del servidor, darle correo en el mismo UPDATE no lo convierte en adulto.
+select is(pg_temp.como('service_role', format(
+    $q$ update inscripciones.jugador set correo = 'colado@example.test', correo_norm = 'colado@example.test',
+               estado = 'inscrito_pendiente_pago' where id = %L $q$, pg_temp.jugador('Menor Pendiente'))),
+  'rechazado', 'UPDATE con service_role que pone correo y estado a la vez: rechazado');
+select is((select estado::text || ',' || coalesce(correo, '-') from inscripciones.jugador where id = pg_temp.jugador('Menor Pendiente')),
+  'pendiente_verificacion,-', 'y no cambia nada');
 
 -- La RPC de adultos con los datos de un menor, por el enlace de su equipo y por el de un equipo de adultos.
 create function pg_temp.como_adulto(p_token text)
