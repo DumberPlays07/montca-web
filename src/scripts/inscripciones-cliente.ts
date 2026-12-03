@@ -29,7 +29,7 @@ import { mensajeCompartir } from '../components/inscripciones/textos-crear-equip
 import { rellenar, t, textosInscripciones } from '../components/inscripciones/textos-inscripciones.ts';
 import { equiposPorCategoria, fechaEnMadrid, plazasCategoria } from '../lib/eventos/estado.ts';
 import type { FuentePlazas } from '../lib/eventos/fuente-plazas.ts';
-import { LIMITES_POR_DEFECTO, categoriaPorFecha } from '../lib/inscripciones/categoria.ts';
+import { LIMITES_POR_DEFECTO, categoriaPorAnio, categoriaPorFecha } from '../lib/inscripciones/categoria.ts';
 import { LONGITUD_MAXIMA_NOMBRE, limpiarNombre } from '../lib/inscripciones/normalizar.ts';
 import { esCorreoValido, esFechaFutura, esFechaValida, esTelefonoValido } from '../lib/inscripciones/validaciones.ts';
 import { limitarTiempo } from '../lib/tiempo-maximo.ts';
@@ -506,6 +506,26 @@ const LONGITUD_MAXIMA_NOMBRE_CAMPO = LONGITUD_MAXIMA_NOMBRE;
  */
 export function validarCrearEquipo(variante: VarianteCrearEquipo, valores: ValoresCrearEquipo): Record<string, string> {
 	const campos: Record<string, string> = {};
+	const { nombre, correo, telefono, emergencia, casillasObligatorias } = comprobadores(campos);
+	nombre('equipo.nombre', valores.equipo);
+	if (variante === 'juvenil-senior') {
+		nombre('capitan.nombre', valores.nombre);
+		correo('capitan.correo', valores.correo);
+		telefono('capitan.telefono', valores.telefono);
+		emergencia('capitan', valores);
+		casillasObligatorias(valores.casillas);
+	} else {
+		correo('contacto.correo', valores.correo);
+		telefono('contacto.telefono', valores.telefono);
+		if (valores.casillas.privacidadLeida !== true) {
+			campos.privacidadLeida = 'obligatoria';
+		}
+	}
+	return campos;
+}
+
+/** Las comprobaciones de campo que comparten S1 y S4: cada una anota en `campos` un código por ruta del contrato. */
+function comprobadores(campos: Record<string, string>) {
 	const nombre = (ruta: string, texto: string) => {
 		const resultado = limpiarNombre(texto, LONGITUD_MAXIMA_NOMBRE_CAMPO);
 		if (!resultado.ok) {
@@ -526,31 +546,23 @@ export function validarCrearEquipo(variante: VarianteCrearEquipo, valores: Valor
 			campos[ruta] = 'formato';
 		}
 	};
-	nombre('equipo.nombre', valores.equipo);
-	if (variante === 'juvenil-senior') {
-		nombre('capitan.nombre', valores.nombre);
-		correo('capitan.correo', valores.correo);
-		telefono('capitan.telefono', valores.telefono);
-		// Con nombre de contacto de emergencia hace falta su teléfono; un teléfono solo se admite.
+	// Con nombre de contacto de emergencia hace falta su teléfono; un teléfono solo se admite.
+	const emergencia = (persona: string, valores: { emergenciaNombre: string; emergenciaTelefono: string }) => {
 		if (valores.emergenciaNombre.trim() !== '') {
-			nombre('capitan.contactoEmergencia.nombre', valores.emergenciaNombre);
+			nombre(`${persona}.contactoEmergencia.nombre`, valores.emergenciaNombre);
 		}
 		if (valores.emergenciaNombre.trim() !== '' || valores.emergenciaTelefono.trim() !== '') {
-			telefono('capitan.contactoEmergencia.telefono', valores.emergenciaTelefono);
+			telefono(`${persona}.contactoEmergencia.telefono`, valores.emergenciaTelefono);
 		}
+	};
+	const casillasObligatorias = (casillas: Readonly<Record<string, boolean>>) => {
 		for (const casilla of CASILLAS_OBLIGATORIAS_ADULTO) {
-			if (valores.casillas[casilla] !== true) {
+			if (casillas[casilla] !== true) {
 				campos[`casillas.${casilla}`] = 'obligatoria';
 			}
 		}
-	} else {
-		correo('contacto.correo', valores.correo);
-		telefono('contacto.telefono', valores.telefono);
-		if (valores.casillas.privacidadLeida !== true) {
-			campos.privacidadLeida = 'obligatoria';
-		}
-	}
-	return campos;
+	};
+	return { nombre, correo, telefono, emergencia, casillasObligatorias };
 }
 
 const CASILLAS_OBLIGATORIAS_ADULTO = ['normas', 'aptitud', 'proteccionDatos'] as const;
@@ -579,26 +591,37 @@ export function construirPeticionCrearEquipo(
 			privacidadLeida: valores.casillas.privacidadLeida === true,
 		};
 	}
+	return {
+		...comun,
+		capitan: personaAdulta(valores, datos.fechaNacimiento),
+		casillas: casillasDeAdulto(valores.casillas),
+	};
+}
+
+type ValoresPersona = Pick<ValoresCrearEquipo, 'nombre' | 'correo' | 'telefono' | 'emergenciaNombre' | 'emergenciaTelefono'>;
+
+/** El capitán de `/api/equipos` y el jugador de `/api/jugadores/adulto` tienen la misma forma (contrato). */
+function personaAdulta(valores: ValoresPersona, fechaNacimiento: string) {
 	const emergencia = {
 		nombre: valores.emergenciaNombre.trim(),
 		telefono: valores.emergenciaTelefono.trim(),
 	};
 	return {
-		...comun,
-		capitan: {
-			nombre: valores.nombre.trim(),
-			fechaNacimiento: datos.fechaNacimiento,
-			correo: valores.correo.trim(),
-			telefono: valores.telefono.trim(),
-			...(emergencia.nombre === '' && emergencia.telefono === '' ? {} : { contactoEmergencia: emergencia }),
-		},
-		casillas: {
-			normas: valores.casillas.normas === true,
-			aptitud: valores.casillas.aptitud === true,
-			proteccionDatos: valores.casillas.proteccionDatos === true,
-			imagen: valores.casillas.imagen === true,
-			infoActividades: valores.casillas.infoActividades === true,
-		},
+		nombre: valores.nombre.trim(),
+		fechaNacimiento,
+		correo: valores.correo.trim(),
+		telefono: valores.telefono.trim(),
+		...(emergencia.nombre === '' && emergencia.telefono === '' ? {} : { contactoEmergencia: emergencia }),
+	};
+}
+
+function casillasDeAdulto(casillas: Readonly<Record<string, boolean>>) {
+	return {
+		normas: casillas.normas === true,
+		aptitud: casillas.aptitud === true,
+		proteccionDatos: casillas.proteccionDatos === true,
+		imagen: casillas.imagen === true,
+		infoActividades: casillas.infoActividades === true,
 	};
 }
 
@@ -1061,6 +1084,283 @@ export function iniciarCrearEquipo(pagina: HTMLElement, opciones: OpcionesCrearE
 }
 
 // ---------------------------------------------------------------------------------------------
+// S4 · Inscripción juvenil/sénior (T104, diseno.md S4, FR-032 a FR-034 y FR-041)
+// ---------------------------------------------------------------------------------------------
+
+const RUTA_JUGADOR_ADULTO = '/api/jugadores/adulto';
+
+/** Ruta del campo en la petición → `id` del primer control en `FormularioAdulto`. */
+const CAMPOS_DE_S4: Readonly<Record<string, string>> = {
+	'jugador.nombre': 'adulto-nombre',
+	'jugador.fechaNacimiento': 'adulto-fecha-dia',
+	'jugador.correo': 'adulto-correo',
+	'jugador.telefono': 'adulto-telefono',
+	'jugador.contactoEmergencia.nombre': 'adulto-emergencia-nombre',
+	'jugador.contactoEmergencia.telefono': 'adulto-emergencia-telefono',
+	'casillas.normas': 'adulto-normas',
+	'casillas.aptitud': 'adulto-aptitud',
+	'casillas.proteccionDatos': 'adulto-proteccionDatos',
+};
+
+/** La fecha son tres controles con un solo error, que no se llama como el primero. */
+function idDeErrorDeS4(campo: string): string {
+	return campo === 'adulto-fecha-dia' ? 'adulto-fecha-error' : `${campo}-error`;
+}
+
+/** Solo juvenil/sénior: el año decide (FR-001). */
+function errorDeAnyoAdulto(anyo: number): 'fuera_de_categoria' | 'sin_categoria' | null {
+	const categoria = categoriaPorAnio(anyo);
+	if (categoria === 'infantil-cadet') {
+		return 'fuera_de_categoria';
+	}
+	return categoria === 'sin-categoria' ? 'sin_categoria' : null;
+}
+
+/** El código de error de la fecha de nacimiento del jugador, o `null` si vale. */
+function errorDeFechaAdulto(partes: PartesDeFecha, hoy: string): string | null {
+	const fecha = leerFechaCapitan(partes, hoy);
+	return fecha.ok ? errorDeAnyoAdulto(fecha.anio) : fecha.motivo;
+}
+
+/**
+ * Al salir del campo del año (diseno.md S4): el año ya dice la categoría aunque falten el día o el mes, que no se
+ * marcan mientras se escriben. Con la fecha completa se comprueba entera.
+ */
+function errorDeFechaAlSalirDelAnyo(partes: PartesDeFecha, hoy: string): string | null {
+	const anyo = partes.anyo.trim();
+	if (anyo === '') {
+		return null;
+	}
+	if (!/^\d{4}$/.test(anyo)) {
+		return 'formato';
+	}
+	if (partes.dia.trim() !== '' && partes.mes.trim() !== '') {
+		return errorDeFechaAdulto(partes, hoy);
+	}
+	return Number(anyo) > Number(hoy.slice(0, 4)) ? 'futura' : errorDeAnyoAdulto(Number(anyo));
+}
+
+function textoDeErrorDeS4(lang: Idioma, ruta: string, codigo: string): string {
+	if (codigo === 'fuera_de_categoria') {
+		return diccionario(lang).error_fuera_de_categoria_jugador_infantil;
+	}
+	if (codigo === 'sin_categoria') {
+		return diccionario(lang).error_sin_categoria_jugador;
+	}
+	return textoDeErrorDeCampo(lang, ruta, codigo);
+}
+
+type ValoresAdulto = ValoresPersona & { fecha: PartesDeFecha; casillas: Readonly<Record<string, boolean>> };
+
+function leerFechaDe(formulario: ParentNode): PartesDeFecha {
+	return { dia: valorDe(formulario, 'fecha-dia'), mes: valorDe(formulario, 'fecha-mes'), anyo: valorDe(formulario, 'fecha-anyo') };
+}
+
+/** Los `campos` salen en el orden de la pantalla: así los lista el resumen. */
+function validarAdulto(valores: ValoresAdulto, hoy: string): Record<string, string> {
+	const campos: Record<string, string> = {};
+	const { nombre, correo, telefono, emergencia, casillasObligatorias } = comprobadores(campos);
+	nombre('jugador.nombre', valores.nombre);
+	const errorDeFecha = errorDeFechaAdulto(valores.fecha, hoy);
+	if (errorDeFecha !== null) {
+		campos['jugador.fechaNacimiento'] = errorDeFecha;
+	}
+	correo('jugador.correo', valores.correo);
+	telefono('jugador.telefono', valores.telefono);
+	emergencia('jugador', valores);
+	casillasObligatorias(valores.casillas);
+	return campos;
+}
+
+interface EquipoDeS4 {
+	/** El token de invitación del enlace: el formulario no admite el código (FR-028). */
+	token: string;
+	nombre: string;
+	/** De los datos del evento; `null` si no está la categoría. */
+	max: number | null;
+}
+
+interface FormularioDeUnirse {
+	preparar(equipo: EquipoDeS4): void;
+	ocultar(): void;
+}
+
+/**
+ * `FormularioAdulto` dentro de la página de unirse: validación, envío a `/api/jugadores/adulto` y sus dos
+ * pantallas (equipo lleno y éxito). `bloquear` enseña las pantallas de la propia página de unirse. `null` si la
+ * página no lleva el formulario. Nada de lo escrito se guarda en el navegador.
+ */
+function iniciarFormularioAdulto(
+	marco: HTMLElement,
+	opciones: OpcionesUnirse & { lang: Idioma; bloquear: (pantalla: 'unirse-cerradas' | 'unirse-enlace-no-valido') => void },
+): FormularioDeUnirse | null {
+	const { lang } = opciones;
+	const raiz = marco.querySelector<HTMLElement>('[data-formulario-adulto]');
+	const formulario = raiz?.querySelector<HTMLFormElement>('form[data-formulario="adulto"]');
+	const boton = formulario?.querySelector<HTMLElement>('[data-boton-enviar]');
+	if (!raiz || !formulario || !boton) {
+		return null;
+	}
+	const cabecera = marco.querySelector<HTMLElement>('[data-cabecera-equipo]');
+	const pantallaCompleta = raiz.querySelector<HTMLElement>('#adulto-pantalla-completo');
+	const pantallaExito = raiz.querySelector<HTMLElement>('#adulto-pantalla-exito');
+	const fraseCompleta = pantallaCompleta?.querySelector<HTMLElement>('[data-frase-equipo-lleno]');
+	const fraseExito = pantallaExito?.querySelector<HTMLElement>('[data-frase-exito]');
+	// Las plantillas se guardan antes de rellenarlas: otro equipo no hereda el nombre del anterior.
+	const plantillaCompleta = fraseCompleta?.textContent ?? '';
+	const plantillaExito = fraseExito?.textContent ?? '';
+	const aviso = formulario.querySelector<HTMLElement>('[data-aviso-envio]');
+	const proteccion = protegerDatosSinEnviar(window, [formulario]);
+	const hoy = () => fechaEnMadrid((opciones.ahora ?? (() => new Date()))());
+
+	let equipo: EquipoDeS4 | null = null;
+	let claveEnvio = '';
+	let terminado = false;
+	/** Cambia cada vez que la página vuelve a resolver el enlace: una respuesta anterior ya no se pinta. */
+	let turno = 0;
+
+	function pintarError(campo: string, texto: string | null): void {
+		pintarErrorCampo(formulario!, campo, texto, idDeErrorDeS4(campo));
+	}
+
+	function mostrarErroresEnResumen(errores: ErrorDeCampo[]): void {
+		const resumen = formulario!.querySelector<HTMLElement>('[data-resumen-errores]');
+		if (resumen !== null) {
+			mostrarResumenErrores(resumen, tituloResumenErrores(lang, errores.length), errores);
+		}
+	}
+
+	/** Falso si ninguno de los `campos` es de este formulario. */
+	function pintarCampos(campos: Readonly<Record<string, string>>): boolean {
+		const errores = Object.entries(campos)
+			.filter(([ruta]) => CAMPOS_DE_S4[ruta] !== undefined)
+			.map(([ruta, codigo]) => ({ campo: CAMPOS_DE_S4[ruta]!, texto: textoDeErrorDeS4(lang, ruta, codigo) }));
+		if (errores.length > 0) {
+			for (const error of errores) {
+				pintarError(error.campo, error.texto);
+			}
+			mostrarErroresEnResumen(errores);
+		}
+		return errores.length > 0;
+	}
+
+	function avisar(texto: string): void {
+		aviso?.querySelector('[data-texto-aviso]')?.replaceChildren(texto);
+		mostrar(aviso, true);
+	}
+
+	function mostrarPantalla(pantalla: HTMLElement | null): void {
+		terminado = true;
+		proteccion.marcarEnviado();
+		mostrar(cabecera, false);
+		mostrar(formulario, false);
+		mostrar(pantalla, true);
+		pantalla?.querySelector<HTMLElement>('h1')?.focus();
+	}
+
+	async function enviar(): Promise<void> {
+		mostrar(aviso, false);
+		limpiarErrores(formulario!);
+		const valores: ValoresAdulto = { ...leerValores(formulario!), fecha: leerFechaDe(formulario!) };
+		const locales = validarAdulto(valores, hoy());
+		const fecha = leerFechaCapitan(valores.fecha, hoy());
+		if (Object.keys(locales).length > 0 || !fecha.ok) {
+			pintarCampos(locales);
+			return;
+		}
+		const miTurno = turno;
+		const { token, nombre, max } = equipo!;
+		const respuesta = await opciones.cliente.llamar(RUTA_JUGADOR_ADULTO, {
+			idioma: lang,
+			claveEnvio,
+			token,
+			jugador: personaAdulta(valores, fecha.fecha),
+			casillas: casillasDeAdulto(valores.casillas),
+		});
+		if (miTurno !== turno) {
+			return;
+		}
+		if (respuesta.ok) {
+			const confirmado = (respuesta.equipo as { nombre?: string } | undefined)?.nombre ?? nombre;
+			fraseExito?.replaceChildren(rellenar(plantillaExito, { equipo: confirmado }));
+			// Si el correo no salió (FR-024), no se dice que se ha enviado.
+			mostrar(pantallaExito?.querySelector('[data-exito-pago]'), respuesta.avisoCorreo !== true);
+			mostrarPantalla(pantallaExito);
+			return;
+		}
+		switch (respuesta.error) {
+			case 'inscripciones_cerradas':
+				proteccion.marcarEnviado();
+				opciones.bloquear('unirse-cerradas');
+				return;
+			case 'enlace_no_valido':
+				proteccion.marcarEnviado();
+				opciones.bloquear('unirse-enlace-no-valido');
+				return;
+			case 'equipo_completo':
+				// Sin cifra conocida la frase se quita entera: mejor callar que decir un máximo inventado.
+				fraseCompleta?.replaceChildren(max === null ? '' : rellenar(plantillaCompleta, { equipo: nombre, max }));
+				mostrar(fraseCompleta, max !== null);
+				mostrarPantalla(pantallaCompleta);
+				return;
+			case 'jugador_duplicado':
+				// Solo en el resumen (diseno.md S4): el nombre escrito no está mal.
+				mostrarErroresEnResumen([{ campo: 'adulto-nombre', texto: textoDeError(lang, respuesta) }]);
+				return;
+			case 'fuera_de_categoria':
+			case 'sin_categoria':
+				pintarCampos({ 'jugador.fechaNacimiento': respuesta.error });
+				return;
+			default:
+				if (!pintarCampos(respuesta.campos ?? {})) {
+					avisar(textoDeError(lang, respuesta));
+				}
+		}
+	}
+
+	formulario.addEventListener('submit', (evento) => {
+		evento.preventDefault();
+		if (equipo !== null) {
+			void ejecutarOcupado(boton, enviar);
+		}
+	});
+	// Al salir de un campo, solo el formato (diseno.md §2): no se marca un error mientras se escribe.
+	formulario.querySelector('#adulto-fecha-anyo')?.addEventListener('blur', () => {
+		const codigo = errorDeFechaAlSalirDelAnyo(leerFechaDe(formulario), hoy());
+		pintarError('adulto-fecha-dia', codigo === null ? null : textoDeErrorDeS4(lang, 'jugador.fechaNacimiento', codigo));
+	});
+	formulario.querySelector('#adulto-correo')?.addEventListener('blur', () => {
+		const correo = valorDe(formulario, 'correo').trim();
+		pintarError('adulto-correo', correo === '' || esCorreoValido(correo) ? null : diccionario(lang).campo_correo);
+	});
+
+	return {
+		preparar(nuevo) {
+			turno += 1;
+			if (nuevo.token !== equipo?.token) {
+				// Otro equipo es otro envío; después de uno terminado, además, el formulario empieza vacío.
+				claveEnvio = crearClaveEnvio();
+				if (terminado) {
+					formulario.reset();
+				}
+				terminado = false;
+				mostrar(aviso, false);
+				limpiarErrores(formulario);
+			}
+			equipo = nuevo;
+			mostrar(pantallaCompleta, false);
+			mostrar(pantallaExito, false);
+			mostrar(formulario, true);
+			mostrar(raiz, true);
+		},
+		ocultar() {
+			turno += 1;
+			mostrar(raiz, false);
+		},
+	};
+}
+
+// ---------------------------------------------------------------------------------------------
 // Página de unirse: entrar con el enlace (T085, US5)
 // ---------------------------------------------------------------------------------------------
 
@@ -1119,6 +1419,8 @@ export function maximoDeJugadores(categorias: ReadonlyArray<{ id: string; maxJug
 
 export interface OpcionesUnirse {
 	cliente: ClienteApi;
+	/** Solo para las pruebas. */
+	ahora?: () => Date;
 }
 
 const PANTALLAS_DE_UNIRSE = ['unirse-enlace-no-valido', 'unirse-cerradas', 'unirse-completo', 'unirse-servicio-caido'] as const;
@@ -1128,8 +1430,8 @@ const PANTALLAS_DE_UNIRSE = ['unirse-enlace-no-valido', 'unirse-cerradas', 'unir
  * categoría (con el nombre del equipo) o la pantalla de estado que toque. `raiz` es `[data-pagina-unirse-equipo]`.
  *
  * El nombre del equipo se escribe como texto con la respuesta de la API: no está nunca en el HTML publicado
- * (FR-088). Los formularios de S4 y S5 (US8, US9) llegan después: aquí el hueco del formulario queda vacío y lleva
- * `data-formulario="adulto|tutor"` para que cada historia enchufe el suyo.
+ * (FR-088). El hueco del formulario lleva `data-formulario="adulto|tutor"`: con `adulto` se enseña S4
+ * (`iniciarFormularioAdulto`); S5 (US9) todavía no existe.
  * Si la dirección cambia de fragmento (el código canjeado desde esta misma página), se vuelve a resolver.
  */
 export function iniciarUnirse(raiz: HTMLElement, opciones: OpcionesUnirse): void {
@@ -1151,11 +1453,17 @@ export function iniciarUnirse(raiz: HTMLElement, opciones: OpcionesUnirse): void
 	// El interior del `h1` tal como llega (barra y texto de carga, con sus estilos): se restaura al volver a cargar.
 	const interiorDeCarga = Array.from(nombreEquipo?.childNodes ?? []).map((nodo) => nodo.cloneNode(true));
 	let peticionEnCurso = 0;
+	const adulto = iniciarFormularioAdulto(marco, {
+		...opciones,
+		lang: raiz.dataset.idioma === 'es' ? 'es' : 'ca',
+		bloquear: (id) => verPantalla(id),
+	});
 
 	function verSoloCarga(): void {
 		mostrar(cabecera, true);
 		mostrar(carga, true);
 		mostrar(hueco, false);
+		adulto?.ocultar();
 		for (const pantalla of pantallas) {
 			mostrar(pantalla, false);
 		}
@@ -1184,6 +1492,12 @@ export function iniciarUnirse(raiz: HTMLElement, opciones: OpcionesUnirse): void
 					hueco.dataset.formulario = pantalla.formulario;
 					hueco.dataset.categoria = pantalla.categoria;
 					mostrar(hueco, true);
+				}
+				if (pantalla.formulario === 'adulto') {
+					const { t: token } = leerFragmento(window.location.hash);
+					if (token !== undefined) {
+						adulto?.preparar({ token, nombre: pantalla.nombre, max: maximoDeJugadores(maximos, pantalla.categoria) });
+					}
 				}
 				nombreEquipo?.focus();
 				return;

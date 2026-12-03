@@ -269,7 +269,7 @@ description: "Tareas de la spec 002: inscripciones del Torneo de Navidad"
 - [x] T101 [US8] Saúl · `src/lib/inscripciones/casos-de-uso/inscribir-adulto.ts` y ruta `POST /api/jugadores/adulto` en `netlify/functions/api-publica.mts` (contracts/api-publica.md)
 - [x] T102 [P] [US8] Saúl · Claves de S4 (campos, «L'equip s'ha completat mentre emplenava el formulari», éxito sin fecha límite de pago) en `textos-inscripciones.ts` (diseno.md S4, FR-059)
 - [x] T103 [P] [US8] Pablo · `src/components/inscripciones/FormularioAdulto.astro` (S4): nombre del equipo arriba, datos, contacto de emergencia opcional, 5 casillas y capa `inscripcion-juvenil-senior` (diseno.md S4, FR-032, FR-041)
-- [ ] T104 [US8] Saúl · En `src/scripts/inscripciones-cliente.ts`: envío de S4, año fuera de categoría al salir del campo, equipo lleno → pantalla de estado y pantalla de éxito (diseno.md S4)
+- [x] T104 [US8] Saúl · En `src/scripts/inscripciones-cliente.ts`: envío de S4, año fuera de categoría al salir del campo, equipo lleno → pantalla de estado y pantalla de éxito (diseno.md S4)
 - [x] T105 [US8] Saúl · En `pruebas/concurrencia/ultima-plaza.test.ts`: 20 `inscribir_jugador_adulto` con 1 plaza → 1 éxito y 19 `equipo_completo` (SC-003)
 - [x] T106 [US8] Saúl · E2E `pruebas/e2e/e4-adulto.test.ts`, incluidas peticiones manipuladas (año de otra categoría, jugador ya inscrito, `codigo` en lugar de token) y un jugador de 16 y otro de 17 años que se inscriben sin tutor (plan §4, E4; US7 crit. 4; FR-011, FR-028)
 
