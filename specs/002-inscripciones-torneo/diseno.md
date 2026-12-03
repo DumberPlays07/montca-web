@@ -450,6 +450,22 @@ Vosté. Una página, cinco tramos (D1). Es la pantalla más larga y la más deli
 
 **Segundo contacto (tramo 3).** «Afegir un segon contacte» despliega nombre, teléfono y relación con el menor (texto libre) y se convierte en «Llevar el segon contacte», que **vacía y pliega** los tres campos. Sin él, se acepta (FR-037).
 
+Los tres datos van juntos. Si se rellena alguno, cada uno que falte lleva su frase, en el campo y en el resumen (aprobadas el 03/12/2026):
+
+| Falta | Valenciano | Castellano |
+|---|---|---|
+| Nombre | «Escriga també el nom del segon contacte, o lleve'l.» | «Escriba también el nombre del segundo contacto, o quítelo.» |
+| Teléfono | «Escriga també el telèfon del segon contacte, o lleve'l.» | «Escriba también el teléfono del segundo contacto, o quítelo.» |
+| Relación | «Escriga també la relació del segon contacte amb el menor, o lleve'l.» | «Escriba también la relación del segundo contacto con el menor, o quítelo.» |
+
+**Etiquetas del resumen de errores.** Los datos que se repiten dicen de quién son **solo en el resumen**; al lado del campo sigue la etiqueta de siempre. Los demás campos usan en el resumen su propia etiqueta (aprobadas el 03/12/2026).
+
+| Campo | Valenciano | Castellano |
+|---|---|---|
+| Nombre del tutor, del menor y del segundo contacto | «Nom i cognoms del tutor / del menor / del segon contacte» | «Nombre y apellidos del tutor / del menor / del segundo contacto» |
+| Fecha del tutor y del menor | «Data de naixement del tutor / del menor» | «Fecha de nacimiento del tutor / del menor» |
+| Teléfono del tutor y del segundo contacto | «Telèfon del tutor / del segon contacte» | «Teléfono del tutor / del segundo contacto» |
+
 **Salud (tramo 4).** «Afegir informació de salut» despliega cinco áreas de texto opcionales, en este orden: al·lèrgies; lesions actuals; malaltia o circumstància rellevant per a la pràctica esportiva; medicació d'emergència; altres observacions. Reglas:
 
 - **A4 aparece en el tramo 5, en su sitio (entre A3 y A5), en cuanto algún campo de salud tiene texto** (sin contar espacios), y se anuncia con un `role="status"` en el tramo 4: «Com ha emplenat dades de salut, en les autoritzacions apareix la casella A4, que és obligatòria.» Se quita cuando se vacían todos, y **se desmarca** al quitarse: no queda un consentimiento sin datos.
