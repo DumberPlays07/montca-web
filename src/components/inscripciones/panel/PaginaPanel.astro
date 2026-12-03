@@ -59,6 +59,12 @@ const nombresCategorias = Object.fromEntries(entrada.data.categorias.map((catego
 				</div>
 			</div>
 
+			<noscript>
+				<AvisoFormulario tipo="error">
+					<p>{t(lang, 'panel_sin_javascript')}</p>
+				</AvisoFormulario>
+			</noscript>
+
 			<PasoVerificacion lang={lang} />
 
 			<!-- La región está siempre; lo que aparece y desaparece es su texto. -->

@@ -283,7 +283,7 @@ export function iniciarPanel(raiz: HTMLElement, opciones: OpcionesPanel): void {
 		if (fallo.error === 'limite_intentos') {
 			return texto('panel_error_limite_intentos', { espera: formatearEspera(lang, fallo.reintentarEnSegundos) });
 		}
-		return texto('panel_error_cargar');
+		return texto('panel_error_entrar');
 	}
 
 	function entrar(): void {
@@ -890,8 +890,8 @@ export function iniciarPanel(raiz: HTMLElement, opciones: OpcionesPanel): void {
 		if (!respuesta.ok) {
 			if (!expulsado(respuesta)) {
 				boton.focus();
-				estadoDeFila(jugador.id, texto('panel_error_cargar'));
-				anunciar(texto('panel_error_cargar'));
+				estadoDeFila(jugador.id, texto('panel_error_cargar_datos'));
+				anunciar(texto('panel_error_cargar_datos'));
 			}
 			return;
 		}
@@ -1061,7 +1061,7 @@ export function iniciarPanel(raiz: HTMLElement, opciones: OpcionesPanel): void {
 			}
 			if (!respuesta.ok) {
 				if (!expulsado(respuesta)) {
-					anunciar(texto('panel_error_cargar'));
+					anunciar(texto('panel_error_cargar_datos'));
 				}
 				return;
 			}
@@ -1246,7 +1246,7 @@ export function iniciarPanel(raiz: HTMLElement, opciones: OpcionesPanel): void {
 		}
 		const jugadores = respuesta.ok ? (respuesta.jugadores as Array<{ nombre: string; equipo: string }>) : [];
 		uno('[data-sin-imagen-recuento]').textContent = !respuesta.ok
-			? texto('panel_error_cargar')
+			? texto('panel_error_cargar_datos')
 			: jugadores.length === 0
 				? texto('panel_sin_imagen_vacia')
 				: texto(jugadores.length === 1 ? 'panel_sin_imagen_recuento_uno' : 'panel_sin_imagen_recuento', { n: jugadores.length });
@@ -1365,7 +1365,7 @@ export function iniciarPanel(raiz: HTMLElement, opciones: OpcionesPanel): void {
 				pedirContrasena();
 			} else {
 				// Las cookies siguen ahí: no se finge que se ha salido.
-				avisar('[data-aviso-salir]', texto('panel_error_desar'));
+				avisar('[data-aviso-salir]', texto('panel_error_salir'));
 			}
 		})();
 	});

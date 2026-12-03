@@ -405,7 +405,7 @@ describe('panel · entrar con contraseña', () => {
 	it('sin servicio: un aviso y sigue en el mismo paso', async () => {
 		const p = await montar({ sesion: [{ ok: false, error: 'no_disponible' }] });
 		await p.entrar();
-		assert.equal(p.aviso('[data-aviso-contrasena]'), t('ca', 'panel_error_cargar'));
+		assert.equal(p.aviso('[data-aviso-contrasena]'), t('ca', 'panel_error_entrar'));
 		assert.ok(p.visible('[data-formulario="contrasena"]'));
 	});
 
@@ -456,7 +456,7 @@ describe('panel · alta del segundo factor la primera vez', () => {
 		await p.entrar();
 		assert.ok(p.visible('[data-formulario="contrasena"]'));
 		assert.ok(!p.visible('[data-formulario="codigo"]'));
-		assert.equal(p.aviso('[data-aviso-contrasena]'), t('ca', 'panel_error_cargar'));
+		assert.equal(p.aviso('[data-aviso-contrasena]'), t('ca', 'panel_error_entrar'));
 	});
 
 	it('al terminar el alta, el QR y la clave se quitan del DOM', async () => {
@@ -559,7 +559,7 @@ describe('panel · salir', () => {
 		await p.verificar();
 		await p.salir();
 		assert.ok(p.visible('[data-contenido-panel]'));
-		assert.equal(p.aviso('[data-aviso-salir]'), t('ca', 'panel_error_desar'));
+		assert.equal(p.aviso('[data-aviso-salir]'), t('ca', 'panel_error_salir'));
 	});
 });
 
@@ -872,7 +872,7 @@ describe("panel · «Sense permís d'imatge»", () => {
 	it('si su consulta falla, el resto del panel se ve y no se afirma que todos dieron permiso', async () => {
 		const p = await dentro({ 'sin-imagen': [{ ok: false, error: 'no_disponible' }] });
 		assert.ok(p.visible('[data-contenido-panel]'));
-		assert.equal(p.uno('[data-sin-imagen-recuento]').textContent, t('ca', 'panel_error_cargar'));
+		assert.equal(p.uno('[data-sin-imagen-recuento]').textContent, t('ca', 'panel_error_cargar_datos'));
 		assert.ok(!p.visible('[data-sin-imagen-ver]'));
 	});
 });
@@ -1162,7 +1162,7 @@ describe('panel · ver los datos de un jugador (FR-089, FR-090)', () => {
 		const p = await dentro({ jugador: [{ ok: false, error: 'no_disponible' }] });
 		await verDatos(p, 'Nil Mas');
 		assert.equal(p.uno('[data-dialogo]').open, false);
-		assert.equal(p.jugador('Nil Mas').querySelector('[data-estado-fila]')!.textContent, t('ca', 'panel_error_cargar'));
+		assert.equal(p.jugador('Nil Mas').querySelector('[data-estado-fila]')!.textContent, t('ca', 'panel_error_cargar_datos'));
 	});
 
 	it('si la sesión caduca con el diálogo abierto, se cierra y no queda nada', async () => {
@@ -1458,6 +1458,38 @@ describe('panel · el foco no se pierde cuando algo falla', () => {
 		const con = await dentro();
 		assert.equal(alternar(con).getAttribute('aria-describedby'), null);
 		assert.equal(alternar(con).getAttribute('aria-expanded'), null);
+	});
+});
+
+describe('panel · frases propias de cada fallo (diseno.md S8)', () => {
+	const FRASES = {
+		panel_entrando: ['Entrant…', 'Entrando…'],
+		panel_error_entrar: ["No s'ha pogut entrar. Cal tornar-ho a provar.", 'No se ha podido entrar. Hay que volver a intentarlo.'],
+		panel_error_salir: ["No s'ha pogut eixir. Cal tornar-ho a provar.", 'No se ha podido salir. Hay que volver a intentarlo.'],
+		panel_error_cargar_datos: ["No s'han pogut carregar les dades. Cal tornar-ho a provar.", 'No se han podido cargar los datos. Hay que volver a intentarlo.'],
+		panel_sin_javascript: ['Cal activar JavaScript per a usar el panell.', 'Hay que activar JavaScript para usar el panel.'],
+	} as const;
+	const componente = (nombre: string) => readFileSync(join(process.cwd(), 'src/components/inscripciones/panel', nombre), 'utf8');
+
+	it('las cinco están en los dos idiomas', () => {
+		for (const [clave, [ca, es]] of Object.entries(FRASES)) {
+			assert.equal(t('ca', clave as keyof typeof FRASES), ca);
+			assert.equal(t('es', clave as keyof typeof FRASES), es);
+		}
+	});
+
+	it('«Entrar» dice «Entrant…» mientras envía', () => {
+		assert.match(componente('PasoVerificacion.astro'), /textoOcupado=\{t\(lang, 'panel_entrando'\)\}/);
+	});
+
+	it('sin JavaScript, la página lo dice', () => {
+		assert.match(componente('PaginaPanel.astro'), /<noscript>[\s\S]*panel_sin_javascript[\s\S]*<\/noscript>/);
+	});
+
+	it('si no cargan los correos fallidos, lo dice', async () => {
+		const p = await dentro({ panel: [{ ...PANEL, ok: true, correosFallidos: 1 }], correos: [{ ok: false, error: 'no_disponible' }] });
+		await p.pulsar(p.uno('[data-correos-revisar]'));
+		assert.equal(anuncio(p), t('ca', 'panel_error_cargar_datos'));
 	});
 });
 

@@ -325,6 +325,11 @@ export const textosInscripciones = {
 		// --- S8 · panell de webmaster (T149, diseno.md S8). Frases neutres; el que ja tenia text es compartix (textos-panel.test.ts) ---
 		// Entrar y segundo paso.
 		panel_entrar: 'Entrar',
+		panel_entrando: 'Entrant…',
+		panel_error_entrar: "No s'ha pogut entrar. Cal tornar-ho a provar.",
+		panel_error_salir: "No s'ha pogut eixir. Cal tornar-ho a provar.",
+		panel_error_cargar_datos: "No s'han pogut carregar les dades. Cal tornar-ho a provar.",
+		panel_sin_javascript: 'Cal activar JavaScript per a usar el panell.',
 		panel_mfa_alta_titulo: 'Cal activar la verificació en dos passos',
 		panel_error_credenciales: 'El correu o la contrasenya no són correctes',
 		panel_error_codigo_mfa: 'El codi no és correcte',
@@ -699,6 +704,11 @@ export const textosInscripciones = {
 		// --- S8 · panel de webmaster (T149, diseno.md S8) ---
 		// Entrar y segundo paso.
 		panel_entrar: 'Entrar',
+		panel_entrando: 'Entrando…',
+		panel_error_entrar: 'No se ha podido entrar. Hay que volver a intentarlo.',
+		panel_error_salir: 'No se ha podido salir. Hay que volver a intentarlo.',
+		panel_error_cargar_datos: 'No se han podido cargar los datos. Hay que volver a intentarlo.',
+		panel_sin_javascript: 'Hay que activar JavaScript para usar el panel.',
 		panel_mfa_alta_titulo: 'Hay que activar la verificación en dos pasos',
 		panel_error_credenciales: 'El correo o la contraseña no son correctos',
 		panel_error_codigo_mfa: 'El código no es correcto',
