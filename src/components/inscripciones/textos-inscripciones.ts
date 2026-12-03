@@ -256,6 +256,18 @@ export const textosInscripciones = {
 		tutor_contacto2_anadir: 'Afegir un segon contacte',
 		tutor_contacto2_quitar: 'Llevar el segon contacte',
 
+		// --- S5 · segon contacte a mitges i etiquetes del resum d'errors, aprovats el 03/12/2026 ---
+		campo_contacto2_falta_nombre: "Escriga també el nom del segon contacte, o lleve'l.",
+		campo_contacto2_falta_telefono: "Escriga també el telèfon del segon contacte, o lleve'l.",
+		campo_contacto2_falta_relacion: "Escriga també la relació del segon contacte amb el menor, o lleve'l.",
+		tutor_resumen_nombre_tutor: 'Nom i cognoms del tutor',
+		tutor_resumen_nombre_menor: 'Nom i cognoms del menor',
+		tutor_resumen_nombre_contacto2: 'Nom i cognoms del segon contacte',
+		tutor_resumen_fecha_tutor: 'Data de naixement del tutor',
+		tutor_resumen_fecha_menor: 'Data de naixement del menor',
+		tutor_resumen_telefono_tutor: 'Telèfon del tutor',
+		tutor_resumen_telefono_contacto2: 'Telèfon del segon contacte',
+
 		// --- S5 · formulari del tutor, trams 4 i 5 (T119, diseno.md S5). Títols d'A2, A4 i A5 i el singular, aprovats el 02/12/2026 ---
 		tutor_salud_texto: "Només si cal per a la seguretat del menor. Si no n'emplena cap, no guardem cap dada de salut.",
 		tutor_salud_anadir: 'Afegir informació de salut',
@@ -613,6 +625,18 @@ export const textosInscripciones = {
 		tutor_emergencia_texto: 'El teléfono del tutor es el contacto principal.',
 		tutor_contacto2_anadir: 'Añadir un segundo contacto',
 		tutor_contacto2_quitar: 'Quitar el segundo contacto',
+
+		// --- S5 · segon contacte a mitges i etiquetes del resum d'errors, aprovats el 03/12/2026 ---
+		campo_contacto2_falta_nombre: 'Escriba también el nombre del segundo contacto, o quítelo.',
+		campo_contacto2_falta_telefono: 'Escriba también el teléfono del segundo contacto, o quítelo.',
+		campo_contacto2_falta_relacion: 'Escriba también la relación del segundo contacto con el menor, o quítelo.',
+		tutor_resumen_nombre_tutor: 'Nombre y apellidos del tutor',
+		tutor_resumen_nombre_menor: 'Nombre y apellidos del menor',
+		tutor_resumen_nombre_contacto2: 'Nombre y apellidos del segundo contacto',
+		tutor_resumen_fecha_tutor: 'Fecha de nacimiento del tutor',
+		tutor_resumen_fecha_menor: 'Fecha de nacimiento del menor',
+		tutor_resumen_telefono_tutor: 'Teléfono del tutor',
+		tutor_resumen_telefono_contacto2: 'Teléfono del segundo contacto',
 
 		// --- S5 · formulari del tutor, trams 4 i 5 (T119, diseno.md S5). Títols d'A2, A4 i A5 i el singular, aprovats el 02/12/2026 ---
 		tutor_salud_texto: 'Solo si hace falta para la seguridad del menor. Si no rellena ninguno, no guardamos ningún dato de salud.',

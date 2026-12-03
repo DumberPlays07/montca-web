@@ -1531,9 +1531,31 @@ describe('S5 · segundo contacto', () => {
 		await p.enviar();
 		assert.equal(p.envios.length, 0);
 		assert.deepEqual(p.enlacesDelResumen(), [
-			['#tutor-contacto2-telefono', 'Telèfon: aquest camp és obligatori'],
-			['#tutor-contacto2-relacion', 'Relació amb el menor: aquest camp és obligatori'],
+			['#tutor-contacto2-telefono', "Telèfon del segon contacte: escriga també el telèfon del segon contacte, o lleve'l."],
+			['#tutor-contacto2-relacion', "Relació amb el menor: escriga també la relació del segon contacte amb el menor, o lleve'l."],
 		]);
+		// Al costat del camp, la frase sense l'etiqueta del resum.
+		assert.equal(p.errorDe('tutor-contacto2-telefono'), "Escriga també el telèfon del segon contacte, o lleve'l.");
+	});
+
+	it('sin el nombre, con su frase', async () => {
+		const p = await abrirS5();
+		p.rellenarTodo();
+		p.escribir({ 'tutor-contacto2-telefono': '600333444', 'tutor-contacto2-relacion': 'Iaio' });
+		await p.enviar();
+		assert.deepEqual(p.enlacesDelResumen(), [
+			['#tutor-contacto2-nombre', "Nom i cognoms del segon contacte: escriga també el nom del segon contacte, o lleve'l."],
+		]);
+	});
+
+	it('en castellano, las tres frases', () => {
+		for (const [clave, frase] of [
+			['campo_contacto2_falta_nombre', 'Escriba también el nombre del segundo contacto, o quítelo.'],
+			['campo_contacto2_falta_telefono', 'Escriba también el teléfono del segundo contacto, o quítelo.'],
+			['campo_contacto2_falta_relacion', 'Escriba también la relación del segundo contacto con el menor, o quítelo.'],
+		] as const) {
+			assert.equal(t('es', clave), frase);
+		}
 	});
 
 	it('completo va en `contacto2`', async () => {
@@ -1806,5 +1828,33 @@ describe('S5 · salud y casilla A4 (T121)', () => {
 		assert.equal(p.campo('tutor-salud-boton').textContent, 'Afegir informació de salut');
 		assert.deepEqual(a4(p), { fila: false, aviso: false, marcada: false });
 		assert.ok(!JSON.stringify(p.pasos).includes('Asma'), 'la salud no pasa a S6');
+	});
+});
+
+describe('S5 · el resumen dice de quién es cada dato', () => {
+	it('tutor y menor, con la etiqueta propia del resumen', async () => {
+		const p = await abrirS5();
+		await p.enviar();
+		const textos = Object.fromEntries(p.enlacesDelResumen().map(([href, texto]) => [href, texto!.split(':')[0]]));
+		assert.equal(textos['#tutor-nombre'], 'Nom i cognoms del tutor');
+		assert.equal(textos['#tutor-fecha-dia'], 'Data de naixement del tutor');
+		assert.equal(textos['#tutor-telefono'], 'Telèfon del tutor');
+		assert.equal(textos['#tutor-menor-nombre'], 'Nom i cognoms del menor');
+		assert.equal(textos['#tutor-menor-fecha-dia'], 'Data de naixement del menor');
+		assert.equal(textos['#tutor-dni'], 'DNI o NIE');
+	});
+
+	it('en castellano, las siete etiquetas', () => {
+		for (const [clave, etiqueta] of [
+			['tutor_resumen_nombre_tutor', 'Nombre y apellidos del tutor'],
+			['tutor_resumen_nombre_menor', 'Nombre y apellidos del menor'],
+			['tutor_resumen_nombre_contacto2', 'Nombre y apellidos del segundo contacto'],
+			['tutor_resumen_fecha_tutor', 'Fecha de nacimiento del tutor'],
+			['tutor_resumen_fecha_menor', 'Fecha de nacimiento del menor'],
+			['tutor_resumen_telefono_tutor', 'Teléfono del tutor'],
+			['tutor_resumen_telefono_contacto2', 'Teléfono del segundo contacto'],
+		] as const) {
+			assert.equal(t('es', clave), etiqueta);
+		}
 	});
 });

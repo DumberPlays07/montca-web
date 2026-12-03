@@ -326,6 +326,8 @@ export interface ErrorDeCampo {
 	/** `id` del primer control del campo: el destino del enlace del resumen. */
 	campo: string;
 	texto: string;
+	/** Etiqueta solo para el resumen, cuando la del campo no basta para saber de quién es. */
+	etiqueta?: string;
 }
 
 /**
@@ -334,13 +336,15 @@ export interface ErrorDeCampo {
  * que rellenarlo o corregirlo. La inicial del mensaje pasa a minúscula salvo en una sigla («DNI»). Sin etiqueta, el
  * mensaje va tal cual.
  */
-function lineaDeResumen(documento: Document, campo: string, texto: string): string {
-	const etiqueta = documento
-		.getElementById(campo)
-		?.closest('[data-campo]')
-		?.querySelector('.campo-etiqueta, .casilla-titulo')
-		?.textContent?.replace(/\s*\(opcional\)\s*$/, '')
-		.trim();
+function lineaDeResumen(documento: Document, { campo, texto, etiqueta: propia }: ErrorDeCampo): string {
+	const etiqueta =
+		propia ??
+		documento
+			.getElementById(campo)
+			?.closest('[data-campo]')
+			?.querySelector('.campo-etiqueta, .casilla-titulo')
+			?.textContent?.replace(/\s*\(opcional\)\s*$/, '')
+			.trim();
 	if (!etiqueta) {
 		return texto;
 	}
@@ -360,11 +364,12 @@ export function mostrarResumenErrores(resumen: HTMLElement, titulo: string, erro
 		return;
 	}
 	const documento = resumen.ownerDocument;
-	const elementos = errores.map(({ campo, texto }) => {
+	const elementos = errores.map((error) => {
+		const { campo } = error;
 		const elemento = documento.createElement('li');
 		const enlace = documento.createElement('a');
 		enlace.setAttribute('href', `#${campo}`);
-		enlace.textContent = lineaDeResumen(documento, campo, texto);
+		enlace.textContent = lineaDeResumen(documento, error);
 		enlace.addEventListener('click', (evento) => {
 			evento.preventDefault();
 			documento.getElementById(campo)?.focus();
@@ -1213,6 +1218,8 @@ function piezasDeEnvio(
 		campos: Readonly<Record<string, string>>;
 		idDeError: (campo: string) => string;
 		textoDe: (ruta: string, codigo: string) => string;
+		/** Etiqueta del resumen por `id` del campo; sin ella, la del propio campo. */
+		etiquetaDe?: (campo: string) => string | undefined;
 	},
 ) {
 	const aviso = formulario.querySelector<HTMLElement>('[data-aviso-envio]');
@@ -1220,7 +1227,8 @@ function piezasDeEnvio(
 	const mostrarErroresEnResumen = (errores: ErrorDeCampo[]) => {
 		const resumen = formulario.querySelector<HTMLElement>('[data-resumen-errores]');
 		if (resumen !== null) {
-			mostrarResumenErrores(resumen, tituloResumenErrores(lang, errores.length), errores);
+			const conEtiqueta = errores.map((error) => ({ ...error, etiqueta: opciones.etiquetaDe?.(error.campo) }));
+			mostrarResumenErrores(resumen, tituloResumenErrores(lang, errores.length), conEtiqueta);
 		}
 	};
 	return {
@@ -1450,7 +1458,22 @@ const CASILLAS_DE_S5 = ['a1', 'a2', 'a3', 'a4', 'a5', 'a6', 'a7'] as const;
 /** Los `name` de las áreas de texto, que son las claves de `salud` en la petición. */
 const CAMPOS_DE_SALUD = ['alergias', 'lesiones', 'enfermedad', 'medicacion', 'observaciones'] as const;
 
+/** En el resumen, los datos que se repiten dicen de quién son (diseno.md S5). */
+const ETIQUETAS_DE_RESUMEN_DE_S5: Readonly<Record<string, string>> = {
+	'tutor-nombre': 'tutor_resumen_nombre_tutor',
+	'tutor-fecha-dia': 'tutor_resumen_fecha_tutor',
+	'tutor-telefono': 'tutor_resumen_telefono_tutor',
+	'tutor-menor-nombre': 'tutor_resumen_nombre_menor',
+	'tutor-menor-fecha-dia': 'tutor_resumen_fecha_menor',
+	'tutor-contacto2-nombre': 'tutor_resumen_nombre_contacto2',
+	'tutor-contacto2-telefono': 'tutor_resumen_telefono_contacto2',
+};
+
 function textoDeErrorDeS5(lang: Idioma, ruta: string, codigo: string): string {
+	// Los tres datos del segundo contacto van juntos: cada uno que falta, con su frase.
+	if (codigo === 'obligatorio' && ruta.startsWith('contacto2.')) {
+		return diccionario(lang)[`campo_contacto2_falta_${ruta.slice('contacto2.'.length)}`]!;
+	}
 	if (codigo === 'dni_no_valido' || codigo === 'tutor_menor_de_edad') {
 		return diccionario(lang)[`error_${codigo}`]!;
 	}
@@ -1686,6 +1709,10 @@ function iniciarFormularioTutor(
 		campos: CAMPOS_DE_S5,
 		idDeError: (campo) => ERRORES_DE_GRUPO_DE_S5[campo] ?? `${campo}-error`,
 		textoDe: (ruta, codigo) => textoDeErrorDeS5(lang, ruta, codigo),
+		etiquetaDe: (campo) => {
+			const clave = ETIQUETAS_DE_RESUMEN_DE_S5[campo];
+			return clave === undefined ? undefined : diccionario(lang)[clave];
+		},
 	});
 	const proteccion = protegerDatosSinEnviar(window, [formulario]);
 	const hoy = () => fechaEnMadrid((opciones.ahora ?? (() => new Date()))());
