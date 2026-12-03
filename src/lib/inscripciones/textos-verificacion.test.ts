@@ -28,6 +28,7 @@ const PROPIAS: Fila[] = [
 	['verif_aviso_titulo', 'Pot tornar més tard', 'Puede volver más tarde'],
 	['verif_aviso_texto', "Pot tancar aquesta pàgina i tornar amb l'enllaç del correu.", 'Puede cerrar esta página y volver con el enlace del correo.'],
 	['verif_aviso_plazo', 'Si no verifica abans del {fecha}, esborrarem la inscripció i les dades.', 'Si no verifica antes del {fecha}, borraremos la inscripción y los datos.'],
+	['verif_fecha_plazo', '{dia} {fecha} a les {hora}', '{dia} {fecha} a las {hora}'],
 	['verif_caducada_titulo', 'La inscripció ha caducat', 'La inscripción ha caducado'],
 	['verif_caducada_frase', "Han passat més de {horas} hores sense verificar i hem esborrat les dades. Per a inscriure el menor, cal emplenar el formulari de nou amb l'enllaç o el codi de l'equip.", 'Han pasado más de {horas} horas sin verificar y hemos borrado los datos. Para inscribir al menor, hay que rellenar el formulario de nuevo con el enlace o el código del equipo.'],
 	['verif_completo_titulo', "L'equip s'ha completat", 'El equipo se ha completado'],

@@ -13,6 +13,9 @@
  * Cabecera: `[data-cabecera-verificacion]` con `h1[data-titulo-verificacion]` (recibe el foco).
  * Carga: `[data-carga-verificacion]` (`role="status"`, reserva el alto).
  *
+ * `[data-aviso-carga]` (oculto, en una región `role="status"` fija): el límite de intentos al cargar; texto en
+ * `[data-texto-aviso]`.
+ *
  * Pendiente, `[data-pendiente]` (oculto):
  *   - `[data-enviado-a]` (oculto): «Hem enviat un codi… a {correo}». Solo viniendo de S5; el texto lo escribe el script.
  *   - `form[data-formulario="verificacion"]`: campo `#verificacion-codigo` (`name="codigo"`, `one-time-code`), error
@@ -66,6 +69,14 @@ const { lang, textos, urlPortal, oculta = false } = Astro.props;
 		<p>{textos.cargando}</p>
 	</div>
 
+	<div role="status">
+		<div data-aviso-carga hidden>
+			<AvisoFormulario>
+				<p data-texto-aviso></p>
+			</AvisoFormulario>
+		</div>
+	</div>
+
 	<div class="pendiente" data-pendiente hidden>
 		<p data-enviado-a hidden></p>
 
@@ -104,12 +115,15 @@ const { lang, textos, urlPortal, oculta = false } = Astro.props;
 					textoOcupado={textos.reenviarEspera}
 				/>
 			</div>
-			<div role="status" data-anuncio-reenvio></div>
-			<div role="status">
-				<div data-aviso-reenvio hidden>
-					<AvisoFormulario>
-						<p data-texto-aviso></p>
-					</AvisoFormulario>
+			<!-- Las dos regiones juntas y sin hueco entre ellas: vacías no deben dejar espacio. -->
+			<div>
+				<div role="status" data-anuncio-reenvio></div>
+				<div role="status">
+					<div data-aviso-reenvio hidden>
+						<AvisoFormulario>
+							<p data-texto-aviso></p>
+						</AvisoFormulario>
+					</div>
 				</div>
 			</div>
 		</section>
@@ -181,6 +195,7 @@ const { lang, textos, urlPortal, oculta = false } = Astro.props;
 	header[hidden],
 	p[hidden],
 	[data-reenviar-principal][hidden],
+	[data-aviso-carga][hidden],
 	[data-aviso-verificar][hidden],
 	[data-aviso-reenvio][hidden],
 	.boton-senal[hidden] {
@@ -201,6 +216,21 @@ const { lang, textos, urlPortal, oculta = false } = Astro.props;
 
 	h2 {
 		font-size: 1.125rem;
+	}
+
+	/* Lo escribe el script, así que no lleva el atributo de estilos del componente. La segunda frase es solo para el
+	   lector de pantalla: el botón ya la enseña (como `solo-lectores` en `PaginaUnirse`). */
+	[data-anuncio-reenvio] :global(p) {
+		margin: 0;
+	}
+
+	[data-anuncio-reenvio] :global(.solo-lectores) {
+		position: absolute;
+		width: 1px;
+		height: 1px;
+		overflow: hidden;
+		clip-path: inset(50%);
+		white-space: nowrap;
 	}
 
 	/* Reserva el alto de lo que llega, como en la página de unirse. */

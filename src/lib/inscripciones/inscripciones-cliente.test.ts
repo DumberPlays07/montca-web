@@ -14,6 +14,7 @@ import {
 	crearClienteApi,
 	ejecutarOcupado,
 	formatearEspera,
+	iniciarPaginaVerificacion,
 	iniciarUnirse,
 	leerFragmento,
 	marcarBotonOcupado,
@@ -663,6 +664,16 @@ class Nodo {
 
 	get id(): string {
 		return this.atributos.get('id') ?? '';
+	}
+	get classList() {
+		const clases = () => (this.atributos.get('class') ?? '').split(' ').filter(Boolean);
+		return {
+			contains: (clase: string) => clases().includes(clase),
+			toggle: (clase: string, poner: boolean) => {
+				const otras = clases().filter((otra) => otra !== clase);
+				this.atributos.set('class', (poner ? [...otras, clase] : otras).join(' '));
+			},
+		};
 	}
 	get textContent(): string {
 		return this.texto + this.hijos.map((hijo) => hijo.textContent).join('');
@@ -1859,5 +1870,361 @@ describe('S5 · el resumen dice de quién es cada dato', () => {
 		] as const) {
 			assert.equal(t('es', clave), etiqueta);
 		}
+	});
+});
+
+// --- S6 · verificación del código del tutor (T134) ------------------------------------------------
+
+/** Los mismos ids y `data-*` que `PantallaVerificacion.astro`. */
+function pantallaDeVerificacionFalsa() {
+	const oculto = (etiqueta: string, atributos: Record<string, string>, ...hijos: Array<Nodo | string>) =>
+		ocultoDeInicio(el(etiqueta, atributos, ...hijos));
+	const aviso = (marca: string) => oculto('div', { [marca]: '' }, el('p', { 'data-texto-aviso': '' }));
+	const boton = (id: string, texto: string, ocupado: string, extra: Record<string, string> = {}) =>
+		el(
+			'button',
+			{ id, 'data-texto': texto, 'data-texto-ocupado': ocupado, ...extra },
+			el('span', { 'data-texto-boton': '' }, texto),
+		);
+	const reenviar = [t('ca', 'verif_reenviar'), t('ca', 'verif_reenviar_espera')] as const;
+	const formulario = el(
+		'form',
+		{ 'data-formulario': 'verificacion' },
+		campoFalso('verificacion-codigo', 'codigo', 'Codi de verificació'),
+		aviso('data-aviso-verificar'),
+		boton('verificacion-verificar', t('ca', 'verif_boton'), t('ca', 'verif_verificando'), { 'data-boton-enviar': '' }),
+		oculto('p', { 'data-valido-hasta': '' }),
+	);
+	const pendiente = oculto(
+		'div',
+		{ 'data-pendiente': '' },
+		oculto('p', { 'data-enviado-a': '' }),
+		formulario,
+		boton('reenviar-senal', ...reenviar, { 'data-reenviar': 'senal' }),
+		oculto('div', { 'data-reenviar-principal': '' }, boton('verificacion-reenviar-principal', ...reenviar)),
+		el('div', { 'data-anuncio-reenvio': '' }),
+		aviso('data-aviso-reenvio'),
+		el('a', { id: 'volver-pendiente', 'data-volver-formulario': '' }, 'Torne a emplenar el formulari'),
+		el('p', { 'data-aviso-enlace': '' }, t('ca', 'verif_aviso_texto')),
+		oculto('p', { 'data-aviso-plazo': '' }),
+	);
+	return oculto(
+		'div',
+		{ 'data-verificacion': '' },
+		el('header', { 'data-cabecera-verificacion': '' }, el('h1', { 'data-titulo-verificacion': '' }, 'Verifique el seu correu')),
+		el('div', { 'data-carga-verificacion': '' }, "Carregant l'equip…"),
+		aviso('data-aviso-carga'),
+		pendiente,
+		pantallaFalsa('verificacion-caducada', 'La inscripció ha caducat'),
+		pantallaFalsa('verificacion-completo', "L'equip s'ha completat", el('p', { 'data-frase-equipo-lleno': '' }, t('ca', 'verif_completo_frase'))),
+		pantallaFalsa('verificacion-enlace', 'Aquest enllaç ja no funciona'),
+		pantallaFalsa('verificacion-bloqueada', "S'han fet massa intents", el('a', { id: 'volver-bloqueada', 'data-volver-formulario': '' })),
+		pantallaFalsa(
+			'verificacion-exito',
+			'Inscripció completada',
+			el('p', { 'data-frase-exito': '' }, t('ca', 'verif_exito_frase')),
+			el('p', { 'data-exito-etiqueta': '' }, 'inscrit, pendent de pagament'),
+			el('p', { 'data-exito-pago': '' }, 'Li hem enviat un correu amb les instruccions per a pagar els 10 €.'),
+			ocultoDeInicio(el('p', { 'data-exito-sin-correo': '' }, t('ca', 'adulto_exito_sin_correo'))),
+		),
+	);
+}
+
+const MAXIMOS_S6 = JSON.stringify([{ id: 'infantil-cadet', maxJugadores: 10 }]);
+const EQUIPO_S6 = { nombre: 'Les Llúdrigues', categoria: 'infantil-cadet' };
+const estadoS6 = (estado: string): RespuestaApi => ({ ok: true, estado, equipo: EQUIPO_S6 });
+const VERIFICADO: RespuestaApi = { ok: true, jugador: { estado: 'inscrito_pendiente_pago' }, equipo: { nombre: 'Les Llúdrigues' } };
+const REENVIADO: RespuestaApi = { ok: true, caduca: { codigoEn: '2026-12-03T13:00:00Z' } };
+
+function ayudasS6(vista: Nodo) {
+	const uno = (selector: string) => vista.querySelector(selector)!;
+	const visible = (nodo: Nodo): boolean => !nodo.hidden && (nodo.padre === null || nodo === vista || visible(nodo.padre));
+	const pantalla = () =>
+		['caducada', 'completo', 'enlace', 'bloqueada', 'exito'].filter((id) => !uno(`#verificacion-${id}`).hidden).join();
+	const codigo = () => uno('#verificacion-codigo');
+	const verificar = uno('#verificacion-verificar');
+	const senal = uno('#reenviar-senal');
+	const principal = uno('#verificacion-reenviar-principal');
+	const pulsarVerificar = async (escrito: string) => {
+		codigo().value = escrito;
+		uno('[data-formulario="verificacion"]').emitir('submit');
+		await tic();
+	};
+	const pulsarReenviar = async (boton: Nodo = senal) => {
+		boton.emitir('click');
+		await tic();
+	};
+	const errorDelCodigo = () => (uno('#verificacion-codigo-error').hidden ? null : uno('#verificacion-codigo-error').textContent);
+	const textoDe = (selector: string) => (visible(uno(selector)) ? uno(selector).textContent : null);
+	return { vista, uno, visible, pantalla, codigo, verificar, senal, principal, pulsarVerificar, pulsarReenviar, errorDelCodigo, textoDe };
+}
+
+/** Abre `/inscripcio/verificar/#v=…`. `estado` es lo que responde `/estado`; `respuestas`, lo demás, en orden. */
+async function abrirS6(opciones: { hash?: string; estado?: RespuestaApi | Promise<RespuestaApi>; respuestas?: RespuestaApi[] } = {}) {
+	const vista = pantallaDeVerificacionFalsa();
+	vista.hidden = false;
+	const raiz = el('main', { 'data-idioma': 'ca', 'data-maximos': MAXIMOS_S6 }, vista);
+	raiz.dataset.maximos = MAXIMOS_S6;
+	Nodo.raiz = raiz;
+	Nodo.enfocado = null;
+	const ventana = Object.assign(new Nodo('window'), { location: { hash: opciones.hash ?? `#v=${OTRO_TOKEN}` } });
+	Object.assign(globalThis, { HTMLElement: Nodo, window: ventana });
+	const llamadas: Array<[string, Record<string, any>]> = [];
+	const respuestas = opciones.respuestas ?? [];
+	const cliente: ClienteApi = {
+		async llamar(ruta, cuerpo) {
+			llamadas.push([ruta, cuerpo as Record<string, any>]);
+			if (ruta === '/api/inscripciones/menor/estado') {
+				return opciones.estado ?? estadoS6('pendiente');
+			}
+			return respuestas.shift()!;
+		},
+	};
+	iniciarPaginaVerificacion(raiz as unknown as HTMLElement, { cliente });
+	await tic();
+	return { ...ayudasS6(vista), raiz, ventana, llamadas };
+}
+
+describe('S6 · al cargar con #v= (FR-104)', () => {
+	it('mientras pregunta, «Carregant l\'equip…» y sin campo de código', async () => {
+		const p = await abrirS6({ estado: new Promise<RespuestaApi>(() => {}) });
+		assert.equal(p.uno('[data-carga-verificacion]').hidden, false);
+		assert.equal(p.uno('[data-pendiente]').hidden, true);
+		assert.deepEqual(p.llamadas, [['/api/inscripciones/menor/estado', { tokenReanudacion: OTRO_TOKEN }]]);
+	});
+
+	it('pendiente: el formulario, sin correo ni horas, con el enlace a S5 y el foco en el título', async () => {
+		const p = await abrirS6();
+		assert.equal(p.uno('[data-pendiente]').hidden, false);
+		assert.equal(p.uno('[data-carga-verificacion]').hidden, true);
+		for (const selector of ['[data-enviado-a]', '[data-valido-hasta]', '[data-aviso-plazo]']) {
+			assert.equal(p.uno(selector).hidden, true, selector);
+		}
+		assert.equal(p.textoDe('[data-aviso-enlace]'), t('ca', 'verif_aviso_texto'));
+		assert.equal(p.uno('#volver-pendiente').getAttribute('href'), `/inscripcio/equip/#r=${OTRO_TOKEN}`);
+		assert.equal(Nodo.enfocado, p.uno('[data-titulo-verificacion]'));
+	});
+
+	for (const [estado, pantalla] of [['caducado', 'caducada'], ['sustituido', 'enlace'], ['bloqueado', 'bloqueada'], ['verificado', 'exito']] as const) {
+		it(`${estado}: pantalla de estado sin pasar por el campo del código`, async () => {
+			const p = await abrirS6({ estado: estadoS6(estado) });
+			assert.equal(p.pantalla(), pantalla);
+			assert.equal(p.uno('[data-pendiente]').hidden, true);
+			assert.equal(p.uno('[data-cabecera-verificacion]').hidden, true, 'un solo h1');
+			assert.equal(Nodo.enfocado, p.uno(`#verificacion-${pantalla}-titulo`));
+		});
+	}
+
+	it('verificado: con el equipo de la consulta y sin la etiqueta de estado', async () => {
+		const p = await abrirS6({ estado: estadoS6('verificado') });
+		assert.equal(p.uno('[data-frase-exito]').textContent, 'El menor ja està inscrit a Les Llúdrigues.');
+		assert.equal(p.uno('[data-exito-etiqueta]').hidden, true);
+	});
+
+	it('bloqueado: el enlace de la pantalla lleva a S5 con #r=', async () => {
+		const p = await abrirS6({ estado: estadoS6('bloqueado') });
+		assert.equal(p.uno('#volver-bloqueada').getAttribute('href'), `/inscripcio/equip/#r=${OTRO_TOKEN}`);
+	});
+
+	it('enlace_no_valido, o sin token en la dirección (entonces ni pregunta)', async () => {
+		assert.equal((await abrirS6({ estado: { ok: false, error: 'enlace_no_valido' } })).pantalla(), 'enlace');
+		const sinToken = await abrirS6({ hash: '#v=roto' });
+		assert.equal(sinToken.pantalla(), 'enlace');
+		assert.deepEqual(sinToken.llamadas, []);
+	});
+
+	it('límite de intentos: el aviso de S3, sin campo de código', async () => {
+		const p = await abrirS6({ estado: { ok: false, error: 'limite_intentos', reintentarEnSegundos: 480 } });
+		assert.equal(p.textoDe('[data-aviso-carga]'), "Massa intents seguits. Torne-ho a provar d'ací a 8 minuts.");
+		assert.equal(p.uno('[data-pendiente]').hidden, true);
+		assert.equal(p.uno('[data-carga-verificacion]').hidden, true);
+	});
+
+	it('servicio caído: la pantalla de siempre con el campo del código', async () => {
+		const p = await abrirS6({ estado: { ok: false, error: 'no_disponible' } });
+		assert.equal(p.uno('[data-pendiente]').hidden, false);
+	});
+
+	it('otro #v= se vuelve a preguntar; el ancla de «Salta al contingut», no', async () => {
+		const p = await abrirS6();
+		p.ventana.location.hash = '#contenido';
+		p.ventana.emitir('hashchange');
+		await tic();
+		assert.equal(p.llamadas.length, 1);
+		p.ventana.location.hash = `#v=${TOKEN}`;
+		p.ventana.emitir('hashchange');
+		await tic();
+		assert.deepEqual(p.llamadas[1], ['/api/inscripciones/menor/estado', { tokenReanudacion: TOKEN }]);
+	});
+});
+
+describe('S6 · verificar', () => {
+	it('manda el token y las 6 cifras sin espacios; éxito con la etiqueta y el campo vacío', async () => {
+		const p = await abrirS6({ respuestas: [VERIFICADO] });
+		await p.pulsarVerificar('048 213');
+		assert.deepEqual(p.llamadas[1], ['/api/inscripciones/menor/verificar', { tokenReanudacion: OTRO_TOKEN, codigo: '048213' }]);
+		assert.equal(p.pantalla(), 'exito');
+		assert.equal(p.uno('[data-frase-exito]').textContent, 'El menor ja està inscrit a Les Llúdrigues.');
+		assert.equal(p.uno('[data-exito-etiqueta]').hidden, false);
+		assert.equal(p.uno('[data-exito-pago]').hidden, false);
+		assert.equal(p.uno('[data-exito-sin-correo]').hidden, true);
+		assert.equal(p.codigo().value, '');
+		assert.equal(Nodo.enfocado, p.uno('#verificacion-exito-titulo'));
+	});
+
+	it('éxito sin correo (avisoCorreo): no dice que se ha enviado', async () => {
+		const p = await abrirS6({ respuestas: [{ ...VERIFICADO, avisoCorreo: true }] });
+		await p.pulsarVerificar('048213');
+		assert.equal(p.uno('[data-exito-pago]').hidden, true);
+		assert.equal(p.uno('[data-exito-sin-correo]').hidden, false);
+	});
+
+	it('menos de 6 cifras: no pregunta', async () => {
+		const p = await abrirS6();
+		await p.pulsarVerificar('12345');
+		assert.equal(p.llamadas.length, 1);
+		assert.equal(p.errorDelCodigo(), t('ca', 'codigo_error_formato'));
+		assert.equal(Nodo.enfocado, p.codigo());
+	});
+
+	it('código incorrecto: en el campo, con los intentos que quedan', async () => {
+		const p = await abrirS6({ respuestas: [{ ok: false, error: 'codigo_incorrecto', intentosRestantes: 3 }] });
+		await p.pulsarVerificar('000000');
+		assert.equal(p.errorDelCodigo(), 'El codi no és correcte. Li queden 3 intents.');
+		assert.equal(Nodo.enfocado, p.codigo());
+		assert.equal(p.verificar.disabled, false);
+		assert.equal(p.visible(p.senal), true);
+		assert.equal(p.visible(p.principal), false);
+	});
+
+	for (const [error, frase] of [
+		['codigo_anulado', "Ha fallat 5 vegades i aquest codi s'ha anul·lat. Demane'n un de nou."],
+		['codigo_caducado', "El codi ha caducat: dura 30 minuts. Demane'n un de nou."],
+	] as const) {
+		it(`${error}: «Verificar» se desactiva y «Enviar un codi nou» pasa a ser la teja`, async () => {
+			const p = await abrirS6({ respuestas: [{ ok: false, error }] });
+			await p.pulsarVerificar('000000');
+			assert.equal(p.errorDelCodigo(), frase);
+			assert.equal(p.verificar.disabled, true);
+			assert.equal(p.verificar.classList.contains('secundario'), true);
+			assert.equal(p.visible(p.senal), false);
+			assert.equal(p.visible(p.principal), true);
+			await p.pulsarVerificar('111111');
+			assert.equal(p.llamadas.length, 2, 'desactivado: tampoco con Intro');
+		});
+	}
+
+	for (const [error, pantalla] of [
+		['inscripcion_bloqueada', 'bloqueada'],
+		['inscripcion_caducada', 'caducada'],
+		['equipo_completo', 'completo'],
+		['enlace_no_valido', 'enlace'],
+	] as const) {
+		it(`${error}: pantalla de estado`, async () => {
+			const p = await abrirS6({ respuestas: [{ ok: false, error }] });
+			await p.pulsarVerificar('000000');
+			assert.equal(p.pantalla(), pantalla);
+			assert.equal(p.uno('[data-pendiente]').hidden, true);
+			assert.equal(p.codigo().value, '');
+			assert.equal(Nodo.enfocado, p.uno(`#verificacion-${pantalla}-titulo`));
+		});
+	}
+
+	it('equipo completo: con su nombre y el máximo de la categoría', async () => {
+		const p = await abrirS6({ respuestas: [{ ok: false, error: 'equipo_completo' }] });
+		await p.pulsarVerificar('000000');
+		assert.equal(
+			p.uno('[data-frase-equipo-lleno]').textContent,
+			'Les Llúdrigues ha arribat al màxim de 10 jugadors abans de la verificació. Hem esborrat les dades del menor.',
+		);
+	});
+
+	for (const [respuesta, texto] of [
+		[{ ok: false, error: 'limite_intentos', reintentarEnSegundos: 480 }, "Massa intents seguits. Torne-ho a provar d'ací a 8 minuts."],
+		[{ ok: false, error: 'no_disponible' }, t('ca', 'error_no_disponible')],
+	] as const) {
+		it(`${respuesta.error}: aviso encima del botón y el código sigue ahí`, async () => {
+			const p = await abrirS6({ respuestas: [respuesta] });
+			await p.pulsarVerificar('048213');
+			assert.equal(p.textoDe('[data-aviso-verificar]'), texto);
+			assert.equal(p.codigo().value, '048213');
+		});
+	}
+});
+
+describe('S6 · «Enviar un codi nou» (FR-047)', () => {
+	it('freno de 1 minuto, anunciado una sola vez y sin cuenta atrás', async (contexto) => {
+		contexto.mock.timers.enable({ apis: ['setTimeout'] });
+		const p = await abrirS6({ respuestas: [REENVIADO] });
+		let escrituras = 0;
+		const anuncio = p.uno('[data-anuncio-reenvio]');
+		const original = anuncio.replaceChildren.bind(anuncio);
+		anuncio.replaceChildren = (...nodos: Array<Nodo | string>) => {
+			if (nodos.length > 0) {
+				escrituras += 1;
+			}
+			original(...nodos);
+		};
+		await p.pulsarReenviar();
+		assert.deepEqual(p.llamadas[1], ['/api/inscripciones/menor/reenviar', { tokenReanudacion: OTRO_TOKEN, idioma: 'ca' }]);
+		assert.equal(p.senal.disabled, true);
+		assert.equal(p.senal.textContent, t('ca', 'verif_reenviar_espera'));
+		assert.ok(anuncio.textContent.includes(t('ca', 'verif_reenviado')));
+		assert.ok(anuncio.textContent.includes(t('ca', 'verif_reenviar_espera')));
+		assert.equal(p.textoDe('[data-valido-hasta]'), 'El codi és vàlid fins a les 14:00.');
+		assert.equal(Nodo.enfocado, p.codigo());
+		await p.pulsarReenviar();
+		assert.equal(p.llamadas.length, 2);
+		contexto.mock.timers.tick(59_000);
+		assert.equal(p.senal.disabled, true);
+		contexto.mock.timers.tick(1_000);
+		assert.equal(p.senal.disabled, false);
+		assert.equal(p.senal.textContent, t('ca', 'verif_reenviar'));
+		assert.equal(escrituras, 1);
+	});
+
+	it('tras un código anulado vuelve «Verificar» como teja y se borran el error y lo escrito', async (contexto) => {
+		contexto.mock.timers.enable({ apis: ['setTimeout'] });
+		const p = await abrirS6({ respuestas: [{ ok: false, error: 'codigo_anulado' }, REENVIADO] });
+		await p.pulsarVerificar('000000');
+		await p.pulsarReenviar(p.principal);
+		assert.equal(p.verificar.disabled, false);
+		assert.equal(p.verificar.classList.contains('secundario'), false);
+		assert.equal(p.visible(p.senal), true);
+		assert.equal(p.visible(p.principal), false);
+		assert.equal(p.errorDelCodigo(), null);
+		assert.equal(p.codigo().value, '');
+	});
+
+	it('con avisoCorreo no dice que se ha enviado ni enseña la hora', async (contexto) => {
+		contexto.mock.timers.enable({ apis: ['setTimeout'] });
+		const p = await abrirS6({ respuestas: [{ ...REENVIADO, avisoCorreo: true }] });
+		await p.pulsarReenviar();
+		assert.equal(p.uno('[data-anuncio-reenvio]').textContent, '');
+		assert.equal(p.uno('[data-valido-hasta]').hidden, true);
+		assert.equal(p.senal.disabled, true);
+	});
+
+	it('demasiado pronto: dice cuánto falta y espera eso', async (contexto) => {
+		contexto.mock.timers.enable({ apis: ['setTimeout'] });
+		const p = await abrirS6({ respuestas: [{ ok: false, error: 'reenvio_demasiado_pronto', reintentarEnSegundos: 40 }] });
+		await p.pulsarReenviar();
+		assert.equal(p.textoDe('[data-aviso-reenvio]'), "Espere un moment: podrà demanar un codi nou d'ací a 40 segons.");
+		assert.equal(p.senal.textContent, t('ca', 'verif_reenviar'));
+		assert.equal(p.senal.disabled, true);
+		contexto.mock.timers.tick(40_000);
+		assert.equal(p.senal.disabled, false);
+		assert.equal(p.uno('[data-aviso-reenvio]').hidden, true);
+	});
+
+	it('bloqueada al reenviar: su pantalla; sin servicio: aviso y el botón vuelve', async () => {
+		const bloqueada = await abrirS6({ respuestas: [{ ok: false, error: 'inscripcion_bloqueada' }] });
+		await bloqueada.pulsarReenviar();
+		assert.equal(bloqueada.pantalla(), 'bloqueada');
+		const caido = await abrirS6({ respuestas: [{ ok: false, error: 'no_disponible' }] });
+		await caido.pulsarReenviar();
+		assert.equal(caido.textoDe('[data-aviso-reenvio]'), t('ca', 'error_no_disponible'));
+		assert.equal(caido.senal.disabled, false);
+		assert.equal(Nodo.enfocado, caido.senal);
 	});
 });

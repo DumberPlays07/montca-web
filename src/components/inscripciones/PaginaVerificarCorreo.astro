@@ -61,6 +61,22 @@ const textos = textosPantallaVerificacion(lang, { importe });
 	</main>
 </BaseLayout>
 
+<script>
+	import { clienteDelEntorno, iniciarEntrarConCodigo, iniciarPaginaVerificacion } from '../../scripts/inscripciones-cliente';
+
+	const pagina = document.querySelector<HTMLElement>('[data-pagina-verificar]');
+	if (pagina !== null) {
+		const lang = pagina.dataset.idioma === 'es' ? 'es' : 'ca';
+		void clienteDelEntorno(import.meta.env.PUBLIC_INSCRIPCIONES_MODO).then((cliente) => {
+			iniciarPaginaVerificacion(pagina, { cliente });
+			// «Este enlace ya no funciona» ofrece escribir el código del equipo (S3).
+			for (const formulario of pagina.querySelectorAll<HTMLFormElement>('form[data-entrar-con-codigo]')) {
+				iniciarEntrarConCodigo(formulario, { cliente, lang });
+			}
+		});
+	}
+</script>
+
 <style>
 	.pagina-inscripcion {
 		max-width: var(--ancho-maximo);
