@@ -459,3 +459,30 @@ grant execute on function public.admin_renombrar_equipo(uuid, uuid, text, text) 
 grant execute on function public.admin_sacar_jugador(uuid, uuid) to service_role;
 grant execute on function public.admin_borrar_equipo(uuid, uuid) to service_role;
 grant execute on function public.admin_correos_fallidos(uuid, text, text, uuid) to service_role;
+
+-- ---------------------------------------------------------------------------
+-- admin_sin_imagen (T151, FR-108, T5)
+-- ---------------------------------------------------------------------------
+-- La lista que se pasa a quienes llevan las redes sociales: solo nombre y equipo de los inscritos o pagados que
+-- no dieron el permiso de imagen. Los pendientes de verificación no aparecen.
+create function public.admin_sin_imagen(p_webmaster uuid, p_torneo text)
+returns jsonb
+language plpgsql
+stable
+security definer
+set search_path = ''
+as $$
+begin
+  if not inscripciones.es_webmaster(p_webmaster) then
+    return jsonb_build_object('ok', false, 'error', 'no_autorizado');
+  end if;
+  return jsonb_build_object('ok', true, 'jugadores', coalesce((
+    select jsonb_agg(jsonb_build_object('nombre', j.nombre_completo, 'equipo', e.nombre)
+                     order by e.nombre_norm, j.nombre_completo)
+      from inscripciones.jugador j join inscripciones.equipo e on e.id = j.equipo_id
+     where j.torneo = p_torneo and j.estado <> 'pendiente_verificacion' and not j.imagen_aceptada), '[]'::jsonb));
+end;
+$$;
+
+revoke all on function public.admin_sin_imagen(uuid, text) from public, anon, authenticated;
+grant execute on function public.admin_sin_imagen(uuid, text) to service_role;

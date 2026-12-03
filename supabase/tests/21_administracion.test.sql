@@ -1,7 +1,7 @@
 -- pgTAP 21: las RPC del panel de webmaster (T144, spec 002 US14; contrato RPC, prueba 2; contracts/api-admin.md,
 -- FR-065 a FR-072). El webmaster es el de supabase/seed.sql.
 begin;
-select plan(63);
+select plan(68);
 
 delete from inscripciones.equipo;
 update inscripciones.torneo set cerrada_a_mano = false, cierre_efectivo = now() + interval '30 days';
@@ -317,6 +317,34 @@ select is(
   (select detalle from inscripciones.registro_administracion where accion = 'reenviar_correo'),
   (select jsonb_build_object('correo_id', id) from c1), 'anotado solo con el identificador');
 select is(pg_temp.correos('reenviar', (select id from c1)) ->> 'error', 'no_encontrado', 'lo que no está fallido no se reenvía');
+
+-- La lista «Sin permiso de imagen» (T151, FR-108) ------------------------------------------------
+delete from inscripciones.equipo;
+select pg_temp.equipo('infantil-cadet', 'Zeta Foto', '500011');
+select pg_temp.equipo('juvenil-senior', 'Alfa Foto', '500012');
+select pg_temp.menor('Zeta Foto', 'Menor Sin Foto', p_a6 => false);
+select pg_temp.menor('Zeta Foto', 'Menor Con Foto');
+select pg_temp.menor('Zeta Foto', 'Menor Sin Verificar', false, false);
+select pg_temp.adulto('Alfa Foto', 'Bruno Sin Foto', false);
+select pg_temp.adulto('Alfa Foto', 'Ana Sin Foto', false);
+select pg_temp.adulto('Alfa Foto', 'Carla Con Foto');
+update inscripciones.jugador set estado = 'pagado' where nombre_completo = 'Bruno Sin Foto';
+
+create function pg_temp.sin_imagen(p_webmaster uuid default pg_temp.wm()) returns jsonb language sql
+as $$ select public.admin_sin_imagen(p_webmaster, 'torneig-nadal-2026') $$;
+
+select is(pg_temp.sin_imagen(gen_random_uuid()), '{"ok": false, "error": "no_autorizado"}'::jsonb,
+  'admin_sin_imagen: quien no está en webmaster no pasa');
+select is(pg_temp.sin_imagen() -> 'jugadores',
+  '[{"nombre": "Ana Sin Foto", "equipo": "Alfa Foto"}, {"nombre": "Bruno Sin Foto", "equipo": "Alfa Foto"},
+    {"nombre": "Menor Sin Foto", "equipo": "Zeta Foto"}]'::jsonb,
+  'inscritos y pagados sin permiso, solo nombre y equipo, por equipo; sin pendientes');
+select results_eq(
+  $$ select k from jsonb_object_keys(pg_temp.sin_imagen()) k order by 1 $$,
+  $$ values ('jugadores'), ('ok') $$, 'la respuesta no lleva nada más');
+select is((select count(*)::int from inscripciones.registro_administracion where accion not in
+    ('renombrar_equipo', 'sacar_jugador', 'borrar_equipo', 'reenviar_correo')), 0, 'es de solo lectura');
+select ok(not has_function_privilege('anon', 'public.admin_sin_imagen(uuid, text)', 'execute'), 'anon no la ejecuta');
 
 select * from finish();
 rollback;
