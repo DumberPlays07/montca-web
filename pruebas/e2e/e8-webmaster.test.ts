@@ -297,6 +297,29 @@ describe('E8 · acciones del webmaster', () => {
 		assert.equal(cuenta('select count(*) from inscripciones.registro_administracion'), registrosAntes, 'el pago no va al registro de administración');
 	});
 
+	it('al tutor de un menor verificado le llega un solo C6, con lo que autorizó', async () => {
+		const jugadorId = idJugador('Laia Menor E8');
+		const enviados = await enviadosAlMarcar(() => marcarDosVeces(jugadorId));
+
+		assert.equal(enviados.length, 1, 'un solo C6');
+		const [c6] = enviados;
+		assert.equal(c6.para, 'tutora.laia.e8@example.test');
+		assert.equal(c6.asunto, 'Inscripción confirmada');
+		for (const dato of ['Laia Menor E8', EQUIPO_MENORES, '5 de abril de 2013', 'privacidad-v1', 'tutora.laia.e8@example.test']) {
+			assert.ok(c6.texto.includes(dato), dato);
+		}
+		// Las siete casillas, con el texto que se guardó y su palabra: A4 y A7 sin marcar.
+		const guardadas = JSON.parse(
+			ejecutarSql(`select casillas::text from inscripciones.registro_autorizacion where jugador_id = :'id'`, { id: jugadorId }),
+		) as { texto: string; aceptada: boolean }[];
+		assert.equal(guardadas.length, 7);
+		for (const casilla of guardadas) {
+			assert.ok(c6.texto.includes(`${casilla.aceptada ? 'Aceptada' : 'No aceptada'}: ${casilla.texto}`), casilla.texto);
+		}
+		assert.ok(!c6.texto.includes('12345678Z'), 'sin el DNI del tutor');
+		assert.equal(colaDe(jugadorId), 'C6:enviado');
+	});
+
 	it('un menor sin verificar no se marca: 409 jugador_no_verificado y no cambia nada', async () => {
 		const jugadorId = idJugador('Pau Menor E8');
 		const { estado, datos } = await webmaster.pedir('pago', { jugadorId, pagado: true });
