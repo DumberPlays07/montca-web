@@ -98,6 +98,15 @@ const PROPIAS: Fila[] = [
 	['panel_correo_tipo_c8', 'Enllaç del panell', 'Enlace del panel'],
 	['panel_correo_fallo', 'Ha fallat el {fecha}', 'Falló el {fecha}'],
 	['panel_datos_jugador', 'Dades del jugador', 'Datos del jugador'],
+	// Abrir y cerrar (T165, US17).
+	['panel_inscripciones_abiertas', 'Inscripcions obertes fins al {fecha} a les {hora}', 'Inscripciones abiertas hasta el {fecha} a las {hora}'],
+	['panel_inscripciones_cerradas', 'Inscripcions tancades', 'Inscripciones cerradas'],
+	['panel_inscripciones_cerradas_a_mano', 'Inscripcions tancades a mà', 'Inscripciones cerradas a mano'],
+	['panel_cerrar_inscripciones', 'Tancar les inscripcions', 'Cerrar las inscripciones'],
+	['panel_abrir_inscripciones', 'Obrir les inscripcions', 'Abrir las inscripciones'],
+	['panel_cerrar_confirmar', "Ningú no podrà crear equips ni inscriure's. Els pagaments es poden continuar marcant.", 'Nadie podrá crear equipos ni inscribirse. Los pagos se pueden seguir marcando.'],
+	['panel_error_iban_no_configurado', 'No es poden obrir les inscripcions: falta el compte bancari (IBAN) per als correus de pagament. Cal configurar-lo a Netlify.', 'No se pueden abrir las inscripciones: falta la cuenta bancaria (IBAN) para los correos de pago. Hay que configurarla en Netlify.'],
+	['panel_error_cierre_en_el_pasado', 'La data de tancament ha de ser posterior a ara', 'La fecha de cierre tiene que ser posterior a ahora'],
 ];
 
 /** Lo que S8 dice con frases que ya existen: no se duplican. */
@@ -130,6 +139,12 @@ const COMPARTIDAS: ClaveTextoInscripcion[] = [
 	'tutor_salud_enfermedad',
 	'tutor_salud_medicacion',
 	'tutor_salud_observaciones',
+	// Abrir y cerrar: «Tancar» y «Cancel·lar» de la confirmación y los tres campos de la fecha nueva.
+	'panel_tancar',
+	'panel_cancelar',
+	'crear_fecha_dia',
+	'crear_fecha_mes',
+	'crear_fecha_anyo',
 ];
 
 describe('textos de S8 (panel de webmaster)', () => {
