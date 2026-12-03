@@ -273,9 +273,9 @@ const { lang, textos, urlPortal, oculta = false } = Astro.props;
 		background: var(--color-herba-clara);
 	}
 
+	/* Frenado: lo dice el texto, como en `BotonEnviar`; solo deja de reaccionar al puntero. */
 	.boton-senal:disabled {
-		background: var(--color-pedra);
-		color: var(--color-tinta);
+		background: transparent;
 		cursor: default;
 	}
 
