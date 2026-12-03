@@ -34,7 +34,7 @@ const PROPIAS: Fila[] = [
 	['verif_bloqueada_titulo', "S'han fet massa intents", 'Se han hecho demasiados intentos'],
 	['verif_enlace_titulo', 'Aquest enllaç ja no funciona', 'Este enlace ya no funciona'],
 	['verif_enlace_frase', "Pot ser que la inscripció haja caducat o que s'haja tornat a emplenar el formulari del menor. Si ha rebut un codi més nou, use l'enllaç d'aquell correu.", 'Puede que la inscripción haya caducado o que se haya vuelto a rellenar el formulario del menor. Si ha recibido un código más nuevo, use el enlace de ese correo.'],
-	['verif_exito_titulo', '✓ Inscripció completada', '✓ Inscripción completada'],
+	['verif_exito_titulo', 'Inscripció completada', 'Inscripción completada'],
 	['verif_exito_frase', 'El menor ja està inscrit a {equipo}.', 'El menor ya está inscrito en {equipo}.'],
 ];
 

@@ -139,6 +139,14 @@ describe('inscribirAdulto · el caso normal (FR-032, FR-033)', () => {
 		assert.deepEqual(llamadas, []);
 	});
 
+	it('inscribirAdulto_contactoDeEmergenciaSinNombre_400ConElCampo', async () => {
+		const { dependencias, llamadas } = montar();
+		const respuesta = await inscribirAdulto({ cuerpo: conJugador({ contactoEmergencia: { telefono: '611222333' } }) }, dependencias);
+		assert.equal(respuesta.status, 400);
+		assert.deepEqual((await leer(respuesta)).campos, { 'jugador.contactoEmergencia.nombre': 'obligatorio' });
+		assert.deepEqual(llamadas, []);
+	});
+
 	it('inscribirAdulto_jugadoresDe16Y17Anios_seInscribenSinTutor', async () => {
 		// 2010 es el último año juvenil/sénior: con 16 años en 2026 no hace falta tutor (FR-011).
 		for (const fecha of ['2010-01-01', '2010-12-31', '2009-06-30']) {

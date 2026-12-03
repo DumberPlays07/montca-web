@@ -142,6 +142,9 @@ export const textosInscripciones = {
 		campo_fecha: 'Escriga una data vàlida: dia, mes i any',
 		campo_fecha_futura: 'La data no pot ser posterior a hui',
 		campo_demasiado_largo: 'Com a màxim {max} caràcters',
+		// El contacte d'emergència és opcional, però el nom i el telèfon van junts.
+		campo_emergencia_falta_telefono: "Escriga també el telèfon del contacte d'emergència, o esborre'n el nom.",
+		campo_emergencia_falta_nombre: "Escriga també el nom del contacte d'emergència, o esborre'n el telèfon.",
 
 		// --- Portal de inscripción (P, diseno.md) ------------------------------------------------
 		portal_titulo: 'Inscripció',
@@ -224,10 +227,11 @@ export const textosInscripciones = {
 		adulto_completo_titulo: "L'equip s'ha completat mentre emplenava el formulari",
 		adulto_completo_frase: '{equipo} ha arribat al màxim de {max} jugadors.',
 		// Èxit: sense data límit de pagament (FR-059). `{importe}` ix amb la xifra i la unitat de l'esdeveniment.
-		adulto_exito_titulo: '✓ Inscripció feta',
+		adulto_exito_titulo: 'Inscripció feta',
 		adulto_exito_frase: 'Ja forma part de {equipo}.',
 		adulto_exito_etiqueta: 'inscrit, pendent de pagament',
 		adulto_exito_pago: 'Li hem enviat un correu amb les instruccions per a pagar els {importe}. La plaça és vàlida quan Montca confirma el pagament.',
+		adulto_exito_sin_correo: 'Ara mateix no hem pogut enviar el correu amb les instruccions de pagament; ho tornarem a intentar. La plaça és vàlida quan Montca confirma el pagament.',
 
 		// --- S5 · formulari del tutor, trams 1 a 3 (T112, diseno.md S5) ---
 		tutor_categoria_linea: 'Infantil/cadet · nascuts del {desde} al {hasta}',
@@ -297,7 +301,7 @@ export const textosInscripciones = {
 		verif_bloqueada_titulo: "S'han fet massa intents",
 		verif_enlace_titulo: 'Aquest enllaç ja no funciona',
 		verif_enlace_frase: "Pot ser que la inscripció haja caducat o que s'haja tornat a emplenar el formulari del menor. Si ha rebut un codi més nou, use l'enllaç d'aquell correu.",
-		verif_exito_titulo: '✓ Inscripció completada',
+		verif_exito_titulo: 'Inscripció completada',
 		verif_exito_frase: 'El menor ja està inscrit a {equipo}.',
 
 		// --- S8 · panell de webmaster (T149, diseno.md S8). Frases neutres; el que ja tenia text es compartix (textos-panel.test.ts) ---
@@ -508,6 +512,8 @@ export const textosInscripciones = {
 		campo_fecha: 'Escriba una fecha válida: día, mes y año',
 		campo_fecha_futura: 'La fecha no puede ser posterior a hoy',
 		campo_demasiado_largo: 'Como máximo {max} caracteres',
+		campo_emergencia_falta_telefono: 'Escriba también el teléfono del contacto de emergencia, o borre su nombre.',
+		campo_emergencia_falta_nombre: 'Escriba también el nombre del contacto de emergencia, o borre su teléfono.',
 
 		portal_titulo: 'Inscripción',
 		portal_crear_titulo: 'Crear un equipo',
@@ -579,10 +585,11 @@ export const textosInscripciones = {
 		adulto_boton: 'Enviar la inscripción',
 		adulto_completo_titulo: 'El equipo se ha completado mientras rellenaba el formulario',
 		adulto_completo_frase: '{equipo} ha alcanzado el máximo de {max} jugadores.',
-		adulto_exito_titulo: '✓ Inscripción hecha',
+		adulto_exito_titulo: 'Inscripción hecha',
 		adulto_exito_frase: 'Ya forma parte de {equipo}.',
 		adulto_exito_etiqueta: 'inscrito, pendiente de pago',
 		adulto_exito_pago: 'Le hemos enviado un correo con las instrucciones para pagar los {importe}. La plaza es válida cuando Montca confirma el pago.',
+		adulto_exito_sin_correo: 'Ahora mismo no hemos podido enviar el correo con las instrucciones de pago; lo volveremos a intentar. La plaza es válida cuando Montca confirma el pago.',
 
 		// --- S5 · formulari del tutor, trams 1 a 3 (T112, diseno.md S5) ---
 		tutor_categoria_linea: 'Infantil/cadete · nacidos de {desde} a {hasta}',
@@ -652,7 +659,7 @@ export const textosInscripciones = {
 		verif_bloqueada_titulo: 'Se han hecho demasiados intentos',
 		verif_enlace_titulo: 'Este enlace ya no funciona',
 		verif_enlace_frase: 'Puede que la inscripción haya caducado o que se haya vuelto a rellenar el formulario del menor. Si ha recibido un código más nuevo, use el enlace de ese correo.',
-		verif_exito_titulo: '✓ Inscripción completada',
+		verif_exito_titulo: 'Inscripción completada',
 		verif_exito_frase: 'El menor ya está inscrito en {equipo}.',
 
 		// --- S8 · panel de webmaster (T149, diseno.md S8) ---

@@ -8,7 +8,10 @@
  */
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
+import textosLegalesGenerados from '../../content/legal/textos-legales.generated.json' with { type: 'json' };
+import { textosFormularioAdulto, textosLegalesAdulto } from '../../components/inscripciones/textos-adulto.ts';
 import { rellenar, t, type ClaveTextoInscripcion } from '../../components/inscripciones/textos-inscripciones.ts';
+import { leerTextosLegales } from './textos-legales.ts';
 
 const IDIOMAS = ['ca', 'es'] as const;
 
@@ -21,10 +24,11 @@ const DE_DISENO: ReadonlyArray<[ClaveTextoInscripcion, string]> = [
 	['adulto_boton', 'Enviar la inscripció'],
 	['adulto_completo_titulo', "L'equip s'ha completat mentre emplenava el formulari"],
 	['adulto_completo_frase', '{equipo} ha arribat al màxim de {max} jugadors.'],
-	['adulto_exito_titulo', '✓ Inscripció feta'],
+	['adulto_exito_titulo', 'Inscripció feta'],
 	['adulto_exito_frase', 'Ja forma part de {equipo}.'],
 	['adulto_exito_etiqueta', 'inscrit, pendent de pagament'],
 	['adulto_exito_pago', 'Li hem enviat un correu amb les instruccions per a pagar els {importe}. La plaça és vàlida quan Montca confirma el pagament.'],
+	['adulto_exito_sin_correo', 'Ara mateix no hem pogut enviar el correu amb les instruccions de pagament; ho tornarem a intentar. La plaça és vàlida quan Montca confirma el pagament.'],
 ];
 
 /** Lo que S4 reutiliza de S1: tiene que seguir en el diccionario. */
@@ -83,6 +87,17 @@ describe('S4 · inscripción juvenil/sénior · textos', () => {
 		}
 	});
 
+	it('sin correo enviado, la frase en castellano es la aprobada y tampoco da fecha límite', () => {
+		assert.equal(t('es', 'adulto_exito_sin_correo'), 'Ahora mismo no hemos podido enviar el correo con las instrucciones de pago; lo volveremos a intentar. La plaza es válida cuando Montca confirma el pago.');
+	});
+
+	it('el título del éxito no lleva marca: ya la pone el icono de la pantalla', () => {
+		for (const idioma of IDIOMAS) {
+			assert.doesNotMatch(t(idioma, 'adulto_exito_titulo'), /[✓✔]/);
+			assert.doesNotMatch(t(idioma, 'verif_exito_titulo'), /[✓✔]/);
+		}
+	});
+
 	it('el éxito no da fecha límite de pago (FR-059): ni números ni fechas fuera de los huecos', () => {
 		for (const idioma of IDIOMAS) {
 			const sinHuecos = t(idioma, 'adulto_exito_pago').replace(/\{[a-zA-Z]+\}/g, '');
@@ -97,4 +112,37 @@ describe('S4 · inscripción juvenil/sénior · textos', () => {
 			assert.doesNotMatch(t(idioma, 'error_fuera_de_categoria_jugador_infantil'), /\{/);
 		}
 	});
+});
+
+describe('S4 · textos que recibe FormularioAdulto (T103)', () => {
+	const datos = { importe: '10 €', hasta: 2010 };
+
+	for (const idioma of IDIOMAS) {
+		it(`${idioma}: rellena en el build el año y el importe, y deja al script el equipo y el máximo (FR-088)`, () => {
+			const textos = textosFormularioAdulto(idioma, datos);
+			assert.equal(textos.categoriaLinea, rellenar(t(idioma, 'adulto_categoria_linea'), { hasta: 2010 }));
+			assert.equal(textos.exitoPago, rellenar(t(idioma, 'adulto_exito_pago'), { importe: '10 €' }));
+			assert.equal(textos.completoFrase, t(idioma, 'adulto_completo_frase'));
+			assert.match(textos.completoFrase, /\{equipo\}.*\{max\}/);
+			assert.match(textos.exitoFrase, /\{equipo\}/);
+			assert.equal(textos.enviar, t(idioma, 'adulto_boton'));
+			assert.equal(textos.enviando, t(idioma, 'comun_enviando'));
+			assert.equal(textos.exitoEtiqueta, t(idioma, 'adulto_exito_etiqueta'));
+			assert.equal(textos.exitoSinCorreo, t(idioma, 'adulto_exito_sin_correo'));
+		});
+
+		it(`${idioma}: las cinco casillas de adulto y la capa de inscripción juvenil/sénior, desde el JSON legal`, () => {
+			const generados = leerTextosLegales(textosLegalesGenerados);
+			const legales = textosLegalesAdulto(generados, 'torneig-nadal-2026', idioma);
+			assert.deepEqual(Object.keys(legales.casillas), ['normas', 'aptitud', 'proteccionDatos', 'imagen', 'infoActividades']);
+			for (const casilla of Object.values(legales.casillas)) {
+				assert.notEqual(casilla.texto.trim(), '');
+				assert.doesNotMatch(casilla.texto, /\{(evento|fechas|lugar)\}/);
+			}
+			const plantilla = generados.capas['capa-inscripcion-juvenil-senior']![idioma].plantilla;
+			const parrafos = new RegExp('\\n{2,}');
+			assert.equal(legales.capa.texto.split(parrafos).length, plantilla.split(parrafos).length);
+			assert.notEqual(legales.capa.texto.trim(), '');
+		});
+	}
 });

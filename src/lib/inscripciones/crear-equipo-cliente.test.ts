@@ -7,6 +7,7 @@ import {
 	fechaParaMostrar,
 	idDeCampoCrearEquipo,
 	leerFechaCapitan,
+	textoDeErrorDeCampo,
 	validarCrearEquipo,
 	type ValoresCrearEquipo,
 } from '../../scripts/inscripciones-cliente.ts';
@@ -99,7 +100,9 @@ describe('validarCrearEquipo (S1, FR-017)', () => {
 		assert.deepEqual(validarCrearEquipo('juvenil-senior', valores({ emergenciaNombre: 'Marta' })), {
 			'capitan.contactoEmergencia.telefono': 'obligatorio',
 		});
-		assert.deepEqual(validarCrearEquipo('juvenil-senior', valores({ emergenciaTelefono: '600111222' })), {});
+		assert.deepEqual(validarCrearEquipo('juvenil-senior', valores({ emergenciaTelefono: '600111222' })), {
+			'capitan.contactoEmergencia.nombre': 'obligatorio',
+		});
 		assert.deepEqual(validarCrearEquipo('juvenil-senior', valores({ emergenciaNombre: 'Marta', emergenciaTelefono: '12' })), {
 			'capitan.contactoEmergencia.telefono': 'formato',
 		});
@@ -282,4 +285,18 @@ describe('datosDeConfirmacion (S2, T073, FR-023)', () => {
 		const datos = datosDeConfirmacion({ ...RESPUESTA, equipo: { nombre: '<b>Los</b> "Rayos" & Co', categoria: 'juvenil-senior' } }, OPCIONES);
 		assert.equal(datos.nombre, '<b>Los</b> "Rayos" & Co');
 	});
+});
+
+describe('contacto de emergencia a medias · cada parte que falta dice qué hacer', () => {
+	const FRASES = [
+		['ca', 'capitan.contactoEmergencia.telefono', "Escriga també el telèfon del contacte d'emergència, o esborre'n el nom."],
+		['es', 'capitan.contactoEmergencia.telefono', 'Escriba también el teléfono del contacto de emergencia, o borre su nombre.'],
+		['ca', 'jugador.contactoEmergencia.nombre', "Escriga també el nom del contacte d'emergència, o esborre'n el telèfon."],
+		['es', 'jugador.contactoEmergencia.nombre', 'Escriba también el nombre del contacto de emergencia, o borre su teléfono.'],
+	] as const;
+	for (const [lang, ruta, frase] of FRASES) {
+		it(`${lang} · ${ruta}`, () => {
+			assert.equal(textoDeErrorDeCampo(lang, ruta, 'obligatorio'), frase);
+		});
+	}
 });

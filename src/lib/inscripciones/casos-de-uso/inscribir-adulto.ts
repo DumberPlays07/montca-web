@@ -28,7 +28,7 @@ import { categoriaPorFecha, type LimitesCategoria } from '../categoria.ts';
 import { crearProveedorCorreo, type CorreoSaliente, type ProveedorCorreo } from '../correo/proveedor.ts';
 import { despachar } from '../correo/despachar.ts';
 import { correoDePago } from '../correo/pago.ts';
-import { CASILLAS_ADULTO, FORMATO_UUID, IDIOMAS, esObjeto, hoyEnMadrid, leerCasillas, leerCorreo, leerNombre, leerTelefono, leerToken, texto, type Campos, type CasillaGuardada, type IdiomaPeticion } from '../lectura-peticion.ts';
+import { CASILLAS_ADULTO, FORMATO_UUID, IDIOMAS, esObjeto, hoyEnMadrid, leerCasillas, leerContactoEmergencia, leerCorreo, leerNombre, leerTelefono, leerToken, texto, type Campos, type CasillaGuardada, type IdiomaPeticion } from '../lectura-peticion.ts';
 import { datosMalFormados, errorDeNegocio, exito, noDisponible } from '../http.ts';
 import { identidadNormalizada } from '../normalizar.ts';
 import { repositorioSupabase, type Repositorio, type ResultadoRpc } from '../repositorio.ts';
@@ -149,18 +149,7 @@ function validar(cuerpo: Record<string, unknown>, dependencias: DependenciasInsc
 	const correo = leerCorreo(datosJugador.correo, 'jugador.correo', campos);
 	const telefono = leerTelefono(datosJugador.telefono, 'jugador.telefono', campos);
 
-	// Contacto de emergencia opcional: con nombre hace falta el teléfono; un teléfono solo se admite.
-	let emergenciaNombre: string | null = null;
-	let emergenciaTelefono: string | null = null;
-	const emergencia = esObjeto(datosJugador.contactoEmergencia) ? datosJugador.contactoEmergencia : {};
-	const nombreEscrito = (texto(emergencia.nombre) ?? '').trim();
-	const telefonoEscrito = (texto(emergencia.telefono) ?? '').trim();
-	if (nombreEscrito !== '') {
-		emergenciaNombre = leerNombre(nombreEscrito, 'jugador.contactoEmergencia.nombre', campos);
-	}
-	if (nombreEscrito !== '' || telefonoEscrito !== '') {
-		emergenciaTelefono = leerTelefono(telefonoEscrito, 'jugador.contactoEmergencia.telefono', campos);
-	}
+	const emergencia = leerContactoEmergencia(datosJugador.contactoEmergencia, 'jugador.contactoEmergencia', campos);
 
 	const casillas = casillasDelAdulto(cuerpo.casillas, idioma, campos, dependencias);
 	const identidad = nombre === null ? null : identidadNormalizada(nombre, fecha);
@@ -186,8 +175,8 @@ function validar(cuerpo: Record<string, unknown>, dependencias: DependenciasInsc
 				correo,
 				correo_norm: correo,
 				telefono,
-				emergencia_nombre: emergenciaNombre,
-				emergencia_telefono: emergenciaTelefono,
+				emergencia_nombre: emergencia.nombre,
+				emergencia_telefono: emergencia.telefono,
 				casillas,
 			},
 		},
