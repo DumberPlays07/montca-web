@@ -77,6 +77,27 @@ const PROPIAS: Fila[] = [
 	['panel_filtro_vacio', 'Cap equip en aquest estat.', 'Ningún equipo en este estado.'],
 	['panel_pago_guardado', 'Pagament desat', 'Pago guardado'],
 	['panel_nombre_cambiado', 'Nom canviat', 'Nombre cambiado'],
+	// T149 parte 2: frases que S8 no escribía, redactadas y revisadas fuera de diseno.md.
+	['panel_contrasena', 'Contrasenya', 'Contraseña'],
+	['panel_mfa_clave_manual', 'Clau per a escriure-la a mà', 'Clave para escribirla a mano'],
+	['panel_mfa_qr_alt', "Codi QR per a afegir el compte a l'aplicació d'autenticació", 'Código QR para añadir la cuenta a la aplicación de autenticación'],
+	['panel_error_cargar', "No s'ha pogut carregar el panell", 'No se ha podido cargar el panel'],
+	['panel_capitan', 'capità/ana', 'capitán/a'],
+	['panel_pago_confirmar', "Marcar el pagament de {nombre}? S'enviarà un correu de confirmació.", '¿Marcar el pago de {nombre}? Se enviará un correo de confirmación.'],
+	['panel_borrar_equipo_confirmar', "Esborrar {equipo}? S'esborraran els seus jugadors i les seues dades, i la plaça quedarà lliure. No es pot desfer.", '¿Borrar {equipo}? Se borrarán sus jugadores y sus datos, y la plaza quedará libre. No se puede deshacer.'],
+	['panel_jugador_sacado', "S'ha tret {nombre} de {equipo}.", 'Se ha sacado a {nombre} de {equipo}.'],
+	['panel_equipo_borrado', "S'ha esborrat {equipo}.", 'Se ha borrado {equipo}.'],
+	['panel_correo_reenviado', 'Correu reenviat.', 'Correo reenviado.'],
+	['panel_correo_tipo_c1', 'Equip creat', 'Equipo creado'],
+	['panel_correo_tipo_c2', 'Codi de verificació', 'Código de verificación'],
+	['panel_correo_tipo_c3', 'Recordatori de verificació', 'Recordatorio de verificación'],
+	['panel_correo_tipo_c4', 'Pagament (jugador)', 'Pago (jugador)'],
+	['panel_correo_tipo_c5', 'Pagament (tutor)', 'Pago (tutor)'],
+	['panel_correo_tipo_c6', 'Confirmació (menor)', 'Confirmación (menor)'],
+	['panel_correo_tipo_c7', 'Confirmació (jugador)', 'Confirmación (jugador)'],
+	['panel_correo_tipo_c8', 'Enllaç del panell', 'Enlace del panel'],
+	['panel_correo_fallo', 'Ha fallat el {fecha}', 'Falló el {fecha}'],
+	['panel_datos_jugador', 'Dades del jugador', 'Datos del jugador'],
 ];
 
 /** Lo que S8 dice con frases que ya existen: no se duplican. */
@@ -95,6 +116,20 @@ const COMPARTIDAS: ClaveTextoInscripcion[] = [
 	'estado_jugador_pendiente_verificacion',
 	'comun_minutos', // `{espera}` de `panel_error_limite_intentos`
 	'comun_minutos_uno',
+	// Detalle del jugador: los tramos de S5 y las etiquetas de los formularios.
+	'tutor_tramo_tutor',
+	'tutor_tramo_menor',
+	'tutor_tramo_emergencia',
+	'crear_nombre_capitan',
+	'crear_etiqueta_fecha',
+	'crear_telefono_capitan',
+	'tutor_dni',
+	'tutor_relacion',
+	'tutor_salud_alergias',
+	'tutor_salud_lesiones',
+	'tutor_salud_enfermedad',
+	'tutor_salud_medicacion',
+	'tutor_salud_observaciones',
 ];
 
 describe('textos de S8 (panel de webmaster)', () => {
