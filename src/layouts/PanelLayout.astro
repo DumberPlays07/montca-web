@@ -1,0 +1,37 @@
+---
+/**
+ * Layout del panel de webmaster (T152, diseno.md S8 y punto abierto O6): sin la cabecera, el pie, la barra inferior
+ * ni el botón de WhatsApp de la web pública, porque no es una página del público. Siempre `noindex`.
+ *
+ * De `BaseLayout` toma lo común (fuente, estilos globales, favicon y `#contenido`) sin cambiarlo. No lleva los datos
+ * para compartir: el panel no se enlaza ni se comparte.
+ */
+import { Font } from 'astro:assets';
+import type { Idioma } from '../components/textos-navegacion';
+import '../styles/global.css';
+
+interface Props {
+	title: string;
+	lang: Idioma;
+}
+
+const { title, lang } = Astro.props;
+---
+
+<!doctype html>
+<html lang={lang}>
+	<head>
+		<meta charset="utf-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+		<Font cssVariable="--font-overpass" preload />
+		<link rel="icon" type="image/png" sizes="192x192" href="/favicon.png" />
+		<link rel="icon" href="/favicon.ico" sizes="any" />
+		<meta name="robots" content="noindex, nofollow" />
+		<title>{title}</title>
+	</head>
+	<body>
+		<div id="contenido" class="contenido">
+			<slot />
+		</div>
+	</body>
+</html>
