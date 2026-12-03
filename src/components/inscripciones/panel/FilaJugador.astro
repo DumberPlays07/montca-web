@@ -39,7 +39,9 @@ const { lang } = Astro.props;
 		</div>
 		<p data-no-verificado hidden>{t(lang, 'panel_no_verificado')}</p>
 		<p class="contacto" data-contacto hidden></p>
-		<button class="panel-senal ver" type="button" data-ver-datos>{t(lang, 'panel_ver_datos')}</button>
+		<button class="panel-senal" type="button" data-ver-datos>{t(lang, 'panel_ver_datos')}</button>
+		<div class="hueco" data-hueco-confirmacion></div>
+		<p data-estado-fila hidden></p>
 	</li>
 </template>
 
@@ -61,6 +63,14 @@ const { lang } = Astro.props;
 	}
 
 	p[hidden] {
+		display: none;
+	}
+
+	.hueco {
+		width: 100%;
+	}
+
+	.hueco:empty {
 		display: none;
 	}
 

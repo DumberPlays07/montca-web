@@ -13,6 +13,9 @@ import AvisoFormulario from '../AvisoFormulario.astro';
 import PantallaEstado from '../PantallaEstado.astro';
 import { t } from '../textos-inscripciones';
 import BarraPanel from './BarraPanel.astro';
+import ConfirmacionEnLinea from './ConfirmacionEnLinea.astro';
+import CorreosFallidos from './CorreosFallidos.astro';
+import DialogoJugador from './DialogoJugador.astro';
 import FilaEquipo from './FilaEquipo.astro';
 import FilaJugador from './FilaJugador.astro';
 import FiltroEquipos from './FiltroEquipos.astro';
@@ -67,6 +70,7 @@ const nombresCategorias = Object.fromEntries(entrada.data.categorias.map((catego
 			</PantallaEstado>
 
 			<div class="contenido-panel" data-contenido-panel hidden>
+				<CorreosFallidos lang={lang} />
 				<FiltroEquipos lang={lang} />
 				<div role="status" data-anuncio></div>
 				<div role="status">
@@ -82,13 +86,15 @@ const nombresCategorias = Object.fromEntries(entrada.data.categorias.map((catego
 
 		<template data-plantilla-categoria>
 			<section class="categoria">
-				<h2 data-titulo-categoria></h2>
+				<h2 data-titulo-categoria tabindex="-1"></h2>
 				<p data-categoria-vacia hidden>{t(lang, 'panel_categoria_vacia')}</p>
 				<ul data-lista-equipos></ul>
 			</section>
 		</template>
 		<FilaEquipo lang={lang} />
 		<FilaJugador lang={lang} />
+		<ConfirmacionEnLinea lang={lang} />
+		<DialogoJugador lang={lang} />
 	</main>
 </PanelLayout>
 

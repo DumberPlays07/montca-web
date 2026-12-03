@@ -5,11 +5,14 @@
  *
  * Un equipo `destacado` (creado con las inscripciones cerradas) va en plano Pedra y lo dice con palabras.
  */
+import { LONGITUD_MAXIMA_NOMBRE } from '../../../lib/inscripciones/normalizar';
 import Icono from '../../Icono.astro';
+import ErrorCampo from '../ErrorCampo.astro';
 import type { Idioma } from '../../textos-navegacion';
 import EtiquetaEstado from '../EtiquetaEstado.astro';
 import '../formulario.css';
 import { t } from '../textos-inscripciones';
+import './panel.css';
 
 interface Props {
 	lang: Idioma;
@@ -43,6 +46,24 @@ const { lang } = Astro.props;
 		<p class="destacado-texto" data-destacado hidden>{t(lang, 'panel_equipo_destacado')}</p>
 		<div class="cuerpo" data-cuerpo-equipo hidden>
 			<ul class="jugadores" data-lista-jugadores></ul>
+			<div class="acciones">
+				<button class="panel-senal" type="button" data-cambiar-nombre>{t(lang, 'panel_cambiar_nombre')}</button>
+				<button class="panel-senal" type="button" data-borrar-equipo>
+					<Icono nombre="error" />
+					{t(lang, 'panel_borrar_equipo')}
+				</button>
+			</div>
+			<!-- Los `id` del campo y de su error los pone el script, uno por equipo. -->
+			<form class="campo renombrar" data-renombrar method="post" novalidate hidden>
+				<label class="campo-etiqueta" data-etiqueta-nombre>{t(lang, 'crear_nombre_equipo')}</label>
+				<ErrorCampo id="" />
+				<input class="campo-entrada" type="text" name="nombre" autocomplete="off" maxlength={LONGITUD_MAXIMA_NOMBRE} data-nombre-nuevo />
+				<div class="acciones">
+					<button class="panel-senal" type="submit" data-desar>{t(lang, 'panel_desar')}</button>
+					<button class="panel-senal" type="button" data-cancelar-nombre>{t(lang, 'panel_cancelar')}</button>
+				</div>
+			</form>
+			<div data-hueco-equipo></div>
 		</div>
 	</li>
 </template>
@@ -141,6 +162,24 @@ const { lang } = Astro.props;
 
 	.cuerpo {
 		padding: 0 var(--espacio-3) var(--espacio-3);
+	}
+
+	.acciones {
+		display: flex;
+		flex-wrap: wrap;
+		gap: var(--espacio-2);
+	}
+
+	.acciones button {
+		gap: var(--espacio-2);
+	}
+
+	.cuerpo > * + * {
+		margin-top: var(--espacio-3);
+	}
+
+	.renombrar[hidden] {
+		display: none;
 	}
 
 	.jugadores {

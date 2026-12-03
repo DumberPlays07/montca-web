@@ -1,0 +1,125 @@
+---
+/**
+ * Detalle de un jugador (T153, diseno.md S8, FR-089 y FR-090): `<dialog>` modal, a pantalla completa en el móvil y
+ * de 32rem en escritorio. El navegador atrapa el foco y cierra con Escape.
+ *
+ * Aquí no hay ningún dato: el script los escribe al abrir (jugador, tutor, emergencia y, en su bloque aparte, salud)
+ * y los borra del DOM al cerrar.
+ */
+import type { Idioma } from '../../textos-navegacion';
+import { t, type ClaveTextoInscripcion } from '../textos-inscripciones';
+import './panel.css';
+
+interface Props {
+	lang: Idioma;
+}
+
+const { lang } = Astro.props;
+
+const bloques: Array<[string, ClaveTextoInscripcion | null]> = [
+	['jugador', null],
+	['tutor', 'tutor_tramo_tutor'],
+	['emergencia', 'tutor_tramo_emergencia'],
+	['salud', 'panel_salud_titulo'],
+];
+---
+
+<dialog class="dialogo" data-dialogo aria-labelledby="panel-dialogo-titulo">
+	<div class="interior">
+		<h2 id="panel-dialogo-titulo" data-dialogo-titulo></h2>
+		{
+			bloques.map(([cual, titulo]) => (
+				<section class:list={['bloque', { salud: cual === 'salud' }]} data-bloque={cual} hidden>
+					{titulo && <h3>{t(lang, titulo)}</h3>}
+					<dl data-datos />
+				</section>
+			))
+		}
+		<div class="acciones">
+			<button class="panel-senal" type="button" data-sacar>{t(lang, 'panel_sacar')}</button>
+			<div data-hueco-confirmacion></div>
+			<button class="panel-senal" type="button" data-cerrar>{t(lang, 'panel_tancar')}</button>
+		</div>
+	</div>
+</dialog>
+
+<style>
+	.dialogo {
+		width: 100%;
+		max-width: 100%;
+		height: 100%;
+		max-height: 100%;
+		margin: 0;
+		padding: 0;
+		overflow-y: auto;
+		background: var(--color-boira);
+		color: var(--color-tinta);
+		border: 0;
+		box-shadow: var(--sombra-panel);
+	}
+
+	@media (min-width: 40rem) {
+		.dialogo {
+			width: 32rem;
+			height: fit-content;
+			max-height: calc(100% - 2 * var(--espacio-8));
+			margin: auto;
+			border-radius: var(--radio-boton);
+		}
+	}
+
+	.interior {
+		display: flex;
+		flex-direction: column;
+		gap: var(--espacio-4);
+		padding: var(--espacio-4);
+	}
+
+	h2,
+	h3 {
+		margin: 0;
+		overflow-wrap: anywhere;
+	}
+
+	h2 {
+		font-size: 1.25rem;
+	}
+
+	h3 {
+		margin-bottom: var(--espacio-2);
+		font-size: 1.125rem;
+	}
+
+	.bloque[hidden] {
+		display: none;
+	}
+
+	/* Los datos de salud, en su propio plano. */
+	.salud {
+		padding: var(--espacio-3);
+		background: var(--color-pedra);
+		border-radius: var(--radio-boton);
+	}
+
+	/* `dt` y `dd` los crea el script. */
+	dl {
+		margin: 0;
+	}
+
+	dl :global(dt) {
+		font-size: 0.875rem;
+		font-weight: 600;
+	}
+
+	dl :global(dd) {
+		margin: 0 0 var(--espacio-2);
+		overflow-wrap: anywhere;
+	}
+
+	.acciones {
+		display: flex;
+		flex-direction: column;
+		align-items: flex-start;
+		gap: var(--espacio-3);
+	}
+</style>
