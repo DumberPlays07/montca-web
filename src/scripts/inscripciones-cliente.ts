@@ -1978,6 +1978,8 @@ function iniciarVerificacion(raiz: HTMLElement, opciones: OpcionesVerificacion &
 	let equipo: { nombre?: string; categoria?: string } = {};
 	/** El código está anulado o caducado: hay que pedir otro. */
 	let anulado = false;
+	/** La línea de arriba dice que el correo no salió (`avisoCorreo` de S5). */
+	let sinCorreo = false;
 	let temporizador: ReturnType<typeof setTimeout> | undefined;
 	/** Cambia con cada enlace que se abre: una respuesta anterior ya no se pinta. */
 	let turno = 0;
@@ -2018,17 +2020,21 @@ function iniciarVerificacion(raiz: HTMLElement, opciones: OpcionesVerificacion &
 		}
 	}
 
-	function soltarDentroDe(segundos: number): void {
+	/** `quitarAviso`: el de «espere» caduca con el freno; el de que el correo no salió, no. */
+	function soltarDentroDe(segundos: number, quitarAviso = false): void {
 		clearTimeout(temporizador);
 		temporizador = setTimeout(() => {
 			frenarReenvio(false, false);
-			aviso('data-aviso-reenvio', null);
+			if (quitarAviso) {
+				aviso('data-aviso-reenvio', null);
+			}
 		}, segundos * 1000);
 	}
 
 	function reiniciar(): void {
 		clearTimeout(temporizador);
 		equipo = {};
+		sinCorreo = false;
 		campo.value = '';
 		pintarErrorCampo(vista!, campo.id, null);
 		pedirOtro(false);
@@ -2086,7 +2092,8 @@ function iniciarVerificacion(raiz: HTMLElement, opciones: OpcionesVerificacion &
 	function pintarDatosDeS5(datos: DatosDeS5): void {
 		const hora = horaEnMadrid(datos.caduca?.codigoEn);
 		const plazo = fechaDelBorrado(lang, datos.caduca?.inscripcionEn);
-		linea('[data-enviado-a]', datos.avisoCorreo ? null : rellenar(textos.verif_enviado_a, { correo: datos.correo }));
+		sinCorreo = datos.avisoCorreo;
+		linea('[data-enviado-a]', datos.avisoCorreo ? textos.verif_correo_no_enviado : rellenar(textos.verif_enviado_a, { correo: datos.correo }));
 		linea('[data-valido-hasta]', datos.avisoCorreo || hora === null ? null : rellenar(textos.verif_valido_hasta, { hora }));
 		linea('[data-aviso-plazo]', plazo === null ? null : rellenar(textos.verif_aviso_plazo, { fecha: plazo }));
 		mostrar(uno('[data-aviso-enlace]'), !datos.avisoCorreo);
@@ -2199,8 +2206,15 @@ function iniciarVerificacion(raiz: HTMLElement, opciones: OpcionesVerificacion &
 		if (respuesta.ok) {
 			soltarDentroDe(FRENO_DE_REENVIO_SEGUNDOS);
 			linea('[data-valido-hasta]', null);
-			// Si no salió (`avisoCorreo`) no se dice que sí, y se puede volver a pedir dentro de un minuto.
-			if (respuesta.avisoCorreo !== true) {
+			if (respuesta.avisoCorreo === true) {
+				// Se dice una sola vez: la línea de arriba sobra, y «Hem enviat…» hablaba de un código que ya no vale.
+				linea('[data-enviado-a]', null);
+				aviso('data-aviso-reenvio', textos.verif_correo_no_enviado);
+			} else {
+				if (sinCorreo) {
+					sinCorreo = false;
+					linea('[data-enviado-a]', null);
+				}
 				pedirOtro(false);
 				errorDelCodigo(null);
 				campo.value = '';
@@ -2227,7 +2241,7 @@ function iniciarVerificacion(raiz: HTMLElement, opciones: OpcionesVerificacion &
 		aviso('data-aviso-reenvio', textoDeError(lang, respuesta));
 		if (respuesta.error === 'reenvio_demasiado_pronto') {
 			frenarReenvio(true, false);
-			soltarDentroDe(respuesta.reintentarEnSegundos ?? FRENO_DE_REENVIO_SEGUNDOS);
+			soltarDentroDe(respuesta.reintentarEnSegundos ?? FRENO_DE_REENVIO_SEGUNDOS, true);
 			campo.focus();
 			return;
 		}

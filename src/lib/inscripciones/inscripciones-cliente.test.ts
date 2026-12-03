@@ -2196,13 +2196,17 @@ describe('S6 · «Enviar un codi nou» (FR-047)', () => {
 		assert.equal(p.codigo().value, '');
 	});
 
-	it('con avisoCorreo no dice que se ha enviado ni enseña la hora', async (contexto) => {
+	it('con avisoCorreo dice que no ha salido, sin hora, y la frase sigue al soltarse el botón', async (contexto) => {
 		contexto.mock.timers.enable({ apis: ['setTimeout'] });
 		const p = await abrirS6({ respuestas: [{ ...REENVIADO, avisoCorreo: true }] });
 		await p.pulsarReenviar();
 		assert.equal(p.uno('[data-anuncio-reenvio]').textContent, '');
 		assert.equal(p.uno('[data-valido-hasta]').hidden, true);
 		assert.equal(p.senal.disabled, true);
+		assert.equal(p.textoDe('[data-aviso-reenvio]'), t('ca', 'verif_correo_no_enviado'));
+		contexto.mock.timers.tick(60_000);
+		assert.equal(p.senal.disabled, false);
+		assert.equal(p.textoDe('[data-aviso-reenvio]'), t('ca', 'verif_correo_no_enviado'));
 	});
 
 	it('demasiado pronto: dice cuánto falta y espera eso', async (contexto) => {
@@ -2230,7 +2234,7 @@ describe('S6 · «Enviar un codi nou» (FR-047)', () => {
 });
 
 /** S5 → S6 sin recargar: la página de unirse con las dos piezas y sin inyectar el paso. */
-async function enviarS5YPasar(exito: RespuestaApi = EXITO_S5) {
+async function enviarS5YPasar(exito: RespuestaApi = EXITO_S5, reenvio?: RespuestaApi) {
 	const pagina = paginaDeUnirse();
 	const s5 = formularioDelTutorFalso();
 	pagina.hueco.append(s5.tutor);
@@ -2260,6 +2264,9 @@ async function enviarS5YPasar(exito: RespuestaApi = EXITO_S5) {
 			llamadas.push(ruta);
 			if (ruta === '/api/acceso') {
 				return { ok: true, equipo: EQUIPO_S6, formulario: 'tutor', admite: true };
+			}
+			if (ruta === '/api/inscripciones/menor/reenviar') {
+				return reenvio!;
 			}
 			return ruta === '/api/inscripciones/menor' ? exito : estadoS6('pendiente');
 		},
@@ -2319,11 +2326,19 @@ describe('S5 → S6 en la misma página (diseno.md S6)', () => {
 		assert.deepEqual(p.historial, [[null, `/inscripcio/verificar/#v=${OTRO_TOKEN}`]]);
 	});
 
-	it('con avisoCorreo no dice que el correo se ha enviado', async () => {
+	it('con avisoCorreo dice que el correo no ha salido, en lugar de «Hem enviat…»', async () => {
 		const p = await enviarS5YPasar({ ...EXITO_S5, avisoCorreo: true });
-		assert.equal(p.uno('[data-enviado-a]').hidden, true);
+		assert.equal(p.textoDe('[data-enviado-a]'), t('ca', 'verif_correo_no_enviado'));
 		assert.equal(p.uno('[data-aviso-enlace]').hidden, true);
 		assert.equal(p.uno('[data-pendiente]').hidden, false);
+	});
+
+	it('un reenvío que sí sale quita la frase de que no había salido', async (contexto) => {
+		contexto.mock.timers.enable({ apis: ['setTimeout'] });
+		const p = await enviarS5YPasar({ ...EXITO_S5, avisoCorreo: true }, REENVIADO);
+		await p.pulsarReenviar();
+		assert.equal(p.uno('[data-enviado-a]').hidden, true);
+		assert.ok(p.uno('[data-anuncio-reenvio]').textContent.includes(t('ca', 'verif_reenviado')));
 	});
 
 	it('atrás vuelve al formulario vacío sin recargar el equipo; adelante, a S6', async () => {
