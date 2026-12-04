@@ -1,0 +1,122 @@
+---
+/**
+ * Menús que se pueden reservar durante el evento. Informa y nada más: la reserva se hace por WhatsApp,
+ * fuera de la web. Los precios, lo que incluye la comida y los ejemplos salen del YAML (`menus`);
+ * sin ese campo no sale nada. Misma tipografía y plano que `QueCalSaber`.
+ */
+import Icono from '../Icono.astro';
+import { urlWhatsapp } from '../contacto';
+import type { DatosEvento } from './tipos';
+import { precioEnEuros } from '../../lib/eventos/menus';
+import type { Idioma } from '../textos-navegacion';
+import { rellenar, t } from '../textos-eventos';
+
+interface Props {
+	lang: Idioma;
+	menus: DatosEvento['menus'];
+}
+
+const { lang, menus } = Astro.props;
+const enlaceWhatsapp = urlWhatsapp(lang);
+const [antes, despues] = t(lang, 'menusContacto').split('{whatsapp}');
+---
+
+{
+	menus && (
+		<section class="menus" aria-labelledby="titol-menus">
+			<h2 id="titol-menus">{t(lang, 'menusTitulo')}</h2>
+			<p>
+				{antes}
+				{enlaceWhatsapp === null ? (
+					'WhatsApp'
+				) : (
+					<a href={enlaceWhatsapp} target="_blank" rel="noopener">
+						WhatsApp <Icono nombre="externo" />
+						<span class="solo-lector"> ({t(lang, 'nuevaPestana')})</span>
+					</a>
+				)}
+				{despues}
+			</p>
+			<div class="precios">
+				<p class="precio">{rellenar(t(lang, 'menusEsmorzar'), { precio: precioEnEuros(menus.esmorzarCentimos) })}</p>
+				<p class="precio">{rellenar(t(lang, 'menusDinar'), { precio: precioEnEuros(menus.dinarCentimos) })}</p>
+				<p>{menus.incluyeDinar[lang]}</p>
+			</div>
+			<p class="titulo-ejemplos" id="titol-exemples-menus">
+				{t(lang, 'menusEjemplos')}
+			</p>
+			<ul aria-labelledby="titol-exemples-menus">
+				{menus.ejemplos.map((ejemplo) => (
+					<li>
+						{ejemplo.texto[lang]}: {precioEnEuros(ejemplo.totalCentimos)}
+					</li>
+				))}
+			</ul>
+			<p class="importante">{t(lang, 'menusImportante')}</p>
+		</section>
+	)
+}
+
+<style>
+	.menus {
+		max-width: 44rem;
+		margin-top: var(--espacio-12);
+	}
+
+	h2 {
+		margin: 0 0 var(--espacio-4);
+		font-size: clamp(1.5rem, 1.25rem + 1vw, 2rem);
+	}
+
+	p {
+		max-width: 65ch;
+		margin: 0;
+	}
+
+	/* Verd bosc y no teja, como «Com arribar»: la acción de la página es inscribirse (Paint Mark Rule).
+	   El relleno vertical da 44 px de zona pulsable sin separar las líneas de la frase. */
+	a {
+		padding: 0.75rem 0;
+		color: var(--color-verd-bosc);
+		font-weight: 600;
+		white-space: nowrap;
+	}
+
+	a:hover {
+		text-decoration-thickness: 2px;
+	}
+
+	a :global(.icono) {
+		display: inline-block;
+		width: 1.125rem;
+		height: 1.125rem;
+		vertical-align: text-bottom;
+	}
+
+	.precios {
+		margin-top: var(--espacio-4);
+		padding: var(--espacio-3);
+		background: var(--color-herba-clara);
+		border-radius: var(--radio-senal);
+	}
+
+	.precio,
+	.titulo-ejemplos {
+		color: var(--color-verd-bosc);
+		font-weight: 800;
+	}
+
+	.titulo-ejemplos {
+		margin-top: var(--espacio-4);
+	}
+
+	ul {
+		margin: var(--espacio-1) 0 0;
+		padding-left: var(--espacio-6);
+	}
+
+	.importante {
+		margin-top: var(--espacio-4);
+		font-weight: 600;
+	}
+</style>
