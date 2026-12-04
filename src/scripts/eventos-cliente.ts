@@ -6,6 +6,8 @@
  * En la página del evento, además, pide los recuentos de equipos por categoría a la fuente
  * elegida (`FuentePlazas`) y rellena las plazas de cada categoría: los textos salen del HTML,
  * no de aquí (HU-19). La parte pública solo conoce números, nunca equipos ni jugadores.
+ * La fuente da además si las inscripciones están abiertas y cuándo cierran (US18): con eso, el
+ * estado ya no depende del cierre del YAML.
  */
 import {
 	type EquiposPorCategoria,
@@ -15,8 +17,9 @@ import {
 	equiposPorCategoria,
 	plazasCategoria,
 } from '../lib/eventos/estado';
+import { diaMes } from '../lib/eventos/fechas';
 import { categoriasDeEvento } from '../lib/eventos/categorias';
-import { elegirFuente } from '../lib/eventos/fuente-plazas';
+import { type EstadoRemoto, elegirFuente } from '../lib/eventos/fuente-plazas';
 import { rellenar } from '../components/textos-eventos';
 
 /** Cada minuto basta para que el estado cambie a su hora si la página se queda abierta. */
@@ -46,13 +49,11 @@ function leerEvento(raiz: HTMLElement): EventoParaCalcularEstado | null {
 
 function pintarEstado(raiz: HTMLElement, estado: EstadoInscripcion): void {
 	raiz.querySelectorAll<HTMLElement>('[data-estat]').forEach((linea) => {
-		if (linea.dataset.estado === estado) {
-			return;
-		}
 		const texto = linea.querySelector<HTMLElement>('[data-texto-estat]');
 		// Los textos los deja la página en `data-texto-<estado>`, en su idioma.
 		const nuevoTexto = linea.getAttribute(`data-texto-${estado}`);
-		if (texto !== null && nuevoTexto !== null) {
+		// También cambia con el mismo estado, cuando llega otra fecha de cierre.
+		if (texto !== null && nuevoTexto !== null && (linea.dataset.estado !== estado || texto.textContent !== nuevoTexto)) {
 			linea.dataset.estado = estado;
 			texto.textContent = nuevoTexto;
 		}
@@ -62,26 +63,49 @@ function pintarEstado(raiz: HTMLElement, estado: EstadoInscripcion): void {
 	});
 }
 
+/** Pone el cierre que dice la base en las frases que lo nombran; las plantillas las deja la página. */
+function pintarCierre(raiz: HTMLElement, cierreEfectivo: string): void {
+	const huecos = { fecha: diaMes(cierreEfectivo) };
+	raiz.querySelectorAll<HTMLElement>('[data-estat]').forEach((linea) => {
+		const plantilla = linea.getAttribute('data-plantilla-obertes');
+		if (plantilla !== null) {
+			linea.setAttribute('data-texto-obertes', rellenar(plantilla, huecos));
+		}
+	});
+	raiz.querySelectorAll<HTMLElement>('[data-plantilla-cierre]').forEach((frase) => {
+		frase.textContent = rellenar(frase.getAttribute('data-plantilla-cierre') ?? '', huecos);
+	});
+}
+
 /** La franja de la portada solo se ve con las inscripciones abiertas (FR-029). */
 function pintarFranja(franja: HTMLElement, estado: EstadoInscripcion): void {
 	franja.hidden = estado !== 'obertes';
 }
 
+/** Lo que se sabe por la fuente de plazas. Vacío sin fuente, con error o mientras no llega. */
+interface DatosFuente {
+	recuento?: EquiposPorCategoria;
+	estado?: EstadoRemoto;
+}
+
 /**
  * Recalcula el estado de `raiz` ahora y cada minuto, y lo pinta con `pintar`.
- * `obtenerRecuento` da los equipos por categoría cuando ya se conocen (para `completes`).
+ * `obtenerDatos` da lo que ha llegado de la fuente de plazas, cuando ya se conoce.
  * @returns la función que vuelve a calcular y pintar, para llamarla cuando llegue el recuento.
  */
 function vigilarEstado(
 	raiz: HTMLElement,
 	pintar: (raiz: HTMLElement, estado: EstadoInscripcion) => void,
-	obtenerRecuento: () => EquiposPorCategoria | undefined = () => undefined,
+	obtenerDatos: () => DatosFuente = () => ({}),
 ): (() => void) | null {
 	const evento = leerEvento(raiz);
 	if (evento === null) {
 		return null;
 	}
-	const actualizar = () => pintar(raiz, calcularEstado(evento, new Date(), obtenerRecuento()));
+	const actualizar = () => {
+		const { recuento, estado } = obtenerDatos();
+		pintar(raiz, calcularEstado(evento, new Date(), recuento, estado));
+	};
 	actualizar();
 	window.setInterval(actualizar, INTERVALO_COMPROBACION_MS);
 	return actualizar;
@@ -142,40 +166,43 @@ function pintarError(bloque: HTMLElement): void {
 
 /**
  * Pide los recuentos a la fuente elegida y rellena el bloque.
- * @returns el recuento por categoría, o `undefined` si no hay datos que contar.
+ * @returns el recuento y el estado de las inscripciones; vacío si no hay datos.
  */
-async function cargarPlazas(bloque: HTMLElement, evento: EventoParaCalcularEstado): Promise<EquiposPorCategoria | undefined> {
+async function cargarPlazas(bloque: HTMLElement, evento: EventoParaCalcularEstado): Promise<DatosFuente> {
 	try {
 		const fuente = elegirFuente(ENTORNO_FUENTE, document);
 		const resultado = await fuente.obtenerPlazas(bloque.dataset.eventoId ?? '');
 		if (resultado.tipo === 'sin-fuente') {
 			// Sin fuente no sale nada, ni el segundo Inscriure's (FR-015).
 			bloque.remove();
-			return undefined;
+			return {};
 		}
 		if (resultado.tipo === 'error') {
 			pintarError(bloque);
-			return undefined;
+			return {};
 		}
-		return pintarPlazas(bloque, evento, resultado.plazas);
+		return { recuento: pintarPlazas(bloque, evento, resultado.plazas), estado: resultado.estado };
 	} catch (error) {
 		// La fuente no lanza por contrato; si algo falla igualmente, la página sigue con el aviso.
 		console.error('No se han podido mostrar las plazas.', error);
 		pintarError(bloque);
-		return undefined;
+		return {};
 	}
 }
 
 function iniciarPaginaEvento(raiz: HTMLElement): void {
-	let recuento: EquiposPorCategoria | undefined;
-	const actualizar = vigilarEstado(raiz, pintarEstado, () => recuento);
+	let datos: DatosFuente = {};
+	const actualizar = vigilarEstado(raiz, pintarEstado, () => datos);
 	const evento = leerEvento(raiz);
 	const bloque = raiz.querySelector<HTMLElement>('[data-plazas-evento]');
 	if (actualizar === null || evento === null || bloque === null) {
 		return;
 	}
-	void cargarPlazas(bloque, evento).then((equipos) => {
-		recuento = equipos;
+	void cargarPlazas(bloque, evento).then((recibidos) => {
+		datos = recibidos;
+		if (datos.estado !== undefined) {
+			pintarCierre(raiz, datos.estado.cierreEfectivo);
+		}
 		// Con todas las categorías llenas, el estado pasa a "completes" (FR-014).
 		actualizar();
 	});

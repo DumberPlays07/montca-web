@@ -72,7 +72,9 @@ const fechaCierre = diaMes(evento.inscripcion.cierre);
 					cierre={evento.inscripcion.cierre}
 				/>
 				{/* Con las inscripciones abiertas, la fecha de cierre ya sale en la línea de estado. */}
-				<p class="cierre">{rellenar(t(lang, 'cierreInscripciones'), { fecha: fechaCierre })}</p>
+				<p class="cierre" data-plantilla-cierre={t(lang, 'cierreInscripciones')}>
+					{rellenar(t(lang, 'cierreInscripciones'), { fecha: fechaCierre })}
+				</p>
 
 				<p class="aviso" role="status" data-error>
 						<noscript>{t(lang, 'plazasSinJavaScript')}</noscript>
