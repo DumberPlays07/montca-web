@@ -698,6 +698,16 @@ Frases neutras. Móvil primero también: se usa con la app del banco al lado. Si
 
 **Correos fallidos (FR-072):** «Revisar» despliega la lista (tipo de correo y cuándo falló) con «Reenviar» en cada uno. Los C2 no tienen botón: «El tutor ha de demanar un codi nou des de la pàgina de verificació.»
 
+**Frases de espera y de fallo** (aprobadas al construir el panel):
+
+| Caso | Valencià | Castellano |
+|---|---|---|
+| «Entrar» mientras envía | «Entrant…» | «Entrando…» |
+| Fallo del servidor al entrar | «No s'ha pogut entrar. Cal tornar-ho a provar.» | «No se ha podido entrar. Hay que volver a intentarlo.» |
+| Fallo al salir | «No s'ha pogut eixir. Cal tornar-ho a provar.» | «No se ha podido salir. Hay que volver a intentarlo.» |
+| Fallo al cargar la lista sin permiso de imagen, los correos fallidos o un detalle | «No s'han pogut carregar les dades. Cal tornar-ho a provar.» | «No se han podido cargar los datos. Hay que volver a intentarlo.» |
+| Panel sin JavaScript | «Cal activar JavaScript per a usar el panell.» | «Hay que activar JavaScript para usar el panel.» |
+
 **Borrado por plazos (HU-18):** una fila por tipo al final del panel.
 
 ```

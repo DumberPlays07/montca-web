@@ -1,0 +1,97 @@
+---
+/**
+ * Aviso de correos que no han salido (T153, diseno.md S8, FR-072): recuento, «Revisar» y la lista, con «Reenviar»
+ * en cada uno menos en los C2. Las filas y los textos con datos los pone el script.
+ */
+import type { Idioma } from '../../textos-navegacion';
+import { t } from '../textos-inscripciones';
+import '../formulario.css';
+import './panel.css';
+
+interface Props {
+	lang: Idioma;
+}
+
+const { lang } = Astro.props;
+---
+
+<section class="correos" data-correos hidden>
+	<p data-correos-recuento></p>
+	<button class="panel-senal" type="button" data-correos-revisar aria-expanded="false" aria-controls="panel-correos-lista">
+		{t(lang, 'panel_revisar')}
+	</button>
+	<ul id="panel-correos-lista" data-correos-lista hidden></ul>
+</section>
+
+<template data-plantilla-correo>
+	<li class="correo" data-correo>
+		<p class="tipo" data-correo-tipo></p>
+		<p data-correo-quien></p>
+		<p data-correo-fecha></p>
+		<button class="panel-senal" type="button" data-reenviar-correo>{t(lang, 'panel_reenviar')}</button>
+		<p data-correo-nota tabindex="-1" hidden></p>
+	</li>
+</template>
+
+<style>
+	.correos {
+		display: flex;
+		flex-direction: column;
+		align-items: flex-start;
+		gap: var(--espacio-2);
+		max-width: 40rem;
+		min-width: 0;
+		padding: var(--espacio-3);
+		background: var(--color-pedra);
+		border-radius: var(--radio-boton);
+	}
+
+	.correos[hidden],
+	ul[hidden],
+	.correos [hidden] {
+		display: none;
+	}
+
+	p {
+		margin: 0;
+		overflow-wrap: anywhere;
+	}
+
+	[data-correos-recuento] {
+		font-weight: 600;
+	}
+
+	ul {
+		width: 100%;
+		margin: 0;
+		padding: 0;
+		list-style: none;
+	}
+
+	/* Las filas las clona el script de la plantilla. */
+	ul :global(.correo),
+	.correo {
+		display: flex;
+		flex-direction: column;
+		align-items: flex-start;
+		gap: var(--espacio-1);
+		padding: var(--espacio-3) 0;
+		border-top: 1px solid var(--color-linea);
+	}
+
+	/* El script escribe jugador y equipo separados por el punto dibujado, que necesita `flex`. */
+	.correo [data-correo-quien] {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		column-gap: var(--espacio-2);
+	}
+
+	.tipo {
+		font-weight: 600;
+	}
+
+	.correo [hidden] {
+		display: none;
+	}
+</style>

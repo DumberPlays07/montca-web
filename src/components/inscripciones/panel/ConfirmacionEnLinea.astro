@@ -1,0 +1,60 @@
+---
+/**
+ * Plantilla de la confirmación en línea del panel (T153, diseno.md S8, O5): la pregunta dice qué va a pasar, y
+ * debajo van el botón de la acción y «Cancel·lar». El script la clona donde se ha pulsado, pone la pregunta y el
+ * texto del botón, y le da el foco a la pregunta. Si la acción falla, la frase sale aquí mismo.
+ */
+import type { Idioma } from '../../textos-navegacion';
+import { t } from '../textos-inscripciones';
+import './panel.css';
+
+interface Props {
+	lang: Idioma;
+}
+
+const { lang } = Astro.props;
+---
+
+<template data-plantilla-confirmacion>
+	<div class="confirmacion" data-confirmacion>
+		<p data-pregunta tabindex="-1"></p>
+		<div class="botones">
+			<button class="panel-senal" type="button" data-si></button>
+			<button class="panel-senal" type="button" data-no>{t(lang, 'panel_cancelar')}</button>
+		</div>
+		<p class="fallo" data-fallo hidden></p>
+	</div>
+</template>
+
+<style>
+	.confirmacion {
+		display: flex;
+		flex-direction: column;
+		align-items: flex-start;
+		gap: var(--espacio-3);
+		width: 100%;
+		padding: var(--espacio-3);
+		background: var(--color-pedra);
+		border-radius: var(--radio-boton);
+	}
+
+	p {
+		max-width: 60ch;
+		margin: 0;
+		overflow-wrap: anywhere;
+	}
+
+	.botones {
+		display: flex;
+		flex-wrap: wrap;
+		gap: var(--espacio-2);
+	}
+
+	.fallo {
+		font-weight: 600;
+	}
+
+	.fallo[hidden] {
+		display: none;
+	}
+</style>

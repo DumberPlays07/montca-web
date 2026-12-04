@@ -1,0 +1,175 @@
+---
+/**
+ * Página del panel de webmaster (T154, diseno.md S8, research R10): `/admin/` y `/es/admin/`. Las dos rutas solo le
+ * pasan el idioma. Ninguna página de la web enlaza aquí.
+ *
+ * El HTML no lleva ningún dato de inscripciones ni de personas: todo llega por `/api/admin/`, con la sesión.
+ */
+import { getEntry } from 'astro:content';
+import PanelLayout from '../../../layouts/PanelLayout.astro';
+import { rellenar } from '../../textos-eventos';
+import type { Idioma } from '../../textos-navegacion';
+import AvisoFormulario from '../AvisoFormulario.astro';
+import PantallaEstado from '../PantallaEstado.astro';
+import { t } from '../textos-inscripciones';
+import BarraPanel from './BarraPanel.astro';
+import ConfirmacionEnLinea from './ConfirmacionEnLinea.astro';
+import CorreosFallidos from './CorreosFallidos.astro';
+import DialogoJugador from './DialogoJugador.astro';
+import EstadoInscripciones from './EstadoInscripciones.astro';
+import FilaEquipo from './FilaEquipo.astro';
+import FilaJugador from './FilaJugador.astro';
+import FiltroEquipos from './FiltroEquipos.astro';
+import ListaSinImagen from './ListaSinImagen.astro';
+import './panel.css';
+import PasoVerificacion from './PasoVerificacion.astro';
+
+interface Props {
+	lang: Idioma;
+}
+
+const { lang } = Astro.props;
+
+/** El torneo de esta edición: el `id` de su YAML. */
+const TORNEO = 'torneig-nadal-2026';
+
+const entrada = await getEntry('eventos', TORNEO);
+if (entrada === undefined) {
+	throw new Error(`PaginaPanel: falta src/content/eventos/${TORNEO}.yaml`);
+}
+const torneo = entrada.data.nombre[lang];
+const nombresCategorias = Object.fromEntries(entrada.data.categorias.map((categoria) => [categoria.id, categoria.nombre[lang]]));
+---
+
+<PanelLayout title={rellenar(t(lang, 'panel_titulo'), { torneo })} lang={lang}>
+	<main
+		data-panel
+		data-idioma={lang}
+		data-texto-qr={t(lang, 'panel_mfa_qr_alt')}
+		data-nombres-categorias={JSON.stringify(nombresCategorias)}
+	>
+		<BarraPanel lang={lang} torneo={torneo} />
+
+		<div class="cuerpo">
+			<div role="status">
+				<div data-aviso-salir hidden>
+					<AvisoFormulario tipo="error">
+						<p data-texto-aviso></p>
+					</AvisoFormulario>
+				</div>
+			</div>
+
+			<noscript>
+				<AvisoFormulario tipo="error">
+					<p>{t(lang, 'panel_sin_javascript')}</p>
+				</AvisoFormulario>
+			</noscript>
+
+			<PasoVerificacion lang={lang} />
+
+			<!-- La región está siempre; lo que aparece y desaparece es su texto. -->
+			<div role="status">
+				<p data-carga-panel hidden>{t(lang, 'panel_cargando')}</p>
+			</div>
+
+			<PantallaEstado id="panel-error-carga" titulo={t(lang, 'panel_error_cargar')} tipo="error" oculta>
+				<button slot="accion" type="button" data-reintentar>{t(lang, 'comun_volver_a_probar')}</button>
+			</PantallaEstado>
+
+			<div class="contenido-panel" data-contenido-panel hidden>
+				<EstadoInscripciones lang={lang} />
+				<CorreosFallidos lang={lang} />
+				<FiltroEquipos lang={lang} />
+				<div role="status" data-anuncio></div>
+				<div role="status">
+					<div data-vacio hidden>
+						<p data-texto-vacio></p>
+						<button class="panel-senal" type="button" data-borrar-busqueda>{t(lang, 'panel_borrar_busqueda')}</button>
+					</div>
+				</div>
+				<div class="categorias" data-categorias></div>
+				<ListaSinImagen lang={lang} />
+			</div>
+		</div>
+
+		<template data-plantilla-categoria>
+			<section class="categoria">
+				<h2 data-titulo-categoria tabindex="-1"></h2>
+				<p data-categoria-vacia hidden>{t(lang, 'panel_categoria_vacia')}</p>
+				<ul data-lista-equipos></ul>
+			</section>
+		</template>
+		<FilaEquipo lang={lang} />
+		<FilaJugador lang={lang} />
+		<ConfirmacionEnLinea lang={lang} />
+		<DialogoJugador lang={lang} />
+	</main>
+</PanelLayout>
+
+<script>
+	import { crearClienteAdmin, iniciarPanel } from '../../../scripts/admin-cliente';
+
+	const panel = document.querySelector<HTMLElement>('[data-panel]');
+	if (panel !== null) {
+		iniciarPanel(panel, { cliente: crearClienteAdmin() });
+	}
+</script>
+
+<style>
+	main {
+		max-width: var(--ancho-maximo);
+		margin: 0 auto;
+	}
+
+	.cuerpo {
+		display: flex;
+		flex-direction: column;
+		gap: var(--espacio-4);
+		padding: var(--espacio-4) var(--margen-lateral) var(--espacio-8);
+	}
+
+	[data-aviso-salir][hidden],
+	[data-contenido-panel][hidden],
+	[data-vacio][hidden],
+	[data-carga-panel][hidden],
+	[data-categoria-vacia][hidden] {
+		display: none;
+	}
+
+	.contenido-panel,
+	.categorias {
+		display: flex;
+		flex-direction: column;
+		gap: var(--espacio-4);
+		min-width: 0;
+	}
+
+	.categorias {
+		gap: var(--espacio-6);
+		max-width: 40rem;
+	}
+
+	p {
+		margin: 0;
+		overflow-wrap: anywhere;
+	}
+
+	[data-vacio] p {
+		margin-bottom: var(--espacio-2);
+	}
+
+	.categoria h2 {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		column-gap: var(--espacio-2);
+		margin: 0 0 var(--espacio-2);
+		font-size: 1.25rem;
+	}
+
+	.categoria ul {
+		margin: 0;
+		padding: 0;
+		list-style: none;
+	}
+</style>

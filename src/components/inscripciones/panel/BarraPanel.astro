@@ -1,0 +1,61 @@
+---
+/**
+ * Barra propia del panel de webmaster (T153, diseno.md S8): «Inscripcions · Torneig de Nadal» y «Eixir» (señal).
+ *
+ * El título es el `h1` de la página (`[data-titulo-panel]`) y recibe el foco al entrar. `[data-salir]` sale oculto:
+ * `admin-cliente.ts` lo enseña cuando hay sesión.
+ */
+import { rellenar } from '../../textos-eventos';
+import type { Idioma } from '../../textos-navegacion';
+import '../formulario.css';
+import { t } from '../textos-inscripciones';
+import './panel.css';
+
+interface Props {
+	lang: Idioma;
+	torneo: string;
+}
+
+const { lang, torneo } = Astro.props;
+
+// El «·» del texto se dibuja con CSS (Floating Dot Rule de DESIGN.md).
+const partes = rellenar(t(lang, 'panel_titulo'), { torneo }).split(' · ');
+---
+
+<header class="barra">
+	<h1 class="titulo" data-titulo-panel tabindex="-1">
+		{
+			partes.map((parte, indice) => (
+				<>
+					{indice > 0 && <span class="punto-dato" aria-hidden="true" />}
+					<span>{parte}</span>
+				</>
+			))
+		}
+	</h1>
+	<button class="panel-senal" type="button" data-salir hidden>{t(lang, 'panel_salir')}</button>
+</header>
+
+<style>
+	.barra {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		justify-content: space-between;
+		gap: var(--espacio-3);
+		padding: var(--espacio-3) var(--margen-lateral);
+		border-bottom: 1px solid var(--color-linea);
+	}
+
+	.titulo {
+		display: flex;
+		flex: 1;
+		flex-wrap: wrap;
+		align-items: center;
+		column-gap: var(--espacio-2);
+		min-width: 0;
+		margin: 0;
+		font-size: 1.25rem;
+		overflow-wrap: anywhere;
+	}
+</style>

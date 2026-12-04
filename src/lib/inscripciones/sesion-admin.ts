@@ -104,7 +104,7 @@ export interface ClienteAuth {
 	renovar(refresco: string): Promise<ResultadoAuth<Tokens>>;
 	/** Valida el token con Auth. */
 	usuario(acceso: string): Promise<ResultadoAuth<UsuarioAuth>>;
-	altaTotp(acceso: string): Promise<ResultadoAuth<{ factorId: string; uri: string }>>;
+	altaTotp(acceso: string): Promise<ResultadoAuth<{ factorId: string; uri: string; qr?: string }>>;
 	borrarFactor(acceso: string, factorId: string): Promise<ResultadoAuth<null>>;
 	/** Desafío y verificación: con el código bueno, tokens nuevos de dos pasos. */
 	verificarTotp(acceso: string, factorId: string, codigo: string): Promise<ResultadoAuth<Tokens>>;
@@ -140,6 +140,25 @@ function aTokens(cuerpo: unknown): ResultadoAuth<Tokens> {
 	const acceso = texto(datos?.access_token);
 	const refresco = texto(datos?.refresh_token);
 	return acceso && refresco ? { ok: true, datos: { acceso, refresco } } : NO_DISPONIBLE;
+}
+
+/** Tope del SVG del QR que da Auth (el de la pila local ronda los 320 KB). */
+const TAMANO_MAXIMO_QR = 1024 * 1024;
+
+/**
+ * El `qr_code` del alta como data URI de imagen SVG, o `undefined` si no es un SVG o es demasiado grande (queda la
+ * clave para escribirla a mano). Auth manda el SVG en crudo; el prefijo lo pone supabase-js, que no se usa. El panel
+ * solo lo pinta en un `<img>`, donde un SVG no ejecuta nada.
+ */
+function qrComoDataUri(valor: unknown): string | undefined {
+	const qr = cadena(valor).trim();
+	if (qr.length > TAMANO_MAXIMO_QR) {
+		return undefined;
+	}
+	if (qr.startsWith('data:image/svg+xml')) {
+		return qr;
+	}
+	return qr.startsWith('<?xml') || qr.startsWith('<svg') ? `data:image/svg+xml;charset=utf-8,${encodeURIComponent(qr)}` : undefined;
 }
 
 export function clienteAuth(configuracion: ConfiguracionAuth): ClienteAuth {
@@ -212,10 +231,14 @@ export function clienteAuth(configuracion: ConfiguracionAuth): ClienteAuth {
 			if (!resultado.ok) {
 				return resultado;
 			}
-			const datos = resultado.datos as { id?: unknown; totp?: { uri?: unknown } } | null;
+			const datos = resultado.datos as { id?: unknown; totp?: { uri?: unknown; qr_code?: unknown } } | null;
 			const factorId = texto(datos?.id);
 			const uri = texto(datos?.totp?.uri);
-			return factorId && uri?.startsWith('otpauth://') ? { ok: true, datos: { factorId, uri } } : NO_DISPONIBLE;
+			if (!factorId || !uri?.startsWith('otpauth://')) {
+				return NO_DISPONIBLE;
+			}
+			const qr = qrComoDataUri(datos?.totp?.qr_code);
+			return { ok: true, datos: qr ? { factorId, uri, qr } : { factorId, uri } };
 		},
 		async borrarFactor(acceso, factorId) {
 			const resultado = await llamar('DELETE', factor(factorId), { acceso });
@@ -357,7 +380,8 @@ export async function iniciarSesion(
 /**
  * `POST /api/admin/sesion/mfa/alta`. Con sesión (de primer paso o de dos) y sin factor TOTP verificado: borra los
  * que se quedaron a medias (Auth no deja dar de alta otro con el mismo nombre) y da de alta uno nuevo. Devuelve el
- * `otpauth://` para el QR, que lleva la clave para escribirla a mano. No se guarda nada fuera de Supabase Auth.
+ * `otpauth://`, que lleva la clave para escribirla a mano, y si lo hay el QR como data URI. No se guarda nada fuera
+ * de Supabase Auth.
  */
 export async function altaMfa(entrada: EntradaSesion, dependencias: DependenciasSesion): Promise<Response> {
 	const sesion = await exigirSesion(entrada, dependencias, { exigirDosPasos: false });
@@ -377,7 +401,8 @@ export async function altaMfa(entrada: EntradaSesion, dependencias: Dependencias
 	if (!alta.ok) {
 		return conCookies(noDisponible(), sesion.cookies);
 	}
-	return conCookies(exito({ factorId: alta.datos.factorId, uri: alta.datos.uri }), sesion.cookies);
+	// `datos` solo trae factorId, uri y qr (ver `altaTotp`); la respuesta va con `no-store` (http.ts).
+	return conCookies(exito(alta.datos), sesion.cookies);
 }
 
 /**

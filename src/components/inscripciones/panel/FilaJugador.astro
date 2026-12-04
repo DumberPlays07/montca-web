@@ -1,0 +1,135 @@
+---
+/**
+ * Plantilla de la fila de un jugador (T153, diseno.md S8, FR-065 y FR-066): estado con su palabra, casilla de pago
+ * de 44 px (sin casilla en «pendent de verificació», con la frase que lo explica), el contacto (solo con el filtro de
+ * pago pendiente, lo escribe el script) y «Veure dades».
+ */
+import type { Idioma } from '../../textos-navegacion';
+import EtiquetaEstado from '../EtiquetaEstado.astro';
+import '../formulario.css';
+import { t } from '../textos-inscripciones';
+import './panel.css';
+
+interface Props {
+	lang: Idioma;
+}
+
+const { lang } = Astro.props;
+---
+
+<template data-plantilla-jugador>
+	<li class="jugador" data-jugador>
+		<p class="quien">
+			<span class="nombre" data-nombre-jugador></span>
+			<span class="capitan" data-capitan hidden>{t(lang, 'panel_capitan')}</span>
+		</p>
+		<div class="estado">
+			<span data-etiquetas-jugador>
+				<EtiquetaEstado estado="pagado" texto={t(lang, 'estado_jugador_pagado')} />
+				<EtiquetaEstado estado="inscrito_pendiente_pago" texto={t(lang, 'estado_jugador_pendiente_pago')} />
+				<EtiquetaEstado estado="pendiente_verificacion" texto={t(lang, 'estado_jugador_pendiente_verificacion')} />
+			</span>
+			<div class="pago" data-pago>
+				<input class="control-marca" type="checkbox" data-casilla-pago />
+				<label data-etiqueta-pago>
+					<span>{t(lang, 'panel_casilla_pagado')}</span>
+					<span class="solo-lector" data-pago-de></span>
+				</label>
+			</div>
+		</div>
+		<p data-no-verificado hidden>{t(lang, 'panel_no_verificado')}</p>
+		<p class="contacto" data-contacto hidden></p>
+		<button class="panel-senal" type="button" data-ver-datos>{t(lang, 'panel_ver_datos')}</button>
+		<div class="hueco" data-hueco-confirmacion></div>
+		<p data-estado-fila hidden></p>
+	</li>
+</template>
+
+<style>
+	.jugador {
+		display: flex;
+		flex-direction: column;
+		align-items: flex-start;
+		gap: var(--espacio-2);
+		min-width: 0;
+		padding: var(--espacio-3) 0;
+		border-top: 1px solid var(--color-linea);
+	}
+
+	p {
+		max-width: 60ch;
+		margin: 0;
+		overflow-wrap: anywhere;
+	}
+
+	p[hidden] {
+		display: none;
+	}
+
+	.hueco {
+		width: 100%;
+	}
+
+	.hueco:empty {
+		display: none;
+	}
+
+	.quien {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: baseline;
+		column-gap: var(--espacio-2);
+	}
+
+	.nombre {
+		font-weight: 600;
+	}
+
+	/* El jugador que se buscaba: peso 800, no solo color (diseno.md S8). */
+	.jugador:global(.resaltado) .nombre {
+		font-weight: 800;
+		font-size: 1.125rem;
+	}
+
+	.capitan {
+		font-size: 0.875rem;
+		font-weight: 600;
+	}
+
+	.estado {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		justify-content: space-between;
+		gap: var(--espacio-3);
+		width: 100%;
+	}
+
+	.pago {
+		display: flex;
+		align-items: center;
+		margin-left: auto;
+	}
+
+	.pago label {
+		display: flex;
+		align-items: center;
+		min-height: var(--zona-tactil);
+		padding-right: var(--espacio-2);
+		cursor: pointer;
+	}
+
+	/* Los enlaces del contacto los crea el script. Cada uno mide 44 px de alto. */
+	.contacto {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		column-gap: var(--espacio-2);
+	}
+
+	.contacto :global(a) {
+		display: inline-flex;
+		align-items: center;
+		min-height: var(--zona-tactil);
+	}
+</style>

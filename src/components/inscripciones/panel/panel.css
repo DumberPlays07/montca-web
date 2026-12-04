@@ -1,0 +1,38 @@
+/**
+ * Estilos comunes de las piezas del panel de webmaster (S8). Globales con el prefijo `panel-` porque los comparten
+ * varios componentes de esta carpeta y los elementos que crea el script. Solo tokens de `global.css`.
+ */
+
+/* Botón señal de DESIGN.md (como el de `PantallaVerificacion`). */
+.panel-senal {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	max-width: 100%;
+	min-height: var(--zona-tactil);
+	padding: var(--espacio-2) var(--espacio-4);
+	background: transparent;
+	color: var(--color-verd-bosc);
+	font: inherit;
+	font-size: 1rem;
+	font-weight: 600;
+	overflow-wrap: anywhere;
+	border: 1px solid var(--color-linea);
+	border-radius: var(--radio-senal);
+	cursor: pointer;
+	transition: background-color var(--transicion);
+}
+
+.panel-senal:hover,
+.panel-senal:active {
+	background: var(--color-herba-clara);
+}
+
+.panel-senal:disabled {
+	background: transparent;
+	cursor: default;
+}
+
+.panel-senal[hidden] {
+	display: none;
+}

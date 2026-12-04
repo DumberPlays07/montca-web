@@ -1,0 +1,132 @@
+---
+/**
+ * Entrar en el panel (T153, diseno.md S8, FR-109): correo y contraseña; la primera vez, el alta del segundo factor
+ * con el QR y la clave para escribirla a mano; y el código de la aplicación de autenticación. Lo mueve
+ * `admin-cliente.ts`.
+ *
+ * Todo sale oculto: sin JavaScript no hay formulario que enviar. El QR y la clave no están en el HTML: el script
+ * los pone con la respuesta de la API y los quita al terminar.
+ */
+import type { Idioma } from '../../textos-navegacion';
+import AvisoFormulario from '../AvisoFormulario.astro';
+import BotonEnviar from '../BotonEnviar.astro';
+import CampoCodigo from '../CampoCodigo.astro';
+import CampoTexto from '../CampoTexto.astro';
+import { t } from '../textos-inscripciones';
+
+interface Props {
+	lang: Idioma;
+}
+
+const { lang } = Astro.props;
+const entrar = t(lang, 'panel_entrar');
+---
+
+<div class="acceso" data-acceso hidden>
+	<div role="status">
+		<div data-aviso-sesion hidden>
+			<AvisoFormulario>
+				<p data-texto-aviso></p>
+			</AvisoFormulario>
+		</div>
+	</div>
+
+	<form class="paso" data-formulario="contrasena" method="post" novalidate>
+		<CampoTexto
+			id="acceso-correo"
+			name="correo"
+			etiqueta={t(lang, 'crear_correo_capitan')}
+			tipo="email"
+			autocomplete="username"
+			autocapitalize="off"
+		/>
+		<CampoTexto
+			id="acceso-contrasena"
+			name="contrasena"
+			etiqueta={t(lang, 'panel_contrasena')}
+			tipo="password"
+			autocomplete="current-password"
+		/>
+		<div role="status">
+			<div data-aviso-contrasena hidden>
+				<AvisoFormulario tipo="error">
+					<p data-texto-aviso></p>
+				</AvisoFormulario>
+			</div>
+		</div>
+		<BotonEnviar id="acceso-entrar" texto={entrar} textoOcupado={t(lang, 'panel_entrando')} />
+	</form>
+
+	<section class="paso" data-alta aria-labelledby="acceso-alta-titulo" hidden>
+		<h2 id="acceso-alta-titulo" data-titulo-alta tabindex="-1">{t(lang, 'panel_mfa_alta_titulo')}</h2>
+		<div class="qr" data-hueco-qr></div>
+		<div data-clave hidden>
+			<p>{t(lang, 'panel_mfa_clave_manual')}</p>
+			<code class="clave" data-texto-clave></code>
+		</div>
+	</section>
+
+	<form class="paso" data-formulario="codigo" method="post" novalidate hidden>
+		<CampoCodigo id="acceso-codigo" name="codigo" etiqueta={t(lang, 'verif_codigo')} variante="one-time-code" />
+		<div role="status">
+			<div data-aviso-codigo hidden>
+				<AvisoFormulario tipo="error">
+					<p data-texto-aviso></p>
+				</AvisoFormulario>
+			</div>
+		</div>
+		<BotonEnviar id="acceso-verificar" texto={t(lang, 'verif_boton')} textoOcupado={t(lang, 'verif_verificando')} />
+	</form>
+</div>
+
+<style>
+	.acceso,
+	.paso {
+		display: flex;
+		flex-direction: column;
+		gap: var(--espacio-4);
+		min-width: 0;
+	}
+
+	.acceso {
+		max-width: 24rem;
+	}
+
+	.acceso[hidden],
+	.paso[hidden],
+	[data-aviso-sesion][hidden],
+	[data-aviso-contrasena][hidden],
+	[data-aviso-codigo][hidden],
+	[data-clave][hidden] {
+		display: none;
+	}
+
+	h2,
+	p {
+		margin: 0;
+	}
+
+	h2 {
+		font-size: 1.25rem;
+		overflow-wrap: anywhere;
+	}
+
+	/* La imagen la crea el script, sin el atributo de estilos del componente. */
+	.qr :global(img) {
+		display: block;
+		width: 14rem;
+		max-width: 100%;
+		height: auto;
+		background: var(--color-blanco);
+		border-radius: var(--radio-boton);
+	}
+
+	.clave {
+		display: block;
+		font-size: 1.125rem;
+		font-variant-numeric: tabular-nums;
+		letter-spacing: 0.08em;
+		overflow-wrap: anywhere;
+		user-select: all;
+	}
+</style>

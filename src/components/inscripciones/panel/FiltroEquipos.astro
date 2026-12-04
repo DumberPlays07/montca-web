@@ -1,0 +1,41 @@
+---
+/**
+ * Buscador y filtro único del panel (T153, diseno.md S8, FR-065). «Mostrar» son radios que se parten a 360 px; solo
+ * hay uno marcado. La búsqueda acepta el nombre del jugador o del equipo y el concepto entero de la transferencia.
+ */
+import type { Idioma } from '../../textos-navegacion';
+import CampoTexto from '../CampoTexto.astro';
+import GrupoOpciones from '../GrupoOpciones.astro';
+import { t } from '../textos-inscripciones';
+
+interface Props {
+	lang: Idioma;
+}
+
+const { lang } = Astro.props;
+
+const opciones = (
+	[
+		['todos', 'panel_filtro_todos'],
+		['creado', 'panel_filtro_creado'],
+		['inscrito', 'panel_filtro_inscrito'],
+		['completo', 'panel_filtro_completo'],
+		['pendiente_pago', 'panel_filtro_pendiente_pago'],
+	] as const
+).map(([valor, clave]) => ({ valor, etiqueta: t(lang, clave) }));
+---
+
+<form class="filtro" data-filtro-panel method="post" role="search" novalidate>
+	<CampoTexto id="panel-buscar" name="busqueda" etiqueta={t(lang, 'panel_buscar')} tipo="search" inputmode="search" autocomplete="off" maxlength={100} />
+	<GrupoOpciones id="panel-filtro" name="filtro" etiqueta={t(lang, 'panel_mostrar')} opciones={opciones} valor="todos" />
+</form>
+
+<style>
+	.filtro {
+		display: flex;
+		flex-direction: column;
+		gap: var(--espacio-3);
+		max-width: 40rem;
+		min-width: 0;
+	}
+</style>
