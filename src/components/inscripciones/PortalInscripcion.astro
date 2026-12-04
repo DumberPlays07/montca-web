@@ -118,7 +118,9 @@ const sinCodigo = estado === 'tancades' || estado === 'proximament';
 		max-width: 60ch;
 	}
 
-	.vias :global(.plazas-evento) {
+	/* Las categorías ocupan el ancho, como en la página del torneo. */
+	#portal-crear,
+	#portal-crear :global(.plazas-evento) {
 		align-self: stretch;
 	}
 </style>
