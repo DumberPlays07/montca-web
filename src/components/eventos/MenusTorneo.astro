@@ -17,7 +17,7 @@ interface Props {
 }
 
 const { lang, menus } = Astro.props;
-const enlaceWhatsapp = urlWhatsapp(lang);
+const enlaceWhatsapp = urlWhatsapp(lang, undefined, t(lang, 'menusMensajeWhatsapp'));
 const [antes, despues] = t(lang, 'menusContacto').split('{whatsapp}');
 ---
 

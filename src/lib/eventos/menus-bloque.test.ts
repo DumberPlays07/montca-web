@@ -19,7 +19,8 @@ describe('bloque de menús', () => {
 
 	it('el WhatsApp es el de la web, sin escribir el número, en pestaña nueva y con su aviso', () => {
 		const bloque = leer('MenusTorneo');
-		assert.match(bloque, /urlWhatsapp\(lang\)/);
+		// El número por defecto (el de BotonWhatsApp) y el mensaje propio de los menús.
+		assert.match(bloque, /urlWhatsapp\(lang, undefined, t\(lang, 'menusMensajeWhatsapp'\)\)/);
 		assert.doesNotMatch(bloque, /wa\.me|\d{9}/);
 		assert.match(bloque, /target="_blank" rel="noopener"/);
 		assert.match(bloque, /t\(lang, 'nuevaPestana'\)/);

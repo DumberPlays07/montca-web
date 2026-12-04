@@ -10,6 +10,7 @@ const ESPERADOS: ReadonlyArray<[ClaveTextoEvento, string, string]> = [
 		"Si vols reservar esmorzar i/o dinar, contacta amb Montca Actiu per {whatsapp} i indica'ns quins dies i serveis vols.",
 		'Si quieres reservar almuerzo y/o comida, contacta con Montca Actiu por {whatsapp} e indícanos qué días y servicios quieres.',
 	],
+	['menusMensajeWhatsapp', 'Hola! Vull reservar menú per al Torneig de Nadal.', '¡Hola! Quiero reservar menú para el Torneo de Navidad.'],
 	['menusEsmorzar', 'Esmorzar: {precio}/dia', 'Almuerzo: {precio}/día'],
 	['menusDinar', 'Dinar: {precio}/dia', 'Comida: {precio}/día'],
 	['menusEjemplos', 'Exemples de preus per persona:', 'Ejemplos de precios por persona:'],
