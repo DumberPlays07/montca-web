@@ -1,7 +1,8 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { describe, it } from 'node:test';
-import { estadoPrueba, plazasPrueba } from './datos-prueba.ts';
+import { plazasPrueba } from './datos-prueba.ts';
+import { estadoPrueba } from './datos-prueba.ts';
 import { equiposPorCategoria, plazasCategoria } from './estado.ts';
 
 /** Máximos de equipos de `torneig-nadal-2026.yaml`. */
