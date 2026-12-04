@@ -1,6 +1,11 @@
 ---
-// Página provisional (solo el aviso de "en revisión"): el texto legal lo hace B-08.
-import Proximament from '../../components/Proximament.astro';
+// El texto sale de docs/legal/aviso-legal.md; el domicilio, de una variable de Netlify.
+import documento from '../../../docs/legal/aviso-legal.md?raw';
+import TextoLegal from '../../components/TextoLegal.astro';
+import { htmlLegal } from '../../lib/legal/documento';
+import { domicilioAvisoLegal } from '../../lib/legal/domicilio';
+
+const html = htmlLegal(documento, 'ca', { domicilio: domicilioAvisoLegal(process.env, 'ca') });
 ---
 
-<Proximament lang="ca" seccion="avisoLegal" />
+<TextoLegal lang="ca" pagina="avisoLegal" html={html} />
