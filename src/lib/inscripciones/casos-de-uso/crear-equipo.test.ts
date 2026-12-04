@@ -631,7 +631,7 @@ describe('POST /api/equipos · C4 al capitán adulto, con las plantillas de verd
 		const c4 = proveedor.enviados[1];
 		assert.equal(c4.para, 'ana@example.test');
 		assert.equal(c4.asunto, 'Cómo pagar la inscripción');
-		for (const dato of [IBAN_DE_PRUEBA, '12,50 €', 'Los Rayos - Ana Pérez']) {
+		for (const dato of [`IBAN: ${IBAN_DE_PRUEBA}`, 'Importe: 12,50 €', 'Concepto: Los Rayos - Ana Pérez']) {
 			assert.ok(c4.texto.split('\n').includes(dato), dato);
 		}
 		assert.deepEqual(marcas.map((m) => [m.p_id, m.p_resultado]), [['c1-id', 'ok'], ['c4-id', 'ok']]);

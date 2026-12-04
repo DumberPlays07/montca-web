@@ -661,7 +661,7 @@ describe('POST /api/jugadores/adulto · C4 con la plantilla de verdad (T142, FR-
 		const [c4] = proveedor.enviados;
 		assert.equal(c4.para, 'ana@example.test');
 		assert.equal(c4.responderA, 'contacto@montca.example');
-		for (const dato of [IBAN_DE_PRUEBA, '10 €', 'Los Rayos - Ana  Pérez']) {
+		for (const dato of [`IBAN: ${IBAN_DE_PRUEBA}`, 'Importe: 10 €', 'Concepto: Los Rayos - Ana  Pérez']) {
 			assert.ok(c4.texto.split('\n').includes(dato), dato);
 		}
 		assert.deepEqual(marcas, [{ p_id: 'c4-id', p_resultado: 'ok' }]);

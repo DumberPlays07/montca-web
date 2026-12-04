@@ -250,6 +250,24 @@ const C1_JUVENIL: DatosC1 = {
 const C1_INFANTIL: DatosC1 = { ...C1_JUVENIL, equipo: { nombre: 'Els Xicotets', categoria: 'infantil-cadet' } };
 
 /** Lo que el programa de correo enseña en la bandeja antes de abrirlo: el `div` oculto del principio. */
+/** El apóstrofo y las comillas como salen en el HTML. */
+function enHtml(texto: string): string {
+	return texto.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('"', '&quot;').replaceAll("'", '&#39;');
+}
+
+/** Rótulo en negrita con «:» y, en la misma línea, el valor sin negrita; en texto plano, «Rótulo: valor». */
+function compruebaDato({ html, texto }: { html: string; texto: string }, rotulo: string, valor: string): void {
+	assert.ok(texto.split('\n').includes(`${rotulo}: ${valor}`), `texto plano · ${rotulo}: ${valor}`);
+	const linea = `<div><strong>${enHtml(rotulo)}:</strong> <span style="user-select:all;">${enHtml(valor)}</span></div>`;
+	assert.ok(html.includes(linea), `html · ${linea}`);
+}
+
+/** Las celdas y líneas con datos no heredan negrita ni letra grande. */
+function sinNegritaNiLetraGrandeAlrededor(html: string): void {
+	assert.doesNotMatch(html, /font-size:20px/);
+	assert.doesNotMatch(html, /<td style="[^"]*font-weight:700;[^"]*"><div><strong>/);
+}
+
 function vistaPreviaDelHtml(html: string): string {
 	return html.match(/<div style="display:none[^>]*>([^<]*)<\/div>/)?.[1] ?? '';
 }
@@ -274,6 +292,14 @@ describe('construirC1 · juvenil/sénior (al capitán)', () => {
 		assert.ok(html.includes('048 213'));
 		assert.ok(texto.includes('048 213'));
 		assert.ok(texto.includes(`${textosCorreos.ca.c1_codigo}: 048 213`));
+	});
+
+	it('elCodigoYLosDetallesVanConElRotuloEnNegritaYElValorSin', () => {
+		const correo = construirC1(C1_JUVENIL);
+		compruebaDato(correo, textosCorreos.ca.c1_codigo, '048 213');
+		compruebaDato(correo, textosCorreos.ca.detalle_equipo, 'Los Rayos');
+		compruebaDato(correo, textosCorreos.ca.detalle_categoria, textosCorreos.ca.categoria_juvenil_senior);
+		sinNegritaNiLetraGrandeAlrededor(correo.html);
 	});
 
 	it('noTieneBotonPrincipalYNiAvisaDeQueElCapitanNoEstaInscrito', () => {
@@ -479,6 +505,10 @@ describe('construirC2 · código de verificación (contracts/correos.md, diseno.
 		}
 	});
 
+	it('elCodigoSinRotuloSigueEnGrande', () => {
+		assert.match(construirC2(C2).html, /<div style="font-size:20px;font-weight:700;">048 213<\/div>/);
+	});
+
 	it('rechazaUnEnlaceRelativo', () => {
 		assert.throws(() => construirC2({ ...C2, enlaceReanudacion: '/inscripcio/verificar/#v=abc' }), /enlace/i);
 	});
@@ -513,20 +543,16 @@ const DATOS_DEL_PAGO = {
 for (const [tipo, construir] of [['C4', construirC4], ['C5', construirC5]] as const) {
 	describe(`construir${tipo} · cómo pagar (contracts/correos.md, diseno.md pieza 10)`, () => {
 		for (const idioma of ['ca', 'es'] as const) {
-			it(`llevaImporteMetodoIbanYConceptoExacto_cadaDatoSoloEnSuLinea · ${idioma}`, () => {
-				const { asunto, texto, html } = construir({ ...PAGO, idioma });
+			it(`llevaImporteMetodoIbanYConceptoExacto_cadaDatoEnUnaLineaConSuRotulo · ${idioma}`, () => {
+				const correo = construir({ ...PAGO, idioma });
 				const rotulos = DATOS_DEL_PAGO[idioma];
-				assert.equal(asunto, textosCorreos[idioma].titulo_c4_c5);
-				// Cada valor solo en su línea: se selecciona sin arrastrar el rótulo.
-				const lineas = texto.split('\n');
-				for (const valor of ['10 €', IBAN_DE_PRUEBA, 'Los Rayos - Marta García', rotulos.metodo[1]]) {
-					assert.ok(lineas.includes(valor), `${valor} en texto plano`);
-					assert.match(html, new RegExp(`(<br>|>)${valor}(<br>|<)`), `${valor} en html`);
-				}
-				for (const rotulo of [rotulos.metodo[0], rotulos.importe, 'IBAN', rotulos.concepto]) {
-					assert.ok(lineas.includes(rotulo), rotulo);
-				}
-				assert.ok(!html.includes('data-boton'), 'C4 y C5 no tienen acción principal');
+				assert.equal(correo.asunto, textosCorreos[idioma].titulo_c4_c5);
+				compruebaDato(correo, rotulos.metodo[0], rotulos.metodo[1]);
+				compruebaDato(correo, rotulos.importe, '10 €');
+				compruebaDato(correo, 'IBAN', IBAN_DE_PRUEBA);
+				compruebaDato(correo, rotulos.concepto, 'Los Rayos - Marta García');
+				sinNegritaNiLetraGrandeAlrededor(correo.html);
+				assert.ok(!correo.html.includes('data-boton'), 'C4 y C5 no tienen acción principal');
 			});
 
 			it(`avisaDeQueLaPlazaValeCuandoMontcaConfirmaElPagoYDeQueLlegaraUnCorreo · ${idioma}`, () => {
@@ -535,13 +561,13 @@ for (const [tipo, construir] of [['C4', construirC4], ['C5', construirC5]] as co
 		}
 
 		it('elImporteSaleDeLosCentimosQueSeLePasan', () => {
-			assert.ok(construir({ ...PAGO, importeCentimos: 1250 }).texto.split('\n').includes('12,50 €'));
-			assert.ok(construir({ ...PAGO, importeCentimos: 1200 }).texto.split('\n').includes('12 €'));
+			assert.ok(construir({ ...PAGO, importeCentimos: 1250 }).texto.split('\n').includes('Import: 12,50 €'));
+			assert.ok(construir({ ...PAGO, importeCentimos: 1200 }).texto.split('\n').includes('Import: 12 €'));
 		});
 
 		it('elConceptoUsaLosNombresTalCualEstan_escapadosEnElHtml', () => {
 			const { texto, html } = construir({ ...PAGO, equipo: { nombre: 'Els "Llamps" & Co' }, jugador: { nombre: "Pau d'Alòs" } });
-			assert.ok(texto.split('\n').includes(`Els "Llamps" & Co - Pau d'Alòs`));
+			assert.ok(texto.split('\n').includes(`Concepte: Els "Llamps" & Co - Pau d'Alòs`));
 			assert.ok(html.includes('Els &quot;Llamps&quot; &amp; Co - Pau d&#39;Alòs'));
 		});
 
@@ -601,8 +627,10 @@ describe('construirC3 · recordatorio de verificación (contracts/correos.md, di
 			const { asunto, texto, html } = construirC3({ ...C3, idioma });
 			const textos = textosCorreos[idioma];
 			assert.equal(asunto, textos.titulo_c3);
-			assert.ok(texto.includes(`${textos.c3_borrado_el}\n${BORRADO[idioma]}`));
-			assert.ok(html.includes(BORRADO[idioma]));
+			compruebaDato({ texto, html }, textos.c3_borrado_el, BORRADO[idioma]);
+			compruebaDato({ texto, html }, textos.detalle_equipo, 'Els Xicotets');
+			compruebaDato({ texto, html }, textos.detalle_menor, 'Xènia Provamenor Inventada');
+			sinNegritaNiLetraGrandeAlrededor(html);
 			assert.ok(texto.includes(AVISO_DE_BORRADO[idioma]));
 			assert.match(html, new RegExp(`<a href="${C3.enlaceReanudacion}" data-boton="principal"`));
 			assert.ok(texto.includes(`${textos.boton_verificar_ahora}\n${C3.enlaceReanudacion}`));
@@ -700,6 +728,19 @@ describe('construirC6 · justificante al tutor (contracts/correos.md, diseno.md 
 			}
 		});
 
+		it(`cadaDatoDelJustificanteVaConElRotuloEnNegritaYElValorSin · ${idioma}`, () => {
+			const correo = construirC6({ ...C6, idioma });
+			const [nacimiento, autorizado, correoVerificado, version] = ROTULOS_C6[idioma];
+			compruebaDato(correo, textos.detalle_equipo, 'Els Xicotets');
+			compruebaDato(correo, textos.detalle_categoria, textos.categoria_infantil_cadet);
+			compruebaDato(correo, textos.detalle_menor, 'Xènia Provamenor Inventada');
+			compruebaDato(correo, nacimiento, NACIMIENTO[idioma]);
+			compruebaDato(correo, autorizado, BORRADO[idioma]);
+			compruebaDato(correo, correoVerificado, 'tutora.provamenor@example.test');
+			compruebaDato(correo, version, 'privacidad-v1');
+			sinNegritaNiLetraGrandeAlrededor(correo.html);
+		});
+
 		it(`cadaAutorizacionVaConSuPalabraYSuTextoCompleto · ${idioma}`, () => {
 			const { texto, html } = construirC6({ ...C6, idioma });
 			for (const autorizacion of AUTORIZACIONES_DEL_TUTOR) {
@@ -791,6 +832,16 @@ describe('construirC7 · confirmación al jugador adulto (contracts/correos.md, 
 			}
 			assert.ok(html.includes(C7.celebracion.fechas) && html.includes(C7.celebracion.lugar));
 			assert.ok(texto.includes(textos.pie_motivo_c7));
+		});
+
+		it(`cadaDatoVaConElRotuloEnNegritaYElValorSin · ${idioma}`, () => {
+			const correo = construirC7({ ...C7, idioma });
+			const textos = textosCorreos[idioma];
+			compruebaDato(correo, textos.detalle_equipo, 'Los Rayos');
+			compruebaDato(correo, textos.detalle_categoria, textos.categoria_juvenil_senior);
+			compruebaDato(correo, textos.detalle_fechas, C7.celebracion.fechas);
+			compruebaDato(correo, textos.detalle_lugar, C7.celebracion.lugar);
+			sinNegritaNiLetraGrandeAlrededor(correo.html);
 		});
 
 		it(`resumeConLosTitulosCortos_yLasOpcionalesSoloSiSeMarcaron · ${idioma}`, () => {
