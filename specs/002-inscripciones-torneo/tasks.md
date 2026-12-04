@@ -455,7 +455,7 @@ description: "Tareas de la spec 002: inscripciones del Torneo de Navidad"
 
 ### Implementación de US18 (código de la 001, zona de Pablo)
 
-- [ ] T170 [US18] Pablo · `src/lib/eventos/fuente-plazas.ts`: `ResultadoPlazas` `ok` con `estado: { inscripcionesAbiertas, cierreEfectivo }` y `fuenteIncrustada` con `{ plazas, estado }` (contracts/plazas-publica.md §3)
+- [x] T170 [US18] Pablo · `src/lib/eventos/fuente-plazas.ts`: `ResultadoPlazas` `ok` con `estado: { inscripcionesAbiertas, cierreEfectivo }` y `fuenteIncrustada` con `{ plazas, estado }` (contracts/plazas-publica.md §3)
 - [ ] T171 [US18] Pablo · `src/lib/eventos/fuente-supabase.ts`: `select=categoria,equipos_actuales,inscripciones_abiertas,cierre_efectivo` y su validación; sigue sin lanzar y con 8 s de máximo
 - [ ] T172 [P] [US18] Pablo · `src/lib/eventos/datos-prueba.ts`: exporta `estadoPrueba` (abierta, con el cierre del YAML)
 - [ ] T173 [US18] Pablo · `src/lib/eventos/estado.ts`: `calcularEstado(evento, ahora, equiposPorCategoria?, estadoRemoto?)` con el orden del contrato; sin `estadoRemoto`, igual que ahora

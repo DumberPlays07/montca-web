@@ -21,13 +21,21 @@ export interface PlazasCategoria {
 	equiposActuales: number;
 }
 
+/** Estado global de las inscripciones según la base (US18, FR-080). */
+export interface EstadoRemoto {
+	/** Incluye el cierre y la reapertura a mano de un webmaster (HU-16). */
+	inscripcionesAbiertas: boolean;
+	/** Instante ISO con diferencia horaria: el cierre efectivo (HU-16 crit. 3). */
+	cierreEfectivo: string;
+}
+
 export type ResultadoPlazas =
 	| { tipo: 'sin-fuente' }
-	| { tipo: 'ok'; plazas: PlazasCategoria[] }
+	| { tipo: 'ok'; plazas: PlazasCategoria[]; estado: EstadoRemoto }
 	| { tipo: 'error' };
 
 export interface FuentePlazas {
-	/** Equipos que ocupan plaza por categoría. Nunca lanza: los fallos vuelven como `{ tipo: 'error' }`. */
+	/** Equipos que ocupan plaza por categoría y estado de las inscripciones. Nunca lanza: los fallos vuelven como `{ tipo: 'error' }`. */
 	obtenerPlazas(evento: string): Promise<ResultadoPlazas>;
 }
 
@@ -66,7 +74,7 @@ export const fuenteNinguna: FuentePlazas = {
 };
 
 /**
- * Lee los recuentos de `<script type="application/json" data-plazas-publicas="<evento>">`,
+ * Lee `{ plazas, estado }` de `<script type="application/json" data-plazas-publicas="<evento>">`,
  * que la página deja al construirse solo con la fuente `prueba`.
  */
 export function fuenteIncrustada(pagina: PaginaConPlazas): FuentePlazas {
@@ -78,10 +86,11 @@ export function fuenteIncrustada(pagina: PaginaConPlazas): FuentePlazas {
 			}
 			try {
 				const datos: unknown = JSON.parse(etiqueta.textContent ?? '');
-				if (!Array.isArray(datos) || !datos.every(esPlazasCategoria)) {
+				const { plazas, estado } = (datos ?? {}) as Record<string, unknown>;
+				if (!Array.isArray(plazas) || !plazas.every(esPlazasCategoria) || !esEstadoRemoto(estado)) {
 					return { tipo: 'error' };
 				}
-				return { tipo: 'ok', plazas: datos };
+				return { tipo: 'ok', plazas, estado };
 			} catch {
 				// Un JSON roto no debe romper la página: se avisa con una línea (FR-028).
 				return { tipo: 'error' };
@@ -101,6 +110,23 @@ function esPlazasCategoria(dato: unknown): dato is PlazasCategoria {
 		typeof plazas.equiposActuales === 'number' &&
 		Number.isInteger(plazas.equiposActuales) &&
 		plazas.equiposActuales >= 0
+	);
+}
+
+/** Fecha y hora ISO con diferencia horaria: sin ella, el instante dependería del reloj de cada visitante. */
+const INSTANTE_ISO = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(:\d{2}(\.\d+)?)?(Z|[+-]\d{2}:\d{2})$/;
+
+/** Verdadero si `dato` es un `EstadoRemoto` con un cierre que se puede interpretar. */
+export function esEstadoRemoto(dato: unknown): dato is EstadoRemoto {
+	if (typeof dato !== 'object' || dato === null) {
+		return false;
+	}
+	const { inscripcionesAbiertas, cierreEfectivo } = dato as Record<string, unknown>;
+	return (
+		typeof inscripcionesAbiertas === 'boolean' &&
+		typeof cierreEfectivo === 'string' &&
+		INSTANTE_ISO.test(cierreEfectivo) &&
+		!Number.isNaN(Date.parse(cierreEfectivo))
 	);
 }
 
