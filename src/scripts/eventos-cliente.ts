@@ -15,6 +15,7 @@ import {
 	equiposPorCategoria,
 	plazasCategoria,
 } from '../lib/eventos/estado';
+import { categoriasDeEvento } from '../lib/eventos/categorias';
 import { elegirFuente } from '../lib/eventos/fuente-plazas';
 import { rellenar } from '../components/textos-eventos';
 
@@ -36,13 +37,9 @@ function leerEvento(raiz: HTMLElement): EventoParaCalcularEstado | null {
 	if (apertura === undefined || cierre === undefined) {
 		return null;
 	}
-	// Las categorías solo están en la página del evento, no en la franja.
-	const categorias = Array.from(raiz.querySelectorAll<HTMLElement>('[data-categoria]')).map((bloque) => ({
-		id: bloque.dataset.categoria ?? '',
-		maxEquipos: Number(bloque.dataset.maxEquipos),
-	}));
 	return {
-		categorias,
+		// Las categorías solo están en la página del evento, no en la franja.
+		categorias: categoriasDeEvento(raiz),
 		inscripcion: { apertura, cierre, cerradaAMano: cerradaAMano === 'true' },
 	};
 }
