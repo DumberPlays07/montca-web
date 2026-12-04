@@ -205,7 +205,7 @@ Paleta medida sobre la ilustración del mapa. Verdes de bancal en una base de ne
 
 ### Escena del mapa
 
-Los colores de la escena de entrada (B-22, ver Movimiento → Escena de entrada de la portada). Son la excepción a sacar los colores del mapa: los excursionistas tienen que destacar sobre los verdes, así que llevan colores vivos que no se confunden con las señales de la web. Solo van en `EscenaMapa.astro`; nunca en texto, fondos ni controles.
+Los colores de la escena de entrada (B-22, ver Movimiento → Escena de entrada de la portada). Son la excepción a sacar los colores del mapa: los excursionistas tienen que destacar sobre los verdes, así que llevan colores vivos que no se confunden con las señales de la web. Solo van en `EscenaMapa.astro`; nunca en texto, fondos ni controles. Única excepción: el Roig motxilla en el asterisco de las casillas obligatorias de las inscripciones (`CasillaLegal.astro`), y solo ese uso: un carácter decorativo con `aria-hidden`, a 5,1:1 sobre Boira; lo de «obligatòria» lo da el texto para lectores de pantalla.
 
 - **Roig motxilla** (#c42a3c), **Blau cantimplora** (#2b66b0) y **Morat bruc** (#7b3fa8, el morado del bruc de Mariola): los torsos de los tres excursionistas. Distintos del Groc sender (ΔE00 48.3, 59.2 y 68.8) y de la Teula (17.0, 41.4 y 40.2). El morado sustituye al naranja (#e0621c) que se había pensado en B-21, porque era el más parecido a la teja (15.5) y al amarillo (28.4).
 - **Pell clara** (#f1c7a1), **Pell bruna** (#c08457) y **Pell fosca** (#6e432a): las cabezas, una de cada tono, para que se vea a todo el mundo. Llevan un contorno Tinta de 0,6 px para recortarse sobre la ladera.
