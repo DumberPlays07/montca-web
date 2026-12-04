@@ -12,6 +12,7 @@
  * `data-estado` de la línea de estado, que `eventos-cliente.ts` cambia sin recargar (FR-012).
  */
 import Icono from '../Icono.astro';
+import DatosPruebaPlazas from './DatosPruebaPlazas.astro';
 import EstatInscripcio from './EstatInscripcio.astro';
 import type { DatosEvento } from './tipos';
 import { type EstadoInscripcion } from '../../lib/eventos/estado';
@@ -32,6 +33,7 @@ const { inscripcion } = evento;
 <article
 	class="tarjeta"
 	data-evento
+	data-evento-id={evento.id}
 	data-apertura={inscripcion.apertura}
 	data-cierre={inscripcion.cierre}
 	data-cerrada-a-mano={String(inscripcion.cerradaAMano)}
@@ -62,6 +64,10 @@ const { inscripcion } = evento;
 	</p>
 
 	<EstatInscripcio lang={lang} estado={estado} apertura={inscripcion.apertura} cierre={inscripcion.cierre} />
+
+	{/* Los máximos, para que el script sepa si las categorías están completas. */}
+	{evento.categorias.map((categoria) => <span hidden data-categoria={categoria.id} data-max-equipos={categoria.maxEquipos} />)}
+	<DatosPruebaPlazas eventoId={evento.id} />
 </article>
 
 <style>

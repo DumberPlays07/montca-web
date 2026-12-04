@@ -539,7 +539,7 @@ description: "Tareas de la spec 002: inscripciones del Torneo de Navidad"
 - [ ] T214 Saúl · En el PR que abre las inscripciones, añadir a `scripts/legal/textos-publicados.json` el SHA-256 de cada texto que sale a producción (contracts/textos-legales.md, regla 2)
 - [ ] T215 Saúl · Comprobar en producción la función programada (frecuencia admitida, O6, y «Run now» de Netlify) y que un correo de cada tipo llega a una bandeja real y no a spam, con las cabeceras en verde y sin enlaces reescritos (plan §6, quickstart §7)
 - [ ] T216 Compartido · Abrir las inscripciones con el botón del panel y comprobar en la página del torneo que cambia a «obertes» sin volver a publicar (quickstart §7)
-- [ ] T217 Pablo · Borrar `src/pages/muestra-formularios.astro` (página de muestra de los componentes de T042 a T045, `noindex`, sin enlazar) **antes de abrir las inscripciones** (T216), y comprobar que no queda en `dist/` ni ninguna referencia a ella
+- [x] T217 Pablo · Borrar `src/pages/muestra-formularios.astro` (página de muestra de los componentes de T042 a T045, `noindex`, sin enlazar) **antes de abrir las inscripciones** (T216), y comprobar que no queda en `dist/` ni ninguna referencia a ella
 - [ ] T219 Saúl · Comprobar con la cuenta real de Brevo, antes de abrir, que un enlace con `#t=…` llega entero tras la reescritura de enlaces (si se pierde el fragmento, no se abren las inscripciones hasta resolverlo) y cómo responde la API al superar el límite diario (confirmar o corregir `not_enough_credits` en `src/lib/inscripciones/correo/brevo.ts`). Viene de T032.
 
 ---

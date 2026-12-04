@@ -29,12 +29,12 @@
  */
 import type { DatosEvento } from './tipos';
 import BotoInscripcio from './BotoInscripcio.astro';
+import DatosPruebaPlazas from './DatosPruebaPlazas.astro';
 import EstatInscripcio from './EstatInscripcio.astro';
 import type { EstadoInscripcion } from '../../lib/eventos/estado';
 import { urlCrearEquipo } from '../../lib/eventos/enlaces';
 import { diaMes } from '../../lib/eventos/fechas';
 import { validarEntornoFuente } from '../../lib/eventos/fuente-plazas';
-import { jsonLdComoTexto } from '../../lib/eventos/json-ld';
 import type { Idioma } from '../textos-navegacion';
 import { rellenar, t } from '../textos-eventos';
 import { t as tInscripciones } from '../inscripciones/textos-inscripciones';
@@ -64,13 +64,6 @@ const fuente = validarEntornoFuente({
 	CONTEXT: process.env.CONTEXT,
 });
 const hayFuente = fuente !== 'ninguna';
-
-let plazasIncrustadas: string | null = null;
-if (fuente === 'prueba') {
-	// Import dinámico: los datos de prueba solo se cargan con esta fuente.
-	const { estadoPrueba, plazasPrueba } = await import('../../lib/eventos/datos-prueba');
-	plazasIncrustadas = jsonLdComoTexto({ plazas: plazasPrueba, estado: estadoPrueba });
-}
 
 const fechaCierre = diaMes(evento.inscripcion.cierre);
 ---
@@ -157,9 +150,7 @@ const fechaCierre = diaMes(evento.inscripcion.cierre);
 				data-texto-error={t(lang, 'errorCargaPlazas')}
 			/>
 
-			{plazasIncrustadas !== null && (
-				<script type="application/json" data-plazas-publicas={eventoId} set:html={plazasIncrustadas} />
-			)}
+			<DatosPruebaPlazas eventoId={eventoId} />
 		</div>
 	)
 }

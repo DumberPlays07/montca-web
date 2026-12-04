@@ -3,23 +3,23 @@
  * la página trae el estado del día en que se construyó, y este script lo vuelve a calcular
  * con la hora del momento para que cambie en su fecha sin volver a publicar (FR-012, research R1).
  *
- * En la página del evento, además, pide los recuentos de equipos por categoría a la fuente
- * elegida (`FuentePlazas`) y rellena las plazas de cada categoría: los textos salen del HTML,
- * no de aquí (HU-19). La parte pública solo conoce números, nunca equipos ni jugadores.
- * La fuente da además si las inscripciones están abiertas y cuándo cierran (US18): con eso, el
- * estado ya no depende del cierre del YAML.
+ * Además pide los datos a la fuente elegida (`FuentePlazas`), una vez por evento: en la página del
+ * evento rellena las plazas de cada categoría (HU-19) y en todas, también las tarjetas y la franja,
+ * usa si las inscripciones están abiertas y cuándo cierran (US18): con eso, el estado ya no depende
+ * del cierre del YAML. Los textos salen del HTML, no de aquí. La parte pública solo conoce números,
+ * nunca equipos ni jugadores.
  */
 import {
 	type EquiposPorCategoria,
 	type EstadoInscripcion,
 	type EventoParaCalcularEstado,
 	calcularEstado,
-	equiposPorCategoria,
 	plazasCategoria,
 } from '../lib/eventos/estado';
 import { diaMes } from '../lib/eventos/fechas';
 import { categoriasDeEvento } from '../lib/eventos/categorias';
-import { type EstadoRemoto, elegirFuente } from '../lib/eventos/fuente-plazas';
+import { type ResultadoPlazas, elegirFuente } from '../lib/eventos/fuente-plazas';
+import { type DatosFuente, datosDeFuente } from '../lib/eventos/datos-fuente';
 import { rellenar } from '../components/textos-eventos';
 
 /** Cada minuto basta para que el estado cambie a su hora si la página se queda abierta. */
@@ -41,7 +41,6 @@ function leerEvento(raiz: HTMLElement): EventoParaCalcularEstado | null {
 		return null;
 	}
 	return {
-		// Las categorías solo están en la página del evento, no en la franja.
 		categorias: categoriasDeEvento(raiz),
 		inscripcion: { apertura, cierre, cerradaAMano: cerradaAMano === 'true' },
 	};
@@ -89,12 +88,6 @@ function pintarFranja(franja: HTMLElement, estado: EstadoInscripcion): void {
 	franja.hidden = estado !== 'obertes';
 }
 
-/** Lo que se sabe por la fuente de plazas. Vacío sin fuente, con error o mientras no llega. */
-interface DatosFuente {
-	recuento?: EquiposPorCategoria;
-	estado?: EstadoRemoto;
-}
-
 /**
  * Recalcula el estado de `raiz` ahora y cada minuto, y lo pinta con `pintar`.
  * `obtenerDatos` da lo que ha llegado de la fuente de plazas, cuando ya se conoce.
@@ -127,27 +120,8 @@ function elemento<T extends Element>(raiz: ParentNode, selector: string): T {
 	return encontrado;
 }
 
-/**
- * Escribe "N de M equips" o "Completa" en cada categoría.
- * Si falta el recuento de alguna categoría, no inventa un número: enseña el aviso de error.
- * @returns el recuento por categoría, o `undefined` si faltaba alguno.
- */
-function pintarPlazas(
-	bloque: HTMLElement,
-	evento: EventoParaCalcularEstado,
-	plazas: { categoria: string; equiposActuales: number }[],
-): EquiposPorCategoria | undefined {
-	const ids = evento.categorias.map((categoria) => categoria.id);
-	const conocidas = plazas.filter((fila) => ids.includes(fila.categoria));
-	if (import.meta.env.DEV && conocidas.length !== plazas.length) {
-		// Contrato de FuentePlazas: una categoría desconocida se ignora y se avisa en desarrollo.
-		console.warn('Plazas con una categoría que el evento no tiene; se han ignorado.');
-	}
-	const recuento = equiposPorCategoria(conocidas, ids);
-	if (ids.some((id) => recuento[id] === undefined)) {
-		pintarError(bloque);
-		return undefined;
-	}
+/** Escribe "N de M equips" o "Completa" en cada categoría. */
+function pintarPlazas(bloque: HTMLElement, recuento: EquiposPorCategoria): void {
 	const { textoOcupados = '', textoCompleta = '' } = elemento<HTMLElement>(bloque, '[data-textos]').dataset;
 
 	bloque.querySelectorAll<HTMLElement>('[data-categoria]').forEach((bloqueCategoria) => {
@@ -162,8 +136,6 @@ function pintarPlazas(
 			bloqueCategoria.querySelector('[data-boto-categoria]')?.remove();
 		}
 	});
-
-	return recuento;
 }
 
 /**
@@ -175,44 +147,68 @@ function pintarError(bloque: HTMLElement): void {
 	elemento(bloque, '[data-error]').textContent = textoError;
 }
 
-/**
- * Pide los recuentos a la fuente elegida y rellena el bloque.
- * @returns el recuento y el estado de las inscripciones; vacío si no hay datos.
- */
-async function cargarPlazas(bloque: HTMLElement, evento: EventoParaCalcularEstado): Promise<DatosFuente> {
+/** Pide los datos de un evento a la fuente elegida. No lanza: un fallo vuelve como `error`. */
+async function pedirPlazas(eventoId: string): Promise<ResultadoPlazas> {
 	try {
-		const fuente = elegirFuente(ENTORNO_FUENTE, document);
-		const resultado = await fuente.obtenerPlazas(bloque.dataset.eventoId ?? '');
-		if (resultado.tipo === 'sin-fuente') {
-			// Sin fuente no sale nada, ni el segundo Inscriure's (FR-015). En el portal quedan los botones.
-			if (!bloque.hasAttribute('data-conservar-sin-fuente')) {
-				bloque.remove();
-			}
-			return {};
-		}
-		if (resultado.tipo === 'error') {
-			pintarError(bloque);
-			return {};
-		}
-		return { recuento: pintarPlazas(bloque, evento, resultado.plazas), estado: resultado.estado };
+		return await elegirFuente(ENTORNO_FUENTE, document).obtenerPlazas(eventoId);
 	} catch (error) {
-		// La fuente no lanza por contrato; si algo falla igualmente, la página sigue con el aviso.
-		console.error('No se han podido mostrar las plazas.', error);
-		pintarError(bloque);
-		return {};
+		// La fuente no lanza por contrato; si algo falla igualmente, la página sigue como estaba.
+		console.error('No se han podido pedir las plazas.', error);
+		return { tipo: 'error' };
 	}
 }
 
-function iniciarPaginaEvento(raiz: HTMLElement): void {
-	let datos: DatosFuente = {};
-	const actualizar = vigilarEstado(raiz, pintarEstado, () => datos);
-	const evento = leerEvento(raiz);
-	const bloque = raiz.querySelector<HTMLElement>('[data-plazas-evento]');
-	if (actualizar === null || evento === null || bloque === null) {
+/**
+ * Rellena el bloque de plazas de la página del evento. Si falta el recuento de alguna categoría,
+ * no inventa un número: enseña el aviso de error.
+ */
+function pintarBloque(
+	bloque: HTMLElement,
+	evento: EventoParaCalcularEstado,
+	resultado: ResultadoPlazas,
+	datos: DatosFuente,
+): void {
+	if (resultado.tipo === 'sin-fuente') {
+		// Sin fuente no sale nada, ni el segundo Inscriure's (FR-015). En el portal quedan los botones.
+		if (!bloque.hasAttribute('data-conservar-sin-fuente')) {
+			bloque.remove();
+		}
 		return;
 	}
-	void cargarPlazas(bloque, evento).then((recibidos) => {
-		datos = recibidos;
+	if (resultado.tipo === 'ok') {
+		const ids = evento.categorias.map((categoria) => categoria.id);
+		if (import.meta.env.DEV && resultado.plazas.some((fila) => !ids.includes(fila.categoria))) {
+			// Contrato de FuentePlazas: una categoría desconocida se ignora y se avisa en desarrollo.
+			console.warn('Plazas con una categoría que el evento no tiene; se han ignorado.');
+		}
+	}
+	if (datos.recuento === undefined) {
+		pintarError(bloque);
+		return;
+	}
+	pintarPlazas(bloque, datos.recuento);
+}
+
+/**
+ * Pinta el estado de `raiz` (página del evento, tarjeta de la lista o franja de la portada) con las
+ * fechas del YAML y, cuando responde la fuente de plazas, con lo que diga la base.
+ */
+function iniciar(raiz: HTMLElement, pintar: (raiz: HTMLElement, estado: EstadoInscripcion) => void): void {
+	let datos: DatosFuente = {};
+	const actualizar = vigilarEstado(raiz, pintar, () => datos);
+	const evento = leerEvento(raiz);
+	const bloque = raiz.querySelector<HTMLElement>('[data-plazas-evento]');
+	// En la página del evento el `id` lo lleva el bloque de plazas; en la tarjeta y la franja, la raíz.
+	const eventoId = bloque?.dataset.eventoId ?? raiz.dataset.eventoId;
+	if (actualizar === null || evento === null || eventoId === undefined) {
+		return;
+	}
+	void pedirPlazas(eventoId).then((resultado) => {
+		const ids = evento.categorias.map((categoria) => categoria.id);
+		datos = datosDeFuente(resultado, ids);
+		if (bloque !== null) {
+			pintarBloque(bloque, evento, resultado, datos);
+		}
 		if (datos.estado !== undefined) {
 			pintarCierre(raiz, datos.estado.cierreEfectivo);
 		}
@@ -222,9 +218,9 @@ function iniciarPaginaEvento(raiz: HTMLElement): void {
 }
 
 // Una página de evento o, en la sección Eventos, una tarjeta por evento.
-document.querySelectorAll<HTMLElement>('[data-evento]').forEach(iniciarPaginaEvento);
+document.querySelectorAll<HTMLElement>('[data-evento]').forEach((raiz) => iniciar(raiz, pintarEstado));
 
 const franja = document.querySelector<HTMLElement>('[data-franja-evento]');
 if (franja) {
-	vigilarEstado(franja, pintarFranja);
+	iniciar(franja, pintarFranja);
 }
