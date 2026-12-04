@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { describe, it } from 'node:test';
 import { destinoInscripcion, urlComArribar } from './enlaces.ts';
+import { urlCrearEquipo } from './enlaces.ts';
 
 describe('urlComArribar', () => {
 	it('busca por nombre y localidad cuando no hay dirección', () => {
@@ -67,5 +68,25 @@ describe('destinoInscripcion con idioma (spec 002, research R10, punto abierto O
 		const url = /^\s+url:\s*"([^"]*)"/m.exec(yaml)?.[1] ?? '';
 		assert.equal(url, PORTAL);
 		assert.equal(destinoInscripcion({ inscripcion: { url } }, 'es'), `/es${PORTAL}`);
+	});
+});
+
+describe('urlCrearEquipo (US18, diseno.md pieza 9)', () => {
+	const con = (url: string) => ({ inscripcion: { url } });
+
+	it('cuelga crear-equip/ del portal de inscripción, en cada idioma', () => {
+		const evento = con('/esdeveniments/torneig-nadal-2026/inscripcio/');
+		assert.equal(urlCrearEquipo(evento), '/esdeveniments/torneig-nadal-2026/inscripcio/crear-equip/');
+		assert.equal(urlCrearEquipo(evento, 'es'), '/es/esdeveniments/torneig-nadal-2026/inscripcio/crear-equip/');
+	});
+
+	it('pone la barra si la dirección no la trae', () => {
+		assert.equal(urlCrearEquipo(con('/inscripcio')), '/inscripcio/crear-equip/');
+	});
+
+	it('sin dirección de inscripción, o con una de fuera de la web, no hay a dónde llevar', () => {
+		for (const url of ['', '   ', 'https://ejemplo.com/formulario', '//ejemplo.com/formulario']) {
+			assert.equal(urlCrearEquipo(con(url)), null, url);
+		}
 	});
 });

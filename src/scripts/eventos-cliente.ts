@@ -61,6 +61,13 @@ function pintarEstado(raiz: HTMLElement, estado: EstadoInscripcion): void {
 	raiz.querySelectorAll<HTMLElement>('[data-boto-inscripcio]').forEach((boton) => {
 		boton.hidden = !ESTADOS_CON_BOTON.includes(estado);
 	});
+	raiz.querySelectorAll<HTMLElement>('[data-boto-categoria]').forEach((boton) => {
+		boton.hidden = !ESTADOS_CON_BOTON.includes(estado);
+	});
+	// En el portal, entrar con código sigue con las categorías completas; solo se quita cerrado o antes de abrir.
+	raiz.querySelectorAll<HTMLElement>('[data-seccion-codigo]').forEach((seccion) => {
+		seccion.hidden = estado === 'tancades' || estado === 'proximament';
+	});
 }
 
 /** Pone el cierre que dice la base en las frases que lo nombran; las plantillas las deja la página. */
@@ -150,6 +157,10 @@ function pintarPlazas(
 		elemento(bloqueCategoria, '[data-plazas]').textContent = plazasCategoriaActual.completa
 			? textoCompleta
 			: rellenar(textoOcupados, { n: recuento[id], max: maxEquipos });
+		if (plazasCategoriaActual.completa) {
+			// Categoría completa: sin botón de crear equipo (FR-078).
+			bloqueCategoria.querySelector('[data-boto-categoria]')?.remove();
+		}
 	});
 
 	return recuento;
@@ -173,8 +184,10 @@ async function cargarPlazas(bloque: HTMLElement, evento: EventoParaCalcularEstad
 		const fuente = elegirFuente(ENTORNO_FUENTE, document);
 		const resultado = await fuente.obtenerPlazas(bloque.dataset.eventoId ?? '');
 		if (resultado.tipo === 'sin-fuente') {
-			// Sin fuente no sale nada, ni el segundo Inscriure's (FR-015).
-			bloque.remove();
+			// Sin fuente no sale nada, ni el segundo Inscriure's (FR-015). En el portal quedan los botones.
+			if (!bloque.hasAttribute('data-conservar-sin-fuente')) {
+				bloque.remove();
+			}
 			return {};
 		}
 		if (resultado.tipo === 'error') {

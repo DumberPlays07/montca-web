@@ -2,9 +2,8 @@
 /**
  * Portal de inscripción (T058, diseno.md P): la página que abre «Inscriure's». Frases neutras.
  *
- * Por ahora lleva el estado de las inscripciones (`EstatInscripcio` de la 001) y «Crear un equip»,
- * un botón secundario (verde) que va a `crear-equip/` **sin pista de categoría**: el botón por
- * categoría con contador llega en la US18 (T176), que sustituirá este bloque por `PlazasPorCategoria`.
+ * Lleva el estado de las inscripciones (`EstatInscripcio` de la 001) y «Crear un equip»: el mismo bloque
+ * de categorías de la página del torneo (`PlazasPorCategoria`, US18), con contador y un botón por categoría.
  * «Tinc un codi d'equip» (US6) usa `EntrarConCodigo` y sale también con las categorías completas (quien ya
  * tiene un equipo aún puede unirse); solo se quita con las inscripciones cerradas o por abrir. Queda el hueco,
  * vacío y comentado, de «He perdut l'enllaç del panell» (US20); se rellena en su tarea, sin tocar lo de arriba.
@@ -17,16 +16,17 @@
  *   - La raíz lleva `data-evento` con `data-apertura`, `data-cierre` y `data-cerrada-a-mano`, y el
  *     script recalcula el estado con la hora del navegador (FR-012).
  *   - `[data-estat]` (la línea de estado) lo repinta el script.
- *   - `[data-boto-inscripcio]` envuelve «Crear un equip» y su título: con las inscripciones
+ *   - `[data-boto-inscripcio]` envuelve «Crear un equip», su título y las categorías: con las inscripciones
  *     cerradas, completas o por abrir, el script lo oculta (diseno.md P, tabla de estados).
+ *   - `[data-plazas-evento]` es el bloque de categorías: contador y botón de cada una (ver `PlazasPorCategoria`).
  * El bloque de crear equipo es `#portal-crear`; el del código, `#portal-codigo` (`[data-seccion-codigo]`, con el
  * formulario `#portal-codigo-formulario`: ver `EntrarConCodigo`); el de recuperar el panel será `#portal-recuperar`.
- * El estado del código se calcula al construir; el script de la 001 no lo repinta (solo `[data-boto-inscripcio]`),
- * así que quien lo necesite en vivo (`tancades` o `proximament`) puede ocultar `[data-seccion-codigo]`.
+ * `[data-seccion-codigo]` lo oculta el script con `tancades` o `proximament`, también si el cierre llega de la base.
  */
 import EnlaceVolver from '../EnlaceVolver.astro';
 import { type Idioma } from '../textos-navegacion';
 import EstatInscripcio from '../eventos/EstatInscripcio.astro';
+import PlazasPorCategoria from '../eventos/PlazasPorCategoria.astro';
 import type { DatosEvento } from '../eventos/tipos';
 import { calcularEstado } from '../../lib/eventos/estado';
 import EntrarConCodigo from './EntrarConCodigo.astro';
@@ -35,17 +35,19 @@ import type { TextosPortalInscripcion } from './tipos-inscripciones';
 interface Props {
 	lang: Idioma;
 	evento: DatosEvento;
+	/** `id` del evento en `src/content/eventos/`: con él se piden las plazas. */
+	eventoId: string;
 	textos: TextosPortalInscripcion;
 	/** Página del torneo: a donde vuelve la flecha de arriba. */
 	urlTorneo: string;
-	/** `crear-equip/` del idioma de la página, sin pista de categoría. */
+	/** `crear-equip/` del idioma de la página; cada categoría le añade su pista. */
 	urlCrearEquipo: string;
 }
 
-const { lang, evento, textos, urlTorneo, urlCrearEquipo } = Astro.props;
+const { lang, evento, eventoId, textos, urlTorneo, urlCrearEquipo } = Astro.props;
 const { inscripcion } = evento;
 
-// Como en la página del torneo: sin fuente de plazas el estado solo depende de las fechas y del cierre a mano.
+// Como en la página del torneo: al construir solo cuentan las fechas del YAML; la base llega en el navegador.
 const estado = calcularEstado(evento, new Date());
 // Entrar con código sigue con las categorías completas; solo se quita cerrado o antes de abrir.
 const sinCodigo = estado === 'tancades' || estado === 'proximament';
@@ -66,7 +68,13 @@ const sinCodigo = estado === 'tancades' || estado === 'proximament';
 	<section class="vias" id="portal-crear" aria-labelledby="portal-crear-titulo" data-boto-inscripcio hidden={estado !== 'obertes'}>
 		<h2 id="portal-crear-titulo">{textos.crearTitulo}</h2>
 		<p>{textos.crearIntro}</p>
-		<a class="boton-secundario" href={urlCrearEquipo}>{textos.crearEquipo}</a>
+		<PlazasPorCategoria
+			lang={lang}
+			evento={evento}
+			estado={estado}
+			eventoId={eventoId}
+			urlCrearEquipoPortal={urlCrearEquipo}
+		/>
 	</section>
 
 	<section class="vias" id="portal-codigo" aria-labelledby="portal-codigo-formulario-titulo" data-seccion-codigo hidden={sinCodigo}>
@@ -110,26 +118,7 @@ const sinCodigo = estado === 'tancades' || estado === 'proximament';
 		max-width: 60ch;
 	}
 
-	/* Botón secundario (verde) de DESIGN.md: la acción principal de la página es «Inscriure's», que ya llegó aquí. */
-	.boton-secundario {
-		display: inline-flex;
-		align-items: center;
-		justify-content: center;
-		min-height: var(--zona-tactil);
-		padding: var(--espacio-2) var(--espacio-6);
-		background: var(--color-verd-bosc);
-		color: var(--color-boira);
-		font-size: 1rem;
-		font-weight: 600;
-		text-decoration: none;
-		border-radius: var(--radio-boton);
-		transition: background-color var(--transicion);
-	}
-
-	.boton-secundario:hover,
-	.boton-secundario:active {
-		background: var(--color-tinta);
-		text-decoration: underline;
-		text-decoration-thickness: 2px;
+	.vias :global(.plazas-evento) {
+		align-self: stretch;
 	}
 </style>

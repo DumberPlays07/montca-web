@@ -91,7 +91,6 @@ export interface TextosPortalInscripcion {
 	titulo: string;
 	crearTitulo: string;
 	crearIntro: string;
-	crearEquipo: string;
 }
 
 /** Textos de interfaz de `PaginaUnirse` (diseno.md S3, «Página de unirse»). Vosté: es un formulario. */

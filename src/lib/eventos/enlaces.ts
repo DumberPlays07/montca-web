@@ -44,3 +44,15 @@ export function destinoInscripcion(evento: EventoParaInscripcion, lang: 'ca' | '
 	const yaLlevaPrefijo = url === '/es' || url.startsWith('/es/');
 	return lang === 'es' && esRutaPropia && !yaLlevaPrefijo ? `/es${url}` : url;
 }
+
+/**
+ * `crear-equip/` colgando de la dirección de inscripción del evento (US18, diseno.md pieza 9).
+ * `null` sin dirección o si es de fuera de la web: allí no existe esa página y no sale el botón.
+ */
+export function urlCrearEquipo(evento: EventoParaInscripcion, lang: 'ca' | 'es' = 'ca'): string | null {
+	const destino = destinoInscripcion(evento, lang);
+	if (destino === null || !destino.startsWith('/') || destino.startsWith('//')) {
+		return null;
+	}
+	return `${destino.replace(/\/+$/, '')}/crear-equip/`;
+}
