@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { describe, it } from 'node:test';
 import { textoDeApartado } from '../../../scripts/legal/comprobar-privacidad.ts';
+import { COOKIE_ACCESO, COOKIE_REFRESCO } from '../inscripciones/sesion-admin.ts';
 import { FECHA_ACTUALIZACION, htmlLegal } from './documento.ts';
 
 const leer = (nombre: string) => readFileSync(new URL(`../../../docs/legal/${nombre}`, import.meta.url), 'utf8');
@@ -92,6 +93,19 @@ describe('privacidad.md publicada', () => {
 
 		it(`${lang}: sin marcas de Markdown, marcadores ni notas internas`, () => {
 			assert.doesNotMatch(visible(html), /\*\*|\]\(|\[(fecha|data) de|B-08|Términos decididos/);
+		});
+	}
+});
+
+describe('cookies.md publicada', () => {
+	const COOKIES = readFileSync(new URL('../../../docs/legal/cookies.md', import.meta.url), 'utf8');
+
+	for (const lang of ['ca', 'es'] as const) {
+		it(`${lang}: nombra las cookies que de verdad pone el panel`, () => {
+			const html = htmlLegal(COOKIES, lang);
+			assert.ok(html.includes(`<code>${COOKIE_ACCESO}</code>`));
+			assert.ok(html.includes(`<code>${COOKIE_REFRESCO}</code>`));
+			assert.ok(html.includes(`href="${lang === 'ca' ? '' : '/es'}/privacitat/"`));
 		});
 	}
 });

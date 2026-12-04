@@ -1,7 +1,8 @@
 ---
-// Página provisional "Próximamente" en castellano hasta que exista la sección de verdad.
-// La forma definitiva de las URL en castellano la decide la B-07.
-import Proximament from '../../../components/Proximament.astro';
+// El texto sale de docs/legal/cookies.md: no se copia aquí.
+import documento from '../../../../docs/legal/cookies.md?raw';
+import TextoLegal from '../../../components/TextoLegal.astro';
+import { htmlLegal } from '../../../lib/legal/documento';
 ---
 
-<Proximament lang="es" seccion="cookies" />
+<TextoLegal lang="es" pagina="cookies" html={htmlLegal(documento, 'es')} />
