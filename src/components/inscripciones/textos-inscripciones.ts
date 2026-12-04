@@ -149,7 +149,7 @@ export const textosInscripciones = {
 		// --- Portal de inscripción (P, diseno.md) ------------------------------------------------
 		portal_titulo: 'Inscripció',
 		portal_crear_titulo: 'Crear un equip',
-		portal_crear_intro: "Qui crea l'equip n'és el capità.",
+		portal_crear_intro: "Qui crea l'equip és el capità.",
 		portal_crear_boton: 'Crear un equip',
 		// Nombre accesible del botón de cada categoría: hay dos con el mismo texto visible (diseno.md, pieza 9).
 		portal_crear_boton_categoria: 'Crear un equip {categoria}',

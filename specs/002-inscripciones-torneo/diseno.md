@@ -129,7 +129,7 @@ Frases neutras. La página que abre «Inscriure's»: las dos vías y la recupera
 │ ▰ Inscripcions obertes fins al 20/12│  EstatInscripcio (marca Verd bosc)
 │                                     │
 │ Crear un equip                      │  h2 Headline
-│ Qui crea l'equip n'és el capità.    │
+│ Qui crea l'equip és el capità.      │
 │ ┌ Infantil/cadet ─────────────────┐ │  bloque Herba clara (001)
 │ │ Nascuts del 2011 al 2014        │ │
 │ │ 5 de 8 equips                   │ │

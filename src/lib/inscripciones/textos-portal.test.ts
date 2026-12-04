@@ -36,3 +36,10 @@ describe('portal · estados de las plazas (diseno.md P)', () => {
 		});
 	}
 });
+
+describe('portal · entrada de «Crear un equipo» (diseno.md P)', () => {
+	it('dice quién es el capitán, sin «n\'» en valenciano', () => {
+		assert.equal(t('ca', 'portal_crear_intro'), "Qui crea l'equip és el capità.");
+		assert.equal(t('es', 'portal_crear_intro'), 'Quien crea el equipo es el capitán.');
+	});
+});
