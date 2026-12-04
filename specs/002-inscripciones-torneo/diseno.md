@@ -778,6 +778,15 @@ Read. Estructura y jerarquía; el texto va en `textos-correos.ts`. Vosté.
 - **El código nunca en el asunto ni en el texto de vista previa**: sale en la pantalla bloqueada del móvil.
 - Nunca una fecha límite de pago. El seguimiento de aperturas y clics de Brevo está en modo anónimo, sin asociarse a cada destinatario: en el plan gratuito no se puede quitar y se acepta (research R6).
 
+**Rótulo y valor** (bloque clave y detalles de todos los correos, 04/12/2026):
+
+- Cada dato en **una línea**: el rótulo en negrita seguido de «:» y, a continuación, el valor **sin negrita**. Ejemplo: «**Mètode:** Transferència bancària».
+- Rótulo y valor con el **mismo tamaño**, el del texto normal (16 px). Sin colores ni tamaños nuevos.
+- El valor se puede seleccionar entero sin arrastrar el rótulo (`user-select: all`, donde el programa de correo lo respete). Los valores largos se parten en el móvil.
+- En texto plano, «Rótulo: valor», una línea por dato.
+- Solo va en grande (20 px, negrita) un dato **sin rótulo**: el código de C2.
+- La lista de casillas de C6 y C7 no cambia.
+
 **Orden de bloques (de arriba abajo):**
 
 ```
@@ -789,11 +798,11 @@ Read. Estructura y jerarquía; el texto va en `textos-correos.ts`. Vosté.
 │ Equip creat: Los Rayos        │  3 · título: qué ha pasado
 │ Una frase de contexto.        │
 │ ┌───────────────────────────┐ │  4 · bloque clave (Herba clara):
-│ │  048 213                  │ │      lo único que hay que buscar
+│ │ Codi de l’equip: 048 213  │ │      lo único que hay que buscar
 │ └───────────────────────────┘ │
 │ [   Acció principal   ]       │  5 · botón teja (uno)
-│ Equip       Los Rayos         │  6 · detalles (pares etiqueta-valor)
-│ Categoria   Juvenil/sènior    │
+│ Equip: Los Rayos              │  6 · detalles («Rótulo: valor»)
+│ Categoria: Juvenil/sènior     │
 │ Què passa ara                 │  7 · siguientes pasos (lista corta)
 │ 1 … 2 …                       │
 │ ┌ Avís ─────────────────────┐ │  8 · aviso (Pedra), si lo hay
@@ -811,7 +820,7 @@ Read. Estructura y jerarquía; el texto va en `textos-correos.ts`. Vosté.
 | C1 infantil/cadete | Equip creat: [nom] | Código y enlace de invitación | **Inscriure el capità** (formulario del tutor) | El capitán aún no está inscrito. Panel privado |
 | C2 | Codi de verificació | Código en grande | — (enlace «Tornar a la verificació») | Caduca en 30 min; si no lo ha pedido, ignorar |
 | C3 | Falta verificar la inscripció | Fecha y hora del borrado | **Verificar ara** | Se borra a las 48 h |
-| C4 / C5 | Com pagar la inscripció | Importe, IBAN y concepto exacto, cada uno en su línea y fácil de seleccionar | — | La plaza es válida cuando Montca confirma el pago; llegará un correo. **Sin fecha límite** |
+| C4 / C5 | Com pagar la inscripció | «Mètode», «Import», «IBAN» y «Concepte» exacto, cada dato en una línea («Rótulo: valor») y fácil de seleccionar | — | La plaza es válida cuando Montca confirma el pago; llegará un correo. **Sin fecha límite** |
 | C6 | Inscripció confirmada | Justificante: equipo, categoría, menor, «Naixement», «Data i hora de l'autorització» (con zona), «Correu verificat», «Versió de la política de privacitat» | — | — (tras el bloque, cada autorización con «Acceptada» o «No acceptada» y su **texto completo**, del registro) |
 | C7 | Inscripció confirmada | Equipo, categoría, «Dates» y «Lloc» del torneo | — | «Acceptada» y el **título corto** de cada casilla aceptada (normas, aptitud, protección de datos y las opcionales marcadas) |
 | C8 | Enllaç del panell de l'equip | — | **Obrir el panell** | Privado: no pasarlo al grupo |
