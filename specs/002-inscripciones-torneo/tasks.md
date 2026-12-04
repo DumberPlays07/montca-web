@@ -457,7 +457,7 @@ description: "Tareas de la spec 002: inscripciones del Torneo de Navidad"
 
 - [x] T170 [US18] Pablo · `src/lib/eventos/fuente-plazas.ts`: `ResultadoPlazas` `ok` con `estado: { inscripcionesAbiertas, cierreEfectivo }` y `fuenteIncrustada` con `{ plazas, estado }` (contracts/plazas-publica.md §3)
 - [x] T171 [US18] Pablo · `src/lib/eventos/fuente-supabase.ts`: `select=categoria,equipos_actuales,inscripciones_abiertas,cierre_efectivo` y su validación; sigue sin lanzar y con 8 s de máximo
-- [ ] T172 [P] [US18] Pablo · `src/lib/eventos/datos-prueba.ts`: exporta `estadoPrueba` (abierta, con el cierre del YAML)
+- [x] T172 [P] [US18] Pablo · `src/lib/eventos/datos-prueba.ts`: exporta `estadoPrueba` (abierta, con el cierre del YAML)
 - [ ] T173 [US18] Pablo · `src/lib/eventos/estado.ts`: `calcularEstado(evento, ahora, equiposPorCategoria?, estadoRemoto?)` con el orden del contrato; sin `estadoRemoto`, igual que ahora
 - [ ] T174 [US18] Pablo · `src/components/eventos/EstatInscripcio.astro`: deja `data-plantilla-obertes` con `{fecha}` en el HTML (constitución II)
 - [ ] T175 [US18] Pablo · `src/scripts/eventos-cliente.ts`: guarda `estado` con el recuento, lo pasa a `calcularEstado` en cada repintado y pinta la fecha de `cierreEfectivo` con `diaMes` de `fechas.ts`; con `sin-fuente` o `error`, como hoy

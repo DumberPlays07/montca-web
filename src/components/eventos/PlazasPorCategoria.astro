@@ -15,7 +15,7 @@
  *
  * - Fuente `ninguna` (producción antes de la consulta pública): no sale nada, ni el segundo botón (FR-015).
  * - Fuente `prueba` (solo local y vistas previas): la página incrusta al construir únicamente los
- *   recuentos de ejemplo (SC-003).
+ *   recuentos y el estado de ejemplo (SC-003).
  * - El build falla con `prueba` en producción o con `supabase` sin configurar (FR-035).
  */
 import type { DatosEvento } from './tipos';
@@ -52,8 +52,8 @@ const mostrar = fuente !== 'ninguna';
 let plazasIncrustadas: string | null = null;
 if (mostrar && fuente === 'prueba') {
 	// Import dinámico: los datos de prueba solo se cargan con esta fuente.
-	const { plazasPrueba } = await import('../../lib/eventos/datos-prueba');
-	plazasIncrustadas = jsonLdComoTexto(plazasPrueba);
+	const { estadoPrueba, plazasPrueba } = await import('../../lib/eventos/datos-prueba');
+	plazasIncrustadas = jsonLdComoTexto({ plazas: plazasPrueba, estado: estadoPrueba });
 }
 
 const fechaCierre = diaMes(evento.inscripcion.cierre);
