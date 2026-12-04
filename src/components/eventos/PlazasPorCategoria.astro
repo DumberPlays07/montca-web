@@ -13,29 +13,45 @@
  * falta los scripts para ver las plazas, así el espacio reservado no cambia. Los textos salen de `textos-eventos.ts` (diccionario por idioma), no del script. El máximo de cada categoría
  * sale de los datos del evento, no de la fuente.
  *
+ * Cada categoría lleva su «Crear un equip» (US18, diseno.md pieza 9): secundario verde, a `crear-equip/`
+ * con la categoría como pista. Sale con `hidden` si las inscripciones no están abiertas, el script lo
+ * quita en una categoría completa, y sin dirección de inscripción no se pinta. Con error al cargar las
+ * plazas se queda: el servidor rechaza si la categoría está llena.
+ *
+ * Con `urlCrearEquipoPortal` es el mismo bloque dentro del portal de inscripción (diseno.md P): solo las
+ * categorías y el aviso, sin título, estado ni segundo botón, que ya los pone el portal.
+ *
  * - Fuente `ninguna` (producción antes de la consulta pública): no sale nada, ni el segundo botón (FR-015).
+ *   En el portal salen las categorías con su botón, sin contador.
  * - Fuente `prueba` (solo local y vistas previas): la página incrusta al construir únicamente los
- *   recuentos de ejemplo (SC-003).
+ *   recuentos y el estado de ejemplo (SC-003).
  * - El build falla con `prueba` en producción o con `supabase` sin configurar (FR-035).
  */
 import type { DatosEvento } from './tipos';
 import BotoInscripcio from './BotoInscripcio.astro';
 import EstatInscripcio from './EstatInscripcio.astro';
 import type { EstadoInscripcion } from '../../lib/eventos/estado';
+import { urlCrearEquipo } from '../../lib/eventos/enlaces';
 import { diaMes } from '../../lib/eventos/fechas';
 import { validarEntornoFuente } from '../../lib/eventos/fuente-plazas';
 import { jsonLdComoTexto } from '../../lib/eventos/json-ld';
 import type { Idioma } from '../textos-navegacion';
 import { rellenar, t } from '../textos-eventos';
+import { t as tInscripciones } from '../inscripciones/textos-inscripciones';
 
 interface Props {
 	lang: Idioma;
 	evento: DatosEvento;
 	estado: EstadoInscripcion;
+	/** Por defecto, el de la ruta. El portal no lo tiene en la ruta y lo pasa. */
+	eventoId?: string;
+	/** Solo en el portal: su `crear-equip/`. Cambia el bloque a la forma del portal. */
+	urlCrearEquipoPortal?: string;
 }
 
-const { lang, evento, estado } = Astro.props;
-const eventoId = Astro.params.evento;
+const { lang, evento, estado, eventoId = Astro.params.evento, urlCrearEquipoPortal } = Astro.props;
+const enPortal = urlCrearEquipoPortal !== undefined;
+const urlCrear = urlCrearEquipoPortal ?? urlCrearEquipo(evento, lang);
 
 // El entorno se valida siempre, aunque luego no se enseñe nada: así un error de configuración
 // rompe el build en vez de publicarse sin avisar.
@@ -47,36 +63,49 @@ const fuente = validarEntornoFuente({
 	CORREO_PROVEEDOR: process.env.CORREO_PROVEEDOR,
 	CONTEXT: process.env.CONTEXT,
 });
-const mostrar = fuente !== 'ninguna';
+const hayFuente = fuente !== 'ninguna';
 
 let plazasIncrustadas: string | null = null;
-if (mostrar && fuente === 'prueba') {
+if (fuente === 'prueba') {
 	// Import dinámico: los datos de prueba solo se cargan con esta fuente.
-	const { plazasPrueba } = await import('../../lib/eventos/datos-prueba');
-	plazasIncrustadas = jsonLdComoTexto(plazasPrueba);
+	const { estadoPrueba, plazasPrueba } = await import('../../lib/eventos/datos-prueba');
+	plazasIncrustadas = jsonLdComoTexto({ plazas: plazasPrueba, estado: estadoPrueba });
 }
 
 const fechaCierre = diaMes(evento.inscripcion.cierre);
 ---
 
 {
-	mostrar && (
-		<div class="plazas-evento" data-plazas-evento data-evento-id={eventoId}>
-			<section class="bloque" aria-labelledby="titol-places">
-				<h2 id="titol-places">{t(lang, 'placesPerCategoria')}</h2>
+	(hayFuente || enPortal) && (
+		<div
+			class:list={['plazas-evento', { 'en-portal': enPortal }]}
+			data-plazas-evento
+			data-evento-id={eventoId}
+			data-conservar-sin-fuente={enPortal}
+		>
+			<section class="bloque" aria-labelledby={enPortal ? undefined : 'titol-places'}>
+				{!enPortal && (
+					<Fragment>
+						<h2 id="titol-places">{t(lang, 'placesPerCategoria')}</h2>
 
-				<EstatInscripcio
-					lang={lang}
-					estado={estado}
-					apertura={evento.inscripcion.apertura}
-					cierre={evento.inscripcion.cierre}
-				/>
-				{/* Con las inscripciones abiertas, la fecha de cierre ya sale en la línea de estado. */}
-				<p class="cierre">{rellenar(t(lang, 'cierreInscripciones'), { fecha: fechaCierre })}</p>
+						<EstatInscripcio
+							lang={lang}
+							estado={estado}
+							apertura={evento.inscripcion.apertura}
+							cierre={evento.inscripcion.cierre}
+						/>
+						{/* No sale con las inscripciones abiertas (ya está en la línea de estado) ni cerradas. */}
+						<p class="cierre" data-plantilla-cierre={t(lang, 'cierreInscripciones')}>
+							{rellenar(t(lang, 'cierreInscripciones'), { fecha: fechaCierre })}
+						</p>
+					</Fragment>
+				)}
 
-				<p class="aviso" role="status" data-error>
+				{hayFuente && (
+					<p class="aviso" role="status" data-error>
 						<noscript>{t(lang, 'plazasSinJavaScript')}</noscript>
 					</p>
+				)}
 
 				<div class="categorias" data-categorias>
 					{evento.categorias.map((categoria) => (
@@ -90,20 +119,35 @@ const fechaCierre = diaMes(evento.inscripcion.cierre);
 							<p class="nacidos">
 								{t(lang, 'nascuts')}: {categoria.nacidos[lang]}
 							</p>
-							<p class="plazas" data-plazas />
+							{hayFuente && <p class="plazas" data-plazas />}
+							{urlCrear !== null && (
+								<a
+									class="boton-crear"
+									href={`${urlCrear}?categoria=${categoria.id}`}
+									aria-label={rellenar(tInscripciones(lang, 'portal_crear_boton_categoria'), {
+										categoria: categoria.nombre[lang].toLocaleLowerCase(lang),
+									})}
+									data-boto-categoria
+									hidden={estado !== 'obertes'}
+								>
+									{tInscripciones(lang, 'portal_crear_boton')}
+								</a>
+							)}
 						</section>
 					))}
 				</div>
 			</section>
 
-			<div class="segundo-boton">
-				<BotoInscripcio
-					lang={lang}
-					estado={estado}
-					nombreEvento={evento.nombre[lang]}
-					inscripcion={evento.inscripcion}
-				/>
-			</div>
+			{!enPortal && (
+				<div class="segundo-boton">
+					<BotoInscripcio
+						lang={lang}
+						estado={estado}
+						nombreEvento={evento.nombre[lang]}
+						inscripcion={evento.inscripcion}
+					/>
+				</div>
+			)}
 
 			<span
 				hidden
@@ -127,6 +171,11 @@ const fechaCierre = diaMes(evento.inscripcion.cierre);
 		margin-top: var(--espacio-12);
 	}
 
+	.plazas-evento.en-portal {
+		gap: 0;
+		margin-top: 0;
+	}
+
 	h2 {
 		margin: 0 0 var(--espacio-4);
 		font-size: clamp(1.5rem, 1.25rem + 1vw, 2rem);
@@ -136,8 +185,10 @@ const fechaCierre = diaMes(evento.inscripcion.cierre);
 		margin: var(--espacio-1) 0 var(--espacio-4);
 	}
 
-	/* Con las inscripciones abiertas, la línea de estado ya dice "fins al 20/12": no se repite. */
-	.bloque :global(.estat[data-estado='obertes']) + .cierre {
+	/* Abiertas, la línea de estado ya dice "fins al 20/12": no se repite. Cerradas, también a mano
+	   desde el panel, anunciar cuándo cierran contradice el estado. */
+	.bloque :global(.estat[data-estado='obertes']) + .cierre,
+	.bloque :global(.estat[data-estado='tancades']) + .cierre {
 		display: none;
 	}
 
@@ -185,6 +236,35 @@ const fechaCierre = diaMes(evento.inscripcion.cierre);
 
 	.segundo-boton {
 		max-width: 28rem;
+	}
+
+	/* Botón secundario (verde) de DESIGN.md a todo el ancho del bloque: la teja es de «Inscriure's». */
+	.boton-crear {
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		min-height: var(--zona-tactil);
+		margin-top: var(--espacio-3);
+		padding: var(--espacio-2) var(--espacio-6);
+		background: var(--color-verd-bosc);
+		color: var(--color-boira);
+		font-size: 1rem;
+		font-weight: 600;
+		text-align: center;
+		text-decoration: none;
+		border-radius: var(--radio-boton);
+		transition: background-color var(--transicion);
+	}
+
+	.boton-crear[hidden] {
+		display: none;
+	}
+
+	.boton-crear:hover,
+	.boton-crear:active {
+		background: var(--color-tinta);
+		text-decoration: underline;
+		text-decoration-thickness: 2px;
 	}
 
 </style>

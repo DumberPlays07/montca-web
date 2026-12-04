@@ -17,6 +17,9 @@ const PLAZAS: PlazasCategoria[] = [
 	{ categoria: 'juvenil-senior', equiposActuales: 2 },
 ];
 
+/** Estado global de las inscripciones que acompaña a los recuentos (US18, FR-080). */
+const ESTADO = { inscripcionesAbiertas: true, cierreEfectivo: '2026-12-20T23:59:59+01:00' };
+
 /** Una página falsa con, como mucho, un `<script type="application/json">` de plazas. */
 function paginaCon(texto: string | null, evento = EVENTO) {
 	return {
@@ -145,14 +148,14 @@ describe('fuenteNinguna', () => {
 
 describe('fuenteIncrustada', () => {
 	it('lee los recuentos que la página dejó al construirse', async () => {
-		const fuente = fuenteIncrustada(paginaCon(JSON.stringify(PLAZAS)));
-		assert.deepEqual(await fuente.obtenerPlazas(EVENTO), { tipo: 'ok', plazas: PLAZAS });
+		const fuente = fuenteIncrustada(paginaCon(JSON.stringify({ plazas: PLAZAS, estado: ESTADO })));
+		assert.deepEqual(await fuente.obtenerPlazas(EVENTO), { tipo: 'ok', plazas: PLAZAS, estado: ESTADO });
 	});
 
 	it('un recuento de cero es válido: aún no hay equipos', async () => {
 		const ceros = PLAZAS.map((plazas) => ({ ...plazas, equiposActuales: 0 }));
-		const fuente = fuenteIncrustada(paginaCon(JSON.stringify(ceros)));
-		assert.deepEqual(await fuente.obtenerPlazas(EVENTO), { tipo: 'ok', plazas: ceros });
+		const fuente = fuenteIncrustada(paginaCon(JSON.stringify({ plazas: ceros, estado: ESTADO })));
+		assert.deepEqual(await fuente.obtenerPlazas(EVENTO), { tipo: 'ok', plazas: ceros, estado: ESTADO });
 	});
 
 	it('sin los datos en la página no hay fuente', async () => {
@@ -205,7 +208,39 @@ describe('elegirFuente', () => {
 	});
 
 	it('prueba: lee la página', async () => {
-		const fuente = elegirFuente({ PUBLIC_FUENTE_PLAZAS: 'prueba' }, paginaCon(JSON.stringify(PLAZAS)));
-		assert.deepEqual(await fuente.obtenerPlazas(EVENTO), { tipo: 'ok', plazas: PLAZAS });
+		const fuente = elegirFuente({ PUBLIC_FUENTE_PLAZAS: 'prueba' }, paginaCon(JSON.stringify({ plazas: PLAZAS, estado: ESTADO })));
+		assert.deepEqual(await fuente.obtenerPlazas(EVENTO), { tipo: 'ok', plazas: PLAZAS, estado: ESTADO });
+	});
+});
+
+describe('fuenteIncrustada · estado de las inscripciones (US18)', () => {
+	const leer = (datos: unknown) => fuenteIncrustada(paginaCon(JSON.stringify(datos))).obtenerPlazas(EVENTO);
+
+	it('cerradas también es un estado válido', async () => {
+		const estado = { ...ESTADO, inscripcionesAbiertas: false };
+		assert.deepEqual(await leer({ plazas: PLAZAS, estado }), { tipo: 'ok', plazas: PLAZAS, estado });
+	});
+
+	it('sin estado, o con un estado mal formado, es un error: nunca se inventa', async () => {
+		const casos: unknown[] = [
+			PLAZAS,
+			{ plazas: PLAZAS },
+			{ plazas: PLAZAS, estado: null },
+			{ plazas: PLAZAS, estado: { ...ESTADO, inscripcionesAbiertas: 'true' } },
+			{ plazas: PLAZAS, estado: { inscripcionesAbiertas: true } },
+			{ plazas: PLAZAS, estado: { ...ESTADO, cierreEfectivo: 'pronto' } },
+			{ plazas: PLAZAS, estado: { ...ESTADO, cierreEfectivo: '2026-12-20' } },
+			{ plazas: PLAZAS, estado: { ...ESTADO, cierreEfectivo: '2026-12-20T23:59:59' } },
+			{ plazas: PLAZAS, estado: { ...ESTADO, cierreEfectivo: '2026-13-45T23:59:59+01:00' } },
+		];
+		for (const datos of casos) {
+			assert.deepEqual(await leer(datos), { tipo: 'error' }, JSON.stringify(datos));
+		}
+	});
+
+	it('un recuento mal formado junto a un estado válido sigue siendo un error', async () => {
+		for (const plazas of [{}, [1], [{ categoria: 'x' }], [{ categoria: 'x', equiposActuales: -1 }]]) {
+			assert.deepEqual(await leer({ plazas, estado: ESTADO }), { tipo: 'error' }, JSON.stringify(plazas));
+		}
 	});
 });

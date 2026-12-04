@@ -74,7 +74,6 @@ export function textosPortalInscripcion(lang: Idioma): TextosPortalInscripcion {
 		titulo: t(lang, 'portal_titulo'),
 		crearTitulo: t(lang, 'portal_crear_titulo'),
 		crearIntro: t(lang, 'portal_crear_intro'),
-		crearEquipo: t(lang, 'portal_crear_boton'),
 	};
 }
 

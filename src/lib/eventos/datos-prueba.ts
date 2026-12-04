@@ -6,7 +6,7 @@
  * que el build rechaza con `CONTEXT=production` (`fuente-plazas.ts`). Este archivo no lo
  * importa ningún script del navegador.
  */
-import type { PlazasCategoria } from './fuente-plazas.ts';
+import type { EstadoRemoto, PlazasCategoria } from './fuente-plazas.ts';
 
 /** `id` del evento al que pertenecen: el del YAML del torneo. */
 export const EVENTO_PRUEBA = 'torneig-nadal-2026';
@@ -16,3 +16,9 @@ export const plazasPrueba: PlazasCategoria[] = [
 	{ categoria: 'infantil-cadet', equiposActuales: 5 },
 	{ categoria: 'juvenil-senior', equiposActuales: 2 },
 ];
+
+/** Abiertas, con el cierre de `torneig-nadal-2026.yaml` (lo comprueba la prueba). */
+export const estadoPrueba: EstadoRemoto = {
+	inscripcionesAbiertas: true,
+	cierreEfectivo: '2026-12-20T23:59:59+01:00',
+};

@@ -6,6 +6,8 @@
  * La marca de pintura solo se ve con las inscripciones abiertas y va en Verd bosc, no en teja:
  * la teja es solo para la acción y el "estás aquí" (Paint Mark Rule de DESIGN.md), y esta marca
  * informa. Así tampoco se multiplica la teja con varios eventos abiertos en la lista.
+ * `data-plantilla-obertes` deja la frase con su hueco `{fecha}`, para que el script ponga el cierre que
+ * diga la base (US18) sin llevar textos.
  */
 import type { EstadoInscripcion } from '../../lib/eventos/estado';
 import { diaMes } from '../../lib/eventos/fechas';
@@ -37,6 +39,7 @@ const textoPorEstado: Record<EstadoInscripcion, string> = {
 	data-texto-obertes={textoPorEstado.obertes}
 	data-texto-completes={textoPorEstado.completes}
 	data-texto-tancades={textoPorEstado.tancades}
+	data-plantilla-obertes={t(lang, 'estadoObertes')}
 >
 	<span class="pintura" aria-hidden="true"></span>
 	<span data-texto-estat>{textoPorEstado[estado]}</span>
