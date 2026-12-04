@@ -11,6 +11,7 @@ import { getCollection } from 'astro:content';
 import { eventoParaFranja } from '../../lib/eventos/franja';
 import { diaMes } from '../../lib/eventos/fechas';
 import Icono from '../Icono.astro';
+import DatosPruebaPlazas from './DatosPruebaPlazas.astro';
 import { type Idioma, ruta } from '../textos-navegacion';
 import { rellenar, t } from '../textos-eventos';
 
@@ -30,6 +31,7 @@ const evento = eventoParaFranja(eventos, new Date());
 			class="franja"
 			href={`${ruta(lang, 'eventos')}${evento.id}/`}
 			data-franja-evento
+			data-evento-id={evento.id}
 			data-apertura={evento.inscripcion.apertura}
 			data-cierre={evento.inscripcion.cierre}
 			data-cerrada-a-mano={String(evento.inscripcion.cerradaAMano)}
@@ -41,11 +43,15 @@ const evento = eventoParaFranja(eventos, new Date());
 					{' '}
 					<span class="estat">
 						<span class="pintura" aria-hidden="true" />
-						{rellenar(t(lang, 'estadoObertes'), { fecha: diaMes(evento.inscripcion.cierre) })}
+						<span data-plantilla-cierre={t(lang, 'estadoObertes')}>
+							{rellenar(t(lang, 'estadoObertes'), { fecha: diaMes(evento.inscripcion.cierre) })}
+						</span>
 					</span>
 				</span>
 				<Icono nombre="seguir" clase="flecha" />
 			</span>
+			{evento.categorias.map((categoria) => <span hidden data-categoria={categoria.id} data-max-equipos={categoria.maxEquipos} />)}
+			<DatosPruebaPlazas eventoId={evento.id} />
 		</a>
 	)
 }

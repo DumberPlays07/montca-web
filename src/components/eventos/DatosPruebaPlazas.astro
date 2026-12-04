@@ -1,0 +1,33 @@
+---
+/**
+ * Con `PUBLIC_FUENTE_PLAZAS=prueba` (solo local y vistas previas), deja en el HTML los datos inventados
+ * del evento, que `eventos-cliente.ts` lee con `fuenteIncrustada`. Con otra fuente no pinta nada.
+ * Valida el entorno al construir: en producción, `prueba` rompe el build en vez de publicarse.
+ */
+import { validarEntornoFuente } from '../../lib/eventos/fuente-plazas';
+import { jsonLdComoTexto } from '../../lib/eventos/json-ld';
+
+interface Props {
+	eventoId: string | undefined;
+}
+
+const { eventoId } = Astro.props;
+
+const fuente = validarEntornoFuente({
+	PUBLIC_FUENTE_PLAZAS: import.meta.env.PUBLIC_FUENTE_PLAZAS,
+	PUBLIC_SUPABASE_URL: import.meta.env.PUBLIC_SUPABASE_URL,
+	PUBLIC_SUPABASE_ANON_KEY: import.meta.env.PUBLIC_SUPABASE_ANON_KEY,
+	PUBLIC_INSCRIPCIONES_MODO: import.meta.env.PUBLIC_INSCRIPCIONES_MODO,
+	CORREO_PROVEEDOR: process.env.CORREO_PROVEEDOR,
+	CONTEXT: process.env.CONTEXT,
+});
+
+let datos: string | null = null;
+if (fuente === 'prueba') {
+	// Import dinámico: los datos de prueba solo se cargan con esta fuente.
+	const { estadoPrueba, plazasPrueba } = await import('../../lib/eventos/datos-prueba');
+	datos = jsonLdComoTexto({ plazas: plazasPrueba, estado: estadoPrueba });
+}
+---
+
+{datos !== null && <script type="application/json" data-plazas-publicas={eventoId} set:html={datos} />}
