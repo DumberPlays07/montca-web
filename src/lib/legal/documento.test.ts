@@ -38,11 +38,14 @@ describe('htmlLegal: formato', () => {
 		assert.equal(html('## Uno\n\n### Dos\n\n- **a:** *b*\n- `c`'), '<h2>Uno</h2>\n<h3>Dos</h3>\n<ul><li><strong>a:</strong> <em>b</em></li><li><code>c</code></li></ul>');
 	});
 
-	it('las tablas van en una caja que se desplaza, con cabeceras de columna', () => {
-		const tabla = html('| A | B |\n| --- | --- |\n| 1 | 2 |');
-		assert.match(tabla, /^<div class="tabla" role="region" aria-label="A" tabindex="0"><table>/);
-		assert.match(tabla, /<th scope="col">A<\/th><th scope="col">B<\/th>/);
-		assert.match(tabla, /<tbody><tr><td>1<\/td><td>2<\/td><\/tr><\/tbody>/);
+	it('cada celda lleva el nombre de su columna, para apilar la tabla en el móvil', () => {
+		const tabla = html(['| A | B |', '| --- | --- |', '| 1 | 2 |'].join(String.fromCharCode(10)));
+		assert.match(tabla, /^<table><thead><tr><th scope="col">A<\/th><th scope="col">B<\/th><\/tr><\/thead>/);
+		assert.match(tabla, /<tbody><tr><td data-columna="A">1<\/td><td data-columna="B">2<\/td><\/tr><\/tbody><\/table>$/);
+	});
+
+	it('el punto entre dos datos se dibuja con CSS; el de «sol·licitud» se queda', () => {
+		assert.equal(html('v1 · Fecha sol·licitud'), '<p>v1 <span class="punto" aria-hidden="true"></span><span class="solo-lector">·</span> Fecha sol·licitud</p>');
 	});
 
 	it('escapa el HTML del documento', () => {

@@ -63,14 +63,17 @@ const titulo = t(lang, pagina);
 		margin-top: var(--espacio-2);
 	}
 
-	/* La tabla se desplaza dentro de su caja si no cabe (DESIGN.md, Contenido de un evento). */
-	.legal :global(.tabla) {
-		overflow-x: auto;
+	.legal :global(.punto) {
+		display: inline-block;
+		width: 0.14em;
+		height: 0.14em;
+		margin: 0 0.15em;
+		vertical-align: 0.25em;
+		background: currentColor;
 	}
 
 	.legal :global(table) {
 		width: 100%;
-		min-width: 36rem;
 		border-collapse: collapse;
 	}
 
@@ -79,5 +82,26 @@ const titulo = t(lang, pagina);
 		border-bottom: 1px solid var(--color-linea);
 		text-align: left;
 		vertical-align: top;
+	}
+
+	/* En el móvil cada fila se apila, con el nombre de la columna sobre cada dato: nada se desplaza. */
+	@media (max-width: 47.99rem) {
+		.legal :global(:is(table, tbody, tr, td)) {
+			display: block;
+		}
+
+		.legal :global(thead) {
+			display: none;
+		}
+
+		.legal :global(td) {
+			padding-inline: 0;
+		}
+
+		.legal :global(td::before) {
+			content: attr(data-columna);
+			display: block;
+			font-weight: 600;
+		}
 	}
 </style>

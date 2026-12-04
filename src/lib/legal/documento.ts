@@ -56,21 +56,21 @@ function enLinea(texto: string, lang: Idioma): string {
 		.replace(/\[([^\]]+)\]\(([^)]+)\)/g, (_, visible: string, href: string) => `<a href="${destino(href, lang)}">${visible}</a>`)
 		.replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>')
 		.replace(/\*([^*]+)\*/g, '<em>$1</em>')
-		.replace(/`([^`]+)`/g, '<code>$1</code>');
+		.replace(/`([^`]+)`/g, '<code>$1</code>')
+		// Regla del punto flotante (DESIGN.md): el «·» entre dos datos se dibuja con CSS.
+		.replace(/ · /g, ' <span class="punto" aria-hidden="true"></span><span class="solo-lector">·</span> ');
 }
 
 const celdas = (fila: string) => fila.replace(/^\||\|$/g, '').split('|').map((c) => c.trim());
 
+/** Cada celda lleva el nombre de su columna: en el móvil la tabla se apila y la cabecera no se ve. */
 function tabla(filas: string[], lang: Idioma): string {
 	const [cabecera, , ...cuerpo] = filas.map(celdas);
-	const fila = (valores: string[], abre: string, cierra: string) =>
-		`<tr>${valores.map((v) => `<${abre}>${enLinea(v, lang)}</${cierra}>`).join('')}</tr>`;
-	// La caja se desplaza sola en el móvil: necesita nombre y foco para recorrerla con el teclado.
-	return (
-		`<div class="tabla" role="region" aria-label="${escapar(cabecera[0])}" tabindex="0"><table>` +
-		`<thead>${fila(cabecera, 'th scope="col"', 'th')}</thead>` +
-		`<tbody>${cuerpo.map((valores) => fila(valores, 'td', 'td')).join('')}</tbody></table></div>`
-	);
+	const titulos = cabecera.map((v) => `<th scope="col">${enLinea(v, lang)}</th>`).join('');
+	const datos = cuerpo
+		.map((fila) => `<tr>${fila.map((v, i) => `<td data-columna="${escapar(cabecera[i])}">${enLinea(v, lang)}</td>`).join('')}</tr>`)
+		.join('');
+	return `<table><thead><tr>${titulos}</tr></thead><tbody>${datos}</tbody></table>`;
 }
 
 function bloque(lineas: string[], lang: Idioma): string {
