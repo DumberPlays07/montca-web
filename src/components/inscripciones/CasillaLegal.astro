@@ -4,13 +4,13 @@
  *
  * Cada casilla va en su fila: marca de 24 px con zona pulsable de 44 px; **todo el texto literal
  * es la etiqueta** y se lee completo, en Body (1rem, 1.55), sin truncar ni «Leer más» (FR-098).
- * Encima, el título corto; debajo, la nota literal («Obligatòria. Sense marcar-la…»). El error de
- * la casilla sale encima del texto, dentro de su fila. Nunca viene premarcada y no hay «aceptar todo».
+ * Encima, el título corto. Las obligatorias llevan un asterisco rojo a la izquierda de la marca (con un
+ * texto solo para lectores de pantalla) y las opcionales, nada; la línea que explica el asterisco la pone
+ * cada formulario. El error de la casilla sale encima del texto, dentro de su fila. Nunca viene premarcada
+ * y no hay «aceptar todo».
  *
  * No escribe ningún texto legal: los recibe ya renderizados (`renderizarTexto`, contracts/textos-legales.md),
- * y no importa el JSON generado. Pendiente con Saúl: el JSON del contrato trae `plantilla` y `borrador`,
- * pero no el título corto ni la nota literal de `consentimientos.md`; hasta que el generador los
- * incluya, llegan por sus propias props.
+ * y no importa el JSON generado.
  *
  * Los enlaces del texto (`[texto](/ruta)`) se abren en pestaña nueva con el icono «externo» y no
  * marcan la casilla. Con `borrador: true` sale el aviso «TEXT PROVISIONAL / TEXTO PROVISIONAL».
@@ -29,8 +29,10 @@ interface Props {
 	titulo: string;
 	/** Texto literal ya renderizado. */
 	texto: string;
-	/** Nota literal: «Obligatòria. Sense marcar-la no pot inscriure's.» */
-	nota: string;
+	/** Si hay que marcarla para enviar: pone el asterisco y `aria-required`. */
+	obligatoria: boolean;
+	/** «(obligatòria)», lo que oye quien no ve el asterisco. */
+	textoObligatoria: string;
 	/** `borrador` del texto en el idioma de la página. */
 	borrador?: boolean;
 	error?: string;
@@ -39,10 +41,9 @@ interface Props {
 	textoNuevaPestana: string;
 }
 
-const { id, name, codigo, titulo, texto, nota, borrador = false, error, marcada = false, textoNuevaPestana } = Astro.props;
+const { id, name, codigo, titulo, texto, obligatoria, textoObligatoria, borrador = false, error, marcada = false, textoNuevaPestana } = Astro.props;
 
 const idError = `${id}-error`;
-const idNota = `${id}-nota`;
 ---
 
 <div class="casilla" data-casilla={codigo} data-campo>
@@ -50,20 +51,28 @@ const idNota = `${id}-nota`;
 	{borrador && <MarcaProvisional />}
 	<ErrorCampo id={idError} texto={error} />
 	<div class="casilla-fila">
+		{
+			obligatoria && (
+				<>
+					<span class="casilla-asterisco" aria-hidden="true">*</span>
+					<span class="solo-lector">{textoObligatoria}</span>
+				</>
+			)
+		}
 		<input
 			class="control-marca"
 			type="checkbox"
 			id={id}
 			name={name}
 			checked={marcada}
+			aria-required={obligatoria ? 'true' : undefined}
 			aria-invalid={error ? 'true' : undefined}
-			aria-describedby={`${idNota} ${idError}`}
+			aria-describedby={idError}
 		/>
 		<label class="casilla-texto" for={id}>
 			<TextoLegal texto={texto} textoNuevaPestana={textoNuevaPestana} enParrafos={false} />
 		</label>
 	</div>
-	<p class="casilla-nota" id={idNota}>{nota}</p>
 </div>
 
 <style>
@@ -83,6 +92,7 @@ const idNota = `${id}-nota`;
 	}
 
 	.casilla-fila {
+		position: relative;
 		display: flex;
 		align-items: flex-start;
 	}
@@ -97,11 +107,16 @@ const idNota = `${id}-nota`;
 		cursor: pointer;
 	}
 
-	/* La nota queda alineada con el texto, no con la marca. */
-	.casilla-nota {
-		margin: 0;
-		padding-left: var(--zona-tactil);
-		font-size: 1rem;
-		line-height: 1.45;
+	/* En el margen de la zona pulsable, a la izquierda de la marca: no ocupa sitio, así que las casillas y sus
+	   textos quedan alineados lleven o no asterisco, y no quita nada de los 44 px que se pueden pulsar. */
+	.casilla-asterisco {
+		position: absolute;
+		top: 0.625rem;
+		left: -0.125rem;
+		color: var(--color-roig-motxilla);
+		font-size: 1.25rem;
+		font-weight: 800;
+		line-height: 1;
+		pointer-events: none;
 	}
 </style>

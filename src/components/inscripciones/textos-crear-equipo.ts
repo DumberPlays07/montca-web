@@ -49,6 +49,8 @@ export function textosFormularioCrearEquipo(lang: Idioma, fechaCierre: string): 
 		nombreEmergencia: t(lang, 'crear_nombre_emergencia'),
 		telefonoEmergencia: t(lang, 'crear_telefono_emergencia'),
 		tituloCondiciones: t(lang, 'crear_titulo_condiciones'),
+		casillasLeyenda: t(lang, 'casillas_leyenda'),
+		casillaObligatoria: t(lang, 'casilla_obligatoria_lectores'),
 		tituloAvisoMenor: t(lang, 'crear_titulo_aviso_menor'),
 		avisoMenor: t(lang, 'crear_aviso_menor'),
 		tituloTutor: t(lang, 'crear_titulo_tutor'),
@@ -143,8 +145,7 @@ export function textosLegalesCrearEquipo(textos: TextosLegales, torneo: string, 
 		casillas[clave] = {
 			titulo: t(lang, titulo),
 			texto: renderizarCasilla(casilla, datosEvento, lang).textoMostrado,
-			// Sin nota en el documento de origen no se pinta ninguna (textos-legales.md).
-			nota: casilla[lang].nota ?? '',
+			obligatoria: casilla.obligatoria !== false,
 			borrador: casilla[lang].borrador,
 		};
 	}
@@ -174,7 +175,7 @@ export function textosLegalesCrearEquipo(textos: TextosLegales, torneo: string, 
 		privacidadLeida: {
 			titulo: t(lang, 'casilla_titulo_privacidad_leida'),
 			texto: infantil.casilla[lang],
-			nota: infantil.notaCasilla?.[lang] ?? '',
+			obligatoria: true,
 			borrador: infantil[lang].borrador,
 		},
 	};

@@ -19,8 +19,8 @@ export interface TextoLegalProp {
 export interface CasillaLegalProp extends TextoLegalProp {
 	/** Nombre corto de la casilla («Normes i condicions»). */
 	titulo: string;
-	/** Nota literal de `consentimientos.md` («Obligatòria. Sense marcar-la no pot inscriure's.»). */
-	nota: string;
+	/** Sale del JSON legal. La A4 cuenta como obligatoria: solo se ve cuando lo es (FR-040). */
+	obligatoria: boolean;
 }
 
 /** Las cinco casillas del capitán juvenil/sénior, con el nombre de campo de `POST /api/equipos`. */
@@ -59,6 +59,12 @@ export interface TextosFormularioCrearEquipo {
 	nombreEmergencia: string;
 	telefonoEmergencia: string;
 	tituloCondiciones: string;
+
+	// Casillas (las dos variantes)
+	/** «Les caselles amb * són obligatòries.» */
+	casillasLeyenda: string;
+	/** «(obligatòria)», solo para lectores de pantalla. */
+	casillaObligatoria: string;
 
 	// Variante infantil/cadete
 	tituloAvisoMenor: string;
@@ -178,6 +184,8 @@ export interface TextosFormularioAdulto {
 	nombreEmergencia: string;
 	telefonoEmergencia: string;
 	tituloCondiciones: string;
+	casillasLeyenda: string;
+	casillaObligatoria: string;
 	enviar: string;
 	enviando: string;
 	/** «s'obri en una pestanya nova», para los enlaces de los textos legales. */
@@ -243,6 +251,8 @@ export interface TextosFormularioTutor {
 	saludBorrar: string;
 	saludAvisoA4: string;
 	autorizacionesTexto: string;
+	casillasLeyenda: string;
+	casillaObligatoria: string;
 	enviar: string;
 	enviando: string;
 	/** «s'obri en una pestanya nova», para los enlaces de los textos legales. */

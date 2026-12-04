@@ -34,8 +34,8 @@ export interface TextoCasilla {
 	/** El documento de origen lo marca `BORRADOR`: no puede salir a producción (FR-098). */
 	borrador: boolean;
 	/**
-	 * Nota visible bajo la casilla («Obligatoria. Sin marcarla no puede inscribirse.»). `null` si el
-	 * documento de origen no trae una nota pensada para quien se inscribe.
+	 * Nota de la casilla en el documento («Obligatoria. Sin marcarla no puede inscribirse.»); `null` si no
+	 * trae una pensada para quien se inscribe. No se pinta (las obligatorias llevan asterisco) ni se guarda.
 	 */
 	nota: string | null;
 	/** Presente solo en las casillas de protección de datos. El texto guardado no lleva el enlace. */
@@ -66,7 +66,7 @@ export interface Capa {
 	 * y no se guarda en el registro.
 	 */
 	casilla?: Record<Idioma, string>;
-	/** Nota visible bajo esa casilla («Obligatoria. Sin marcarla no se puede crear el equipo.»). Va con `casilla`. */
+	/** Nota de esa casilla en el documento. Va con `casilla`; no se pinta. */
 	notaCasilla?: Record<Idioma, string>;
 }
 

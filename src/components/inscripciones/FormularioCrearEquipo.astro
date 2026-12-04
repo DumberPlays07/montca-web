@@ -242,6 +242,7 @@ const ordenCasillas = ['normas', 'aptitud', 'proteccionDatos', 'imagen', 'infoAc
 		</TramoFormulario>
 
 		<TramoFormulario id={`${idJuvenil}-condiciones`} titulo={textos.tituloCondiciones}>
+			<p class="casillas-leyenda">{textos.casillasLeyenda}</p>
 			{
 				ordenCasillas.map((clave) => (
 					<CasillaLegal
@@ -250,7 +251,8 @@ const ordenCasillas = ['normas', 'aptitud', 'proteccionDatos', 'imagen', 'infoAc
 						codigo={clave}
 						titulo={casillas[clave].titulo}
 						texto={casillas[clave].texto}
-						nota={casillas[clave].nota}
+						obligatoria={casillas[clave].obligatoria}
+						textoObligatoria={textos.casillaObligatoria}
 						borrador={casillas[clave].borrador}
 						textoNuevaPestana={textos.nuevaPestana}
 					/>
@@ -330,16 +332,20 @@ const ordenCasillas = ['normas', 'aptitud', 'proteccionDatos', 'imagen', 'infoAc
 			textoNuevaPestana={textos.nuevaPestana}
 		/>
 
-		<CasillaLegal
-			id={`${idInfantil}-privacidad-leida`}
-			name="privacidadLeida"
-			codigo="privacidadLeida"
-			titulo={privacidadLeida.titulo}
-			texto={privacidadLeida.texto}
-			nota={privacidadLeida.nota}
-			borrador={privacidadLeida.borrador}
-			textoNuevaPestana={textos.nuevaPestana}
-		/>
+		<div class="casilla-sola">
+			<p class="casillas-leyenda">{textos.casillasLeyenda}</p>
+			<CasillaLegal
+				id={`${idInfantil}-privacidad-leida`}
+				name="privacidadLeida"
+				codigo="privacidadLeida"
+				titulo={privacidadLeida.titulo}
+				texto={privacidadLeida.texto}
+				obligatoria={privacidadLeida.obligatoria}
+				textoObligatoria={textos.casillaObligatoria}
+				borrador={privacidadLeida.borrador}
+				textoNuevaPestana={textos.nuevaPestana}
+			/>
+		</div>
 
 		<div class="envio">
 			<div role="status" data-zona-aviso>
@@ -402,6 +408,13 @@ const ordenCasillas = ['normas', 'aptitud', 'proteccionDatos', 'imagen', 'infoAc
 		display: flex;
 		flex-direction: column;
 		gap: var(--espacio-6);
+	}
+
+	/* La leyenda del asterisco, pegada a la única casilla de infantil/cadete. */
+	.casilla-sola {
+		display: flex;
+		flex-direction: column;
+		gap: var(--espacio-2);
 	}
 
 	.variante[hidden] {

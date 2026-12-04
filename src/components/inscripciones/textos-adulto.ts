@@ -30,6 +30,8 @@ export function textosFormularioAdulto(lang: Idioma, datos: { importe: string; h
 		nombreEmergencia: t(lang, 'crear_nombre_emergencia'),
 		telefonoEmergencia: t(lang, 'crear_telefono_emergencia'),
 		tituloCondiciones: t(lang, 'crear_titulo_condiciones'),
+		casillasLeyenda: t(lang, 'casillas_leyenda'),
+		casillaObligatoria: t(lang, 'casilla_obligatoria_lectores'),
 		enviar: t(lang, 'adulto_boton'),
 		enviando: t(lang, 'comun_enviando'),
 		nuevaPestana: t(lang, 'crear_nueva_pestana'),

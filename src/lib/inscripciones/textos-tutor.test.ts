@@ -129,7 +129,7 @@ describe('S5 · textos que recibe FormularioTutor (T113)', () => {
 			].map((clave) => t(idioma, clave as ClaveTextoInscripcion)));
 			for (const casilla of legales.casillas) {
 				assert.notEqual(casilla.texto.trim(), '');
-				assert.notEqual(casilla.nota.trim(), '');
+				assert.equal(typeof casilla.obligatoria, 'boolean');
 				assert.doesNotMatch(casilla.texto, /\{(evento|fechas|lugar)\}/);
 			}
 			// A3 enlaza a la política (FR-042).

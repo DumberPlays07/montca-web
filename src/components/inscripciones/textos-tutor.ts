@@ -51,6 +51,8 @@ export function textosFormularioTutor(lang: Idioma, anios: { desde: number; hast
 		saludBorrar: t(lang, 'tutor_salud_borrar'),
 		saludAvisoA4: t(lang, 'tutor_salud_aviso_a4'),
 		autorizacionesTexto: t(lang, 'tutor_autorizaciones_texto'),
+		casillasLeyenda: t(lang, 'casillas_leyenda'),
+		casillaObligatoria: t(lang, 'casilla_obligatoria_lectores'),
 		enviar: t(lang, 'tutor_boton'),
 		enviando: t(lang, 'comun_enviando'),
 		nuevaPestana: t(lang, 'crear_nueva_pestana'),
@@ -88,7 +90,7 @@ export function textosLegalesTutor(
 			codigo,
 			titulo: t(lang, titulo),
 			texto: renderizarCasilla(casilla, datosEvento, lang).textoMostrado,
-			nota: casilla[lang].nota ?? '',
+			obligatoria: casilla.obligatoria !== false,
 			borrador: casilla[lang].borrador,
 		};
 	});
