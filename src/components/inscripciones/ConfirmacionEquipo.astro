@@ -35,14 +35,12 @@ interface Props {
 	/** Identificador de la pantalla; el título es `{id}-titulo` y el bloque de compartir `{id}-compartir`. */
 	id: string;
 	textos: TextosConfirmacionEquipo;
-	/** `false` para dejarla a la vista (la página de muestra); en la web real la muestra el script. */
-	oculta?: boolean;
 }
 
-const { id, textos, oculta = true } = Astro.props;
+const { id, textos } = Astro.props;
 ---
 
-<PantallaEstado id={id} titulo={textos.titulo} tipo="correcto" oculta={oculta}>
+<PantallaEstado id={id} titulo={textos.titulo} tipo="correcto" oculta>
 	<div class="contenido">
 		<div class="cabecera">
 			<div role="status" data-zona-aviso>

@@ -26,8 +26,6 @@
  *   - «Copiar»: copia al portapapeles (el código sin espacio), el botón dice `textos.copiado` unos segundos
  *     y `[data-anuncio-copiado]` (`role="status"`) lo anuncia. Si el navegador no deja copiar, selecciona
  *     el texto y dice `textos.seleccioneYCopie`.
- *   - Escucha el evento `revisar-compartir` en la raíz: vuelve a comprobar si hay Web Share (la página de
- *     muestra lo usa para simular un navegador sin él).
  */
 import Icono from '../Icono.astro';
 import type { TextosBloqueCompartir } from './tipos-inscripciones';
@@ -210,8 +208,6 @@ const { id, textos } = Astro.props;
 				void copiar(bloque, boton);
 			}
 		});
-
-		bloque.addEventListener('revisar-compartir', () => ajustarCompartir(bloque));
 
 		// Copiar y compartir leen el enlace, las cifras y el mensaje en el momento de pulsar: no necesitan esto.
 		// El observador existe solo para el texto oculto del lector de pantalla (`[data-codigo-lector]`, cifra a cifra),
