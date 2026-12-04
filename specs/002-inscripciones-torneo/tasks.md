@@ -459,7 +459,7 @@ description: "Tareas de la spec 002: inscripciones del Torneo de Navidad"
 - [x] T171 [US18] Pablo · `src/lib/eventos/fuente-supabase.ts`: `select=categoria,equipos_actuales,inscripciones_abiertas,cierre_efectivo` y su validación; sigue sin lanzar y con 8 s de máximo
 - [x] T172 [P] [US18] Pablo · `src/lib/eventos/datos-prueba.ts`: exporta `estadoPrueba` (abierta, con el cierre del YAML)
 - [x] T173 [US18] Pablo · `src/lib/eventos/estado.ts`: `calcularEstado(evento, ahora, equiposPorCategoria?, estadoRemoto?)` con el orden del contrato; sin `estadoRemoto`, igual que ahora
-- [ ] T174 [US18] Pablo · `src/components/eventos/EstatInscripcio.astro`: deja `data-plantilla-obertes` con `{fecha}` en el HTML (constitución II)
+- [x] T174 [US18] Pablo · `src/components/eventos/EstatInscripcio.astro`: deja `data-plantilla-obertes` con `{fecha}` en el HTML (constitución II)
 - [ ] T175 [US18] Pablo · `src/scripts/eventos-cliente.ts`: guarda `estado` con el recuento, lo pasa a `calcularEstado` en cada repintado y pinta la fecha de `cierreEfectivo` con `diaMes` de `fechas.ts`; con `sin-fuente` o `error`, como hoy
 - [ ] T176 [US18] Pablo · Botón «Crear un equip» por categoría en `src/components/eventos/PlazasPorCategoria.astro` (secundario verde, nombre accesible con la categoría, enlace a `crear-equip/?categoria=<id>`; no sale con «Completa», `proximament`, `tancades` ni sin dirección de inscripción; sale con error de carga) y uso del mismo bloque en `PortalInscripcion.astro` en lugar del botón único de T058 (diseno.md pieza 9 y P, D2, FR-078)
 - [x] T177 [P] [US18] Saúl · Claves del botón por categoría y de los estados del portal (las dos completas, cerradas, error de plazas) en `textos-inscripciones.ts` (diseno.md P)
