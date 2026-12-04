@@ -22,9 +22,11 @@ import type { Context } from '../../src/lib/inscripciones/netlify-tipos.ts';
 import { reintentarCorreosPendientes } from '../../src/lib/inscripciones/tareas-programadas.ts';
 import { leerTextosLegales } from '../../src/lib/inscripciones/textos-legales.ts';
 import { TORNEO_ACTUAL } from '../../src/lib/inscripciones/torneo-actual.ts';
-import { crearPeticion, ejecutarSql, entornoDeFunciones, entornoLocal, proveedorMemoria, reiniciarBase } from '../utilidades.ts';
+import { crearPeticion, ejecutarSql, entornoDeFunciones, entornoLocal, proveedorMemoria, reiniciarBase, sinValoresAleatorios, type ValoresDeEquipo } from '../utilidades.ts';
 
 const FECHA_INFANTIL = '2012-03-14';
+/** El año y la fecha en los formatos en que podría filtrarse en una respuesta o en un correo. */
+const RASTROS_DE_LA_FECHA = ['2012', FECHA_INFANTIL, '14/03/2012', '14-03-2012'];
 const CLAVE_JUVENIL = '8b1d6c5e-2a47-4f0e-9a53-1c2d3e4f5a61';
 const CLAVE_INFANTIL = '5e7c9a10-6b3d-4c28-8f14-0a9b8c7d6e52';
 const CASILLAS = { normas: true, aptitud: true, proteccionDatos: true, imagen: true, infoActividades: false };
@@ -150,7 +152,10 @@ describe('E1 y E2 · crear un equipo (US1)', () => {
 		assert.equal(estado, 200);
 		assert.deepEqual(datos.equipo, { nombre: 'Els Xicotets E2E', categoria: 'infantil-cadet' });
 		assert.match(datos.enlaceInvitacion, /^https:\/\/montca\.test\/inscripcio\/equip\/#t=/);
-		assert.equal(JSON.stringify(datos).includes('2012'), false, 'la respuesta no repite la fecha');
+		const respuestaSinAzar = sinValoresAleatorios(JSON.stringify(datos), datos as ValoresDeEquipo);
+		for (const rastro of RASTROS_DE_LA_FECHA) {
+			assert.equal(respuestaSinAzar.includes(rastro), false, `la respuesta no repite la fecha («${rastro}»)`);
+		}
 
 		assert.equal(
 			ejecutarSql("select contacto_correo || ',' || contacto_telefono from inscripciones.equipo where nombre = 'Els Xicotets E2E'"),
@@ -271,7 +276,10 @@ describe('E1 y E2 · crear un equipo (US1)', () => {
 			assert.ok(cuerpo.includes(grupos(datos.codigo)));
 			assert.ok(cuerpo.includes(datos.enlaceInvitacion));
 			assert.ok(cuerpo.includes(datos.enlaceGestion));
-			assert.ok(!cuerpo.includes(FECHA_INFANTIL) && !cuerpo.includes('2012'), 'ni la fecha ni el año del capitán');
+			const cuerpoSinAzar = sinValoresAleatorios(cuerpo, datos as ValoresDeEquipo);
+			for (const rastro of RASTROS_DE_LA_FECHA) {
+				assert.equal(cuerpoSinAzar.includes(rastro), false, `ni la fecha ni el año del capitán («${rastro}»)`);
+			}
 		}
 		assert.match(c1.html, new RegExp(`<a href="${datos.enlaceInvitacion.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}" data-boton="principal"`));
 	});

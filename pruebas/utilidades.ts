@@ -14,6 +14,7 @@
  * - `crearPeticion`, `crearContexto`, `entornoDeFunciones`: lo que necesita un *handler*
  *   `(Request, Context) => Response` para llamarlo sin Netlify.
  * - `proveedorMemoria`, `correosPara`: el proveedor de correo que guarda los envíos en una lista.
+ * - `sinValoresAleatorios`: quita el código y los tokens de un equipo antes de buscar un trozo corto.
  * - `lanzarSimultaneas`: N llamadas a la vez para las pruebas de concurrencia (SC-003).
  */
 import { execFileSync } from 'node:child_process';
@@ -266,6 +267,37 @@ export function entornoDeFunciones(local: EntornoLocal, cambios: Record<string, 
 export function correosPara(proveedor: ProveedorEnMemoria, destinatario: string): CorreoSaliente[] {
 	const buscado = destinatario.toLowerCase();
 	return proveedor.enviados.filter((correo) => correo.para.toLowerCase() === buscado);
+}
+
+export interface ValoresDeEquipo {
+	/** El código de equipo, seis cifras. */
+	codigo: string;
+	enlaceInvitacion: string;
+	enlaceGestion: string;
+}
+
+/**
+ * `texto` sin lo que el equipo tiene de aleatorio: el código (seguido y en dos grupos de tres) y los tokens
+ * de sus enlaces. Es para comprobar que algo corto, como un año, **no** aparece: sin esto, un código o un
+ * token que por azar lo contenga hace fallar la prueba. Falla si falta alguno de los valores, para que la
+ * limpieza no se quede en nada sin avisar.
+ */
+export function sinValoresAleatorios(texto: string, equipo: ValoresDeEquipo): string {
+	const { codigo, enlaceInvitacion, enlaceGestion } = equipo;
+	if (!/^\d{6}$/.test(codigo)) {
+		throw new Error('sinValoresAleatorios: el código de equipo no son seis cifras.');
+	}
+	const tokens = [enlaceInvitacion, enlaceGestion].map((enlace) => {
+		const token = /#[tg]=([\w-]{22})$/.exec(enlace)?.[1];
+		if (token === undefined) {
+			throw new Error('sinValoresAleatorios: un enlace del equipo no termina en un token.');
+		}
+		return token;
+	});
+	return [...tokens, codigo, `${codigo.slice(0, 3)} ${codigo.slice(3)}`].reduce(
+		(resto, valor) => resto.replaceAll(valor, '[aleatorio]'),
+		texto,
+	);
 }
 
 /**
