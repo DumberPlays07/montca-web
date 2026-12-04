@@ -506,7 +506,9 @@ describe('POST /api/inscripciones/menor · la ruta', () => {
 		assert.ok(enviado.includes(hashearCodigoVerificacion(codigo, PEPPERS)));
 		assert.equal(registro.length, 1);
 		assert.deepEqual(Object.keys(JSON.parse(registro[0])), ['endpoint', 'error', 'duracionMs']);
-		assert.doesNotMatch(registro[0], /Tutora|tutora|Xènia|00000000|600|marcador|203\.0|Token/);
+		// La duración cambia en cada ejecución y puede contener «600»: se busca en el resto de la línea.
+		const { duracionMs: _duracion, ...sinDuracion } = JSON.parse(registro[0]);
+		assert.doesNotMatch(JSON.stringify(sinDuracion), /Tutora|tutora|Xènia|00000000|600|marcador|203\.0|Token/);
 	});
 
 	it('rechazoPorSalud_elRegistroSoloLlevaElCodigoDeError', async () => {
