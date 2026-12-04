@@ -21,6 +21,7 @@ import {
 	proveedorMemoria,
 	reiniciarBase,
 	repositorioLocal,
+	sinValoresAleatorios,
 } from './utilidades.ts';
 
 // --- Sin base de datos -------------------------------------------------------------------------------
@@ -47,6 +48,29 @@ describe('crearPeticion y crearContexto', () => {
 
 	it('cada llamada sin IP usa la misma, para que un test pueda agotar el límite de una IP', () => {
 		assert.equal(crearContexto().ip, crearContexto().ip);
+	});
+});
+
+describe('sinValoresAleatorios', () => {
+	// Código y tokens elegidos para que contengan «2012».
+	const equipo = {
+		codigo: '120127',
+		enlaceInvitacion: 'https://montca.test/inscripcio/equip/#t=abc2012defghijklmnopqr',
+		enlaceGestion: 'https://montca.test/inscripcio/gestio/#g=rqponmlkjihgfed2012cba',
+	};
+	const aleatorios = `${equipo.codigo} · 120 127 · ${equipo.enlaceInvitacion} · ${equipo.enlaceGestion}`;
+
+	it('quita el código y los tokens, así que su azar no cuenta como una fecha filtrada', () => {
+		assert.equal(sinValoresAleatorios(aleatorios, equipo).includes('2012'), false);
+	});
+
+	it('deja lo que no es aleatorio: una fecha filtrada se sigue viendo', () => {
+		assert.ok(sinValoresAleatorios(`${aleatorios} · 2012-03-14`, equipo).includes('2012-03-14'));
+	});
+
+	it('falla si falta un valor, en vez de no limpiar nada', () => {
+		assert.throws(() => sinValoresAleatorios('x', { ...equipo, codigo: '' }));
+		assert.throws(() => sinValoresAleatorios('x', { ...equipo, enlaceGestion: 'https://montca.test/' }));
 	});
 });
 
