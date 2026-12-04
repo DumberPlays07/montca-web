@@ -7,7 +7,7 @@ Notas para quien mantenga estos textos (no forman parte del texto publicado):
 - La web no tiene banner de cookies porque no usa ninguna que necesite consentimiento: solo almacenamiento técnico, exento según el art. 22.2 de la LSSI y la guía de cookies de la AEPD.
 - El idioma va en la dirección de la página (`/es/...`) y no se guarda en el navegador. Las fuentes tipográficas se alojan en la propia web.
 - Este texto solo es cierto mientras la web no cargue nada de terceros. Antes de añadir analítica, vídeos o publicaciones incrustadas, mapas incrustados o fuentes externas, se revisa esta política y, si hace falta, se pone el banner (B-15). Ver [decisiones.md](../decisiones.md), sección 3.
-- Actualizado el 2026-11-28 según las [historias de usuario de las inscripciones](../historias-usuario-inscripciones.md) v3.1: el inicio de sesión de los webmasters (Supabase Auth guarda la sesión en el navegador) y el flujo de verificación por código no cambian la conclusión. La sesión es almacenamiento técnico necesario, exento de consentimiento, y el flujo de verificación no guarda nada en el dispositivo. Esto último se confirma al hacer B-17.
+- Actualizado el 2026-11-28 según las [historias de usuario de las inscripciones](../historias-usuario-inscripciones.md) v3.1: el inicio de sesión de los webmasters (la sesión se guarda en el navegador) y el flujo de verificación por código no cambian la conclusión. La sesión es almacenamiento técnico necesario, exento de consentimiento, y el flujo de verificación no guarda nada en el dispositivo. Esto último se confirma al hacer B-17.
 - Antes de publicar (B-17), hay que comprobarlo en el navegador: en las herramientas de desarrollo, pestaña "Aplicación" (o "Almacenamiento"), las páginas públicas no deben guardar ninguna cookie ni dato.
 
 ---
@@ -28,9 +28,9 @@ La única información que se guarda en su dispositivo es técnica:
 
 | Nombre | Para qué sirve | Quién la instala | Duración |
 | ------ | -------------- | ---------------- | -------- |
-| Sesión de la zona de gestión (inicio de sesión de Supabase Auth) | Mantener iniciada la sesión de las personas de Montca Actiu que gestionan las inscripciones, que entran con su correo y contraseña. Las cuentas las crea el equipo: no hay registro público | Esta web (servicio Supabase) | Hasta que la persona cierra la sesión, aunque cierre el navegador |
+| `montca_admin_acceso` y `montca_admin_refresco` (sesión de la zona de gestión) | Mantener iniciada la sesión de las personas de Montca Actiu que gestionan las inscripciones, que entran con su correo y contraseña. Son dos cookies propias de esta web, de tipo `HttpOnly`, con los datos de la sesión de Supabase. Las cuentas las crea el equipo: no hay registro público | Esta web | Hasta que la persona cierra la sesión o cierra el navegador |
 
-Solo se instala si usted entra en la zona de gestión, que es privada. Si solo visita la web o se inscribe en un evento, no se guarda nada en su dispositivo. Esto incluye la verificación del correo con un código que reciben los tutores de los menores y los enlaces privados de cada equipo: funcionan con la dirección de la página y con lo que usted escribe, sin guardar nada en su dispositivo.
+Solo se instalan si usted entra en la zona de gestión, que es privada. Si solo visita la web o se inscribe en un evento, no se guarda nada en su dispositivo. Esto incluye la verificación del correo con un código que reciben los tutores de los menores y los enlaces privados de cada equipo: funcionan con la dirección de la página y con lo que usted escribe, sin guardar nada en su dispositivo.
 
 Este tipo de almacenamiento es estrictamente necesario para que funcione un servicio que usted solicita, por lo que la ley no exige su consentimiento (art. 22.2 de la Ley 34/2002, de servicios de la sociedad de la información y de comercio electrónico).
 
@@ -68,9 +68,9 @@ L'única informació que es guarda en el seu dispositiu és tècnica:
 
 | Nom | Per a què serveix | Qui la instal·la | Durada |
 | --- | ----------------- | ---------------- | ------ |
-| Sessió de la zona de gestió (inici de sessió de Supabase Auth) | Mantindre iniciada la sessió de les persones de Montca Actiu que gestionen les inscripcions, que entren amb el seu correu i contrasenya. Els comptes els crea l'equip: no hi ha registre públic | Aquesta web (servei Supabase) | Fins que la persona tanca la sessió, encara que tanque el navegador |
+| `montca_admin_acceso` i `montca_admin_refresco` (sessió de la zona de gestió) | Mantindre iniciada la sessió de les persones de Montca Actiu que gestionen les inscripcions, que entren amb el seu correu i contrasenya. Són dues cookies pròpies d'aquesta web, de tipus `HttpOnly`, amb les dades de la sessió de Supabase. Els comptes els crea l'equip: no hi ha registre públic | Aquesta web | Fins que la persona tanca la sessió o tanca el navegador |
 
-Només s'instal·la si vosté entra en la zona de gestió, que és privada. Si només visita la web o s'inscriu en un esdeveniment, no es guarda res en el seu dispositiu. Això inclou la verificació del correu amb un codi que reben els tutors dels menors i els enllaços privats de cada equip: funcionen amb l'adreça de la pàgina i amb el que vosté escriu, sense guardar res en el seu dispositiu.
+Només s'instal·len si vosté entra en la zona de gestió, que és privada. Si només visita la web o s'inscriu en un esdeveniment, no es guarda res en el seu dispositiu. Això inclou la verificació del correu amb un codi que reben els tutors dels menors i els enllaços privats de cada equip: funcionen amb l'adreça de la pàgina i amb el que vosté escriu, sense guardar res en el seu dispositiu.
 
 Aquest tipus d'emmagatzematge és estrictament necessari perquè funcione un servei que vosté sol·licita, per la qual cosa la llei no n'exigeix el consentiment (art. 22.2 de la Llei 34/2002, de serveis de la societat de la informació i de comerç electrònic).
 

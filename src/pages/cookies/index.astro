@@ -1,6 +1,8 @@
 ---
-// Página provisional (solo el aviso de "en revisión"): el texto legal lo hace B-08.
-import Proximament from '../../components/Proximament.astro';
+// El texto sale de docs/legal/cookies.md: no se copia aquí.
+import documento from '../../../docs/legal/cookies.md?raw';
+import TextoLegal from '../../components/TextoLegal.astro';
+import { htmlLegal } from '../../lib/legal/documento';
 ---
 
-<Proximament lang="ca" seccion="cookies" />
+<TextoLegal lang="ca" pagina="cookies" html={htmlLegal(documento, 'ca')} />

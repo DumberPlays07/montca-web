@@ -1,0 +1,107 @@
+---
+/**
+ * Página de texto largo para los documentos legales (B-08). El HTML lo genera `htmlLegal` a partir
+ * de `docs/legal/`: aquí solo se le da forma.
+ */
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { IMAGEN_COMPARTIR_POR_DEFECTO } from './imagen-compartir';
+import { type ClaveRuta, type Idioma, t } from './textos-navegacion';
+
+interface Props {
+	lang: Idioma;
+	pagina: Extract<ClaveRuta, 'avisoLegal' | 'privacidad' | 'cookies'>;
+	html: string;
+}
+
+const { lang, pagina, html } = Astro.props;
+const titulo = t(lang, pagina);
+---
+
+<BaseLayout
+	title={`${titulo} · Montca Actiu`}
+	description={`${titulo} · Associació Juvenil i Esportiva Montca Actiu`}
+	image={IMAGEN_COMPARTIR_POR_DEFECTO.src}
+	imageAlt={IMAGEN_COMPARTIR_POR_DEFECTO.alt}
+	lang={lang}
+>
+	<main class="legal">
+		<Fragment set:html={html} />
+	</main>
+</BaseLayout>
+
+<style>
+	.legal {
+		max-width: var(--ancho-maximo);
+		margin: 0 auto;
+		padding: var(--espacio-6) var(--margen-lateral) var(--espacio-12);
+		overflow-wrap: break-word;
+	}
+
+	/* Línea de lectura de 65–70 caracteres (DESIGN.md, Body). Las tablas pueden ser más anchas. */
+	.legal :global(:is(h1, h2, h3, p, ul)) {
+		max-width: 68ch;
+	}
+
+	.legal :global(h1) {
+		margin: 0 0 var(--espacio-6);
+		font-size: clamp(2.25rem, 1.5rem + 3vw, 3.5rem);
+		line-height: 1.05;
+		letter-spacing: -0.01em;
+	}
+
+	.legal :global(h2) {
+		margin: var(--espacio-8) 0 var(--espacio-3);
+		font-size: clamp(1.5rem, 1.25rem + 1vw, 2rem);
+	}
+
+	.legal :global(h3) {
+		margin: var(--espacio-6) 0 var(--espacio-2);
+		font-size: 1.25rem;
+	}
+
+	.legal :global(li + li) {
+		margin-top: var(--espacio-2);
+	}
+
+	.legal :global(.punto) {
+		display: inline-block;
+		width: 0.14em;
+		height: 0.14em;
+		margin: 0 0.15em;
+		vertical-align: 0.25em;
+		background: currentColor;
+	}
+
+	.legal :global(table) {
+		width: 100%;
+		border-collapse: collapse;
+	}
+
+	.legal :global(:is(th, td)) {
+		padding: var(--espacio-2) var(--espacio-3);
+		border-bottom: 1px solid var(--color-linea);
+		text-align: left;
+		vertical-align: top;
+	}
+
+	/* En el móvil cada fila se apila, con el nombre de la columna sobre cada dato: nada se desplaza. */
+	@media (max-width: 47.99rem) {
+		.legal :global(:is(table, tbody, tr, td)) {
+			display: block;
+		}
+
+		.legal :global(thead) {
+			display: none;
+		}
+
+		.legal :global(td) {
+			padding-inline: 0;
+		}
+
+		.legal :global(td::before) {
+			content: attr(data-columna);
+			display: block;
+			font-weight: 600;
+		}
+	}
+</style>
