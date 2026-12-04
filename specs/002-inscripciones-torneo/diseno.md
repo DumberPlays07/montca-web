@@ -41,7 +41,7 @@ Sobre D3: el mensaje lo envía el capitán a sus amigos; no es un formulario, un
 
 - **Etiqueta encima del campo**, ayuda debajo de la etiqueta y error entre la ayuda y el campo. Todo asociado con `aria-describedby`; el campo con error lleva `aria-invalid="true"`.
 - **Campos de 48 px de alto** y texto de 1rem (si baja de 16 px, iOS amplía la página al enfocar). Ancho completo en el móvil; los cortos (DNI, fecha, teléfono) no pasan de su ancho útil en escritorio.
-- **Opcional se dice en la etiqueta** («Telèfon (opcional)»). Los obligatorios no llevan asterisco: son la mayoría.
+- **Opcional se dice en la etiqueta** («Telèfon (opcional)»). Los **campos** obligatorios no llevan asterisco: son la mayoría (las casillas sí, ver «Casillas legales»).
 - **`autocomplete`, `inputmode` y `type` correctos** en cada campo: `name`, `email`, `tel`, `bday-day`/`bday-month`/`bday-year` (solo para la fecha de quien rellena), `one-time-code` en el código de verificación, `inputmode="numeric"` en códigos y fechas.
 - **Fecha de nacimiento en tres campos** (dia, mes, any) con teclado numérico, no el selector de fecha del navegador: para llegar a 2012 o a 1980 el selector obliga a pasar años uno a uno, y la categoría se decide por el año (RN-01). Se valida al salir del campo del año.
 - **Validación:** al salir de cada campo solo el formato (correo, DNI, año); al enviar, todo. No se marca un error mientras la persona aún escribe.
@@ -54,7 +54,9 @@ Sobre D3: el mensaje lo envía el capitán a sus amigos; no es un formulario, un
 ### Casillas legales
 
 - **Cada casilla en su fila:** cuadro de 24 px con zona pulsable de 44 px como mínimo; **todo el texto literal es la etiqueta** y se lee completo, en Body (1rem, 1.55), sin truncar, sin "Leer más" y sin letra pequeña (FR-098).
-- Encima del texto, un **título corto** en Label y Verd bosc (el nombre de la casilla en la tabla de `consentimientos.md`: «Declaració de representació legal»). Debajo, la **nota literal** de `consentimientos.md` («Obligatòria. Sense marcar-la no pot inscriure's.» / «Opcional. Pot inscriure's igualment sense marcar aquesta casella.»).
+- Encima del texto, un **título corto** en Label y Verd bosc (el nombre de la casilla en la tabla de `consentimientos.md`: «Declaració de representació legal»).
+- **Obligatorias con asterisco:** un `*` en Roig motxilla (#c42a3c, 5.1:1 sobre Boira) a la **izquierda** del cuadro, dentro del margen de su zona pulsable, así que no desplaza la casilla ni el texto y no quita nada de los 44 px. Va con `aria-hidden="true"` y, al lado, un texto solo para lectores de pantalla: «(obligatòria)» / «(obligatoria)». La casilla lleva `aria-required="true"`. Las opcionales no llevan nada. En S5, A4 lleva asterisco porque solo se ve cuando es obligatoria.
+- **Leyenda**, encima de las casillas de cada formulario: «Les caselles amb * són obligatòries.» / «Las casillas con * son obligatorias.»
 - **Ninguna premarcada, sin «aceptar todo»** (FR-039, FR-041).
 - **Enlaces dentro del texto** (normas, política de privacidad): se abren en pestaña nueva con el icono «externo» y un texto oculto «(s'obri en una pestanya nova)». Pulsar el enlace no marca la casilla.
 - **Error de una casilla:** encima del texto, dentro de su fila: «Ha de marcar aquesta casella per a continuar».
@@ -224,8 +226,9 @@ Formulario: vosté. Tres partes en una página: explicación, fecha del capitán
 │ Nom (opcional)     [           ]    │
 │ Telèfon (opcional) [           ]    │
 │ ▬ Condicions                        │
-│ [ ] Normes i condicions … (literal) │  5 casillas, §2
-│ [ ] Aptitud … · [ ] Protecció …     │
+│ Les caselles amb * són obligatòries.│  leyenda
+│*[ ] Normes i condicions … (literal) │  5 casillas, §2
+│*[ ] Aptitud … ·*[ ] Protecció …     │
 │ [ ] Imatge … (Opcional)             │
 │ [ ] Futures activitats (Opcional)   │
 │ ┌ Informació bàsica sobre … ──────┐ │  capa-crear-equipo-juvenil-senior
@@ -255,7 +258,8 @@ Formulario: vosté. Tres partes en una página: explicación, fecha del capitán
 │ Nom de l'equip  [              ]    │
 │ ┌ Informació bàsica sobre … ──────┐ │  capa-crear-equipo-infantil-cadet
 │ └─────────────────────────────────┘ │
-│ [ ] He llegit la política de        │
+│ Les caselles amb * són obligatòries.│  leyenda
+│*[ ] He llegit la política de        │
 │     privacitat.                     │
 │ [       Crear l'equip       ]       │
 ```
@@ -432,10 +436,10 @@ Vosté. Una página, cinco tramos (D1). Es la pantalla más larga y la más deli
 │ ▬5 Autoritzacions                   │
 │ Llija-les i marque cada una per     │
 │ separat.                            │
+│ Les caselles amb * són obligatòries.│  leyenda
 │ Declaració de representació legal   │  título Label
-│ [ ] Declare que sóc el pare, la     │  texto literal A1
+│*[ ] Declare que sóc el pare, la     │  texto literal A1
 │     mare o el tutor legal …         │
-│     Obligatòria. Sense aquesta …    │  nota literal
 │ … A2, A3, (A4), A5, A6, A7          │
 │ ┌ Informació bàsica … ────────────┐ │  capa-inscripcion-infantil-cadet,
 │ │ (completa, abierta)             │ │  entera
@@ -474,7 +478,7 @@ Los tres datos van juntos. Si se rellena alguno, cada uno que falte lleva su fra
 - Plegar el tramo **no borra** lo escrito: el botón dice «Informació de salut (2 camps emplenats)» y A4 sigue en su sitio. Para no dar datos de salud hay que vaciar los campos; un botón «Esborrar la informació de salut» lo hace de una vez.
 - **Error de A4** (FR-040): en la fila de A4 y en el resumen: «Ha emplenat dades de salut. Per a tractar-les necessitem el seu consentiment exprés: marque la casella A4 o esborre les dades de salut.» Así se explican las dos salidas.
 
-**Autorizaciones (tramo 5).** Las siete casillas en el orden del Anexo A, cada una con su título, su texto literal y su nota literal (§2, Casillas legales). A3 enlaza a la política de privacidad dentro de su texto, en pestaña nueva (FR-042). Sin «aceptar todo», nada premarcado.
+**Autorizaciones (tramo 5).** Las siete casillas en el orden del Anexo A, cada una con su título y su texto literal; las obligatorias, con asterisco y la leyenda encima (§2, Casillas legales). A3 enlaza a la política de privacidad dentro de su texto, en pestaña nueva (FR-042). Sin «aceptar todo», nada premarcado.
 
 | Estado | Qué se ve |
 |---|---|
@@ -846,7 +850,7 @@ En C6 el estado de cada autorización va con su palabra («Acceptada», «No acc
 | `GrupoOpciones` | Radios de 44 px en `fieldset` | S5 (relación), panel (filtro) |
 | `TramoFormulario` | `fieldset` con marca de tramo numerada | S1, S4, S5 |
 | `DesplegableOpcional` | «Afegir…» con `aria-expanded`, contador de campos y «Llevar/Esborrar» | S5 (segundo contacto, salud) |
-| `CasillaLegal` | Título, texto literal, nota literal, error y enlace en pestaña nueva | S1, S4, S5 |
+| `CasillaLegal` | Título, texto literal, asterisco si es obligatoria, error y enlace en pestaña nueva | S1, S4, S5 |
 | `RecuadroInformativo` | La capa de `capas-formularios.md` entera | S1, S4, S5 |
 | `ResumenErrores` | Lista de errores con enlaces, recibe el foco | Todos los formularios |
 | `AvisoFormulario` | Aviso Pedra con icono: información, error de envío o correo no enviado | Todas |
