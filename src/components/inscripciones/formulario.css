@@ -81,6 +81,13 @@
 	margin-top: 0.125rem;
 }
 
+/* Línea encima de las casillas que explica el asterisco de las obligatorias. */
+.casillas-leyenda {
+	margin: 0;
+	font-size: 1rem;
+	line-height: 1.45;
+}
+
 /* Casillas y radios: marca de 24 px dentro de una zona pulsable de 44 px (constitución V). */
 .control-marca {
 	appearance: none;

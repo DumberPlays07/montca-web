@@ -1,0 +1,13 @@
+---
+/**
+ * Nombre de una categoría («Infantil/Cadet») que, si no cabe, salta de línea por la barra y nunca a mitad
+ * de palabra. El `<wbr>` no se ve ni cambia el texto que se lee o se copia.
+ */
+interface Props {
+	nombre: string;
+}
+
+const [primera, ...resto] = Astro.props.nombre.split('/');
+---
+
+{primera}{resto.map((parte) => <Fragment>/<wbr />{parte}</Fragment>)}

@@ -8,6 +8,7 @@
  * pasa a ser un bloque con el título arriba y un renglón por categoría. Si un evento tuviera muchas
  * categorías, la tabla se desplaza dentro de su caja sin mover la página.
  */
+import NombreCategoria from './NombreCategoria.astro';
 import type { DatosEvento } from './tipos';
 import { diaMesAnio } from '../../lib/eventos/fechas';
 import type { Idioma } from '../textos-navegacion';
@@ -40,7 +41,7 @@ const filas = [
 			<thead role="rowgroup">
 				<tr role="row">
 					<td role="presentation"></td>
-					{categorias.map((cat) => <th scope="col" role="columnheader">{cat.nombre[lang]}</th>)}
+					{categorias.map((cat) => <th scope="col" role="columnheader"><NombreCategoria nombre={cat.nombre[lang]} /></th>)}
 				</tr>
 			</thead>
 			<tbody role="rowgroup">

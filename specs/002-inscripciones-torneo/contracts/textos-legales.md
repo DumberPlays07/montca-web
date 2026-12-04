@@ -84,7 +84,7 @@ Salida: `src/content/legal/textos-legales.generated.json`
 ## Dónde se pintan
 - Los componentes (zona de Pablo) reciben las casillas ya renderizadas desde el JSON, no escriben ningún texto legal.
 - **El enlace a la política de A3 y de su equivalente adulto** va en el campo `enlace` de la casilla, no dentro del texto (decidido el 01/12/2026): el texto literal que se guarda no lleva Markdown. La página pinta `textoMostrado` (el mismo texto con el enlace puesto por `conEnlace`) con `CasillaLegal`, que ya abre los enlaces `[texto](/ruta)` en una **pestaña nueva** (FR-042) sin marcar la casilla. La ruta es la real de cada idioma: `/privacitat` (valenciano) y `/es/privacitat` (castellano). En los recuadros informativos y en la casilla del recuadro de crear equipo infantil/cadete, el generador convierte el enlace del documento (`/privacidad`) a esa misma ruta dentro del propio texto.
-- **La nota** de cada casilla se pinta tal cual (`nota`); si es `null`, no se pinta nada. **El título corto** de la casilla (`Normes i condicions`…) no está en los documentos en valenciano, así que no viene en el JSON: lo sigue poniendo el componente, no el generador.
+- **La nota** de cada casilla (`nota`) va en el JSON pero **no se pinta**: las obligatorias llevan un asterisco (diseno.md §2 «Casillas legales»). No forma parte del texto que se guarda ni de su hash. **El título corto** de la casilla (`Normes i condicions`…) no está en los documentos en valenciano, así que no viene en el JSON: lo sigue poniendo el componente, no el generador.
 - Mientras haya `borrador: true` en vistas previas y local, el formulario muestra el aviso visible «TEXT PROVISIONAL / TEXTO PROVISIONAL».
 
 ## Pruebas

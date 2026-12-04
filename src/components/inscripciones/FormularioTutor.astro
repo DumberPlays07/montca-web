@@ -231,6 +231,7 @@ const camposDeSalud = [
 
 		<TramoFormulario id="tutor-tramo-5" numero={5} titulo={textos.tramoAutorizaciones} enfocable>
 			<p class="texto-tramo">{textos.autorizacionesTexto}</p>
+			<p class="casillas-leyenda">{textos.casillasLeyenda}</p>
 			{
 				casillas.map((casilla) => {
 					const nombre = casilla.codigo.toLowerCase();
@@ -241,7 +242,8 @@ const camposDeSalud = [
 							codigo={casilla.codigo}
 							titulo={casilla.titulo}
 							texto={casilla.texto}
-							nota={casilla.nota}
+							obligatoria={casilla.obligatoria}
+							textoObligatoria={textos.casillaObligatoria}
 							borrador={casilla.borrador}
 							textoNuevaPestana={textos.nuevaPestana}
 						/>

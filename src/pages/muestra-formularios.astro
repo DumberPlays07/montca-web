@@ -51,8 +51,8 @@ const capaEjemplo = [
 	'Més informació en la [política de privacitat](/privacidad).',
 ].join('\n\n');
 
-const notaObligatoria = "Obligatòria. Sense marcar-la no pot inscriure's.";
-const notaOpcional = "Opcional. Pot inscriure's igualment sense marcar aquesta casella.";
+const textoObligatoria = '(obligatòria)';
+const casillasLeyenda = 'Les caselles amb * són obligatòries.';
 const errorCasilla = 'Ha de marcar aquesta casella per a continuar';
 
 // Los enlaces del resumen apuntan al primer control de cada campo (ver ResumenErrores).
@@ -86,7 +86,7 @@ const evento = entradaEvento.data;
 const casillaEjemplo = (titulo: string, texto: string, obligatoria: boolean) => ({
 	titulo,
 	texto,
-	nota: obligatoria ? notaObligatoria : notaOpcional,
+	obligatoria,
 });
 const casillasJuvenil = {
 	normas: casillaEjemplo('Normes i condicions', textoNormas, true),
@@ -123,6 +123,8 @@ const textosCrearEquipo = {
 	nombreEmergencia: 'Nom (opcional)',
 	telefonoEmergencia: 'Telèfon (opcional)',
 	tituloCondiciones: 'Condicions',
+	casillasLeyenda,
+	casillaObligatoria: textoObligatoria,
 	tituloAvisoMenor: "El capità és menor d'edat",
 	avisoMenor:
 		"Cal el correu del seu tutor legal i un telèfon de contacte. El tutor rebrà l'enllaç i el codi, i haurà d'inscriure el capità com la resta de l'equip.",
@@ -145,7 +147,7 @@ const textosCrearEquipo = {
 const textosPortal = {
 	titulo: 'Inscripció',
 	crearTitulo: 'Crear un equip',
-	crearIntro: "Qui crea l'equip n'és el capità.",
+	crearIntro: "Qui crea l'equip és el capità.",
 	crearEquipo: 'Crear un equip',
 };
 
@@ -338,7 +340,8 @@ const textosUnirse = {
 						codigo="normas"
 						titulo="Normes i condicions"
 						texto={textoNormas}
-						nota={notaObligatoria}
+						obligatoria
+						textoObligatoria={textoObligatoria}
 						textoNuevaPestana={nuevaPestana}
 					/>
 					<CasillaLegal
@@ -347,7 +350,8 @@ const textosUnirse = {
 						codigo="A1"
 						titulo="Declaració de representació legal"
 						texto={textoRepresentacion}
-						nota="Obligatòria. Sense aquesta declaració el menor no queda inscrit."
+						obligatoria
+						textoObligatoria={textoObligatoria}
 						error={errorCasilla}
 						textoNuevaPestana={nuevaPestana}
 					/>
@@ -357,7 +361,8 @@ const textosUnirse = {
 						codigo="A3"
 						titulo="Protecció de dades"
 						texto={textoPrivacidad}
-						nota={notaObligatoria}
+						obligatoria
+						textoObligatoria={textoObligatoria}
 						marcada
 						textoNuevaPestana={nuevaPestana}
 					/>
@@ -367,7 +372,8 @@ const textosUnirse = {
 						codigo="A6"
 						titulo="Drets d'imatge"
 						texto="Text d'exemple en esborrany, encara sense aprovar."
-						nota={notaOpcional}
+						obligatoria={false}
+						textoObligatoria={textoObligatoria}
 						borrador
 						textoNuevaPestana={nuevaPestana}
 					/>
@@ -465,7 +471,7 @@ const textosUnirse = {
 				casillas={casillasJuvenil}
 				capaJuvenilSenior={{ texto: capaEjemplo }}
 				capaInfantilCadet={{ texto: capaEjemplo, borrador: true }}
-				privacidadLeida={{ titulo: 'Política de privacitat', texto: 'He llegit la [política de privacitat](/privacidad).', nota: notaObligatoria }}
+				privacidadLeida={{ titulo: 'Política de privacitat', texto: 'He llegit la [política de privacitat](/privacidad).', obligatoria: true }}
 				urlTorneo="#b-crear"
 				urlPortal="#b-portal"
 			/>

@@ -145,6 +145,7 @@ const datosCategoria = textos.categoriaLinea.split(' · ');
 		</TramoFormulario>
 
 		<TramoFormulario id="adulto-condiciones" titulo={textos.tituloCondiciones}>
+			<p class="casillas-leyenda">{textos.casillasLeyenda}</p>
 			{
 				ordenCasillas.map((clave) => (
 					<CasillaLegal
@@ -153,7 +154,8 @@ const datosCategoria = textos.categoriaLinea.split(' · ');
 						codigo={clave}
 						titulo={casillas[clave].titulo}
 						texto={casillas[clave].texto}
-						nota={casillas[clave].nota}
+						obligatoria={casillas[clave].obligatoria}
+						textoObligatoria={textos.casillaObligatoria}
 						borrador={casillas[clave].borrador}
 						textoNuevaPestana={textos.nuevaPestana}
 					/>

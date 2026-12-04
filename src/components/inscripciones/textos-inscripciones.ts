@@ -118,6 +118,8 @@ export const textosInscripciones = {
 		crear_nombre_equipo: "Nom de l'equip",
 		crear_boton: "Crear l'equip",
 		crear_nueva_pestana: "s'obri en una pestanya nova",
+		casillas_leyenda: 'Les caselles amb * són obligatòries.',
+		casilla_obligatoria_lectores: '(obligatòria)',
 		// Pantallas de estado de S1. El título y la acción salen de diseno.md; la frase no.
 		crear_cerradas_titulo: 'Les inscripcions estan tancades',
 		crear_cerradas_frase: 'Es van tancar el {fecha} i ja no es poden crear equips.',
@@ -149,7 +151,7 @@ export const textosInscripciones = {
 		// --- Portal de inscripción (P, diseno.md) ------------------------------------------------
 		portal_titulo: 'Inscripció',
 		portal_crear_titulo: 'Crear un equip',
-		portal_crear_intro: "Qui crea l'equip n'és el capità.",
+		portal_crear_intro: "Qui crea l'equip és el capità.",
 		portal_crear_boton: 'Crear un equip',
 		// Nombre accesible del botón de cada categoría: hay dos con el mismo texto visible (diseno.md, pieza 9).
 		portal_crear_boton_categoria: 'Crear un equip {categoria}',
@@ -515,6 +517,8 @@ export const textosInscripciones = {
 		crear_nombre_equipo: 'Nombre del equipo',
 		crear_boton: 'Crear el equipo',
 		crear_nueva_pestana: 'se abre en una pestaña nueva',
+		casillas_leyenda: 'Las casillas con * son obligatorias.',
+		casilla_obligatoria_lectores: '(obligatoria)',
 		crear_cerradas_titulo: 'Las inscripciones están cerradas',
 		crear_cerradas_frase: 'Se cerraron el {fecha} y ya no se pueden crear equipos.',
 		crear_volver_torneo: 'Volver al torneo',
