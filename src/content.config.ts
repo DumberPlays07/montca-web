@@ -9,6 +9,7 @@
 import { defineCollection } from 'astro:content';
 import { glob } from 'astro/loaders';
 import { z } from 'astro/zod';
+import { ejemplosQueNoCuadran } from './lib/eventos/menus';
 
 /** Texto visible: obligatorio en valenciano y en castellano (constitución II). */
 const texto = z.object({
@@ -48,6 +49,36 @@ const categoria = z
 			cat.anioNacimientoDesde <= cat.anioNacimientoHasta,
 		{ message: 'anioNacimientoDesde no puede ser mayor que anioNacimientoHasta' },
 	);
+
+/** Menús que se reservan por WhatsApp durante el evento. Precios en céntimos, como `importeCentimos`. */
+const menus = z
+	.object({
+		esmorzarCentimos: z.int().positive(),
+		dinarCentimos: z.int().positive(),
+		incluyeDinar: texto,
+		ejemplos: z
+			.array(
+				z.object({
+					texto: texto,
+					dias: z.int().positive(),
+					servicios: z
+						.array(z.enum(['esmorzar', 'dinar']))
+						.min(1)
+						.refine((lista) => new Set(lista).size === lista.length, 'hay un servicio repetido'),
+					totalCentimos: z.int().positive(),
+				}),
+			)
+			.min(1),
+	})
+	.superRefine((datos, ctx) => {
+		for (const { indice, esperadoCentimos } of ejemplosQueNoCuadran(datos)) {
+			ctx.addIssue({
+				code: 'custom',
+				path: ['ejemplos', indice, 'totalCentimos'],
+				message: `el total no cuadra con los precios: tiene que ser ${esperadoCentimos}`,
+			});
+		}
+	});
 
 const eventos = defineCollection({
 	loader: glob({ pattern: '*.{yaml,yml}', base: './src/content/eventos' }),
@@ -90,6 +121,7 @@ const eventos = defineCollection({
 					url: z.union([z.literal(''), z.url(), z.string().regex(/^\/(?!\/)\S*$/)]).default(''),
 				}),
 				categorias: z.array(categoria).min(1),
+				menus: menus.optional(),
 				normas: z.array(texto).optional(),
 				preguntas: z.array(z.object({ pregunta: texto, respuesta: texto })).optional(),
 				imagenCompartir: image().optional(),

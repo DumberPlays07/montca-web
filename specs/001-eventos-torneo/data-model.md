@@ -26,6 +26,7 @@ El `id` es el nombre del archivo (`torneig-nadal-2026`) y forma la ruta. Todo te
 | `inscripcion.cerradaAMano` | boolean | sí (por defecto `false`) | FR-013. **Deja de usarse (29/11/2026, spec 002)**: el cierre manual se hace desde el panel de webmaster y llega por la consulta pública (`inscripciones_abiertas`). Se queda en `false`; solo cuenta cuando no hay fuente remota |
 | `inscripcion.url` | URL \| vacío | no | Página de inscripción de la web (C-05). Vacía: se muestra el contacto (FR-019) |
 | `categorias` | lista de Categoría | sí, ≥ 1 | Ver abajo |
+| `menus` | `{ esmorzarCentimos, dinarCentimos, incluyeDinar: Texto, ejemplos: [{ texto: Texto, dias, servicios, totalCentimos }] }` | no | Menús que se reservan por WhatsApp. `servicios`: `esmorzar` y/o `dinar`. Cada `totalCentimos` es `dias` × la suma de sus servicios; si no, el build falla. Si falta, el bloque no sale |
 | `normas` | lista de Texto | no | Si falta, el apartado no sale (constitución III) |
 | `preguntas` | lista de `{ pregunta: Texto, respuesta: Texto }` | no | Las seis de `docs/info-montca.md` |
 | `imagenCompartir` | ruta | no | Por defecto, la de la web |
