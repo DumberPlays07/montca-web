@@ -94,7 +94,7 @@ const fechaCierre = diaMes(evento.inscripcion.cierre);
 							apertura={evento.inscripcion.apertura}
 							cierre={evento.inscripcion.cierre}
 						/>
-						{/* Con las inscripciones abiertas, la fecha de cierre ya sale en la línea de estado. */}
+						{/* No sale con las inscripciones abiertas (ya está en la línea de estado) ni cerradas. */}
 						<p class="cierre" data-plantilla-cierre={t(lang, 'cierreInscripciones')}>
 							{rellenar(t(lang, 'cierreInscripciones'), { fecha: fechaCierre })}
 						</p>
@@ -185,8 +185,10 @@ const fechaCierre = diaMes(evento.inscripcion.cierre);
 		margin: var(--espacio-1) 0 var(--espacio-4);
 	}
 
-	/* Con las inscripciones abiertas, la línea de estado ya dice "fins al 20/12": no se repite. */
-	.bloque :global(.estat[data-estado='obertes']) + .cierre {
+	/* Abiertas, la línea de estado ya dice "fins al 20/12": no se repite. Cerradas, también a mano
+	   desde el panel, anunciar cuándo cierran contradice el estado. */
+	.bloque :global(.estat[data-estado='obertes']) + .cierre,
+	.bloque :global(.estat[data-estado='tancades']) + .cierre {
 		display: none;
 	}
 
