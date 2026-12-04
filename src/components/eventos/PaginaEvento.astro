@@ -16,6 +16,7 @@ import { calcularEstado } from '../../lib/eventos/estado';
 import { eventoJsonLd, jsonLdComoTexto } from '../../lib/eventos/json-ld';
 import CartellEvento from './CartellEvento.astro';
 import ComArribar from './ComArribar.astro';
+import MenusTorneo from './MenusTorneo.astro';
 import PlazasPorCategoria from './PlazasPorCategoria.astro';
 import PreguntesFrequents from './PreguntesFrequents.astro';
 import QueCalSaber from './QueCalSaber.astro';
@@ -66,6 +67,8 @@ const imagen = evento.imagenCompartir
 		<EnlaceVolver lang={lang} href={ruta(lang, 'eventos')} />
 
 		<CartellEvento lang={lang} evento={evento} estado={estado} />
+
+		<MenusTorneo lang={lang} menus={evento.menus} />
 
 		<!-- El segundo Inscriure's va dentro: sin plazas quedaría pegado al primero. -->
 		<PlazasPorCategoria lang={lang} evento={evento} estado={estado} />

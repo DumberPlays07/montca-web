@@ -48,6 +48,27 @@ categorias:
     maxEquipos: 6
     minJugadores: 5
     maxJugadores: 12
+# Menús durante el torneo (texto de Montca). Precios en céntimos; el build falla si un total no cuadra.
+# La reserva se confirma por WhatsApp con la organización: la web no la recoge ni la cobra.
+menus:
+  esmorzarCentimos: 600
+  dinarCentimos: 1000
+  incluyeDinar:
+    ca: "Inclou: entrant, plat principal, postres i beguda."
+    es: "Incluye: entrante, plato principal, postre y bebida."
+  ejemplos:
+    - texto: { ca: "Un dia (esmorzar + dinar)", es: "Un día (almuerzo + comida)" }
+      dias: 1
+      servicios: [esmorzar, dinar]
+      totalCentimos: 1600
+    - texto: { ca: "Dos dies (només dinar)", es: "Dos días (solo comida)" }
+      dias: 2
+      servicios: [dinar]
+      totalCentimos: 2000
+    - texto: { ca: "Dos dies (esmorzar + dinar)", es: "Dos días (almuerzo + comida)" }
+      dias: 2
+      servicios: [esmorzar, dinar]
+      totalCentimos: 3200
 # normas: pendientes de Montca. Mientras no estén, el apartado no sale.
 # Preguntas: el texto en valenciano tal cual de docs/info-montca.md.
 preguntas:
