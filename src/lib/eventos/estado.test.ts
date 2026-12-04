@@ -169,3 +169,49 @@ describe('equiposPorCategoria', () => {
 		assert.equal(calcularEstado(torneo(), DENTRO_DEL_PLAZO, recuento), 'obertes');
 	});
 });
+
+describe('calcularEstado con el estado de la base (US18)', () => {
+	const ABIERTAS = { inscripcionesAbiertas: true, cierreEfectivo: '2026-12-20T23:59:59+01:00' };
+	const CERRADAS = { ...ABIERTAS, inscripcionesAbiertas: false };
+	const LLENAS = { 'infantil-cadet': 8, 'juvenil-senior': 6 };
+
+	it('antes de la apertura del YAML da proximament, aunque la base diga cerradas', () => {
+		const ahora = new Date('2026-11-24T23:59:00+01:00');
+		assert.equal(calcularEstado(torneo(), ahora, undefined, CERRADAS), 'proximament');
+	});
+
+	it('cerradas en la base da tancades dentro del plazo, aun con las categorías llenas', () => {
+		assert.equal(calcularEstado(torneo(), DENTRO_DEL_PLAZO, undefined, CERRADAS), 'tancades');
+		assert.equal(calcularEstado(torneo(), DENTRO_DEL_PLAZO, LLENAS, CERRADAS), 'tancades');
+	});
+
+	it('pasado el cierre efectivo da tancades aunque la respuesta dijera abiertas', () => {
+		const cierre = { ...ABIERTAS, cierreEfectivo: '2026-11-30T20:00:00+01:00' };
+		assert.equal(calcularEstado(torneo(), DENTRO_DEL_PLAZO, undefined, cierre), 'tancades');
+	});
+
+	it('justo en el cierre efectivo sigue obertes', () => {
+		const ahora = new Date('2026-12-20T23:59:59+01:00');
+		assert.equal(calcularEstado(torneo(), ahora, undefined, ABIERTAS), 'obertes');
+	});
+
+	it('reabiertas con otra fecha: obertes después del cierre del YAML', () => {
+		const reabiertas = { inscripcionesAbiertas: true, cierreEfectivo: '2026-12-23T22:59:59+00:00' };
+		const ahora = new Date('2026-12-22T10:00:00+01:00');
+		assert.equal(calcularEstado(torneo(), ahora, undefined, reabiertas), 'obertes');
+	});
+
+	it('abiertas y todas las categorías llenas da completes', () => {
+		assert.equal(calcularEstado(torneo(), DENTRO_DEL_PLAZO, LLENAS, ABIERTAS), 'completes');
+	});
+
+	it('abiertas con una categoría libre, o sin recuento, da obertes', () => {
+		const unaLibre = { 'infantil-cadet': 8, 'juvenil-senior': 5 };
+		assert.equal(calcularEstado(torneo(), DENTRO_DEL_PLAZO, unaLibre, ABIERTAS), 'obertes');
+		assert.equal(calcularEstado(torneo(), DENTRO_DEL_PLAZO, undefined, ABIERTAS), 'obertes');
+	});
+
+	it('el cerradaAMano del YAML no cuenta cuando manda la base', () => {
+		assert.equal(calcularEstado(torneo({ cerradaAMano: true }), DENTRO_DEL_PLAZO, undefined, ABIERTAS), 'obertes');
+	});
+});

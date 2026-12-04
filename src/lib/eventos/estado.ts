@@ -6,6 +6,8 @@
  * `specs/001-eventos-torneo/data-model.md` §2.
  */
 
+import type { EstadoRemoto } from './fuente-plazas.ts';
+
 export type EstadoInscripcion = 'proximament' | 'obertes' | 'completes' | 'tancades';
 
 /** Lo mínimo de un evento que hace falta para calcular su estado y sus fechas. */
@@ -54,21 +56,25 @@ const ZONA_HORARIA_EVENTOS = 'Europe/Madrid';
 /**
  * Calcula el estado de las inscripciones en el instante `ahora`.
  * Sin `equiposPorCategoria` (sin fuente de plazas) nunca devuelve `completes`.
+ * Con `estadoRemoto` (US18), el cierre y el cierre a mano los dice la base y no se miran `cierre` ni
+ * `cerradaAMano` del YAML; la apertura sigue siendo la del YAML.
  */
 export function calcularEstado(
 	evento: EventoParaCalcularEstado,
 	ahora: Date,
 	equiposPorCategoria?: EquiposPorCategoria,
+	estadoRemoto?: EstadoRemoto,
 ): EstadoInscripcion {
 	const { inscripcion } = evento;
-	if (inscripcion.cerradaAMano) {
+	if (estadoRemoto === undefined && inscripcion.cerradaAMano) {
 		return 'tancades';
 	}
 	const instante = ahora.getTime();
 	if (instante < Date.parse(inscripcion.apertura)) {
 		return 'proximament';
 	}
-	if (instante > Date.parse(inscripcion.cierre)) {
+	const cerradasEnLaBase = estadoRemoto !== undefined && !estadoRemoto.inscripcionesAbiertas;
+	if (cerradasEnLaBase || instante > Date.parse(estadoRemoto?.cierreEfectivo ?? inscripcion.cierre)) {
 		return 'tancades';
 	}
 	if (equiposPorCategoria !== undefined && todasCompletas(evento.categorias, equiposPorCategoria)) {

@@ -451,14 +451,14 @@ description: "Tareas de la spec 002: inscripciones del Torneo de Navidad"
 ### Tests de US18
 
 - [x] T168 [P] [US18] Saúl · pgTAP `supabase/tests/23_plazas_publicas.test.sql`: los 10 casos de `specs/001-eventos-torneo/contracts/vista-publica.md` y los casos 11 a 14 de contracts/plazas-publica.md (la base nace cerrada, exactamente 5 columnas, `anon` no lee tablas ni RPC) (FR-076, FR-077)
-- [ ] T169 [P] [US18] Pablo · Ampliar `src/lib/eventos/fuente-plazas.test.ts`, `fuente-supabase.test.ts`, `datos-prueba.test.ts` y `estado.test.ts`: las dos columnas nuevas (booleano, fecha válida, iguales en todas las filas; si no, `error`), la fuente `prueba` con `{ plazas, estado }` y `calcularEstado` con estado remoto en cada rama (`proximament` → `tancades` → `completes` → `obertes`). **Los tests actuales siguen sin tocarse** (contracts/plazas-publica.md §3, plan §1)
+- [x] T169 [P] [US18] Pablo · Ampliar `src/lib/eventos/fuente-plazas.test.ts`, `fuente-supabase.test.ts`, `datos-prueba.test.ts` y `estado.test.ts`: las dos columnas nuevas (booleano, fecha válida, iguales en todas las filas; si no, `error`), la fuente `prueba` con `{ plazas, estado }` y `calcularEstado` con estado remoto en cada rama (`proximament` → `tancades` → `completes` → `obertes`). **Los tests actuales siguen sin tocarse** (contracts/plazas-publica.md §3, plan §1)
 
 ### Implementación de US18 (código de la 001, zona de Pablo)
 
 - [x] T170 [US18] Pablo · `src/lib/eventos/fuente-plazas.ts`: `ResultadoPlazas` `ok` con `estado: { inscripcionesAbiertas, cierreEfectivo }` y `fuenteIncrustada` con `{ plazas, estado }` (contracts/plazas-publica.md §3)
 - [x] T171 [US18] Pablo · `src/lib/eventos/fuente-supabase.ts`: `select=categoria,equipos_actuales,inscripciones_abiertas,cierre_efectivo` y su validación; sigue sin lanzar y con 8 s de máximo
 - [x] T172 [P] [US18] Pablo · `src/lib/eventos/datos-prueba.ts`: exporta `estadoPrueba` (abierta, con el cierre del YAML)
-- [ ] T173 [US18] Pablo · `src/lib/eventos/estado.ts`: `calcularEstado(evento, ahora, equiposPorCategoria?, estadoRemoto?)` con el orden del contrato; sin `estadoRemoto`, igual que ahora
+- [x] T173 [US18] Pablo · `src/lib/eventos/estado.ts`: `calcularEstado(evento, ahora, equiposPorCategoria?, estadoRemoto?)` con el orden del contrato; sin `estadoRemoto`, igual que ahora
 - [ ] T174 [US18] Pablo · `src/components/eventos/EstatInscripcio.astro`: deja `data-plantilla-obertes` con `{fecha}` en el HTML (constitución II)
 - [ ] T175 [US18] Pablo · `src/scripts/eventos-cliente.ts`: guarda `estado` con el recuento, lo pasa a `calcularEstado` en cada repintado y pinta la fecha de `cierreEfectivo` con `diaMes` de `fechas.ts`; con `sin-fuente` o `error`, como hoy
 - [ ] T176 [US18] Pablo · Botón «Crear un equip» por categoría en `src/components/eventos/PlazasPorCategoria.astro` (secundario verde, nombre accesible con la categoría, enlace a `crear-equip/?categoria=<id>`; no sale con «Completa», `proximament`, `tancades` ni sin dirección de inscripción; sale con error de carga) y uso del mismo bloque en `PortalInscripcion.astro` en lugar del botón único de T058 (diseno.md pieza 9 y P, D2, FR-078)
