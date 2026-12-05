@@ -432,8 +432,35 @@ export const textosInscripciones = {
 		panel_hora_cierre: 'Hora (de Madrid, per exemple 23:59)',
 		panel_aviso_inscripciones_abiertas: 'Inscripcions obertes',
 
-		// --- Panel del capitán: aviso provisional hasta T191 (S7) --------------------------------
+		// --- S7 · Panel del capitán (T189, diseno.md S7). Frases neutras. «Equip creat» es `conf_titulo` y «Carregant l'equip…», `comun_cargando_equipo` ---
 		gestion_titulo: "Panell de l'equip",
+		gestion_faltan: 'Falten {n} jugadors per a arribar al mínim de {min}.',
+		gestion_faltan_uno: 'Falta 1 jugador per a arribar al mínim de {min}.',
+		gestion_quedan: 'Queden {n} places de {max}',
+		gestion_quedan_uno: 'Queda 1 plaça de {max}',
+		gestion_completo: 'Equip complet',
+		gestion_marcador: '{n} de {max} · mínim {min}',
+		gestion_jugadores: 'Jugadors',
+		gestion_resumen_pagados: '{n} pagats',
+		gestion_resumen_pagados_uno: '1 pagat',
+		gestion_resumen_pendientes_pago: '{n} pendents de pagament',
+		gestion_resumen_pendientes_pago_uno: '1 pendent de pagament',
+		gestion_resumen_pendientes_verificacion: '{n} pendents de verificació',
+		gestion_resumen_pendientes_verificacion_uno: '1 pendent de verificació',
+		gestion_nota_pendiente: '«Pendent de verificació» no compta fins que el tutor verifica el correu.',
+		gestion_apuntarse: 'Per a apuntar-se',
+		gestion_privado_titulo: 'Enllaç privat',
+		gestion_privado_texto: "Aquest panell és només per a qui ha creat l'equip. Al grup, cal passar l'enllaç d'invitació o el codi.",
+		gestion_cambios: 'Per a canviar el nom o donar de baixa un jugador, cal escriure a Montca.',
+		gestion_whatsapp: 'WhatsApp',
+		gestion_sin_jugadores: "Encara no s'hi ha apuntat ningú. El capità també s'ha d'inscriure: ho fa el seu tutor amb l'enllaç d'invitació.",
+		gestion_cerradas: "Ja no s'hi pot apuntar ningú",
+		// --- «He perdut l'enllaç del panell» (diseno.md P): es un formulario, de vosté ---
+		recuperar_titulo: "He perdut l'enllaç del panell",
+		recuperar_boton: "Enviar l'enllaç",
+		recuperar_respuesta: "Si el codi i el correu coincideixen, rebrà l'enllaç en uns minuts.",
+
+		// Aviso de la página provisional: se quita con ella (T191).
 		gestion_proximamente:
 			"El panell de l'equip estarà disponible pròximament. Aquest enllaç continuarà sent vàlid: no cal demanar-ne un altre. Mentrestant, els companys es poden apuntar amb l'enllaç d'invitació o el codi de l'equip del correu.",
 	},
@@ -817,8 +844,35 @@ export const textosInscripciones = {
 		panel_hora_cierre: 'Hora (de Madrid, por ejemplo 23:59)',
 		panel_aviso_inscripciones_abiertas: 'Inscripciones abiertas',
 
-		// --- Panel del capitán: aviso provisional hasta T191 (S7) --------------------------------
+		// --- S7 · Panel del capitán (T189, diseno.md S7). Frases neutras. «Equip creat» es `conf_titulo` y «Carregant l'equip…», `comun_cargando_equipo` ---
 		gestion_titulo: 'Panel del equipo',
+		gestion_faltan: 'Faltan {n} jugadores para llegar al mínimo de {min}.',
+		gestion_faltan_uno: 'Falta 1 jugador para llegar al mínimo de {min}.',
+		gestion_quedan: 'Quedan {n} plazas de {max}',
+		gestion_quedan_uno: 'Queda 1 plaza de {max}',
+		gestion_completo: 'Equipo completo',
+		gestion_marcador: '{n} de {max} · mínimo {min}',
+		gestion_jugadores: 'Jugadores',
+		gestion_resumen_pagados: '{n} pagados',
+		gestion_resumen_pagados_uno: '1 pagado',
+		gestion_resumen_pendientes_pago: '{n} pendientes de pago',
+		gestion_resumen_pendientes_pago_uno: '1 pendiente de pago',
+		gestion_resumen_pendientes_verificacion: '{n} pendientes de verificación',
+		gestion_resumen_pendientes_verificacion_uno: '1 pendiente de verificación',
+		gestion_nota_pendiente: '«Pendiente de verificación» no cuenta hasta que el tutor verifica el correo.',
+		gestion_apuntarse: 'Para apuntarse',
+		gestion_privado_titulo: 'Enlace privado',
+		gestion_privado_texto: 'Este panel es solo para quien ha creado el equipo. Al grupo, hay que pasar el enlace de invitación o el código.',
+		gestion_cambios: 'Para cambiar el nombre o dar de baja a un jugador, hay que escribir a Montca.',
+		gestion_whatsapp: 'WhatsApp',
+		gestion_sin_jugadores: 'Todavía no se ha apuntado nadie. El capitán también tiene que inscribirse: lo hace su tutor con el enlace de invitación.',
+		gestion_cerradas: 'Ya no se puede apuntar nadie',
+		// --- «He perdut l'enllaç del panell» (diseno.md P): es un formulario, de vosté ---
+		recuperar_titulo: 'He perdido el enlace del panel',
+		recuperar_boton: 'Enviar el enlace',
+		recuperar_respuesta: 'Si el código y el correo coinciden, recibirá el enlace en unos minutos.',
+
+		// Aviso de la página provisional: se quita con ella (T191).
 		gestion_proximamente:
 			'El panel del equipo estará disponible próximamente. Este enlace seguirá siendo válido: no hace falta pedir otro. Mientras tanto, los compañeros pueden apuntarse con el enlace de invitación o el código del equipo del correo.',
 	},
