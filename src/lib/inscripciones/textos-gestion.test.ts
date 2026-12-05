@@ -4,6 +4,7 @@
  */
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
+import { textosPanelCapitan } from '../../components/inscripciones/textos-gestion.ts';
 import { t, type ClaveTextoInscripcion } from '../../components/inscripciones/textos-inscripciones.ts';
 
 /** Tal como las escribe diseno.md; los huecos sustituyen a sus cifras de ejemplo. */
@@ -27,6 +28,13 @@ const LITERALES: ReadonlyArray<[ClaveTextoInscripcion, string]> = [
 ];
 
 describe('panel del capitán y recuperar el enlace', () => {
+	it('el título del equipo inscrito y la ayuda del correo, en las dos lenguas', () => {
+		assert.equal(textosPanelCapitan('ca').recuperar.ayudaCorreo, "El correu amb què es va crear l'equip");
+		assert.equal(textosPanelCapitan('es').recuperar.ayudaCorreo, 'El correo con el que se creó el equipo');
+		assert.equal(t('ca', 'gestion_inscrito'), 'Equip inscrit');
+		assert.equal(t('es', 'gestion_inscrito'), 'Equipo inscrito');
+	});
+
 	for (const [clave, enValenciano] of LITERALES) {
 		it(`${clave}: la frase de diseno.md`, () => {
 			assert.equal(t('ca', clave), enValenciano);

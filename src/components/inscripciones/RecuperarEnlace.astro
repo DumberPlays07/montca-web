@@ -29,7 +29,7 @@ const { id, textos } = Astro.props;
 
 <form class="recuperar" id={id} method="post" data-recuperar-enlace novalidate>
 	<CampoCodigo id={`${id}-codigo`} name="codigo" etiqueta={textos.etiquetaCodigo} />
-	<CampoTexto id={`${id}-correo`} name="correo" etiqueta={textos.etiquetaCorreo} tipo="email" autocomplete="email" inputmode="email" autocapitalize="off" />
+	<CampoTexto id={`${id}-correo`} name="correo" etiqueta={textos.etiquetaCorreo} ayuda={textos.ayudaCorreo} tipo="email" autocomplete="email" inputmode="email" autocapitalize="off" />
 	<BotonEnviar texto={textos.boton} textoOcupado={textos.enviando} principal={false} />
 	<div role="status">
 		<div data-respuesta hidden>

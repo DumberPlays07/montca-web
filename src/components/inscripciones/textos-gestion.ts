@@ -13,6 +13,7 @@ export function textosRecuperarEnlace(lang: Idioma): TextosRecuperarEnlace {
 	return {
 		etiquetaCodigo: tProvisional(lang, 'etiquetaCodigo'),
 		etiquetaCorreo: t(lang, 'crear_correo_capitan'),
+		ayudaCorreo: t(lang, 'recuperar_ayuda_correo'),
 		boton: t(lang, 'recuperar_boton'),
 		enviando: t(lang, 'comun_enviando'),
 		respuesta: t(lang, 'recuperar_respuesta'),

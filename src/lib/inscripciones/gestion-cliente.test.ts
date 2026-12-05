@@ -146,10 +146,11 @@ describe('panel del capitán', () => {
 		assert.equal(p.raiz.volcado().includes(TOKEN), false, 'el token de gestión no se escribe en la página');
 	});
 
-	it('inscrito: las plazas que quedan son el título, sin frase', async () => {
+	it('inscrito: «Equip inscrit» y las plazas que quedan', async () => {
 		const p = await abrir(`#g=${TOKEN}`, respuestaPanel({ equipo: { ...(respuestaPanel() as any).equipo, estado: 'inscrito' }, plazasLibres: 7 }));
-		assert.equal(p.texto('[data-estado-titulo]'), 'Queden 7 places de 12');
-		assert.equal(p.uno('[data-estado-frase]').hidden, true);
+		assert.equal(p.texto('[data-estado-titulo]'), 'Equip inscrit');
+		assert.equal(p.texto('[data-estado-frase]'), 'Queden 7 places de 12');
+		assert.equal(p.uno('[data-estado-frase]').hidden, false);
 	});
 
 	it('completo: «Equip complet» y sin bloque de compartir', async () => {

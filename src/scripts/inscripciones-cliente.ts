@@ -2836,8 +2836,8 @@ export function iniciarPanelCapitan(raiz: HTMLElement, opciones: OpcionesPanelCa
 			escribir('[data-estado-titulo]', textos.gestion_completo!);
 			escribir('[data-estado-frase]', '');
 		} else if (equipo.estado === 'inscrito') {
-			escribir('[data-estado-titulo]', contar(lang, 'gestion_quedan', plazasLibres, { max: maximo }));
-			escribir('[data-estado-frase]', '');
+			escribir('[data-estado-titulo]', textos.gestion_inscrito!);
+			escribir('[data-estado-frase]', contar(lang, 'gestion_quedan', plazasLibres, { max: maximo }));
 		} else {
 			escribir('[data-estado-titulo]', textos.conf_titulo!);
 			escribir('[data-estado-frase]', contar(lang, 'gestion_faltan', faltanParaMinimo, { min: minimo }));

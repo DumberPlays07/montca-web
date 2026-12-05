@@ -106,6 +106,7 @@ export interface TextosPortalInscripcion {
 export interface TextosRecuperarEnlace {
 	etiquetaCodigo: string;
 	etiquetaCorreo: string;
+	ayudaCorreo: string;
 	boton: string;
 	enviando: string;
 	/** La respuesta de siempre: no dice si el código y el correo coinciden (FR-075). */

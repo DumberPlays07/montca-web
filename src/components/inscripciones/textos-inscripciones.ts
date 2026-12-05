@@ -438,6 +438,7 @@ export const textosInscripciones = {
 		gestion_faltan_uno: 'Falta 1 jugador per a arribar al mínim de {min}.',
 		gestion_quedan: 'Queden {n} places de {max}',
 		gestion_quedan_uno: 'Queda 1 plaça de {max}',
+		gestion_inscrito: 'Equip inscrit',
 		gestion_completo: 'Equip complet',
 		gestion_marcador: '{n} de {max} · mínim {min}',
 		gestion_jugadores: 'Jugadors',
@@ -457,6 +458,7 @@ export const textosInscripciones = {
 		gestion_cerradas: "Ja no s'hi pot apuntar ningú",
 		// --- «He perdut l'enllaç del panell» (diseno.md P): es un formulario, de vosté ---
 		recuperar_titulo: "He perdut l'enllaç del panell",
+		recuperar_ayuda_correo: "El correu amb què es va crear l'equip",
 		recuperar_boton: "Enviar l'enllaç",
 		recuperar_respuesta: "Si el codi i el correu coincideixen, rebrà l'enllaç en uns minuts.",
 
@@ -847,6 +849,7 @@ export const textosInscripciones = {
 		gestion_faltan_uno: 'Falta 1 jugador para llegar al mínimo de {min}.',
 		gestion_quedan: 'Quedan {n} plazas de {max}',
 		gestion_quedan_uno: 'Queda 1 plaza de {max}',
+		gestion_inscrito: 'Equipo inscrito',
 		gestion_completo: 'Equipo completo',
 		gestion_marcador: '{n} de {max} · mínimo {min}',
 		gestion_jugadores: 'Jugadores',
@@ -866,6 +869,7 @@ export const textosInscripciones = {
 		gestion_cerradas: 'Ya no se puede apuntar nadie',
 		// --- «He perdut l'enllaç del panell» (diseno.md P): es un formulario, de vosté ---
 		recuperar_titulo: 'He perdido el enlace del panel',
+		recuperar_ayuda_correo: 'El correo con el que se creó el equipo',
 		recuperar_boton: 'Enviar el enlace',
 		recuperar_respuesta: 'Si el código y el correo coinciden, recibirá el enlace en unos minutos.',
 

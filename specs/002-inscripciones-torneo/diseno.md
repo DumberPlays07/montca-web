@@ -152,6 +152,7 @@ Frases neutras. La página que abre «Inscriure's»: las dos vías y la recupera
 └─────────────────────────────────────┘
 ```
 
+- «He perdut l'enllaç del panell»: código, correo y «Enviar l'enllaç». Ayuda del correo: «El correu amb què es va crear l'equip» (ES «El correo con el que se creó el equipo»).
 - La teja es «Entrar» del código: es el único botón que envía algo. Crear equipo usa los botones verdes de categoría, iguales que en la página del torneo (D2).
 - **Recuperar el enlace del panel** (HU-15 crit. 8): desplegable con código de equipo, correo con el que se creó y «Enviar l'enllaç» (secundario verde). Respuesta siempre igual: «Si el codi i el correu coincideixen, rebrà l'enllaç en uns minuts.» Es un formulario: va de vosté.
 
@@ -602,7 +603,7 @@ Frases neutras. Solo lectura.
 └─────────────────────────────────────┘
 ```
 
-- **Estado del equipo primero:** es lo que viene a mirar. Frases según el estado: `creat` → «Falten N jugadors per a arribar al mínim de 5»; `inscrit` → «Queden N places de 12»; `complet` → «Equip complet».
+- **Estado del equipo primero:** es lo que viene a mirar. Frases según el estado: `creat` → «Falten N jugadors per a arribar al mínim de 5»; `inscrit` → título «Equip inscrit» (ES «Equipo inscrito») y «Queden N places de 12»; `complet` → «Equip complet».
 - **Marcador de plazas:** una fila de rectángulos, uno por plaza del máximo (10 o 12), rellenos en Verd bosc los jugadores que cuentan y con borde `linea` los libres, con una separación después del 5.º que marca el mínimo. Son marcas de pintura en fila, de la misma forma que el resto de la web. Es decorativo (`aria-hidden`): el texto de debajo dice lo mismo. A 360 px caben 12 de 18 px con 4 px de separación.
 - **Lista:** solo nombre y estado (FR-074). Las etiquetas de estado de §6. Orden: el que devuelve la API.
 - **Sin acciones** salvo copiar, compartir y el contacto. No hay casillas ni botones que parezcan editables.
@@ -614,7 +615,7 @@ Frases neutras. Solo lectura.
 | Sin jugadores (juvenil/sénior no pasa: el capitán ya cuenta) | Infantil/cadete recién creado: «Encara no s'hi ha apuntat ningú. El capità també s'ha d'inscriure: ho fa el seu tutor amb l'enllaç d'invitació.» |
 | Cerradas | La línea de estado dice «Inscripcions tancades»; el bloque de compartir se sustituye por «Ja no s'hi pot apuntar ningú». La lista sigue |
 | Completo | «Equip complet», marcador lleno; el bloque de compartir se quita |
-| Enlace no válido | Pantalla de estado: «Aquest enllaç no funciona» y el formulario de recuperar el enlace (del portal) |
+| Enlace no válido | Pantalla de estado: «Aquest enllaç no funciona» y el formulario de recuperar el enlace (del portal; bajo el campo del correo, «El correu amb què es va crear l'equip», ES «El correo con el que se creó el equipo») |
 | Servicio caído | Pantalla de estado con «Tornar a provar» |
 
 ### S8 · Panel de webmaster (HU-12, HU-16, HU-17, HU-18) · `/admin/`
