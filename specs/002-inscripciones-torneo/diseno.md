@@ -728,13 +728,17 @@ Cuando llega la fecha, la fila pasa arriba del todo como aviso Pedra. Al pulsar 
 │ ┌ Esborrar les dades d'inscripció ┐ │
 │ │ S'esborraran: equips, jugadors, │ │
 │ │ tutors, contactes d'emergència, │ │
-│ │ dades de salut, pagaments i la  │ │
-│ │ llista de qui no pot eixir en   │ │
-│ │ fotos.                          │ │
+│ │ dades de salut, pagaments, les  │ │
+│ │ caselles acceptades pels adults │ │
+│ │ i la llista de qui no pot eixir │ │
+│ │ en fotos.                       │ │
 │ │ Es conserven: els registres     │ │
-│ │ d'autorització, les imatges     │ │
-│ │ autoritzades i la llista de     │ │
-│ │ futures activitats.             │ │
+│ │ d'autorització, els permisos    │ │
+│ │ d'imatge vigents, la llista de  │ │
+│ │ persones que volen rebre        │ │
+│ │ informació de futures           │ │
+│ │ activitats i el registre        │ │
+│ │ d'administració del torneig.    │ │
 │ │ No es pot desfer. Cal esborrar  │ │
 │ │ també les exportacions fetes    │ │
 │ │ fora de la web.                 │ │
@@ -754,6 +758,11 @@ Mismo patrón para «Esborrar els registres d'autorització» (03/01/2028) con s
 | Botón de la fila | Esborrar… | Borrar… |
 | Fila hecha | Fet el {fecha}. | Hecho el {fecha}. |
 | Fila hecha, sin fecha (inscripciones, ya borrados los registros) | Ja està fet. | Ya está hecho. |
+| Inscripciones: se borra | S'esborraran: equips, jugadors, tutors, contactes d'emergència, dades de salut, pagaments, les caselles acceptades pels adults i la llista de qui no pot eixir en fotos. | Se borrarán: equipos, jugadores, tutores, contactos de emergencia, datos de salud, pagos, las casillas aceptadas por los adultos y la lista de quién no puede salir en fotos. |
+| Inscripciones: se conserva | Es conserven: els registres d'autorització, els permisos d'imatge vigents, la llista de persones que volen rebre informació de futures activitats i el registre d'administració del torneig. | Se conservan: los registros de autorización, los permisos de imagen vigentes, la lista de personas que quieren recibir información de futuras actividades y el registro de administración del torneo. |
+| Antes de confirmar | No es pot desfer. Cal esborrar també les exportacions fetes fora de la web. | No se puede deshacer. Hay que borrar también las exportaciones hechas fuera de la web. |
+| Nombre del torneo | Per a confirmar, cal escriure: {nombre} | Para confirmar, hay que escribir: {nombre} |
+| Botón de confirmar | Esborrar definitivament | Borrar definitivamente |
 | Registros: se borra | S'esborraran: els registres d'autorització (amb les dades de la verificació del correu) i el registre d'administració del torneig. | Se borrarán: los registros de autorización (con los datos de la verificación del correo) y el registro de administración del torneo. |
 | Registros: se conserva | Es conserven: els permisos d'imatge vigents, la llista de persones que volen rebre informació de futures activitats i l'anotació d'aquest esborrat. | Se conservan: los permisos de imagen vigentes, la lista de personas que quieren recibir información de futuras actividades y la anotación de este borrado. |
 | Anuncio, inscripciones | S'han esborrat les dades d'inscripció. | Se han borrado los datos de inscripción. |
