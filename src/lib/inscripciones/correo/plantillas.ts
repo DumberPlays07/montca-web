@@ -30,6 +30,12 @@ export interface EnlaceCorreo {
 	url: string;
 }
 
+/** Un rótulo y su valor: salen en la misma línea, el rótulo en negrita con «:» y el valor sin ella. */
+export interface DatoConRotulo {
+	etiqueta: string;
+	valor: string;
+}
+
 export interface ContenidoCorreo {
 	idioma: IdiomaCorreo;
 	/** Nombre del evento para la marca («Torneig de Nadal»), del YAML del evento. */
@@ -39,8 +45,11 @@ export interface ContenidoCorreo {
 	/** Frase oculta que resume el correo en la bandeja. Sin ella no se pone ninguna. */
 	vistaPrevia?: string;
 	introduccion?: string;
-	/** Lo único que hay que buscar (código, importe e IBAN…), una línea por elemento. */
-	bloqueClave?: string[];
+	/**
+	 * Lo único que hay que buscar (código, importe e IBAN…), una línea por elemento. Un texto suelto sale en grande
+	 * (el código de C2); un dato con rótulo, con la letra normal.
+	 */
+	bloqueClave?: (string | DatoConRotulo)[];
 	/** Casillas con su estado en palabra y su texto completo (C6 y C7). Van tras los detalles. */
 	autorizaciones?: { estado: string; texto: string }[];
 	/**
@@ -52,7 +61,7 @@ export interface ContenidoCorreo {
 	codigoSecreto?: string;
 	accionPrincipal?: EnlaceCorreo;
 	enlaces?: EnlaceCorreo[];
-	detalles?: { etiqueta: string; valor: string }[];
+	detalles?: DatoConRotulo[];
 	pasos?: string[];
 	aviso?: string;
 	/**
@@ -151,6 +160,10 @@ function marca(contenido: ContenidoCorreo): string {
 
 // --- Texto plano ----------------------------------------------------------------------------
 
+function datoEnTexto({ etiqueta, valor }: DatoConRotulo): string {
+	return `${etiqueta}: ${valor}`;
+}
+
 function construirTexto(contenido: ContenidoCorreo): string {
 	const textos = textosCorreos[contenido.idioma];
 	const bloques: string[] = [marca(contenido), contenido.titulo];
@@ -162,7 +175,7 @@ function construirTexto(contenido: ContenidoCorreo): string {
 		bloques.push(aviso);
 	}
 	if (contenido.bloqueClave?.length) {
-		bloques.push(contenido.bloqueClave.join('\n'));
+		bloques.push(contenido.bloqueClave.map((linea) => (typeof linea === 'string' ? linea : datoEnTexto(linea))).join('\n'));
 	}
 	if (contenido.accionPrincipal) {
 		bloques.push(`${contenido.accionPrincipal.texto}\n${contenido.accionPrincipal.url}`);
@@ -171,7 +184,7 @@ function construirTexto(contenido: ContenidoCorreo): string {
 		bloques.push(`${enlace.texto}\n${enlace.url}`);
 	}
 	if (contenido.detalles?.length) {
-		bloques.push(contenido.detalles.map((detalle) => `${detalle.etiqueta}: ${detalle.valor}`).join('\n'));
+		bloques.push(contenido.detalles.map(datoEnTexto).join('\n'));
 	}
 	if (contenido.autorizaciones?.length) {
 		bloques.push(contenido.autorizaciones.map((autorizacion) => `${autorizacion.estado}: ${autorizacion.texto}`).join('\n'));
@@ -201,6 +214,11 @@ function fila(estilo: string, interior: string): string {
 	return `<tr><td style="${ESTILO_CELDA_BASE}${estilo}">${interior}</td></tr>`;
 }
 
+/** Una línea por dato. `user-select:all` (donde el programa lo respete) selecciona el valor entero sin el rótulo. */
+function datoEnHtml({ etiqueta, valor }: DatoConRotulo): string {
+	return `<div><strong>${escapar(etiqueta)}:</strong> <span style="user-select:all;">${escapar(valor)}</span></div>`;
+}
+
 function enlaceDeTexto(enlace: EnlaceCorreo): string {
 	const url = escapar(enlace.url);
 	return (
@@ -219,11 +237,13 @@ function construirHtml(contenido: ContenidoCorreo): string {
 		filas.push(fila('padding:12px 24px 0;', escapar(contenido.introduccion)));
 	}
 	if (contenido.bloqueClave?.length) {
-		const lineas = contenido.bloqueClave.map((linea) => escapar(linea)).join('<br>');
+		const lineas = contenido.bloqueClave
+			.map((linea) => (typeof linea === 'string' ? `<div style="font-size:20px;font-weight:700;">${escapar(linea)}</div>` : datoEnHtml(linea)))
+			.join('');
 		filas.push(
 			fila(
 				'padding:16px 24px 0;',
-				`<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"><tr><td style="${ESTILO_CELDA_BASE}background-color:${HERBA_CLARA};padding:16px;font-size:20px;font-weight:700;">${lineas}</td></tr></table>`,
+				`<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"><tr><td style="${ESTILO_CELDA_BASE}background-color:${HERBA_CLARA};padding:16px;word-break:break-word;">${lineas}</td></tr></table>`,
 			),
 		);
 	}
@@ -238,13 +258,7 @@ function construirHtml(contenido: ContenidoCorreo): string {
 		filas.push(fila('padding:12px 24px 0;', enlaceDeTexto(enlace)));
 	}
 	if (contenido.detalles?.length) {
-		const pares = contenido.detalles
-			.map(
-				(detalle) =>
-					`<tr><td style="${ESTILO_CELDA_BASE}padding:4px 16px 4px 0;font-weight:700;vertical-align:top;">${escapar(detalle.etiqueta)}</td><td style="${ESTILO_CELDA_BASE}padding:4px 0;vertical-align:top;">${escapar(detalle.valor)}</td></tr>`,
-			)
-			.join('');
-		filas.push(fila('padding:16px 24px 0;', `<table role="presentation" cellpadding="0" cellspacing="0" border="0">${pares}</table>`));
+		filas.push(fila('padding:16px 24px 0;word-break:break-word;', contenido.detalles.map(datoEnHtml).join('')));
 	}
 	if (contenido.autorizaciones?.length) {
 		const autorizaciones = contenido.autorizaciones
@@ -373,7 +387,7 @@ export function construirC1(datos: DatosC1): CorreoConstruido {
 		titulo: rellenar(textos.titulo_c1, { equipo: datos.equipo.nombre }),
 		vistaPrevia: rellenar(textos.c1_vista_previa, { equipo: datos.equipo.nombre }),
 		introduccion: textos.c1_intro,
-		bloqueClave: [`${textos.c1_codigo}: ${codigoEnGrupos}`],
+		bloqueClave: [{ etiqueta: textos.c1_codigo, valor: codigoEnGrupos }],
 		codigoSecreto: datos.codigo,
 		accionPrincipal: esInfantil ? { texto: textos.boton_inscribir_capitan, url: datos.enlaceInvitacion } : undefined,
 		enlaces: [
@@ -477,7 +491,7 @@ export function construirC3(datos: DatosC3): CorreoConstruido {
 		evento: datos.evento,
 		titulo: textos.titulo_c3,
 		vistaPrevia: textos.c3_aviso,
-		bloqueClave: [textos.c3_borrado_el, fechaYHora(datos.borradoEn, datos.idioma)],
+		bloqueClave: [{ etiqueta: textos.c3_borrado_el, valor: fechaYHora(datos.borradoEn, datos.idioma) }],
 		accionPrincipal: { texto: textos.boton_verificar_ahora, url: datos.enlaceReanudacion },
 		detalles: [
 			{ etiqueta: textos.detalle_equipo, valor: datos.equipo.nombre },
@@ -526,8 +540,8 @@ export function construirC5(datos: DatosPago): CorreoConstruido {
 }
 
 /**
- * Cada valor va solo en su línea, con el rótulo encima: así se selecciona y se copia a la aplicación del banco sin
- * arrastrar nada más. Sin fecha límite (FR-059). El concepto no se traduce ni se recorta: «Equipo - Jugador».
+ * Cada dato va en una línea («Rótulo: valor») y el valor se puede seleccionar entero para copiarlo a la aplicación
+ * del banco. Sin fecha límite (FR-059). El concepto no se traduce ni se recorta: «Equipo - Jugador».
  * Los mensajes de error no repiten ningún dato.
  */
 function construirCorreoDePago(datos: DatosPago, motivo: 'pie_motivo_c4' | 'pie_motivo_c5'): CorreoConstruido {
@@ -545,14 +559,10 @@ function construirCorreoDePago(datos: DatosPago, motivo: 'pie_motivo_c4' | 'pie_
 		titulo: textos.titulo_c4_c5,
 		vistaPrevia: textos.pago_aviso,
 		bloqueClave: [
-			textos.pago_metodo,
-			textos.pago_transferencia,
-			textos.pago_importe,
-			enEuros(datos.importeCentimos),
-			textos.pago_iban,
-			iban,
-			textos.pago_concepto,
-			`${datos.equipo.nombre} - ${datos.jugador.nombre}`,
+			{ etiqueta: textos.pago_metodo, valor: textos.pago_transferencia },
+			{ etiqueta: textos.pago_importe, valor: enEuros(datos.importeCentimos) },
+			{ etiqueta: textos.pago_iban, valor: iban },
+			{ etiqueta: textos.pago_concepto, valor: `${datos.equipo.nombre} - ${datos.jugador.nombre}` },
 		],
 		aviso: textos.pago_aviso,
 		motivoPie: rellenar(textos[motivo], { equipo: datos.equipo.nombre }),
@@ -672,13 +682,13 @@ export function construirC6(datos: DatosC6): CorreoConstruido {
 		vistaPrevia: textos.pie_motivo_c6,
 		vistaPreviaAislada: true,
 		bloqueClave: [
-			`${textos.detalle_equipo}: ${datos.equipo.nombre}`,
-			`${textos.detalle_categoria}: ${nombreDeCategoria(datos.equipo.categoria, datos.idioma, 'C6')}`,
-			`${textos.detalle_menor}: ${datos.menor.nombre}`,
-			`${textos.detalle_nacimiento}: ${fechaSinHora(datos.menor.fechaNacimiento, datos.idioma)}`,
-			`${textos.detalle_autorizado}: ${fechaYHora(datos.autorizadoEn, datos.idioma)}`,
-			`${textos.detalle_correo_verificado}: ${datos.correoVerificado}`,
-			`${textos.detalle_version_privacidad}: ${datos.versionPrivacidad}`,
+			{ etiqueta: textos.detalle_equipo, valor: datos.equipo.nombre },
+			{ etiqueta: textos.detalle_categoria, valor: nombreDeCategoria(datos.equipo.categoria, datos.idioma, 'C6') },
+			{ etiqueta: textos.detalle_menor, valor: datos.menor.nombre },
+			{ etiqueta: textos.detalle_nacimiento, valor: fechaSinHora(datos.menor.fechaNacimiento, datos.idioma) },
+			{ etiqueta: textos.detalle_autorizado, valor: fechaYHora(datos.autorizadoEn, datos.idioma) },
+			{ etiqueta: textos.detalle_correo_verificado, valor: datos.correoVerificado },
+			{ etiqueta: textos.detalle_version_privacidad, valor: datos.versionPrivacidad },
 		],
 		autorizaciones: conPalabra(datos.autorizaciones, datos.idioma),
 		motivoPie: textos.pie_motivo_c6,
@@ -696,10 +706,10 @@ export function construirC7(datos: DatosC7): CorreoConstruido {
 		evento: datos.evento,
 		titulo: textos.titulo_c7,
 		bloqueClave: [
-			`${textos.detalle_equipo}: ${datos.equipo.nombre}`,
-			`${textos.detalle_categoria}: ${nombreDeCategoria(datos.equipo.categoria, datos.idioma, 'C7')}`,
-			`${textos.detalle_fechas}: ${datos.celebracion.fechas}`,
-			`${textos.detalle_lugar}: ${datos.celebracion.lugar}`,
+			{ etiqueta: textos.detalle_equipo, valor: datos.equipo.nombre },
+			{ etiqueta: textos.detalle_categoria, valor: nombreDeCategoria(datos.equipo.categoria, datos.idioma, 'C7') },
+			{ etiqueta: textos.detalle_fechas, valor: datos.celebracion.fechas },
+			{ etiqueta: textos.detalle_lugar, valor: datos.celebracion.lugar },
 		],
 		autorizaciones: resumenDeAceptado(datos.consentimientos, datos.idioma),
 		motivoPie: textos.pie_motivo_c7,

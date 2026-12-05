@@ -203,7 +203,7 @@ describe('E4 · un adulto se une a un equipo (US8)', () => {
 		assert.equal(c4.asunto, 'Cómo pagar la inscripción');
 		const centimos = Number(ejecutarSql("select importe_centimos from inscripciones.torneo where id = :'torneo'", { torneo: TORNEO_ACTUAL }));
 		const lineas = c4.texto.split('\n');
-		for (const dato of ['Los Cometas E4 - Marta García Prueba', `${centimos / 100} €`, 'IBAN-DE-PRUEBA']) {
+		for (const dato of ['Concepto: Los Cometas E4 - Marta García Prueba', `Importe: ${centimos / 100} €`, 'IBAN: IBAN-DE-PRUEBA']) {
 			assert.ok(lineas.includes(dato), dato);
 		}
 		assert.equal(correosEnCola('marta.c4.e4@example.test'), 'C4:enviado');

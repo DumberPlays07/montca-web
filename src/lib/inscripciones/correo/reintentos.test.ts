@@ -292,7 +292,7 @@ describe('reintentarCorreos · C3, el recordatorio a las 24 h (T129, FR-049)', (
 		assert.equal(c3.para, 'tutora@example.test');
 		assert.equal(c3.responderA, 'contacto@montca.example');
 		assert.ok(c3.texto.includes(`https://montca.example/inscripcio/verificar/#v=${REANUDACION}`), c3.texto);
-		assert.ok(c3.texto.includes("La inscripció s'esborrarà el"), c3.texto);
+		assert.ok(c3.texto.includes('Esborrat previst: '), c3.texto);
 		assert.match(c3.texto, /4 de desembre.*11:00/s);
 		assert.ok(!c3.asunto.includes('Menor de Prueba'), 'el nombre del menor no va en el asunto');
 	});

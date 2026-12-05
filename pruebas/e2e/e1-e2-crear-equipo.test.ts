@@ -227,7 +227,7 @@ describe('E1 y E2 · crear un equipo (US1)', () => {
 		// C4 (T143): al capitán, con el concepto exacto, el importe del torneo y el IBAN de la configuración.
 		assert.equal(c4.para, 'halcon.e2e@example.test');
 		assert.equal(c4.asunto, 'Cómo pagar la inscripción');
-		for (const dato of ['Los Halcones E2E - Luis Gil', importeDelTorneo(), 'IBAN-DE-PRUEBA']) {
+		for (const dato of ['Concepto: Los Halcones E2E - Luis Gil', `Importe: ${importeDelTorneo()}`, 'IBAN: IBAN-DE-PRUEBA']) {
 			assert.ok(c4.texto.split('\n').includes(dato), dato);
 		}
 		assert.equal(c1.para, 'halcon.e2e@example.test');
@@ -376,7 +376,7 @@ describe('E1 y E2 · crear un equipo (US1)', () => {
 			assert.equal(proveedor.enviados.length, 2);
 			const c4 = proveedor.enviados.find((correo) => correo.asunto === 'Cómo pagar la inscripción');
 			assert.equal(c4?.para, CORREO_CAPITAN);
-			for (const dato of [`${NOMBRE} - Rosa Vidal`, importeDelTorneo(), 'IBAN-DE-PRUEBA']) {
+			for (const dato of [`Concepto: ${NOMBRE} - Rosa Vidal`, `Importe: ${importeDelTorneo()}`, 'IBAN: IBAN-DE-PRUEBA']) {
 				assert.ok(c4?.texto.split('\n').includes(dato), dato);
 			}
 			const c1 = proveedor.enviados.find((correo) => correo !== c4)!;

@@ -142,7 +142,7 @@ describe('E6 · recordatorio a las 24 h y borrado a las 48 h', () => {
 		assert.equal(primera.length, 1);
 		const [c3] = primera;
 		assert.ok(c3.texto.includes(`/es/inscripcio/verificar/#v=${tokenReanudacion}`), c3.texto);
-		assert.ok(c3.texto.includes('La inscripción se borrará el'), c3.texto);
+		assert.ok(c3.texto.includes('Borrado previsto: '), c3.texto);
 		assert.ok(!c3.asunto.includes(MENOR));
 		assert.ok(!c3.texto.includes(codigo) && !c3.texto.includes('TEXTO-DE-SALUD-DE-PRUEBA'));
 
