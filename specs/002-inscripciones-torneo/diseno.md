@@ -747,6 +747,23 @@ Cuando llega la fecha, la fila pasa arriba del todo como aviso Pedra. Al pulsar 
 
 Mismo patrón para «Esborrar els registres d'autorització» (03/01/2028) con su lista.
 
+**Frases del borrado** (aprobadas el 05/12/2026):
+
+| Caso | Valencià | Castellano |
+|---|---|---|
+| Botón de la fila | Esborrar… | Borrar… |
+| Fila hecha | Fet el {fecha}. | Hecho el {fecha}. |
+| Fila hecha, sin fecha (inscripciones, ya borrados los registros) | Ja està fet. | Ya está hecho. |
+| Registros: se borra | S'esborraran: els registres d'autorització (amb les dades de la verificació del correu) i el registre d'administració del torneig. | Se borrarán: los registros de autorización (con los datos de la verificación del correo) y el registro de administración del torneo. |
+| Registros: se conserva | Es conserven: els permisos d'imatge vigents, la llista de persones que volen rebre informació de futures activitats i l'anotació d'aquest esborrat. | Se conservan: los permisos de imagen vigentes, la lista de personas que quieren recibir información de futuras actividades y la anotación de este borrado. |
+| Anuncio, inscripciones | S'han esborrat les dades d'inscripció. | Se han borrado los datos de inscripción. |
+| Anuncio, registros | S'han esborrat els registres d'autorització. | Se han borrado los registros de autorización. |
+| `inscripciones_sin_borrar` | Primer cal esborrar les dades d'inscripció. | Primero hay que borrar los datos de inscripción. |
+| `plazo_no_cumplido` | Encara no es pot esborrar. Disponible a partir del {fecha}. | Todavía no se puede borrar. Disponible a partir del {fecha}. |
+| `confirmacion_incorrecta` | El nom no coincideix. Cal escriure'l tal com apareix. | El nombre no coincide. Hay que escribirlo tal como aparece. |
+
+Una fila hecha enseña la fecha del borrado, queda abajo con el botón desactivado y no vuelve a salir como aviso. El correo de aviso va solo en valenciano: «Des del {fecha} es pot usar el botó «{boton}» del panell.» y «Cal esborrar també les exportacions fetes fora de la web (fulls de càlcul, llistes per a l'asseguradora…).», donde `{boton}` es el título de la fila.
+
 | Estado | Qué se ve |
 |---|---|
 | Carga | «Carregant les inscripcions…» con la estructura reservada |

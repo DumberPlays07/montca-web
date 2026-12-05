@@ -112,6 +112,26 @@ const PROPIAS: Fila[] = [
 	['panel_aviso_inscripciones_abiertas', 'Inscripcions obertes', 'Inscripciones abiertas'],
 	['panel_abrir_confirmar', "Es podran crear equips i inscriure's fins al {fecha}.", 'Se podrán crear equipos e inscribirse hasta el {fecha}.'],
 	['panel_obrir', 'Obrir', 'Abrir'],
+	// Borrado por plazos (T183, US19).
+	['panel_borrado_titulo_inscripciones', "Esborrar les dades d'inscripció", 'Borrar los datos de inscripción'],
+	['panel_borrado_titulo_registros', "Esborrar els registres d'autorització", 'Borrar los registros de autorización'],
+	['panel_borrado_seccion', 'Esborrat de dades', 'Borrado de datos'],
+	['panel_borrado_disponible_desde', 'Disponible a partir del {fecha}.', 'Disponible a partir del {fecha}.'],
+	['panel_borrado_boton', 'Esborrar…', 'Borrar…'],
+	['panel_borrado_hecho', 'Fet el {fecha}.', 'Hecho el {fecha}.'],
+	['panel_borrado_hecho_sin_fecha', 'Ja està fet.', 'Ya está hecho.'],
+	['panel_borrado_se_borra_inscripciones', "S'esborraran: equips, jugadors, tutors, contactes d'emergència, dades de salut, pagaments i la llista de qui no pot eixir en fotos.", 'Se borrarán: equipos, jugadores, tutores, contactos de emergencia, datos de salud, pagos y la lista de quién no puede salir en fotos.'],
+	['panel_borrado_se_conserva_inscripciones', "Es conserven: els registres d'autorització, les imatges autoritzades i la llista de futures activitats.", 'Se conservan: los registros de autorización, las imágenes autorizadas y la lista de futuras actividades.'],
+	['panel_borrado_se_borra_registros', "S'esborraran: els registres d'autorització (amb les dades de la verificació del correu) i el registre d'administració del torneig.", 'Se borrarán: los registros de autorización (con los datos de la verificación del correo) y el registro de administración del torneo.'],
+	['panel_borrado_se_conserva_registros', "Es conserven: els permisos d'imatge vigents, la llista de persones que volen rebre informació de futures activitats i l'anotació d'aquest esborrat.", 'Se conservan: los permisos de imagen vigentes, la lista de personas que quieren recibir información de futuras actividades y la anotación de este borrado.'],
+	['panel_borrado_no_deshacer', 'No es pot desfer. Cal esborrar també les exportacions fetes fora de la web.', 'No se puede deshacer. Hay que borrar también las exportaciones hechas fuera de la web.'],
+	['panel_borrado_escribir', 'Per a confirmar, cal escriure: {nombre}', 'Para confirmar, hay que escribir: {nombre}'],
+	['panel_borrado_definitivo', 'Esborrar definitivament', 'Borrar definitivamente'],
+	['panel_borrado_anuncio_inscripciones', "S'han esborrat les dades d'inscripció.", 'Se han borrado los datos de inscripción.'],
+	['panel_borrado_anuncio_registros', "S'han esborrat els registres d'autorització.", 'Se han borrado los registros de autorización.'],
+	['panel_error_inscripciones_sin_borrar', "Primer cal esborrar les dades d'inscripció.", 'Primero hay que borrar los datos de inscripción.'],
+	['panel_error_plazo_no_cumplido', 'Encara no es pot esborrar. Disponible a partir del {fecha}.', 'Todavía no se puede borrar. Disponible a partir del {fecha}.'],
+	['panel_error_confirmacion_incorrecta', "El nom no coincideix. Cal escriure'l tal com apareix.", 'El nombre no coincide. Hay que escribirlo tal como aparece.'],
 ];
 
 /** Lo que S8 dice con frases que ya existen: no se duplican. */
