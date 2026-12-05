@@ -2917,7 +2917,7 @@ export function iniciarRecuperarEnlace(formulario: HTMLFormElement, opciones: { 
 	const correo = formulario.querySelector<HTMLInputElement>('input[name="correo"]');
 	const boton = formulario.querySelector<HTMLElement>('[data-boton-enviar]');
 	const respuesta = formulario.querySelector<HTMLElement>('[data-respuesta]');
-	const aviso = formulario.querySelector<HTMLElement>('[data-aviso]');
+	const aviso = formulario.querySelector<HTMLElement>('[data-aviso-envio]');
 	if (codigo === null || correo === null || boton === null) {
 		return;
 	}

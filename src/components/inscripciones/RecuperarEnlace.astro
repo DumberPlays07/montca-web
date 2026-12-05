@@ -9,7 +9,7 @@
  * ── Lo que usa el script (T192) ──
  * `form#<id>[data-recuperar-enlace]`, con los campos `codigo` (`#<id>-codigo`) y `correo` (`#<id>-correo`), cada uno
  * con su error `<campo>-error`; el botón `[data-boton-enviar]`; la respuesta `[data-respuesta]` (oculta, siempre la
- * misma, coincidan o no) y el aviso de límite o de fallo `[data-aviso]` con `[data-texto-aviso]`. Las dos regiones
+ * misma, coincidan o no) y el aviso de límite o de fallo `[data-aviso-envio]` con `[data-texto-aviso]`. Las dos regiones
  * `role="status"` están siempre en la página, vacías.
  */
 import AvisoFormulario from './AvisoFormulario.astro';
@@ -37,7 +37,7 @@ const { id, textos } = Astro.props;
 				<p>{textos.respuesta}</p>
 			</AvisoFormulario>
 		</div>
-		<div data-aviso hidden>
+		<div data-aviso-envio hidden>
 			<AvisoFormulario>
 				<p data-texto-aviso></p>
 			</AvisoFormulario>
@@ -55,7 +55,7 @@ const { id, textos } = Astro.props;
 	}
 
 	[data-respuesta][hidden],
-	[data-aviso][hidden] {
+	[data-aviso-envio][hidden] {
 		display: none;
 	}
 </style>

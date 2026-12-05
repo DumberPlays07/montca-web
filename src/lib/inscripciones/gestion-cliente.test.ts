@@ -219,12 +219,13 @@ describe('«He perdut l’enllaç del panell»', () => {
 			...campo('codigo'),
 			...campo('correo'),
 			el('button', { 'data-boton-enviar': '', 'data-texto': 'Enviar', 'data-texto-ocupado': 'Enviant…' }),
-			el('div', { 'data-respuesta': '' }),
-			el('div', { 'data-aviso': '' }, el('p', { 'data-texto-aviso': '' })),
+			el('div', { 'data-respuesta': '' }, el('div', { 'data-aviso': 'informacion' })),
+			el('div', { 'data-aviso-envio': '' }, el('div', { 'data-aviso': 'informacion' }, el('p', { 'data-texto-aviso': '' }))),
 		);
 		Nodo.raiz = formulario;
 		const respuesta = formulario.querySelector('[data-respuesta]')!;
-		const aviso = formulario.querySelector('[data-aviso]')!;
+		const aviso = formulario.querySelector('[data-aviso-envio]')!;
+		const dentro = respuesta.querySelector('[data-aviso]')!;
 		respuesta.hidden = aviso.hidden = true;
 		const llamadas: Array<{ ruta: string; cuerpo: object }> = [];
 		iniciarRecuperarEnlace(formulario as never, {
@@ -243,7 +244,7 @@ describe('«He perdut l’enllaç del panell»', () => {
 			formulario.emitir('submit');
 			await tic();
 		};
-		return { uno, enviar, llamadas, respuesta, aviso };
+		return { uno, enviar, llamadas, respuesta, aviso, dentro };
 	}
 
 	it('envía el código sin espacios, el correo y el idioma, y enseña la respuesta de siempre', async () => {
@@ -251,6 +252,7 @@ describe('«He perdut l’enllaç del panell»', () => {
 		await r.enviar('004 217', ' capitan@ejemplo.test ');
 		assert.deepEqual(r.llamadas, [{ ruta: '/api/gestion/recuperar', cuerpo: { codigo: '004217', correo: 'capitan@ejemplo.test', idioma: 'es' } }]);
 		assert.equal(r.respuesta.hidden, false);
+		assert.equal(r.dentro.hidden, false, 'el aviso que lleva dentro la respuesta no se esconde');
 		assert.equal(r.aviso.hidden, true);
 	});
 
