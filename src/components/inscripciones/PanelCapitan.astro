@@ -1,0 +1,267 @@
+---
+/**
+ * Panel del capitán (T190, US20, diseno.md S7, FR-073 y FR-074): solo lectura, frases neutras. Primero el estado del
+ * equipo, después los jugadores con su nombre y su estado, cómo apuntarse y el aviso de que el enlace es privado.
+ * No hay nada que parezca editable ni un botón para compartir el panel (D3).
+ *
+ * Ni el nombre del equipo ni el de ningún jugador están en el HTML publicado (FR-088): los escribe el script.
+ *
+ * ── Lo que usa el script (T192) ──
+ * Raíz: `[data-panel-capitan]`, con `data-categorias` (id y nombre) y `data-torneo` (para el mensaje de compartir).
+ * Se ve una sola parte a la vez:
+ *   1. `[data-estado-carga]` con la cabecera (`[data-cabecera-equipo]`).
+ *   2. `[data-panel-contenido]`: categoría, `[data-estat]`, `[data-estado-titulo]`, `[data-estado-frase]`, el marcador y
+ *      `[data-marcador-texto]`; `[data-resumen]`, `[data-lista-jugadores]` (una fila de la plantilla de su estado),
+ *      `[data-sin-jugadores]` y `[data-nota-pendiente]`; `[data-seccion-compartir]` con el `BloqueCompartir`
+ *      `#gestion-compartir`, o `[data-sin-plazas]` con las inscripciones cerradas.
+ *   3. Pantallas `#gestion-enlace-no-valido` (con el formulario `#gestion-recuperar`) y `#gestion-servicio-caido`.
+ */
+import EstatInscripcio from '../eventos/EstatInscripcio.astro';
+import Icono from '../Icono.astro';
+import { type Idioma } from '../textos-navegacion';
+import type { EstadoInscripcion } from '../../lib/eventos/estado';
+import AvisoFormulario from './AvisoFormulario.astro';
+import BloqueCompartir from './BloqueCompartir.astro';
+import EtiquetaEstado from './EtiquetaEstado.astro';
+import './formulario.css';
+import MarcadorPlazasEquipo from './MarcadorPlazasEquipo.astro';
+import PantallaEstado from './PantallaEstado.astro';
+import RecuperarEnlace from './RecuperarEnlace.astro';
+import type { TextosPanelCapitan } from './tipos-inscripciones';
+
+interface Props {
+	lang: Idioma;
+	textos: TextosPanelCapitan;
+	/** Id y nombre de cada categoría en el idioma de la página. */
+	categorias: ReadonlyArray<{ id: string; nombre: string }>;
+	/** Nombre del torneo, para el mensaje de «Compartir». */
+	torneo: string;
+	maximoDeJugadores: number;
+	/** Estado calculado al construir; el script pone el que diga la base antes de enseñarlo. */
+	inscripcion: { estado: EstadoInscripcion; apertura: string; cierre: string };
+	/** `null` sin número de WhatsApp. */
+	enlaceWhatsapp: string | null;
+}
+
+const { lang, textos, categorias, torneo, maximoDeJugadores, inscripcion, enlaceWhatsapp } = Astro.props;
+
+const estados = ['pagado', 'inscrito_pendiente_pago', 'pendiente_verificacion'] as const;
+---
+
+<div class="panel" data-panel-capitan data-idioma={lang} data-categorias={JSON.stringify(categorias)} data-torneo={torneo}>
+	<header class="cabecera" data-cabecera-equipo>
+		<p class="etiqueta">{textos.titulo}</p>
+		<h1 class="nombre" data-equipo-nombre tabindex="-1">
+			<span class="esqueleto" aria-hidden="true"></span>
+			<span class="solo-lectores">{textos.cargando}</span>
+		</h1>
+	</header>
+
+	<div class="carga" data-estado-carga role="status">
+		<p>{textos.cargando}</p>
+	</div>
+
+	<div class="contenido" data-panel-contenido hidden>
+		<p data-equipo-categoria></p>
+		<EstatInscripcio lang={lang} estado={inscripcion.estado} apertura={inscripcion.apertura} cierre={inscripcion.cierre} />
+
+		<section class="estado" aria-labelledby="gestion-estado-titulo">
+			<h2 id="gestion-estado-titulo" data-estado-titulo></h2>
+			<p data-estado-frase></p>
+			<MarcadorPlazasEquipo plazas={maximoDeJugadores} />
+			<p class="cifras" data-marcador-texto></p>
+		</section>
+
+		<section class="jugadores" aria-labelledby="gestion-jugadores-titulo">
+			<h2 id="gestion-jugadores-titulo">{textos.jugadores}</h2>
+			<p data-resumen></p>
+			<ul data-lista-jugadores></ul>
+			<p data-sin-jugadores hidden>{textos.sinJugadores}</p>
+			<p data-nota-pendiente hidden>{textos.notaPendiente}</p>
+			{
+				estados.map((estado) => (
+					<template data-plantilla-jugador={estado}>
+						<li>
+							<span class="jugador" data-nombre />
+							<EtiquetaEstado estado={estado} texto={textos.estados[estado]} />
+						</li>
+					</template>
+				))
+			}
+		</section>
+
+		<section class="apuntarse" aria-labelledby="gestion-apuntarse-titulo" data-seccion-compartir>
+			<h2 id="gestion-apuntarse-titulo">{textos.apuntarse}</h2>
+			<BloqueCompartir id="gestion-compartir" textos={textos.compartir} />
+		</section>
+		<p data-sin-plazas hidden>{textos.cerradas}</p>
+
+		<AvisoFormulario tipo="privado" titulo={textos.privadoTitulo}>
+			<p>{textos.privadoTexto}</p>
+		</AvisoFormulario>
+
+		<div class="cambios">
+			<p>{textos.cambios}</p>
+			{
+				enlaceWhatsapp !== null && (
+					<a class="boton-secundario" href={enlaceWhatsapp}>
+						<Icono nombre="whatsapp" />
+						<span>{textos.whatsapp}</span>
+					</a>
+				)
+			}
+		</div>
+	</div>
+
+	<PantallaEstado id="gestion-enlace-no-valido" titulo={textos.enlaceNoValido} tipo="error" oculta>
+		<h2 class="titulo-recuperar">{textos.recuperarTitulo}</h2>
+		<RecuperarEnlace id="gestion-recuperar" textos={textos.recuperar} />
+	</PantallaEstado>
+
+	<PantallaEstado id="gestion-servicio-caido" titulo={textos.servicioCaido} tipo="error" oculta>
+		<button slot="accion" type="button" data-reintentar>{textos.reintentar}</button>
+	</PantallaEstado>
+</div>
+
+<style>
+	.panel,
+	.contenido,
+	.estado,
+	.jugadores,
+	.apuntarse,
+	.cambios {
+		display: flex;
+		flex-direction: column;
+		min-width: 0;
+		gap: var(--espacio-3);
+	}
+
+	.panel,
+	.contenido {
+		gap: var(--espacio-4);
+	}
+
+	[hidden] {
+		display: none !important;
+	}
+
+	.panel p,
+	.panel h2 {
+		margin: 0;
+		overflow-wrap: anywhere;
+	}
+
+	.panel h2 {
+		font-size: 1.25rem;
+	}
+
+	.etiqueta {
+		color: var(--color-verd-bosc);
+		font-size: 0.875rem;
+		font-weight: 600;
+		letter-spacing: 0.02em;
+	}
+
+	.nombre {
+		margin: var(--espacio-1) 0 0;
+		min-height: 1.15em;
+		font-size: clamp(2.25rem, 1.5rem + 3vw, 3.5rem);
+		font-weight: 800;
+		line-height: 1.05;
+		overflow-wrap: anywhere;
+	}
+
+	.esqueleto {
+		display: block;
+		width: 8em;
+		max-width: 100%;
+		height: 1em;
+		background: var(--color-herba-clara);
+		border-radius: var(--radio-senal);
+	}
+
+	.panel h2.titulo-recuperar {
+		margin-bottom: var(--espacio-3);
+	}
+
+	.solo-lectores {
+		position: absolute;
+		width: 1px;
+		height: 1px;
+		overflow: hidden;
+		clip-path: inset(50%);
+		white-space: nowrap;
+	}
+
+	/* Reserva el sitio del panel para que nada salte al llegar la respuesta. */
+	.carga {
+		min-height: 24rem;
+	}
+
+	/* Plano Herba clara: informa, no es una acción. */
+	.estado {
+		padding: var(--espacio-4);
+		background: var(--color-herba-clara);
+		border-radius: var(--radio-boton);
+	}
+
+	.cifras {
+		font-weight: 600;
+		font-variant-numeric: tabular-nums;
+	}
+
+	.jugadores ul {
+		margin: 0;
+		padding: 0;
+		list-style: none;
+	}
+
+	.jugadores ul:empty {
+		display: none;
+	}
+
+	/* Fila de solo lectura: nombre y estado; la etiqueta baja si no cabe. */
+	.jugadores :global(li) {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		justify-content: space-between;
+		gap: var(--espacio-2);
+		min-height: var(--zona-tactil);
+		padding: var(--espacio-2) 0;
+		border-bottom: 1px solid var(--color-linea);
+	}
+
+	.jugadores :global(.jugador) {
+		min-width: 0;
+		font-weight: 600;
+		overflow-wrap: anywhere;
+	}
+
+	.cambios {
+		align-items: flex-start;
+	}
+
+	/* Botón secundario (verde) de DESIGN.md. */
+	.boton-secundario {
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+		gap: var(--espacio-2);
+		min-height: var(--zona-tactil);
+		padding: 0 var(--espacio-6);
+		background: var(--color-verd-bosc);
+		color: var(--color-boira);
+		font-weight: 600;
+		text-decoration: none;
+		border-radius: var(--radio-boton);
+		transition: background-color var(--transicion);
+	}
+
+	.boton-secundario:hover,
+	.boton-secundario:active {
+		background: var(--color-tinta);
+		text-decoration: underline;
+		text-decoration-thickness: 2px;
+	}
+</style>

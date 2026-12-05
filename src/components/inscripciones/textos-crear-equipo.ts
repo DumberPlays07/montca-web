@@ -22,6 +22,7 @@ import type {
 	TextosFormularioCrearEquipo,
 	TextosPortalInscripcion,
 } from './tipos-inscripciones.ts';
+import { textosRecuperarEnlace } from './textos-gestion.ts';
 import { rellenar, t } from './textos-inscripciones.ts';
 
 export function textosFormularioCrearEquipo(lang: Idioma, fechaCierre: string): TextosFormularioCrearEquipo {
@@ -76,6 +77,8 @@ export function textosPortalInscripcion(lang: Idioma): TextosPortalInscripcion {
 		titulo: t(lang, 'portal_titulo'),
 		crearTitulo: t(lang, 'portal_crear_titulo'),
 		crearIntro: t(lang, 'portal_crear_intro'),
+		recuperarTitulo: t(lang, 'recuperar_titulo'),
+		recuperar: textosRecuperarEnlace(lang),
 	};
 }
 

@@ -5,8 +5,8 @@
  * Lleva el estado de las inscripciones (`EstatInscripcio` de la 001) y «Crear un equip»: el mismo bloque
  * de categorías de la página del torneo (`PlazasPorCategoria`, US18), con contador y un botón por categoría.
  * «Tinc un codi d'equip» (US6) usa `EntrarConCodigo` y sale también con las categorías completas (quien ya
- * tiene un equipo aún puede unirse); solo se quita con las inscripciones cerradas o por abrir. Queda el hueco,
- * vacío y comentado, de «He perdut l'enllaç del panell» (US20); se rellena en su tarea, sin tocar lo de arriba.
+ * tiene un equipo aún puede unirse); solo se quita con las inscripciones cerradas o por abrir. «He perdut l'enllaç
+ * del panell» (US20) es un desplegable que sale siempre.
  *
  * Ningún texto está escrito aquí: llegan en `textos` (diccionario, T054). El estado y la fecha de
  * cierre salen de los datos del evento (`src/content/eventos/`).
@@ -20,7 +20,7 @@
  *     cerradas, completas o por abrir, el script lo oculta (diseno.md P, tabla de estados).
  *   - `[data-plazas-evento]` es el bloque de categorías: contador y botón de cada una (ver `PlazasPorCategoria`).
  * El bloque de crear equipo es `#portal-crear`; el del código, `#portal-codigo` (`[data-seccion-codigo]`, con el
- * formulario `#portal-codigo-formulario`: ver `EntrarConCodigo`); el de recuperar el panel será `#portal-recuperar`.
+ * formulario `#portal-codigo-formulario`: ver `EntrarConCodigo`); el de recuperar el panel es `#portal-recuperar` (ver `RecuperarEnlace`).
  * `[data-seccion-codigo]` lo oculta el script con `tancades` o `proximament`, también si el cierre llega de la base.
  */
 import EnlaceVolver from '../EnlaceVolver.astro';
@@ -30,6 +30,7 @@ import PlazasPorCategoria from '../eventos/PlazasPorCategoria.astro';
 import type { DatosEvento } from '../eventos/tipos';
 import { calcularEstado } from '../../lib/eventos/estado';
 import EntrarConCodigo from './EntrarConCodigo.astro';
+import RecuperarEnlace from './RecuperarEnlace.astro';
 import type { TextosPortalInscripcion } from './tipos-inscripciones';
 
 interface Props {
@@ -81,7 +82,11 @@ const sinCodigo = estado === 'tancades' || estado === 'proximament';
 		<EntrarConCodigo lang={lang} id="portal-codigo-formulario" conTitulo />
 	</section>
 
-	{/* US20 · «He perdut l'enllaç del panell»: `#portal-recuperar`, desplegable con código, correo y «Enviar l'enllaç». Visible también con las inscripciones cerradas. */}
+	{/* US20 (diseno.md P): visible también con las inscripciones cerradas o la categoría completa. */}
+	<details class="recuperar" id="portal-recuperar">
+		<summary>{textos.recuperarTitulo}</summary>
+		<RecuperarEnlace id="portal-recuperar-formulario" textos={textos.recuperar} />
+	</details>
 </div>
 
 <style>
@@ -116,6 +121,24 @@ const sinCodigo = estado === 'tancades' || estado === 'proximament';
 
 	.vias p {
 		max-width: 60ch;
+	}
+
+	.recuperar {
+		align-self: stretch;
+		max-width: 40rem;
+		margin-top: var(--espacio-4);
+	}
+
+	/* La fila que despliega: 44 px de alto y el triángulo del navegador. */
+	.recuperar summary {
+		padding: var(--espacio-3) 0;
+		min-height: var(--zona-tactil);
+		font-weight: 600;
+		cursor: pointer;
+	}
+
+	.recuperar[open] summary {
+		margin-bottom: var(--espacio-2);
 	}
 
 	/* Las categorías ocupan el ancho, como en la página del torneo. */

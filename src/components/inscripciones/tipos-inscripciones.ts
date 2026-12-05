@@ -97,6 +97,42 @@ export interface TextosPortalInscripcion {
 	titulo: string;
 	crearTitulo: string;
 	crearIntro: string;
+	/** «He perdut l'enllaç del panell»: el título del desplegable. */
+	recuperarTitulo: string;
+	recuperar: TextosRecuperarEnlace;
+}
+
+/** Textos de `RecuperarEnlace` (diseno.md P). Vosté: es un formulario. */
+export interface TextosRecuperarEnlace {
+	etiquetaCodigo: string;
+	etiquetaCorreo: string;
+	boton: string;
+	enviando: string;
+	/** La respuesta de siempre: no dice si el código y el correo coinciden (FR-075). */
+	respuesta: string;
+}
+
+/** Textos fijos de `PanelCapitan` (diseno.md S7). Frases neutras, salvo las del formulario de recuperar. */
+export interface TextosPanelCapitan {
+	titulo: string;
+	cargando: string;
+	jugadores: string;
+	sinJugadores: string;
+	notaPendiente: string;
+	estados: Record<'pagado' | 'inscrito_pendiente_pago' | 'pendiente_verificacion', string>;
+	apuntarse: string;
+	compartir: TextosBloqueCompartir;
+	/** Con las inscripciones cerradas, en lugar del bloque de compartir. */
+	cerradas: string;
+	privadoTitulo: string;
+	privadoTexto: string;
+	cambios: string;
+	whatsapp: string;
+	enlaceNoValido: string;
+	recuperarTitulo: string;
+	recuperar: TextosRecuperarEnlace;
+	servicioCaido: string;
+	reintentar: string;
 }
 
 /** Textos de interfaz de `PaginaUnirse` (diseno.md S3, «Página de unirse»). Vosté: es un formulario. */

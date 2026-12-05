@@ -1,0 +1,52 @@
+---
+/**
+ * Marcador de plazas del equipo (T190, diseno.md S7): una marca de pintura por plaza, rellenas las de los jugadores
+ * que cuentan y con borde `linea` las libres, con una separación después de la que marca el mínimo. Es decorativo
+ * (`aria-hidden`): el texto de al lado dice lo mismo.
+ *
+ * ── Lo que rellena el script (T192) ──
+ * Hay `plazas` marcas `[data-marca]` en orden. El script oculta las que pasan del máximo de la categoría, pone
+ * `data-ocupada` a las primeras (una por jugador que cuenta) y `data-minimo` a la que hace el mínimo.
+ */
+interface Props {
+	/** El mayor máximo de jugadores de las categorías del torneo. */
+	plazas: number;
+}
+
+const { plazas } = Astro.props;
+---
+
+<div class="marcador" aria-hidden="true" data-marcador>
+	{Array.from({ length: plazas }, () => <span class="marca" data-marca />)}
+</div>
+
+<style>
+	/* A 360 px caben 12 marcas de 18 px con 4 px de separación; en columnas más estrechas, encogen. */
+	.marcador {
+		display: flex;
+		gap: var(--espacio-1);
+		min-width: 0;
+	}
+
+	.marca {
+		box-sizing: border-box;
+		flex: 0 1 1.125rem;
+		min-width: 0;
+		height: 0.75rem;
+		border: 2px solid var(--color-linea);
+	}
+
+	.marca[hidden] {
+		display: none;
+	}
+
+	.marca[data-ocupada] {
+		background: var(--color-verd-bosc);
+		border-color: var(--color-verd-bosc);
+	}
+
+	/* La separación que señala el mínimo. */
+	.marca[data-minimo] {
+		margin-right: var(--espacio-2);
+	}
+</style>
