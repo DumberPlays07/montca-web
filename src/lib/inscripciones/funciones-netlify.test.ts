@@ -124,8 +124,7 @@ describe('rutas que todavía responden no_implementado', () => {
 	// ESTE TEST TIENE QUE QUEDAR VACÍO ANTES DE ABRIR LAS INSCRIPCIONES. Cada tarea que añade el caso
 	// de uso de un endpoint lo quita de esta lista; mientras una ruta siga aquí, responde 501 y la
 	// interfaz mostraría «servicio caído». Con la lista vacía, se puede borrar el 501 de `http.ts`.
-	const PENDIENTES_DE_CASO_DE_USO = [
-		'/api/admin/borrado',
+	const PENDIENTES_DE_CASO_DE_USO: string[] = [
 	];
 
 	it('lasRutasDeLasFunctionsQueDan501SonLasDeLaLista', async () => {

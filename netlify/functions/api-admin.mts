@@ -7,6 +7,7 @@
  */
 import textosLegalesGenerados from '../../src/content/legal/textos-legales.generated.json' with { type: 'json' };
 import { manejarApiAdmin, type CasoDeUsoAdmin } from '../../src/lib/inscripciones/api-admin.ts';
+import { casoBorrado } from '../../src/lib/inscripciones/casos-de-uso/admin-borrado.ts';
 import { casoCorreos } from '../../src/lib/inscripciones/casos-de-uso/admin-correos.ts';
 import { casoBorrarEquipo, casoRenombrarEquipo } from '../../src/lib/inscripciones/casos-de-uso/admin-equipo.ts';
 import { casoCambiarInscripciones } from '../../src/lib/inscripciones/casos-de-uso/admin-inscripciones.ts';
@@ -44,6 +45,7 @@ const casos: Record<string, CasoDeUsoAdmin> = {
 	'equipo/borrar': casoBorrarEquipo(),
 	inscripciones: casoCambiarInscripciones(),
 	correos: casoCorreos(),
+	borrado: casoBorrado(),
 };
 
 export default async (peticion: Request, contexto: Context): Promise<Response> =>

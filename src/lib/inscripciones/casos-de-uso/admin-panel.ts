@@ -48,7 +48,13 @@ export const accionPanel: AccionAdmin = async ({ cuerpo, webmasterId, configurac
 			maxEquipos: categoria.max_equipos,
 			equiposList: lista(categoria.equipos_lista).map(equipoDelPanel),
 		})),
-		avisosBorrado: lista(rpc.avisos_borrado).map((aviso) => ({ tipo: aviso.tipo, fecha: aviso.fecha, disponible: aviso.disponible })),
+		avisosBorrado: lista(rpc.avisos_borrado).map((aviso) => ({
+			tipo: aviso.tipo,
+			fecha: aviso.fecha,
+			disponible: aviso.disponible,
+			hecho: aviso.hecho,
+			hechoEn: aviso.hecho_en,
+		})),
 		correosFallidos: rpc.correos_fallidos,
 	});
 };
