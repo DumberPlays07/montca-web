@@ -1198,7 +1198,19 @@ export function iniciarPanel(raiz: HTMLElement, opciones: OpcionesPanel): void {
 		} else if (cierrePasado()) {
 			pedirFechaDeCierre();
 		} else {
-			void abrirInscripciones();
+			confirmar({
+				hueco: uno('[data-hueco-estado]'),
+				pregunta: texto('panel_abrir_confirmar', {
+					fecha: new Intl.DateTimeFormat(lang, { timeZone: 'Europe/Madrid', day: 'numeric', month: 'long' }).format(new Date(torneo.cierreEfectivo!)),
+				}),
+				boton: texto('panel_obrir'),
+				volverA: alternar,
+				accion: async () => {
+					// Los fallos se dicen donde siempre: en la fila o en los campos de la fecha.
+					void abrirInscripciones();
+					return null;
+				},
+			});
 		}
 	});
 

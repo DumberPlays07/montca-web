@@ -696,6 +696,7 @@ Frases neutras. Móvil primero también: se usa con la app del banco al lado. Si
 **Abrir y cerrar (HU-16):**
 
 - «Tancar les inscripcions» pide confirmar: «Ningú no podrà crear equips ni inscriure's. Els pagaments es poden continuar marcant. [Tancar] [Cancel·lar]».
+- «Obrir les inscripcions», si el cierre aún no ha pasado, también pide confirmar (aprobado el 05/12/2026): «Es podran crear equips i inscriure's fins al {fecha}. [Obrir] [Cancel·lar]» / «Se podrán crear equipos e inscribirse hasta el {fecha}. [Abrir] [Cancelar]», con `{fecha}` como en la línea de estado («20 de desembre»). Si el cierre ya ha pasado, el formulario de la fecha nueva hace de confirmación.
 - **Sin IBAN configurado** (`ibanConfigurado: false`, FR-060): «Obrir les inscripcions» sale desactivado y, debajo, en un aviso Pedra: «No es poden obrir les inscripcions: falta el compte bancari (IBAN) per als correus de pagament. Cal configurar-lo a Netlify.» Si se llega a pulsar igual (`iban_no_configurado`), la misma frase en la fila. Cerrar sigue disponible.
 - Con las inscripciones cerradas, la línea dice «Inscripcions tancades» (y «a mà» si `cerradaAMano`) y el botón es «Obrir les inscripcions». Si ya pasó el cierre, abrir pide fecha y hora nuevas (tres campos de fecha y uno de hora, hora de Madrid), encabezados por «Nova data de tancament», con la hora rotulada «Hora (de Madrid, per exemple 23:59)»; al abrir, el aviso «Inscripcions obertes»; con una fecha pasada: «La data de tancament ha de ser posterior a ara».
 

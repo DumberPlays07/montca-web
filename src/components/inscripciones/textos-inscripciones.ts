@@ -379,6 +379,7 @@ export const textosInscripciones = {
 		panel_sacar_confirmar: "Treure {nombre} de {equipo}? S'esborraran les seues dades i no es pot desfer.",
 		// Detalle del jugador.
 		panel_tancar: 'Tancar',
+		panel_obrir: 'Obrir',
 		panel_salud_titulo: 'Dades de salut · confidencials',
 		// Sin permiso de imagen.
 		panel_sin_imagen_titulo: "Sense permís d'imatge",
@@ -424,6 +425,7 @@ export const textosInscripciones = {
 		panel_inscripciones_cerradas_a_mano: 'Inscripcions tancades a mà',
 		panel_cerrar_inscripciones: 'Tancar les inscripcions',
 		panel_abrir_inscripciones: 'Obrir les inscripcions',
+		panel_abrir_confirmar: "Es podran crear equips i inscriure's fins al {fecha}.",
 		panel_cerrar_confirmar: "Ningú no podrà crear equips ni inscriure's. Els pagaments es poden continuar marcant.",
 		panel_error_iban_no_configurado:
 			'No es poden obrir les inscripcions: falta el compte bancari (IBAN) per als correus de pagament. Cal configurar-lo a Netlify.',
@@ -791,6 +793,7 @@ export const textosInscripciones = {
 		panel_sacar_confirmar: '¿Sacar a {nombre} de {equipo}? Se borrarán sus datos y no se puede deshacer.',
 		// Detalle del jugador.
 		panel_tancar: 'Cerrar',
+		panel_obrir: 'Abrir',
 		panel_salud_titulo: 'Datos de salud · confidenciales',
 		// Sin permiso de imagen.
 		panel_sin_imagen_titulo: 'Sin permiso de imagen',
@@ -835,6 +838,7 @@ export const textosInscripciones = {
 		panel_inscripciones_cerradas_a_mano: 'Inscripciones cerradas a mano',
 		panel_cerrar_inscripciones: 'Cerrar las inscripciones',
 		panel_abrir_inscripciones: 'Abrir las inscripciones',
+		panel_abrir_confirmar: 'Se podrán crear equipos e inscribirse hasta el {fecha}.',
 		panel_cerrar_confirmar: 'Nadie podrá crear equipos ni inscribirse. Los pagos se pueden seguir marcando.',
 		panel_error_iban_no_configurado:
 			'No se pueden abrir las inscripciones: falta la cuenta bancaria (IBAN) para los correos de pago. Hay que configurarla en Netlify.',

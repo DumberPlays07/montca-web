@@ -1339,9 +1339,18 @@ describe('panel · abrir y cerrar las inscripciones (FR-070, FR-060)', () => {
 		assert.equal(confirmacion(p)!.querySelector('[data-fallo]')!.textContent, t('ca', 'panel_error_desar'));
 	});
 
-	it('cerradas a mano y sin haber pasado el cierre: abre directamente y avisa', async () => {
+	it('cerradas a mano y sin haber pasado el cierre: abrir pide confirmar diciendo hasta cuándo, y avisa', async () => {
 		const p = await dentro({ panel: [CERRADAS_A_MANO, PANEL], inscripciones: [torneoOk({})] });
 		await p.pulsar(alternar(p));
+		assert.equal(escrituras(p).length, 0);
+		assert.equal(pregunta(p), "Es podran crear equips i inscriure's fins al 20 de desembre.");
+		assert.equal(confirmacion(p)!.querySelector('[data-si]')!.textContent, 'Obrir');
+		await cancelar(p);
+		assert.equal(escrituras(p).length, 0);
+		assert.equal(Nodo.enfocado, alternar(p));
+		await p.pulsar(alternar(p));
+		await confirmar(p);
+		assert.equal(confirmacion(p), null);
 		assert.deepEqual(escrituras(p)[0]!.cuerpo, { accion: 'abrir' });
 		assert.equal(linea(p), 'Inscripcions obertes fins al 20 de desembre a les 23:59');
 		assert.equal(anuncio(p), t('ca', 'panel_aviso_inscripciones_abiertas'));
@@ -1362,6 +1371,7 @@ describe('panel · abrir y cerrar las inscripciones (FR-070, FR-060)', () => {
 	it('iban_no_configurado al abrir: la misma frase en la fila', async () => {
 		const p = await dentro({ panel: [CERRADAS_A_MANO], inscripciones: [{ ok: false, error: 'iban_no_configurado' }] });
 		await p.pulsar(alternar(p));
+		await confirmar(p);
 		assert.equal(p.uno('[data-aviso-abrir]').hidden, false);
 		assert.equal(p.uno('[data-aviso-abrir]').textContent, t('ca', 'panel_error_iban_no_configurado'));
 		assert.equal(linea(p), t('ca', 'panel_inscripciones_cerradas_a_mano'));
@@ -1406,6 +1416,7 @@ describe('panel · abrir y cerrar las inscripciones (FR-070, FR-060)', () => {
 	it('cierre_en_el_pasado de la API: aparecen los campos con la frase en la fecha', async () => {
 		const p = await dentro({ panel: [CERRADAS_A_MANO], inscripciones: [{ ok: false, error: 'cierre_en_el_pasado' }] });
 		await p.pulsar(alternar(p));
+		await confirmar(p);
 		assert.equal(p.uno('[data-formulario-abrir]').hidden, false);
 		assert.equal(errorDe(p, 'panel-cierre-fecha'), t('ca', 'panel_error_cierre_en_el_pasado'));
 	});
@@ -1449,6 +1460,7 @@ describe('panel · el foco no se pierde cuando algo falla', () => {
 		assert.equal(Nodo.enfocado, p.uno('[data-reenviar-correo]'));
 		Nodo.enfocado = null;
 		await p.pulsar(alternar(p));
+		await confirmar(p);
 		assert.equal(Nodo.enfocado, alternar(p));
 	});
 

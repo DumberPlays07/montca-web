@@ -110,6 +110,8 @@ const PROPIAS: Fila[] = [
 	['panel_nueva_fecha_cierre', 'Nova data de tancament', 'Nueva fecha de cierre'],
 	['panel_hora_cierre', 'Hora (de Madrid, per exemple 23:59)', 'Hora (de Madrid, por ejemplo 23:59)'],
 	['panel_aviso_inscripciones_abiertas', 'Inscripcions obertes', 'Inscripciones abiertas'],
+	['panel_abrir_confirmar', "Es podran crear equips i inscriure's fins al {fecha}.", 'Se podrán crear equipos e inscribirse hasta el {fecha}.'],
+	['panel_obrir', 'Obrir', 'Abrir'],
 ];
 
 /** Lo que S8 dice con frases que ya existen: no se duplican. */
