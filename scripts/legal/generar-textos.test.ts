@@ -111,7 +111,8 @@ describe('las casillas (prueba 1 y 2 del contrato)', () => {
 		for (const [id, codigo] of ESPERADAS.filter(([, c]) => /^A\d$/.test(c))) {
 			const literal = new RegExp(`\\*\\*${codigo} · [^\\n]*\\n\\s+«([^»]+)»`).exec(anexo)?.[1];
 			assert.ok(literal, `no encuentro ${codigo} en el Anexo A`);
-			assert.equal(json.casillas[id].es.plantilla, `${literal}.`, `${codigo} no coincide con el Anexo A`);
+			// El Anexo A fija las palabras; el enlace a las normas (A2) no cambia ninguna.
+			assert.equal(json.casillas[id].es.plantilla.replace(/\[([^\]]+)\]\([^)]+\)/g, '$1'), `${literal}.`, `${codigo} no coincide con el Anexo A`);
 		}
 	});
 

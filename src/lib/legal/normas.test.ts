@@ -49,6 +49,8 @@ describe('normas del torneo', () => {
 		assert.equal(EVENTO.rutaNormas, RUTA);
 		assert.ok(CONSENTIMIENTOS.includes(`normas y condiciones de participación del {evento}](/es${RUTA})`), 'castellano');
 		assert.ok(CONSENTIMIENTOS.includes(`normes i condicions de participació del {evento}](${RUTA})`), 'valenciano');
+		assert.ok(CONSENTIMIENTOS.includes(`sus [normas, condiciones de participación](/es${RUTA}) y medidas`), 'A2 castellano');
+		assert.ok(CONSENTIMIENTOS.includes(`les seues [normes, condicions de participació](${RUTA}) i mesures`), 'A2 valenciano');
 		assert.doesNotMatch(CONSENTIMIENTOS, /\]\(\/ruta-de-las-normas\)/);
 		for (const pagina of [`src/pages${RUTA}index.astro`, `src/pages/es${RUTA}index.astro`]) {
 			assert.ok(existsSync(new URL(`../../../${pagina}`, import.meta.url)), pagina);

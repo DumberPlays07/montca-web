@@ -124,13 +124,13 @@ Los campos de salud del menor (alergias, lesiones actuales, enfermedad o circuns
 
 ### A2 · Autorización de participación · `participacion-menor-v2` · obligatoria
 
-- [ ] Autorizo al menor a participar en el torneo organizado por la Associació Juvenil i Esportiva Montca Actiu y manifiesto que conozco y acepto sus normas, condiciones de participación y medidas de seguridad.
+- [ ] Autorizo al menor a participar en el torneo organizado por la Associació Juvenil i Esportiva Montca Actiu y manifiesto que conozco y acepto sus [normas, condiciones de participación](/es/esdeveniments/torneig-nadal-2026/normes/) y medidas de seguridad.
 
 > Obligatoria. Sin esta autorización el menor no queda inscrito.
 
 **Versió en valencià · `participacion-menor-v2-ca`**
 
-- [ ] Autoritze el menor a participar en el torneig organitzat per l'Associació Juvenil i Esportiva Montca Actiu i manifeste que conec i accepte les seues normes, condicions de participació i mesures de seguretat.
+- [ ] Autoritze el menor a participar en el torneig organitzat per l'Associació Juvenil i Esportiva Montca Actiu i manifeste que conec i accepte les seues [normes, condicions de participació](/esdeveniments/torneig-nadal-2026/normes/) i mesures de seguretat.
 
 > Obligatòria. Sense aquesta autorització el menor no queda inscrit.
 
