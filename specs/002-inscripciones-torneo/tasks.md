@@ -463,7 +463,7 @@ description: "Tareas de la spec 002: inscripciones del Torneo de Navidad"
 - [x] T175 [US18] Pablo · `src/scripts/eventos-cliente.ts`: guarda `estado` con el recuento, lo pasa a `calcularEstado` en cada repintado y pinta la fecha de `cierreEfectivo` con `diaMes` de `fechas.ts`; con `sin-fuente` o `error`, como hoy
 - [x] T176 [US18] Pablo · Botón «Crear un equip» por categoría en `src/components/eventos/PlazasPorCategoria.astro` (secundario verde, nombre accesible con la categoría, enlace a `crear-equip/?categoria=<id>`; no sale con «Completa», `proximament`, `tancades` ni sin dirección de inscripción; sale con error de carga) y uso del mismo bloque en `PortalInscripcion.astro` en lugar del botón único de T058 (diseno.md pieza 9 y P, D2, FR-078)
 - [x] T177 [P] [US18] Saúl · Claves del botón por categoría y de los estados del portal (las dos completas, cerradas, error de plazas) en `textos-inscripciones.ts` (diseno.md P)
-- [ ] T178 [US18] Compartido · Comprobación manual: con `PUBLIC_FUENTE_PLAZAS=supabase` contra la base local, el contador cambia al recargar tras crear y borrar un equipo (menos de 1 minuto), «Completa» sin botón, cerrar a mano cambia la página del torneo a «tancades» sin publicar, y el estado se entiende sin color (US18, SC-009, quickstart M10)
+- [x] T178 [US18] Compartido · Comprobación manual: con `PUBLIC_FUENTE_PLAZAS=supabase` contra la base local, el contador cambia al recargar tras crear y borrar un equipo (menos de 1 minuto), «Completa» sin botón, cerrar a mano cambia la página del torneo a «tancades» sin publicar, y el estado se entiende sin color (US18, SC-009, quickstart M10) **Hecha (05/12/2026).**
 
 ---
 
@@ -513,7 +513,7 @@ description: "Tareas de la spec 002: inscripciones del Torneo de Navidad"
 - [ ] T200 [P] Compartido · Consola del navegador sin errores, pestaña de red sin peticiones fallidas y doble clic en cada «Enviar» con un solo resultado y un solo correo (quickstart M9 y M12, FR-018)
 - [ ] T201 Pablo · `/impeccable audit` de todas las pantallas nuevas, con los puntos O4 (errores sin color propio) y O5 (confirmar el primer pago sin pasar de 30 s, SC-014) de diseno.md
 - [ ] T202 Compartido · Prueba con personas: al menos 10 intentos de tutor (menos de 5 min, SC-001) y de capitán y adulto (menos de 3 min, SC-002) desde el móvil, anotando el resultado en el PR
-- [ ] T203 Compartido · Ruta real de las normas en lugar de `/ruta-de-las-normas` en `docs/legal/consentimientos.md` (punto abierto O7 de diseno.md; la casilla no se publica con un enlace roto)
+- [x] T203 Compartido · Ruta real de las normas en lugar de `/ruta-de-las-normas` en `docs/legal/consentimientos.md` (punto abierto O7 de diseno.md; la casilla no se publica con un enlace roto) **Hecha (05/12/2026).**
 - [ ] T204 Pablo · `/impeccable document` para añadir a `DESIGN.md` los componentes de formulario, las etiquetas de estado, el panel y la plantilla de correo (diseno.md §6)
 - [ ] T205 Compartido · Repasar los mensajes de spec.md contra `specs/002-inscripciones-torneo/checklists/requirements.md` y comparar los campos que recoge cada formulario y cada tabla con `docs/legal/tratamientos.md` (FR-087: ninguno de más); actualizar el estado de C-05 y C-06 en `docs/tareas.md`
 
@@ -525,23 +525,23 @@ description: "Tareas de la spec 002: inscripciones del Torneo de Navidad"
 
 ### Referencias (no se duplican)
 
-- [ ] T206 Referencia · **B-08** en `docs/tareas.md`: publicar en la web la política de privacidad, el aviso legal y la de cookies aprobados por Montca el 29/11/2026. **Bloquea abrir las inscripciones** (FR-042, FR-099); T036 hace fallar el build si falta
-- [ ] T207 Referencia · **A-32** en `docs/tareas.md`: sitio de Netlify en la cuenta de Montca (antes de configurar Supabase, el correo y el dominio en producción)
-- [ ] T208 Referencia · **A-14** en `docs/tareas.md`: proyecto Supabase de Montca en la UE
-- [ ] T209 Referencia · **A-33** en `docs/tareas.md`: cuenta de Brevo de Montca, DPA, verificación del dominio (SPF, DKIM y DMARC empezando en `p=none`) antes de probar los correos, y clave de API solo en Netlify
-- [ ] T210 Referencia · **A-12** en `docs/tareas.md`: conectar `montcactiu.com` a Netlify y publicar con el dominio, sin tocar los registros de Brevo
+- [x] T206 Referencia · **B-08** en `docs/tareas.md`: publicar en la web la política de privacidad, el aviso legal y la de cookies aprobados por Montca el 29/11/2026. **Bloquea abrir las inscripciones** (FR-042, FR-099); T036 hace fallar el build si falta **Hecha (05/12/2026).**
+- [x] T207 Referencia · **A-32** en `docs/tareas.md`: sitio de Netlify en la cuenta de Montca (antes de configurar Supabase, el correo y el dominio en producción) **Hecha (05/12/2026).**
+- [x] T208 Referencia · **A-14** en `docs/tareas.md`: proyecto Supabase de Montca en la UE **Hecha (05/12/2026).**
+- [x] T209 Referencia · **A-33** en `docs/tareas.md`: cuenta de Brevo de Montca, DPA, verificación del dominio (SPF, DKIM y DMARC empezando en `p=none`) antes de probar los correos, y clave de API solo en Netlify **Hecha (05/12/2026).**
+- [x] T210 Referencia · **A-12** en `docs/tareas.md`: conectar `montcactiu.com` a Netlify y publicar con el dominio, sin tocar los registros de Brevo **Hecha (05/12/2026).**
 - [ ] T211 Referencia · Decisiones de Montca pendientes, anotadas en `docs/decisiones.md` antes de abrir: copias de seguridad y pausa por inactividad de Supabase gratuito (punto abierto O7 del research), valor del **IBAN** (O8), lista de términos ofensivos (O1) y criterio de duplicado por correo en juvenil/sénior (O4) — O4 ya está anotado (02/12/2026); quedan O1, O7 y O8
 
 ### Tareas propias de la spec (no están en `docs/tareas.md`)
 
-- [ ] T212 Saúl · Aplicar las migraciones al Supabase de Montca (tras A-14) y sembrar el torneo con `scripts/sembrar-torneo.ts`; registro público de Auth desactivado y cuentas de webmaster creadas a mano y añadidas a `webmaster`; cada webmaster da de alta su segundo factor TOTP en el primer acceso (obligatorio, FR-109) (research R9, quickstart §7)
-- [ ] T213 Saúl · Variables de Netlify solo en el contexto `production` y solo para Functions (las de research R11, con `CORREO_PROVEEDOR=brevo`); *deploy previews* sin claves de la base; `PUBLIC_FUENTE_PLAZAS=supabase` en producción (research R11)
+- [x] T212 Saúl · Aplicar las migraciones al Supabase de Montca (tras A-14) y sembrar el torneo con `scripts/sembrar-torneo.ts`; registro público de Auth desactivado y cuentas de webmaster creadas a mano y añadidas a `webmaster`; cada webmaster da de alta su segundo factor TOTP en el primer acceso (obligatorio, FR-109) (research R9, quickstart §7) **Hecha (05/12/2026).**
+- [x] T213 Saúl · Variables de Netlify solo en el contexto `production` y solo para Functions (las de research R11, con `CORREO_PROVEEDOR=brevo`); *deploy previews* sin claves de la base; `PUBLIC_FUENTE_PLAZAS=supabase` en producción (research R11) **Hecha (05/12/2026).** Nota: alcance solo Functions a revisar con el plan de pago de Netlify.
 - [x] T214 Saúl · En el PR que abre las inscripciones, añadir a `scripts/legal/textos-publicados.json` el SHA-256 de cada texto que sale a producción (contracts/textos-legales.md, regla 2)
   - Hecho para las casillas, que es lo que el generador comprueba. Queda para después proteger también los recuadros (`capas-formularios.md`) y las páginas legales.
-- [ ] T215 Saúl · Comprobar en producción la función programada (frecuencia admitida, O6, y «Run now» de Netlify) y que un correo de cada tipo llega a una bandeja real y no a spam, con las cabeceras en verde y sin enlaces reescritos (plan §6, quickstart §7)
-- [ ] T216 Compartido · Abrir las inscripciones con el botón del panel y comprobar en la página del torneo que cambia a «obertes» sin volver a publicar (quickstart §7)
+- [ ] T215 Saúl · Comprobar en producción la función programada (frecuencia admitida, O6, y «Run now» de Netlify) y que un correo de cada tipo llega a una bandeja real y no a spam, con las cabeceras en verde y sin enlaces reescritos (plan §6, quickstart §7) **Falta (05/12/2026):** ver un C3 real; C8 llega con US20.
+- [x] T216 Compartido · Abrir las inscripciones con el botón del panel y comprobar en la página del torneo que cambia a «obertes» sin volver a publicar (quickstart §7) **Hecha (05/12/2026).**
 - [x] T217 Pablo · Borrar `src/pages/muestra-formularios.astro` (página de muestra de los componentes de T042 a T045, `noindex`, sin enlazar) **antes de abrir las inscripciones** (T216), y comprobar que no queda en `dist/` ni ninguna referencia a ella
-- [ ] T219 Saúl · Comprobar con la cuenta real de Brevo, antes de abrir, que un enlace con `#t=…` llega entero tras la reescritura de enlaces (si se pierde el fragmento, no se abren las inscripciones hasta resolverlo) y cómo responde la API al superar el límite diario (confirmar o corregir `not_enough_credits` en `src/lib/inscripciones/correo/brevo.ts`). Viene de T032.
+- [ ] T219 Saúl · Comprobar con la cuenta real de Brevo, antes de abrir, que un enlace con `#t=…` llega entero tras la reescritura de enlaces (si se pierde el fragmento, no se abren las inscripciones hasta resolverlo) y cómo responde la API al superar el límite diario (confirmar o corregir `not_enough_credits` en `src/lib/inscripciones/correo/brevo.ts`). Viene de T032. **Falta (05/12/2026):** ver qué responde Brevo al límite diario.
 
 ---
 

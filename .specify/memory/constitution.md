@@ -53,7 +53,9 @@ Montca, con nosotros como colaboradores.
 
 ### VII. Flujo de trabajo
 Todo cambio parte de un issue, se hace en una rama propia (`tipo/descripcion-corta`) y entra en
-`main` mediante un PR revisado por la otra persona del equipo. `main` MUST compilar y funcionar
+`main` mediante un PR revisado por la otra persona del equipo. Los bloques de trabajo entran
+primero en `develop`, y `develop` pasa a `main` con un PR revisado; los arreglos urgentes
+(`hotfix/…`) van de su rama a `main`, también con PR revisado. `main` MUST compilar y funcionar
 en todo momento.
 
 ## Contenido y datos
@@ -74,4 +76,4 @@ MAJOR si se elimina o redefine un principio, MINOR si se añade un principio o s
 amplía su alcance, PATCH para aclaraciones de redacción. Toda revisión de PR MUST comprobar que
 se cumplen estos principios.
 
-**Versión**: 2.1.0 | **Ratificada**: 2026-11-17 | **Última modificación**: 2026-11-28
+**Versión**: 2.1.1 | **Ratificada**: 2026-11-17 | **Última modificación**: 2026-12-05
