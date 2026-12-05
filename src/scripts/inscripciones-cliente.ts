@@ -2792,6 +2792,27 @@ export function iniciarPanelCapitan(raiz: HTMLElement, opciones: OpcionesPanelCa
 		}
 	}
 
+	/**
+	 * Varios datos en una línea. El punto que los separa lo dibuja el CSS (Floating Dot Rule de DESIGN.md); para el
+	 * lector de pantalla queda una coma oculta.
+	 */
+	function escribirDatos(selector: string, datos: string[]): void {
+		const linea = uno(selector);
+		if (linea === null) {
+			return;
+		}
+		const nodo = (clase: string, texto: string) => {
+			const hijo = linea.ownerDocument.createElement('span');
+			hijo.setAttribute('class', clase);
+			hijo.textContent = texto;
+			return hijo;
+		};
+		linea.replaceChildren(
+			...datos.flatMap((dato, i) => (i === 0 ? [nodo('dato', dato)] : [nodo('solo-lectores', ', '), nodo('dato', dato)])),
+		);
+		mostrar(linea, datos.length > 0);
+	}
+
 	function pintarInscripcion(datos: DatosDelPanel): void {
 		const linea = uno('[data-estat]');
 		if (linea === null) {
@@ -2831,7 +2852,7 @@ export function iniciarPanelCapitan(raiz: HTMLElement, opciones: OpcionesPanelCa
 				}
 			}
 		});
-		escribir('[data-marcador-texto]', rellenar(textos.gestion_marcador!, { n: cuentan, max: maximo, min: minimo }));
+		escribirDatos('[data-marcador-texto]', rellenar(textos.gestion_marcador!, { n: cuentan, max: maximo, min: minimo }).split(' · '));
 	}
 
 	function pintarJugadores(datos: DatosDelPanel): void {
@@ -2839,7 +2860,7 @@ export function iniciarPanelCapitan(raiz: HTMLElement, opciones: OpcionesPanelCa
 			const n = datos.jugadores.filter((jugador) => jugador.estado === estado).length;
 			return n === 0 ? '' : contar(lang, clave, n);
 		});
-		escribir('[data-resumen]', recuentos.filter((texto) => texto !== '').join(' · '));
+		escribirDatos('[data-resumen]', recuentos.filter((texto) => texto !== ''));
 		const filas = datos.jugadores.flatMap((jugador) => {
 			const plantilla = raiz.querySelector<HTMLTemplateElement>(`[data-plantilla-jugador="${jugador.estado}"]`);
 			const fila = plantilla?.content.firstElementChild?.cloneNode(true) as HTMLElement | undefined;

@@ -184,7 +184,19 @@ const estados = ['pagado', 'inscrito_pendiente_pago', 'pendiente_verificacion'] 
 		margin-bottom: var(--espacio-3);
 	}
 
-	.solo-lectores {
+	/* Dos o más datos en una línea, separados por el punto dibujado (Floating Dot Rule). */
+	.panel :global(.dato + .solo-lectores + .dato)::before {
+		content: '';
+		display: inline-block;
+		width: 0.14em;
+		height: 0.14em;
+		margin: 0 0.45em;
+		vertical-align: middle;
+		background: currentColor;
+	}
+
+	.solo-lectores,
+	.panel :global(.solo-lectores) {
 		position: absolute;
 		width: 1px;
 		height: 1px;

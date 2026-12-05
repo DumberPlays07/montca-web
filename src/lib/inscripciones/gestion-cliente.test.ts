@@ -34,6 +34,12 @@ function respuestaPanel(cambios: Record<string, unknown> = {}): RespuestaApi {
 	};
 }
 
+/** Los datos de una línea: el punto que los separa lo pone el CSS (Floating Dot Rule), no el texto. */
+function datos(linea: Nodo): string[] {
+	assert.equal(linea.textContent.includes('·'), false);
+	return linea.querySelectorAll('.dato').map((dato) => dato.textContent);
+}
+
 function panel() {
 	const pantalla = (id: string, ...hijos: Nodo[]) => el('section', { id }, el('h1', { id: `${id}-titulo` }), ...hijos);
 	const fila = (estado: string) =>
@@ -106,8 +112,8 @@ describe('panel del capitán', () => {
 		assert.equal(p.texto('[data-texto-estat]'), 'Obertes fins al 20/12');
 		assert.equal(p.texto('[data-estado-titulo]'), 'Equip creat');
 		assert.equal(p.texto('[data-estado-frase]'), 'Falten 2 jugadors per a arribar al mínim de 5.');
-		assert.equal(p.texto('[data-marcador-texto]'), '3 de 12 · mínim 5');
-		assert.equal(p.texto('[data-resumen]'), '1 pagat · 2 pendents de pagament · 1 pendent de verificació');
+		assert.deepEqual(datos(p.uno('[data-marcador-texto]')), ['3 de 12', 'mínim 5']);
+		assert.deepEqual(datos(p.uno('[data-resumen]')), ['1 pagat', '2 pendents de pagament', '1 pendent de verificació']);
 		assert.equal(p.uno('[data-nota-pendiente]').hidden, false);
 		assert.equal(p.uno('[data-sin-jugadores]').hidden, true);
 		assert.equal(p.uno('[data-sin-plazas]').hidden, true);
@@ -166,7 +172,7 @@ describe('panel del capitán', () => {
 		assert.equal(p.uno('[data-sin-jugadores]').hidden, false);
 		assert.equal(p.uno('[data-resumen]').hidden, true);
 		assert.equal(p.uno('[data-nota-pendiente]').hidden, true);
-		assert.equal(p.texto('[data-marcador-texto]'), '0 de 12 · mínim 5');
+		assert.deepEqual(datos(p.uno('[data-marcador-texto]')), ['0 de 12', 'mínim 5']);
 	});
 
 	it('sin token con forma: enlace no válido, sin preguntar', async () => {
