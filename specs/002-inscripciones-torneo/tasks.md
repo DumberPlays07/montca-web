@@ -479,7 +479,7 @@ description: "Tareas de la spec 002: inscripciones del Torneo de Navidad"
 - [x] T182 [US19] Saúl · `casos-de-uso/admin-borrado.ts` y ruta `POST /api/admin/borrado` en `netlify/functions/api-admin.mts`; `avisosBorrado` en la respuesta del panel (contracts/api-admin.md)
 - [x] T183 [P] [US19] Saúl · Claves de las filas de borrado y de la confirmación por nombre en `textos-inscripciones.ts` (diseno.md S8)
 - [x] T184 [P] [US19] Pablo · `src/components/inscripciones/panel/FilaBorrado.astro` (desactivado con su motivo antes de la fecha; arriba como aviso Pedra cuando llega) y `ConfirmacionPorNombre.astro` (lista de lo que se borra y lo que se conserva; «Esborrar definitivament» activo solo si el nombre coincide exacto); lógica en `src/scripts/admin-cliente.ts` (Saúl) (diseno.md S8)
-- [ ] T185 [US19] Saúl · Comprobaciones de quickstart §6 (borrado de inscripciones, de registros y antes de la fecha) contra la base local, anotando el resultado en el PR
+- [x] T185 [US19] Saúl · Comprobaciones de quickstart §6 (borrado de inscripciones, de registros y antes de la fecha) contra la base local, anotando el resultado en el PR (hecho el 05/12/2026: las tres, también en Chrome a 360 y 1280 px)
 
 ---
 
