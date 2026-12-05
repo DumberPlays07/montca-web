@@ -7,7 +7,7 @@ import { describe, it } from 'node:test';
 import { proveedorMemoria } from './correo/memoria.ts';
 import type { RegistroTecnico } from './http.ts';
 import { repositorioEnMemoria } from './repositorio-memoria.ts';
-import { ENDPOINT_RECORDATORIOS, ENDPOINT_REINTENTOS, encolarRecordatorios, reintentarCorreosPendientes } from './tareas-programadas.ts';
+import { ENDPOINT_RECORDATORIOS, ENDPOINT_REINTENTOS, encolarRecordatorios, enviarAvisosDeBorrado, ENDPOINT_AVISOS_BORRADO, reintentarCorreosPendientes } from './tareas-programadas.ts';
 import type { TextosLegales } from './textos-legales.ts';
 
 const ENTORNO = {
@@ -184,5 +184,72 @@ describe('encolarRecordatorios (T129, FR-049)', () => {
 		});
 		await rota.ejecutar();
 		assert.equal(rota.registros[0].error, 'error_interno');
+	});
+});
+
+describe('enviarAvisosDeBorrado (T181, FR-081, FR-085)', () => {
+	const AVISO = { tipo: 'inscripciones', fecha: '2027-04-02T22:00:00+00:00', correos: ['uno@montca.test', 'dos@montca.test'] };
+
+	function preparar(avisos: unknown[] = [AVISO], proveedor = proveedorMemoria(), entorno: Record<string, string> = ENTORNO) {
+		const { repositorio, llamadas } = repositorioEnMemoria({
+			avisos_borrado_vencidos: { ok: true, avisos },
+			marcar_aviso_borrado: { ok: true },
+		});
+		const registros: RegistroTecnico[] = [];
+		const ejecutar = () =>
+			enviarAvisosDeBorrado(entorno, {
+				textosLegales: () => TEXTOS,
+				torneo: 'torneig-nadal-2026',
+				origen: 'https://montca.example',
+				repositorio,
+				proveedor,
+				registrar: (linea) => registros.push(linea),
+			});
+		const marcas = () => llamadas.filter((llamada) => llamada.nombre === 'marcar_aviso_borrado').map((llamada) => llamada.parametros);
+		return { ejecutar, llamadas, registros, proveedor, marcas };
+	}
+
+	it('loEnviaACadaWebmasterEnValenciano_yDespuesLoMarca', async () => {
+		const { ejecutar, llamadas, proveedor, marcas, registros } = preparar();
+		await ejecutar();
+		assert.deepEqual(llamadas[0], { nombre: 'avisos_borrado_vencidos', parametros: { p_torneo: 'torneig-nadal-2026' } });
+		assert.deepEqual(proveedor.enviados.map((correo) => correo.para), AVISO.correos);
+		assert.equal(proveedor.enviados[0].asunto, "Ja es poden esborrar les dades d'inscripció");
+		assert.ok(proveedor.enviados[0].texto.includes('Torneig de Nadal'));
+		assert.equal(proveedor.enviados[0].responderA, 'contacto@montca.example');
+		assert.deepEqual(marcas(), [{ p_torneo: 'torneig-nadal-2026', p_tipo: 'inscripciones' }]);
+		assert.deepEqual([registros[0].endpoint, registros[0].error], [ENDPOINT_AVISOS_BORRADO, null]);
+	});
+
+	it('siAlgunoNoSale_noLoMarca_yNoRegistraDirecciones', async () => {
+		const proveedor = proveedorMemoria();
+		proveedor.preparar({ ok: false, codigo: 'limite_diario', reintentable: true });
+		const { ejecutar, marcas, registros } = preparar([AVISO], proveedor);
+		await ejecutar();
+		assert.deepEqual(marcas(), []);
+		assert.equal(registros[0].error, 'envio_fallido');
+		assert.ok(!JSON.stringify(registros).includes('@montca.test'));
+	});
+
+	it('sinNingunDestinatario_noLoMarca', async () => {
+		const { ejecutar, marcas, proveedor } = preparar([{ ...AVISO, correos: [] }]);
+		await ejecutar();
+		assert.equal(proveedor.enviados.length, 0);
+		assert.deepEqual(marcas(), []);
+	});
+
+	it('sinAvisos_noEnviaNada', async () => {
+		const { ejecutar, marcas, proveedor, registros } = preparar([]);
+		await ejecutar();
+		assert.equal(proveedor.enviados.length, 0);
+		assert.deepEqual(marcas(), []);
+		assert.equal(registros[0].error, null);
+	});
+
+	it('sinConfiguracion_noLlamaANadaYNoLanza', async () => {
+		const { ejecutar, llamadas, registros } = preparar([AVISO], proveedorMemoria(), { ...ENTORNO, SUPABASE_URL: '' });
+		await ejecutar();
+		assert.deepEqual(llamadas, []);
+		assert.equal(registros[0].error, 'no_disponible');
 	});
 });

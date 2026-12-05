@@ -380,6 +380,8 @@ export const textosInscripciones = {
 		// Detalle del jugador.
 		panel_tancar: 'Tancar',
 		panel_obrir: 'Obrir',
+		panel_borrado_titulo_inscripciones: "Esborrar les dades d'inscripció",
+		panel_borrado_titulo_registros: "Esborrar els registres d'autorització",
 		panel_salud_titulo: 'Dades de salut · confidencials',
 		// Sin permiso de imagen.
 		panel_sin_imagen_titulo: "Sense permís d'imatge",
@@ -794,6 +796,8 @@ export const textosInscripciones = {
 		// Detalle del jugador.
 		panel_tancar: 'Cerrar',
 		panel_obrir: 'Abrir',
+		panel_borrado_titulo_inscripciones: 'Borrar los datos de inscripción',
+		panel_borrado_titulo_registros: 'Borrar los registros de autorización',
 		panel_salud_titulo: 'Datos de salud · confidenciales',
 		// Sin permiso de imagen.
 		panel_sin_imagen_titulo: 'Sin permiso de imagen',

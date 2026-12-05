@@ -102,6 +102,12 @@ export const textosCorreos = {
 			"Rep aquest correu perquè s'ha demanat l'enllaç de gestió de l'equip {equipo} amb la seua adreça.",
 		pie_motivo_aviso_de_borrado:
 			'Rep aquest correu perquè és webmaster de la web de Montca Actiu.',
+
+		// --- Aviso de borrado a los webmasters (T181; frases aprobadas el 05/12/2026). Se envía solo en valenciano ---
+		aviso_borrado_tipo_inscripciones: "les dades d'inscripció",
+		aviso_borrado_tipo_registros: "els registres d'autorització",
+		aviso_borrado_texto: 'Des del {fecha} es pot usar el botó «{boton}» del panell.',
+		aviso_borrado_exportaciones: "Cal esborrar també les exportacions fetes fora de la web (fulls de càlcul, llistes per a l'asseguradora…).",
 	},
 	es: {
 		marca: 'Montca Actiu · {evento}',
@@ -176,6 +182,11 @@ export const textosCorreos = {
 			'Recibe este correo porque se ha pedido el enlace de gestión del equipo {equipo} con su dirección.',
 		pie_motivo_aviso_de_borrado:
 			'Recibe este correo porque es webmaster de la web de Montca Actiu.',
+
+		aviso_borrado_tipo_inscripciones: 'los datos de inscripción',
+		aviso_borrado_tipo_registros: 'los registros de autorización',
+		aviso_borrado_texto: 'Desde el {fecha} se puede usar el botón «{boton}» del panel.',
+		aviso_borrado_exportaciones: 'Hay que borrar también las exportaciones hechas fuera de la web (hojas de cálculo, listas para la aseguradora…).',
 	},
 } as const;
 

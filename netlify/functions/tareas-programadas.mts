@@ -11,19 +11,20 @@
  */
 import textosLegalesGenerados from '../../src/content/legal/textos-legales.generated.json' with { type: 'json' };
 import type { Config } from '../../src/lib/inscripciones/netlify-tipos.ts';
-import { encolarRecordatorios, reintentarCorreosPendientes } from '../../src/lib/inscripciones/tareas-programadas.ts';
+import { encolarRecordatorios, enviarAvisosDeBorrado, reintentarCorreosPendientes } from '../../src/lib/inscripciones/tareas-programadas.ts';
 import { leerTextosLegales } from '../../src/lib/inscripciones/textos-legales.ts';
 import { TORNEO_ACTUAL } from '../../src/lib/inscripciones/torneo-actual.ts';
 
 export default async (_peticion: Request): Promise<void> => {
-	// Antes que los reintentos, para que los C3 de esta pasada salgan ya. Las demás tareas (avisos_borrado_vencidos…)
-	// se añaden aquí con su historia.
+	// Antes que los reintentos, para que los C3 de esta pasada salgan ya.
 	await encolarRecordatorios(process.env);
-	await reintentarCorreosPendientes(process.env, {
+	const opciones = {
 		textosLegales: () => leerTextosLegales(textosLegalesGenerados),
 		torneo: TORNEO_ACTUAL,
 		origen: (process.env.URL ?? '').trim(),
-	});
+	};
+	await reintentarCorreosPendientes(process.env, opciones);
+	await enviarAvisosDeBorrado(process.env, opciones);
 };
 
 export const config: Config = {

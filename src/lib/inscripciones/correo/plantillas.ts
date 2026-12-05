@@ -750,3 +750,37 @@ export function construirC8(datos: DatosC8): CorreoConstruido {
 		responderA: datos.responderA,
 	});
 }
+
+// --- Aviso de borrado a los webmasters (T181, FR-081, FR-085, contracts/correos.md) ------------------
+
+export interface DatosAvisoBorrado {
+	tipo: 'inscripciones' | 'registros';
+	evento: string;
+	/** Desde cuándo se puede borrar (la fecha de data-model §8.4). */
+	desde: Date;
+	urlBase: string;
+	responderA: string;
+}
+
+/**
+ * Solo en valenciano: de los webmasters no se guarda idioma (decidido el 05/12/2026). El botón se nombra como el
+ * título de su fila en el panel.
+ */
+export function construirAvisoBorrado(datos: DatosAvisoBorrado): CorreoConstruido {
+	const textos = textosCorreos.ca;
+	if (Number.isNaN(datos.desde.getTime())) {
+		throw new Error('Aviso de borrado: la fecha no es válida.');
+	}
+	const fecha = new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/Madrid', day: '2-digit', month: '2-digit', year: 'numeric' }).format(datos.desde);
+	return construirCorreo({
+		idioma: 'ca',
+		evento: datos.evento,
+		titulo: rellenar(textos.titulo_aviso_de_borrado, { tipo: textos[`aviso_borrado_tipo_${datos.tipo}`] }),
+		introduccion: rellenar(textos.aviso_borrado_texto, { fecha, boton: textosInscripciones.ca[`panel_borrado_titulo_${datos.tipo}`] }),
+		accionPrincipal: { texto: textos.boton_abrir_panel, url: `${datos.urlBase.replace(/\/+$/, '')}/admin/` },
+		aviso: textos.aviso_borrado_exportaciones,
+		motivoPie: textos.pie_motivo_aviso_de_borrado,
+		urlBase: datos.urlBase,
+		responderA: datos.responderA,
+	});
+}
