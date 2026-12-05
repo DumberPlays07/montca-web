@@ -6,7 +6,7 @@
  * «**Versió en valencià · `…`**», el texto en valenciano y, si hay, `---` y más notas.
  *
  * Solo entiende el formato que usan esos documentos (títulos de 1 a 3, párrafos, listas con guion,
- * tablas, negrita, cursiva, código y enlaces). Ante otra cosa, falla en vez de publicarla mal.
+ * listas numeradas, tablas, negrita, cursiva, código y enlaces). Ante otra cosa, falla en vez de publicarla mal.
  */
 import { type ClaveRuta, type Idioma, ruta } from '../../components/textos-navegacion.ts';
 
@@ -82,6 +82,9 @@ function bloque(lineas: string[], lang: Idioma): string {
 	}
 	if (lineas.every((l) => l.startsWith('- '))) {
 		return `<ul>${lineas.map((l) => `<li>${enLinea(l.slice(2), lang)}</li>`).join('')}</ul>`;
+	}
+	if (lineas.every((l) => /^\d+\. /.test(l))) {
+		return `<ol>${lineas.map((l) => `<li>${enLinea(l.replace(/^\d+\. /, ''), lang)}</li>`).join('')}</ol>`;
 	}
 	if (lineas.length > 2 && lineas.every((l) => l.startsWith('|'))) {
 		return tabla(lineas, lang);

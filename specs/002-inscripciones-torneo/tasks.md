@@ -536,7 +536,8 @@ description: "Tareas de la spec 002: inscripciones del Torneo de Navidad"
 
 - [ ] T212 Saúl · Aplicar las migraciones al Supabase de Montca (tras A-14) y sembrar el torneo con `scripts/sembrar-torneo.ts`; registro público de Auth desactivado y cuentas de webmaster creadas a mano y añadidas a `webmaster`; cada webmaster da de alta su segundo factor TOTP en el primer acceso (obligatorio, FR-109) (research R9, quickstart §7)
 - [ ] T213 Saúl · Variables de Netlify solo en el contexto `production` y solo para Functions (las de research R11, con `CORREO_PROVEEDOR=brevo`); *deploy previews* sin claves de la base; `PUBLIC_FUENTE_PLAZAS=supabase` en producción (research R11)
-- [ ] T214 Saúl · En el PR que abre las inscripciones, añadir a `scripts/legal/textos-publicados.json` el SHA-256 de cada texto que sale a producción (contracts/textos-legales.md, regla 2)
+- [x] T214 Saúl · En el PR que abre las inscripciones, añadir a `scripts/legal/textos-publicados.json` el SHA-256 de cada texto que sale a producción (contracts/textos-legales.md, regla 2)
+  - Hecho para las casillas, que es lo que el generador comprueba. Queda para después proteger también los recuadros (`capas-formularios.md`) y las páginas legales.
 - [ ] T215 Saúl · Comprobar en producción la función programada (frecuencia admitida, O6, y «Run now» de Netlify) y que un correo de cada tipo llega a una bandeja real y no a spam, con las cabeceras en verde y sin enlaces reescritos (plan §6, quickstart §7)
 - [ ] T216 Compartido · Abrir las inscripciones con el botón del panel y comprobar en la página del torneo que cambia a «obertes» sin volver a publicar (quickstart §7)
 - [x] T217 Pablo · Borrar `src/pages/muestra-formularios.astro` (página de muestra de los componentes de T042 a T045, `noindex`, sin enlazar) **antes de abrir las inscripciones** (T216), y comprobar que no queda en `dist/` ni ninguna referencia a ella

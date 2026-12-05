@@ -1,0 +1,10 @@
+---
+// El texto sale de src/content/normas/, con la misma presentación que las páginas legales.
+import documento from '../../../../../content/normas/torneig-nadal-2026.md?raw';
+import TextoLegal from '../../../../../components/TextoLegal.astro';
+import { htmlLegal } from '../../../../../lib/legal/documento';
+
+const html = htmlLegal(documento, 'es');
+---
+
+<TextoLegal lang="es" titulo="Normativa oficial del torneo" html={html} />

@@ -322,9 +322,12 @@ describe('E8 · acciones del webmaster', () => {
 		) as { texto: string; aceptada: boolean }[];
 		assert.equal(guardadas.length, 7);
 		for (const casilla of guardadas) {
-			assert.ok(c6.texto.includes(`${casilla.aceptada ? 'Aceptada' : 'No aceptada'}: ${casilla.texto}`), casilla.texto);
+			// El correo es texto: de un enlace («[palabras](ruta)», A2) quedan las palabras.
+			const palabras = casilla.texto.replace(/\[([^\]]+)\]\([^)]+\)/g, '$1');
+			assert.ok(c6.texto.includes(`${casilla.aceptada ? 'Aceptada' : 'No aceptada'}: ${palabras}`), casilla.texto);
 		}
 		assert.ok(!c6.texto.includes('12345678Z'), 'sin el DNI del tutor');
+		assert.ok(!c6.texto.includes(']('), 'sin sintaxis de enlace');
 		assert.equal(colaDe(jugadorId), 'C6:enviado');
 	});
 

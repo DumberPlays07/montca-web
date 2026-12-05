@@ -10,11 +10,11 @@ Notas para quien mantenga estos textos (no forman parte de los textos):
 - Los textos de las casillas del formulario juvenil/sénior (apartado 1) están **aprobados por Montca (28/11/2026)**. Se redactaron a partir de los de menores, adaptados a un adulto que se inscribe a sí mismo. Las casillas de imagen y de futuras actividades no repiten que el permiso se puede retirar: eso se dice en el recuadro informativo del formulario ([capas-formularios.md](capas-formularios.md)) y en la [política de privacidad](privacidad.md).
 - En todos los formularios, **ninguna casilla viene marcada** y no hay una casilla de "aceptar todo".
 - Los huecos entre llaves se rellenan con los datos de cada evento. Así los textos sirven para el siguiente evento sin cambiarlos. Para el torneo de Navidad:
-  - `{evento}`: Torneo de Navidad de Montca Sports
+  - `{evento}`: Torneo Multideporte de Invierno de Montca Sports
   - `{fechas}`: los días 27 de diciembre de 2026 y 3 de enero de 2027
   - `{lugar}`: el Poliesportiu Municipal de Cocentaina
 - **Imagen de menores de 14 a 17 años** (decidido el 29/11/2026). En **juvenil/sénior** (16 y 17 años) el permiso lo da el propio jugador con su casilla `imagen-adulto-v2`: el art. 7 LOPDGDD permite consentir desde los 14 años y la LO 1/1982 deja que el menor con madurez suficiente consienta sobre su imagen. En **infantil/cadete** (12 a 15 años) lo da el tutor con A6 (`imagen-menor-v2`), "respetando la opinión del menor", porque es el tutor quien rellena todo el formulario.
-- El enlace a las normas (`/ruta-de-las-normas`) se cambia por la ruta real de la página del torneo cuando exista (C-04).
+- El enlace a las normas va a la página de la normativa de cada idioma (`/esdeveniments/torneig-nadal-2026/normes/` y `/es/esdeveniments/torneig-nadal-2026/normes/`).
 - Las casillas opcionales llevan debajo el aviso "Opcional". No marcarlas no impide inscribirse.
 - **Una sola casilla de privacidad por formulario** (decidido el 28/11/2026). En los formularios de inscripción, la casilla de protección de datos (`proteccion-datos-adulto-v1` en adultos y A3 en menores) es la que deja constancia de que se ha informado, y el recuadro de [capas-formularios.md](capas-formularios.md) va sin casilla propia. Ya no hay una casilla "He leído la política de privacidad" aparte en estos formularios. Ni una ni otra **son un consentimiento**: la base legal es la inscripción que se solicita (art. 6.1.b RGPD).
 
@@ -34,13 +34,13 @@ Lo rellena el propio jugador. No se piden datos de salud.
 
 ### Normas y condiciones del torneo · `normas-adulto-v1` · obligatoria
 
-- [ ] Conozco y acepto las [normas y condiciones de participación del {evento}](/ruta-de-las-normas) y sus medidas de seguridad. El torneo se celebra {fechas} en {lugar}.
+- [ ] Conozco y acepto las [normas y condiciones de participación del {evento}](/es/esdeveniments/torneig-nadal-2026/normes/) y sus medidas de seguridad. El torneo se celebra {fechas} en {lugar}.
 
 > Obligatoria. Sin marcarla no puede inscribirse.
 
 **Versió en valencià · `normas-adulto-v1-ca`**
 
-- [ ] Conec i accepte les [normes i condicions de participació del {evento}](/ruta-de-las-normas) i les seues mesures de seguretat. El torneig se celebra {fechas} en {lugar}.
+- [ ] Conec i accepte les [normes i condicions de participació del {evento}](/esdeveniments/torneig-nadal-2026/normes/) i les seues mesures de seguretat. El torneig se celebra {fechas} en {lugar}.
 
 > Obligatòria. Sense marcar-la no pot inscriure's.
 
@@ -124,13 +124,13 @@ Los campos de salud del menor (alergias, lesiones actuales, enfermedad o circuns
 
 ### A2 · Autorización de participación · `participacion-menor-v2` · obligatoria
 
-- [ ] Autorizo al menor a participar en el torneo organizado por la Associació Juvenil i Esportiva Montca Actiu y manifiesto que conozco y acepto sus normas, condiciones de participación y medidas de seguridad.
+- [ ] Autorizo al menor a participar en el torneo organizado por la Associació Juvenil i Esportiva Montca Actiu y manifiesto que conozco y acepto sus [normas, condiciones de participación](/es/esdeveniments/torneig-nadal-2026/normes/) y medidas de seguridad.
 
 > Obligatoria. Sin esta autorización el menor no queda inscrito.
 
 **Versió en valencià · `participacion-menor-v2-ca`**
 
-- [ ] Autoritze el menor a participar en el torneig organitzat per l'Associació Juvenil i Esportiva Montca Actiu i manifeste que conec i accepte les seues normes, condicions de participació i mesures de seguretat.
+- [ ] Autoritze el menor a participar en el torneig organitzat per l'Associació Juvenil i Esportiva Montca Actiu i manifeste que conec i accepte les seues [normes, condicions de participació](/esdeveniments/torneig-nadal-2026/normes/) i mesures de seguretat.
 
 > Obligatòria. Sense aquesta autorització el menor no queda inscrit.
 
@@ -211,6 +211,6 @@ Traducción revisada y aprobada por Saúl (28/11/2026). Para B-08 y los textos f
 
 Valores de los huecos en valenciano (los huecos se quedan como `{evento}`, `{fechas}` y `{lugar}`). Para el torneo de Navidad:
 
-- `{evento}`: Torneig de Nadal de Montca Sports
+- `{evento}`: Torneig Multiesportiu d'Hivern de Montca Sports
 - `{fechas}`: els dies 27 de desembre de 2026 i 3 de gener de 2027
 - `{lugar}`: el Poliesportiu Municipal de Cocentaina

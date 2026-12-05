@@ -2,15 +2,14 @@
 import { defineConfig, fontProviders } from 'astro/config';
 
 // https://astro.build/config
-// URL pública para og:image y demás enlaces absolutos. En Netlify sale de sus variables:
-// URL en producción y DEPLOY_PRIME_URL en las vistas previas. En local, la del servidor de Astro.
+// URL pública para og:image y demás enlaces absolutos: el dominio de Montca. Las vistas previas
+// de Netlify usan la suya (DEPLOY_PRIME_URL) para que sus imágenes se vean antes de publicar.
+const DOMINIO = 'https://montcactiu.com';
 const urlPublica =
-	process.env.CONTEXT === 'production'
-		? process.env.URL
-		: (process.env.DEPLOY_PRIME_URL ?? process.env.URL);
+	process.env.CONTEXT === 'production' ? DOMINIO : (process.env.DEPLOY_PRIME_URL ?? DOMINIO);
 
 export default defineConfig({
-	site: urlPublica ?? 'http://localhost:4321',
+	site: urlPublica,
 	// Overpass se descarga al compilar y se sirve desde la propia web: no hay peticiones
 	// a servidores de fuentes externos (DESIGN.md). `latin-ext` cubre la "ŀ" del valenciano.
 	fonts: [

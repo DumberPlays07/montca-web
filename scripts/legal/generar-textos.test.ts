@@ -111,7 +111,8 @@ describe('las casillas (prueba 1 y 2 del contrato)', () => {
 		for (const [id, codigo] of ESPERADAS.filter(([, c]) => /^A\d$/.test(c))) {
 			const literal = new RegExp(`\\*\\*${codigo} · [^\\n]*\\n\\s+«([^»]+)»`).exec(anexo)?.[1];
 			assert.ok(literal, `no encuentro ${codigo} en el Anexo A`);
-			assert.equal(json.casillas[id].es.plantilla, `${literal}.`, `${codigo} no coincide con el Anexo A`);
+			// El Anexo A fija las palabras; el enlace a las normas (A2) no cambia ninguna.
+			assert.equal(json.casillas[id].es.plantilla.replace(/\[([^\]]+)\]\([^)]+\)/g, '$1'), `${literal}.`, `${codigo} no coincide con el Anexo A`);
 		}
 	});
 
@@ -120,7 +121,7 @@ describe('las casillas (prueba 1 y 2 del contrato)', () => {
 	});
 
 	it('los datos del evento salen del YAML, en los dos idiomas', () => {
-		assert.equal(json.datosEvento[ID_TORNEO].ca.evento, 'Torneig de Nadal de Montca Sports');
+		assert.equal(json.datosEvento[ID_TORNEO].ca.evento, "Torneig Multiesportiu d'Hivern de Montca Sports");
 		assert.equal(json.datosEvento[ID_TORNEO].es.fechas, 'los días 27 de diciembre de 2026 y 3 de enero de 2027');
 		assert.equal(json.datosEvento[ID_TORNEO].es.lugar, 'el Poliesportiu Municipal de Cocentaina');
 	});
@@ -178,7 +179,7 @@ describe('el enlace a la política de privacidad', () => {
 	});
 
 	it('las normas mantienen su enlace propio dentro del texto', () => {
-		assert.match(json.casillas['normas-adulto-v1'].es.plantilla, /\[normas y condiciones de participación del \{evento\}\]\(\/ruta-de-las-normas\)/);
+		assert.match(json.casillas['normas-adulto-v1'].es.plantilla, /\[normas y condiciones de participación del \{evento\}\]\(\/es\/esdeveniments\/torneig-nadal-2026\/normes\/\)/);
 	});
 
 	it('falla si el texto de A3 ya no contiene «política de privacidad»', () => {
