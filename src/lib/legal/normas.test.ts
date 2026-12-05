@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { describe, it } from 'node:test';
 import { parse } from 'yaml';
 import { htmlLegal } from './documento.ts';
@@ -7,6 +7,8 @@ import { htmlLegal } from './documento.ts';
 const leer = (ruta: string) => readFileSync(new URL(`../../../${ruta}`, import.meta.url), 'utf8');
 const NORMAS = leer('src/content/normas/torneig-nadal-2026.md');
 const EVENTO = parse(leer('src/content/eventos/torneig-nadal-2026.yaml'));
+const CONSENTIMIENTOS = leer('docs/legal/consentimientos.md');
+const RUTA = '/esdeveniments/torneig-nadal-2026/normes/';
 
 describe('normas del torneo', () => {
 	const ca = htmlLegal(NORMAS, 'ca');
@@ -31,5 +33,15 @@ describe('normas del torneo', () => {
 		assert.ok(es.includes('miniclasificación'));
 		assert.doesNotMatch(es, /min clasificación/);
 		assert.doesNotMatch(NORMAS, /MONTCA ACTIU · MONTCA SPORTS \d/);
+	});
+
+	it('la casilla de normas y el evento enlazan a la página, y las dos páginas existen', () => {
+		assert.equal(EVENTO.rutaNormas, RUTA);
+		assert.ok(CONSENTIMIENTOS.includes(`normas y condiciones de participación del {evento}](/es${RUTA})`), 'castellano');
+		assert.ok(CONSENTIMIENTOS.includes(`normes i condicions de participació del {evento}](${RUTA})`), 'valenciano');
+		assert.doesNotMatch(CONSENTIMIENTOS, /\]\(\/ruta-de-las-normas\)/);
+		for (const pagina of [`src/pages${RUTA}index.astro`, `src/pages/es${RUTA}index.astro`]) {
+			assert.ok(existsSync(new URL(`../../../${pagina}`, import.meta.url)), pagina);
+		}
 	});
 });

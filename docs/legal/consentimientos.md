@@ -14,7 +14,7 @@ Notas para quien mantenga estos textos (no forman parte de los textos):
   - `{fechas}`: los días 27 de diciembre de 2026 y 3 de enero de 2027
   - `{lugar}`: el Poliesportiu Municipal de Cocentaina
 - **Imagen de menores de 14 a 17 años** (decidido el 29/11/2026). En **juvenil/sénior** (16 y 17 años) el permiso lo da el propio jugador con su casilla `imagen-adulto-v2`: el art. 7 LOPDGDD permite consentir desde los 14 años y la LO 1/1982 deja que el menor con madurez suficiente consienta sobre su imagen. En **infantil/cadete** (12 a 15 años) lo da el tutor con A6 (`imagen-menor-v2`), "respetando la opinión del menor", porque es el tutor quien rellena todo el formulario.
-- El enlace a las normas (`/ruta-de-las-normas`) se cambia por la ruta real de la página del torneo cuando exista (C-04).
+- El enlace a las normas va a la página de la normativa de cada idioma (`/esdeveniments/torneig-nadal-2026/normes/` y `/es/esdeveniments/torneig-nadal-2026/normes/`).
 - Las casillas opcionales llevan debajo el aviso "Opcional". No marcarlas no impide inscribirse.
 - **Una sola casilla de privacidad por formulario** (decidido el 28/11/2026). En los formularios de inscripción, la casilla de protección de datos (`proteccion-datos-adulto-v1` en adultos y A3 en menores) es la que deja constancia de que se ha informado, y el recuadro de [capas-formularios.md](capas-formularios.md) va sin casilla propia. Ya no hay una casilla "He leído la política de privacidad" aparte en estos formularios. Ni una ni otra **son un consentimiento**: la base legal es la inscripción que se solicita (art. 6.1.b RGPD).
 
@@ -34,13 +34,13 @@ Lo rellena el propio jugador. No se piden datos de salud.
 
 ### Normas y condiciones del torneo · `normas-adulto-v1` · obligatoria
 
-- [ ] Conozco y acepto las [normas y condiciones de participación del {evento}](/ruta-de-las-normas) y sus medidas de seguridad. El torneo se celebra {fechas} en {lugar}.
+- [ ] Conozco y acepto las [normas y condiciones de participación del {evento}](/es/esdeveniments/torneig-nadal-2026/normes/) y sus medidas de seguridad. El torneo se celebra {fechas} en {lugar}.
 
 > Obligatoria. Sin marcarla no puede inscribirse.
 
 **Versió en valencià · `normas-adulto-v1-ca`**
 
-- [ ] Conec i accepte les [normes i condicions de participació del {evento}](/ruta-de-las-normas) i les seues mesures de seguretat. El torneig se celebra {fechas} en {lugar}.
+- [ ] Conec i accepte les [normes i condicions de participació del {evento}](/esdeveniments/torneig-nadal-2026/normes/) i les seues mesures de seguretat. El torneig se celebra {fechas} en {lugar}.
 
 > Obligatòria. Sense marcar-la no pot inscriure's.
 

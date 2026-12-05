@@ -178,7 +178,7 @@ describe('el enlace a la política de privacidad', () => {
 	});
 
 	it('las normas mantienen su enlace propio dentro del texto', () => {
-		assert.match(json.casillas['normas-adulto-v1'].es.plantilla, /\[normas y condiciones de participación del \{evento\}\]\(\/ruta-de-las-normas\)/);
+		assert.match(json.casillas['normas-adulto-v1'].es.plantilla, /\[normas y condiciones de participación del \{evento\}\]\(\/es\/esdeveniments\/torneig-nadal-2026\/normes\/\)/);
 	});
 
 	it('falla si el texto de A3 ya no contiene «política de privacidad»', () => {
