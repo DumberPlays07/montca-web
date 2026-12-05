@@ -71,13 +71,13 @@ describe('reintentarCorreosPendientes · IBAN de la configuración (T142, FR-060
 	it('conIban_pideTambienLosCorreosDePago', async () => {
 		const { ejecutar, llamadas } = montar({ ...ENTORNO, IBAN_ASOCIACION: 'ES00 PRUEBA NO REAL 0000' });
 		await ejecutar();
-		assert.deepEqual(tiposPedidos(llamadas), ['C1', 'C3', 'C4', 'C5', 'C6', 'C7']);
+		assert.deepEqual(tiposPedidos(llamadas), ['C1', 'C3', 'C4', 'C5', 'C6', 'C7', 'C8']);
 	});
 
 	it('sinIban_losDejaPendientesYSigueConLosDemas', async () => {
 		const { ejecutar, llamadas, registros } = montar();
 		const resumen = await ejecutar();
-		assert.deepEqual(tiposPedidos(llamadas), ['C1', 'C3', 'C6', 'C7']);
+		assert.deepEqual(tiposPedidos(llamadas), ['C1', 'C3', 'C6', 'C7', 'C8']);
 		assert.equal(resumen?.enviados, 1);
 		assert.equal(registros[0].error, null);
 	});

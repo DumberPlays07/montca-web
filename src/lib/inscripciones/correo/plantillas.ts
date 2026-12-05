@@ -718,3 +718,35 @@ export function construirC7(datos: DatosC7): CorreoConstruido {
 	});
 }
 
+// --- C8 · enlace del panel del equipo (T188, FR-075, contracts/correos.md) --------------------------
+
+export interface DatosC8 {
+	idioma: IdiomaCorreo;
+	/** Nombre del evento para la marca («Torneig de Nadal»). */
+	evento: string;
+	equipo: { nombre: string };
+	/** El enlace privado del panel, con el token en el fragmento. */
+	enlaceGestion: string;
+	urlBase: string;
+	responderA: string;
+}
+
+/**
+ * C8: a quien creó el equipo, cuando pide su enlace. Solo lleva el panel: ni el código ni la invitación. El aviso de
+ * que es privado es el mismo que en C1 y hace de vista previa, para que en la bandeja no se vea nada más.
+ */
+export function construirC8(datos: DatosC8): CorreoConstruido {
+	const textos = textosCorreos[datos.idioma];
+	return construirCorreo({
+		idioma: datos.idioma,
+		evento: datos.evento,
+		titulo: textos.titulo_c8,
+		vistaPrevia: textos.c1_aviso_panel,
+		accionPrincipal: { texto: textos.boton_abrir_panel, url: datos.enlaceGestion },
+		detalles: [{ etiqueta: textos.detalle_equipo, valor: datos.equipo.nombre }],
+		aviso: textos.c1_aviso_panel,
+		motivoPie: rellenar(textos.pie_motivo_c8, { equipo: datos.equipo.nombre }),
+		urlBase: datos.urlBase,
+		responderA: datos.responderA,
+	});
+}
