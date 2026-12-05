@@ -120,7 +120,7 @@ describe('las casillas (prueba 1 y 2 del contrato)', () => {
 	});
 
 	it('los datos del evento salen del YAML, en los dos idiomas', () => {
-		assert.equal(json.datosEvento[ID_TORNEO].ca.evento, 'Torneig de Nadal de Montca Sports');
+		assert.equal(json.datosEvento[ID_TORNEO].ca.evento, "Torneig Multiesportiu d'Hivern de Montca Sports");
 		assert.equal(json.datosEvento[ID_TORNEO].es.fechas, 'los días 27 de diciembre de 2026 y 3 de enero de 2027');
 		assert.equal(json.datosEvento[ID_TORNEO].es.lugar, 'el Poliesportiu Municipal de Cocentaina');
 	});

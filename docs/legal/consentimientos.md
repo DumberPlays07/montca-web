@@ -10,7 +10,7 @@ Notas para quien mantenga estos textos (no forman parte de los textos):
 - Los textos de las casillas del formulario juvenil/sénior (apartado 1) están **aprobados por Montca (28/11/2026)**. Se redactaron a partir de los de menores, adaptados a un adulto que se inscribe a sí mismo. Las casillas de imagen y de futuras actividades no repiten que el permiso se puede retirar: eso se dice en el recuadro informativo del formulario ([capas-formularios.md](capas-formularios.md)) y en la [política de privacidad](privacidad.md).
 - En todos los formularios, **ninguna casilla viene marcada** y no hay una casilla de "aceptar todo".
 - Los huecos entre llaves se rellenan con los datos de cada evento. Así los textos sirven para el siguiente evento sin cambiarlos. Para el torneo de Navidad:
-  - `{evento}`: Torneo de Navidad de Montca Sports
+  - `{evento}`: Torneo Multideporte de Invierno de Montca Sports
   - `{fechas}`: los días 27 de diciembre de 2026 y 3 de enero de 2027
   - `{lugar}`: el Poliesportiu Municipal de Cocentaina
 - **Imagen de menores de 14 a 17 años** (decidido el 29/11/2026). En **juvenil/sénior** (16 y 17 años) el permiso lo da el propio jugador con su casilla `imagen-adulto-v2`: el art. 7 LOPDGDD permite consentir desde los 14 años y la LO 1/1982 deja que el menor con madurez suficiente consienta sobre su imagen. En **infantil/cadete** (12 a 15 años) lo da el tutor con A6 (`imagen-menor-v2`), "respetando la opinión del menor", porque es el tutor quien rellena todo el formulario.
@@ -211,6 +211,6 @@ Traducción revisada y aprobada por Saúl (28/11/2026). Para B-08 y los textos f
 
 Valores de los huecos en valenciano (los huecos se quedan como `{evento}`, `{fechas}` y `{lugar}`). Para el torneo de Navidad:
 
-- `{evento}`: Torneig de Nadal de Montca Sports
+- `{evento}`: Torneig Multiesportiu d'Hivern de Montca Sports
 - `{fechas}`: els dies 27 de desembre de 2026 i 3 de gener de 2027
 - `{lugar}`: el Poliesportiu Municipal de Cocentaina

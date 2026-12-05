@@ -25,7 +25,7 @@ describe('construirSemilla · datos del torneo', () => {
 	it('toma del YAML el nombre en valenciano, el último día, el cierre y el importe', () => {
 		const { torneo } = construirSemilla(ID_TORNEO, yamlReal());
 		assert.equal(torneo.id, ID_TORNEO);
-		assert.equal(torneo.nombre, 'Torneig de Nadal');
+		assert.equal(torneo.nombre, "Torneig Multiesportiu d'Hivern");
 		assert.equal(torneo.ultimoDia, '2027-01-03');
 		assert.equal(torneo.cierre, '2026-12-20T23:59:59+01:00');
 		assert.equal(torneo.importeCentimos, 1000);
@@ -158,7 +158,9 @@ describe('el YAML y la semilla local no se contradicen (research R11)', () => {
 	const { torneo, categorias } = construirSemilla(ID_TORNEO, yamlReal());
 
 	it('supabase/seed.sql lleva el mismo torneo: nombre, último día e importe', () => {
-		assert.ok(seed.includes(`'${torneo.id}', '${torneo.nombre}', date '${torneo.ultimoDia}'`), 'id, nombre y último día');
+		// En SQL, la comilla de «d'Hivern» va doblada.
+		const nombre = torneo.nombre.replaceAll("'", "''");
+		assert.ok(seed.includes(`'${torneo.id}', '${nombre}', date '${torneo.ultimoDia}'`), 'id, nombre y último día');
 		assert.match(seed, new RegExp(`false, ${torneo.importeCentimos}\\)`), 'importe en céntimos');
 	});
 

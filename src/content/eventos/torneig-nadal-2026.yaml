@@ -1,7 +1,7 @@
 # Torneo de Navidad de Montca Sports (C-04). Datos de docs/info-montca.md.
 # Reglas de cada campo: specs/001-eventos-torneo/data-model.md §1.
 # Las traducciones al castellano las revisa Montca antes de publicar.
-nombre: { ca: "Torneig de Nadal", es: "Torneo de Navidad" }
+nombre: { ca: "Torneig Multiesportiu d'Hivern", es: "Torneo Multideporte de Invierno" }
 marca: "Montca Sports"
 resumen:
   ca: "Futbol sala, bàsquet i pàdel en dues jornades al Poliesportiu de Cocentaina."

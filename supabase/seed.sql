@@ -12,7 +12,7 @@
 insert into inscripciones.torneo
   (id, nombre, ultimo_dia, cierre_automatico, cierre_efectivo, cerrada_a_mano, importe_centimos)
 values
-  ('torneig-nadal-2026', 'Torneig de Nadal', date '2027-01-03',
+  ('torneig-nadal-2026', 'Torneig Multiesportiu d''Hivern', date '2027-01-03',
    now() + interval '30 days', now() + interval '30 days', false, 1000);
 
 insert into inscripciones.categoria_torneo

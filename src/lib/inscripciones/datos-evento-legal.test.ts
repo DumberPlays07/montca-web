@@ -41,12 +41,12 @@ describe('datosEventoDeYaml', () => {
 	it('el torneo de Navidad da los valores de docs/legal/consentimientos.md', () => {
 		assert.deepEqual(datosEventoDeYaml(yamlReal()), {
 			ca: {
-				evento: 'Torneig de Nadal de Montca Sports',
+				evento: "Torneig Multiesportiu d'Hivern de Montca Sports",
 				fechas: 'els dies 27 de desembre de 2026 i 3 de gener de 2027',
 				lugar: 'el Poliesportiu Municipal de Cocentaina',
 			},
 			es: {
-				evento: 'Torneo de Navidad de Montca Sports',
+				evento: 'Torneo Multideporte de Invierno de Montca Sports',
 				fechas: 'los días 27 de diciembre de 2026 y 3 de enero de 2027',
 				lugar: 'el Poliesportiu Municipal de Cocentaina',
 			},
