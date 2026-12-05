@@ -495,7 +495,7 @@ description: "Tareas de la spec 002: inscripciones del Torneo de Navidad"
 - [x] T189 [P] [US20] Saúl · Claves de S7 y de «He perdut l'enllaç del panell» (frases neutras en S7; usted en el formulario de recuperar) en `textos-inscripciones.ts` (diseno.md S7 y P)
 - [x] T190 [P] [US20] Pablo · `src/components/inscripciones/MarcadorPlazasEquipo.astro` (decorativo, `aria-hidden`) y `PanelCapitan.astro` (S7: estado primero, lista con `EtiquetaEstado`, `BloqueCompartir`, aviso de enlace privado, contacto por WhatsApp; sin botón de compartir el panel), y la sección desplegable de recuperar en `PortalInscripcion.astro` (diseno.md S7 y P, D3)
 - [ ] T191 [US20] Compartido · Páginas `src/pages/inscripcio/gestio.astro` y `src/pages/es/inscripcio/gestio.astro` (research R10). Nota: en el arreglo `hotfix/pagina-gestio` se crearon como página provisional de aviso (`PaginaGestionEquipo.astro`), porque el enlace de C1 daba 404; T191 la sustituye por el panel
-- [ ] T192 [US20] Saúl · En `src/scripts/inscripciones-cliente.ts`: leer `#g=`, cargar el panel y sus estados (cerradas, completo, enlace no válido con el formulario de recuperar) y enviar la recuperación (diseno.md S7)
+- [x] T192 [US20] Saúl · En `src/scripts/inscripciones-cliente.ts`: leer `#g=`, cargar el panel y sus estados (cerradas, completo, enlace no válido con el formulario de recuperar) y enviar la recuperación (diseno.md S7)
 - [ ] T193 [US20] Compartido · Comprobación manual M8 del quickstart: solo nombres y estados, y el enlace de invitación no lleva al panel (FR-074, SC-015)
 
 ---

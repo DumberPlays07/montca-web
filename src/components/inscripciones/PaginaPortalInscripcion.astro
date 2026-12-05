@@ -55,16 +55,21 @@ const textos = textosPortalInscripcion(lang);
 
 <script>
 	import '../../scripts/eventos-cliente';
-	import { clienteDelEntorno, iniciarEntrarConCodigo } from '../../scripts/inscripciones-cliente';
+	import { clienteDelEntorno, iniciarEntrarConCodigo, iniciarRecuperarEnlace } from '../../scripts/inscripciones-cliente';
 
 	// «Tinc un codi d'equip» (S3, US6): canjea el código por el enlace del equipo y va a la página de unirse.
-	const formulario = document.querySelector<HTMLFormElement>('form[data-entrar-con-codigo]');
-	if (formulario !== null) {
-		const lang = document.documentElement.lang === 'es' ? 'es' : 'ca';
-		void clienteDelEntorno(import.meta.env.PUBLIC_INSCRIPCIONES_MODO).then((cliente) => {
+	// «He perdut l'enllaç del panell» (US20): pide que lo reenvíen al correo con el que se creó el equipo.
+	const lang = document.documentElement.lang === 'es' ? 'es' : 'ca';
+	void clienteDelEntorno(import.meta.env.PUBLIC_INSCRIPCIONES_MODO).then((cliente) => {
+		const formulario = document.querySelector<HTMLFormElement>('form[data-entrar-con-codigo]');
+		if (formulario !== null) {
 			iniciarEntrarConCodigo(formulario, { cliente, lang });
-		});
-	}
+		}
+		const recuperar = document.querySelector<HTMLFormElement>('form[data-recuperar-enlace]');
+		if (recuperar !== null) {
+			iniciarRecuperarEnlace(recuperar, { cliente, lang });
+		}
+	});
 </script>
 
 <style>
