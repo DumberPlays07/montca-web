@@ -29,6 +29,16 @@ describe('normas del torneo', () => {
 		assert.doesNotMatch(ca + es, /el formulari[o]? (haurà de ser emplenat|deberá ser cumplimentado)[^.]*18/);
 	});
 
+	it('quién envía su formulario y quién da la imagen sale por categoría, como en la web', () => {
+		for (const frase of ["Las personas de la categoría Juvenil-Sénior deberán completar y enviar su propio formulario.", "En la categoría Infantil-Cadete, las autorizaciones relativas a la imagen deberán ser gestionadas por el padre, la madre o el/la tutor/a legal. En la categoría Juvenil-Sénior las da el propio participante."]) {
+			assert.ok(es.includes(frase), frase);
+		}
+		for (const frase of ["Les persones de la categoria Juvenil-Sènior hauran de completar i enviar el seu propi formulari.", "En la categoria Infantil-Cadet, les autoritzacions relatives a la imatge hauran de ser gestionades pel pare, la mare o el/la tutor/a legal. En la categoria Juvenil-Sènior les dona el mateix participant."]) {
+			assert.ok(ca.includes(frase), frase);
+		}
+		assert.doesNotMatch(es + ca, /mayores de edad|majors d’edat|participantes menores de edad, las|participants menors d’edat, les/);
+	});
+
 	it('no arrastra las cabeceras del PDF ni la errata «min clasificación»', () => {
 		assert.ok(es.includes('miniclasificación'));
 		assert.doesNotMatch(es, /min clasificación/);

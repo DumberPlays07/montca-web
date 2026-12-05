@@ -1,7 +1,7 @@
 # Normas del torneo (texto de Montca)
 
 Sale de los PDF «Normativa Oficial Montca Sports» de Montca (valenciano y castellano), sin las cabeceras ni los pies de página.
-Cambios decididos con Montca para que digan lo que hace la web: la frase de los menores del apartado 2 y, en castellano, «miniclasificación».
+Cambios decididos con Montca para que digan lo que hace la web: las dos frases de quién envía el formulario (apartado 2), quién autoriza la imagen (apartado 15) y, en castellano, «miniclasificación».
 La publica la web en `/esdeveniments/torneig-nadal-2026/normes/` con `htmlLegal` (mismo formato que `docs/legal/`).
 
 ---
@@ -27,7 +27,7 @@ Los equipos podrán ser masculinos, femeninos o mixtos. Cada participante solo p
 
 La inscripción quedará confirmada únicamente cuando la organización lo comunique. Las plazas son limitadas y la organización podrá cerrar las inscripciones antes de la fecha prevista cuando se alcance el máximo establecido.
 
-Las personas mayores de edad deberán completar y enviar su propio formulario. En la categoría Infantil-Cadete, el formulario deberá ser cumplimentado y autorizado por el padre, la madre o el/la tutor/a legal.
+Las personas de la categoría Juvenil-Sénior deberán completar y enviar su propio formulario. En la categoría Infantil-Cadete, el formulario deberá ser cumplimentado y autorizado por el padre, la madre o el/la tutor/a legal.
 
 La inscripción deberá incluir los datos necesarios para identificar a los participantes y, cuando corresponda, las autorizaciones legales y de derechos de imagen. La organización podrá solicitar la documentación necesaria para comprobar la edad y validar la inscripción.
 
@@ -124,7 +124,7 @@ Cada participante será responsable de sus objetos personales. Se recomienda no 
 
 Durante el torneo se podrán realizar fotografías y vídeos con fines informativos y de comunicación de la actividad. El uso de imágenes identificables estará sujeto a la información y, cuando sea necesaria, a la autorización correspondiente.
 
-En el caso de participantes menores de edad, las autorizaciones relativas a la imagen deberán ser gestionadas por el padre, la madre o el/la tutor/a legal. La información personal recogida en la inscripción se utilizará para gestionar la participación y la organización del torneo, de acuerdo con la normativa aplicable de protección de datos.
+En la categoría Infantil-Cadete, las autorizaciones relativas a la imagen deberán ser gestionadas por el padre, la madre o el/la tutor/a legal. En la categoría Juvenil-Sénior las da el propio participante. La información personal recogida en la inscripción se utilizará para gestionar la participación y la organización del torneo, de acuerdo con la normativa aplicable de protección de datos.
 
 ## 16. Premios
 
@@ -165,7 +165,7 @@ Els equips podran ser masculins, femenins o mixtos. Cada participant només podr
 
 La inscripció quedarà confirmada únicament quan l’organització ho comunique. Les places són limitades i l’organització podrà tancar les inscripcions abans de la data prevista quan s’arribe al màxim establit.
 
-Les persones majors d’edat hauran de completar i enviar el seu propi formulari. En la categoria Infantil-Cadet, el formulari haurà de ser emplenat i autoritzat pel pare, la mare o el/la tutor/a legal.
+Les persones de la categoria Juvenil-Sènior hauran de completar i enviar el seu propi formulari. En la categoria Infantil-Cadet, el formulari haurà de ser emplenat i autoritzat pel pare, la mare o el/la tutor/a legal.
 
 La inscripció haurà d’incloure les dades necessàries per a identificar els participants i, quan corresponga, les autoritzacions legals i de drets d’imatge. L’organització podrà sol·licitar la documentació necessària per a comprovar l’edat i validar la inscripció.
 
@@ -262,7 +262,7 @@ Cada participant serà responsable dels seus objectes personals. Es recomana no 
 
 Durant el torneig es podran realitzar fotografies i vídeos amb finalitats informatives i de comunicació de l’activitat. L’ús d’imatges identificables estarà subjecte a la informació i, quan siga necessària, a l’autorització corresponent.
 
-En el cas de participants menors d’edat, les autoritzacions relatives a la imatge hauran de ser gestionades pel pare, la mare o el/la tutor/a legal. La informació personal recollida en la inscripció s’utilitzarà per a gestionar la participació i l’organització del torneig, d’acord amb la normativa aplicable de protecció de dades.
+En la categoria Infantil-Cadet, les autoritzacions relatives a la imatge hauran de ser gestionades pel pare, la mare o el/la tutor/a legal. En la categoria Juvenil-Sènior les dona el mateix participant. La informació personal recollida en la inscripció s’utilitzarà per a gestionar la participació i l’organització del torneig, d’acord amb la normativa aplicable de protecció de dades.
 
 ## 16. Premis
 
