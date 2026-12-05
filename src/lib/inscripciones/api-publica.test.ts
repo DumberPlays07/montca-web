@@ -166,6 +166,28 @@ describe('manejarApiPublica · reparto', () => {
 		assert.equal(vistos[0].configuracion.supabaseUrl, 'https://ejemplo.supabase.co');
 	});
 
+	it('elCasoDeUsoPuedeDejarTrabajoParaDespuesDeResponder_siElEntornoLoPermite', async () => {
+		const aplazadas: Promise<unknown>[] = [];
+		const tarea = Promise.resolve();
+		let sinPermiso: unknown;
+		const caso: CasoDeUso = async ({ enSegundoPlano }) => {
+			enSegundoPlano?.(tarea);
+			sinPermiso = enSegundoPlano;
+			return exito({});
+		};
+		const opciones = { entorno: ENTORNO, casos: { acceso: caso } };
+		const original = console.log;
+		console.log = () => {};
+		try {
+			await manejarApiPublica(peticion('/api/acceso'), { ip: IP, waitUntil: (promesa) => { aplazadas.push(promesa); } }, opciones);
+			assert.deepEqual(aplazadas, [tarea]);
+			await manejarApiPublica(peticion('/api/acceso'), { ip: IP }, opciones);
+			assert.equal(sinPermiso, undefined);
+		} finally {
+			console.log = original;
+		}
+	});
+
 	it('alCasoDeUsoSoloLeLlegaElHmacDeLaIp', async () => {
 		const { vistos } = await ejecutar(peticion('/api/acceso'));
 		assert.match(vistos[0].ipHash, /^[0-9a-f]{64}$/);

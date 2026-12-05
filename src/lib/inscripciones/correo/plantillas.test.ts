@@ -3,7 +3,7 @@ import { describe, it } from 'node:test';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { listarArchivosDeTextos } from '../../../../scripts/comprobar-textos-pendientes.ts';
 import * as plantillas from './plantillas.ts';
-import { construirC1, construirC2, construirC3, construirC4, construirC5, construirC6, construirC7, construirCorreo, type ContenidoCorreo, type DatosC1, type DatosC2, type DatosC3, type DatosC6, type DatosC7, type DatosPago } from './plantillas.ts';
+import { construirC1, construirC2, construirC3, construirC4, construirC5, construirC6, construirC7, construirC8, construirCorreo, type ContenidoCorreo, type DatosC1, type DatosC2, type DatosC3, type DatosC6, type DatosC7, type DatosC8, type DatosPago } from './plantillas.ts';
 import { rellenar, textosCorreos } from './textos-correos.ts';
 
 const BASE: ContenidoCorreo = {
@@ -921,6 +921,7 @@ describe('FR-059 · ninguna fecha límite de pago', () => {
 		construirC5: (idioma) => construirC5({ ...PAGO, idioma }),
 		construirC6: (idioma) => construirC6({ ...C6, idioma }),
 		construirC7: (idioma) => construirC7({ ...C7, idioma }),
+		construirC8: (idioma) => construirC8({ ...C8, idioma }),
 	};
 
 	it('hayUnaMuestraDeCadaPlantilla', () => {
@@ -949,5 +950,44 @@ describe('FR-059 · ninguna fecha límite de pago', () => {
 				assert.doesNotMatch(texto.replace(/https?:\/\/\S+/g, ''), FECHA_O_PLAZO, `${nombre} ${idioma}`);
 			}
 		}
+	});
+});
+
+// --- C8 · enlace del panel (T187, US20 crit. 8, FR-075) ------------------------------------------
+
+const C8: DatosC8 = {
+	idioma: 'ca',
+	evento: 'Torneig de Nadal',
+	equipo: { nombre: 'Els Xicotets' },
+	enlaceGestion: ENLACE_GESTION,
+	urlBase: 'https://montca.example',
+	responderA: 'contacto@montca.example',
+};
+
+describe('construirC8 · enlace del panel del equipo (contracts/correos.md, diseno.md pieza 10)', () => {
+	for (const idioma of ['ca', 'es'] as const) {
+		it(`elBotonAbreElPanel_conElAvisoDePrivadoYElMotivo · ${idioma}`, () => {
+			const { asunto, texto, html } = construirC8({ ...C8, idioma });
+			const textos = textosCorreos[idioma];
+			assert.equal(asunto, textos.titulo_c8);
+			compruebaDato({ texto, html }, textos.detalle_equipo, 'Els Xicotets');
+			assert.match(html, new RegExp(`<a href="${ENLACE_GESTION}" data-boton="principal"`));
+			assert.ok(texto.includes(`${textos.boton_abrir_panel}
+${ENLACE_GESTION}`));
+			assert.ok(texto.includes(textos.c1_aviso_panel));
+			assert.ok(texto.includes(rellenar(textos.pie_motivo_c8, { equipo: 'Els Xicotets' })));
+		});
+
+		it(`nadaPrivadoEnElAsuntoNiEnLaVistaPrevia_niElEnlaceDeInvitacionNiElCodigo · ${idioma}`, () => {
+			const { asunto, texto, html } = construirC8({ ...C8, idioma });
+			const vistaPrevia = vistaPreviaDelHtml(html).replaceAll('&#39;', "'");
+			assert.equal(vistaPrevia, textosCorreos[idioma].c1_aviso_panel);
+			assert.doesNotMatch(`${asunto} ${vistaPrevia}`, /Xicotets|#g=/);
+			assert.doesNotMatch(`${texto} ${html}`, /#t=|\d{3} \d{3}/);
+		});
+	}
+
+	it('rechazaUnEnlaceRelativo', () => {
+		assert.throws(() => construirC8({ ...C8, enlaceGestion: '/inscripcio/gestio/#g=abc' }), /enlace/i);
 	});
 });

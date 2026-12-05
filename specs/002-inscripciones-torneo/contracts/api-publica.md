@@ -116,14 +116,14 @@ Errores: `enlace_no_valido` (token desconocido; borrado por equipo completo, FR-
 
 ### `POST /api/gestion/panel` · panel del capitán (US20, FR-073, FR-074)
 
-Petición: `{ token }` (el de gestión).
-Respuesta `200`: `{ ok: true, equipo: { nombre, categoria, estado, codigo, enlaceInvitacion }, cierreEfectivo, jugadores: [{ nombre, estado }], minimo, maximo, faltanParaMinimo, plazasLibres }`.
+Petición: `{ token, idioma }` (el token de gestión; el idioma decide el del enlace de invitación).
+Respuesta `200`: `{ ok: true, equipo: { nombre, categoria, estado, codigo, enlaceInvitacion }, cierreEfectivo, inscripcionesAbiertas, jugadores: [{ nombre, estado }], minimo, maximo, faltanParaMinimo, plazasLibres }`.
 **Nunca** correos, teléfonos, fechas de nacimiento, DNI ni salud. Errores: `enlace_no_valido`.
 
 ### `POST /api/gestion/recuperar` · recuperar el enlace de gestión (US20 crit. 8, FR-075)
 
 Petición: `{ codigo, correo, idioma }`. Aplica el límite de intentos (5 por 10 min por IP).
-Respuesta: **siempre `200 { ok: true }`**, coincidan o no el código y el correo, para no revelar si existen. Si coinciden, sale **C8** solo a ese correo.
+Respuesta: **siempre `200 { ok: true }`**, coincidan o no el código y el correo, para no revelar si existen. Si coinciden, sale **C8** solo a ese correo, en el idioma guardado del equipo y **después de responder** (`context.waitUntil`), para que la demora no delate la coincidencia. Un código o un correo mal formados son un `400` con `campos` y no gastan intento.
 Errores: `limite_intentos`.
 
 ---

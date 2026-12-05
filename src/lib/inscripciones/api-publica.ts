@@ -17,6 +17,8 @@ import { conRegistro, leerCuerpoJson, metodoNoPermitido, noDisponible, noEncontr
 export interface ContextoApi {
 	/** IP del cliente (`context.ip`). */
 	ip: string;
+	/** `context.waitUntil`: la Function sigue viva hasta que acabe la promesa, con la respuesta ya dada. */
+	waitUntil?: (promesa: Promise<unknown>) => void;
 }
 
 /** Lo que recibe un caso de uso: nunca la IP en claro. */
@@ -26,6 +28,8 @@ export interface PeticionApi {
 	/** `HMAC-SHA-256(IP, IP_HASH_PEPPER)`. */
 	ipHash: string;
 	configuracion: Configuracion;
+	/** Para dejar trabajo para después de responder; solo si el entorno lo permite. */
+	enSegundoPlano?: (promesa: Promise<unknown>) => void;
 }
 
 export type CasoDeUso = (peticion: PeticionApi) => Promise<Response>;
@@ -96,6 +100,7 @@ export async function manejarApiPublica(
 			cuerpo: cuerpo.cuerpo,
 			ipHash: hashearIp(contexto.ip, opciones.entorno),
 			configuracion: resultado.configuracion,
+			enSegundoPlano: contexto.waitUntil,
 		});
 	});
 }
