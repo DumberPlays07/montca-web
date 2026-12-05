@@ -6,15 +6,7 @@
   command = "npm test && npm run build && npm run comprobar:privacidad"
   publish = "dist"
 
-# Mientras la web sea una demo para Montca, ninguna página se indexa en buscadores.
-# Quitar este bloque al publicar de verdad (B-17, con el dominio de A-11).
-[[headers]]
-  for = "/*"
-  [headers.values]
-    X-Robots-Tag = "noindex, nofollow"
-
-# Rutas de inscripción y de administración (research R10, FR-021). Estas cabeceras se
-# quedan cuando se quite el noindex global de arriba.
+# Rutas de inscripción y de administración (research R10, FR-021): no se indexan en buscadores.
 [[headers]]
   for = "/inscripcio/*"
   [headers.values]
