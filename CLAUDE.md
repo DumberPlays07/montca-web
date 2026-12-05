@@ -342,10 +342,14 @@ Mal:   arreglado todo ya funciona
 
 **Ramas:**
 
-- `main` siempre compila y funciona.
+- `main` (producción) y `develop` (integración) siempre compilan y funcionan.
 - Una rama por tarea, con nombre `tipo/descripcion-corta`: `feat/login`, `fix/total-negativo`.
 - Ramas cortas: de uno a tres días. Cuanto más vive una rama, más conflictos trae.
-- Al trabajar dos personas, integra en `main` mediante *pull request* y que la otra persona lo revise antes de fusionar.
+- Al trabajar dos personas, integra mediante *pull request* y que la otra persona lo revise antes de fusionar.
+- **En este proyecto** (motivo en `docs/decisiones.md`: cada despliegue de producción gasta créditos de Netlify):
+  - Cada bloque de trabajo: rama desde `develop` y PR contra `develop`.
+  - Lote a producción: PR de `develop` a `main`, fusionado con «Create a merge commit» (nunca squash). Es el único despliegue de producción.
+  - Arreglo urgente: rama `hotfix/…` desde `main`, PR contra `main` y, después, fusionar `main` en `develop`.
 
 **Evitar conflictos entre dos personas:**
 
