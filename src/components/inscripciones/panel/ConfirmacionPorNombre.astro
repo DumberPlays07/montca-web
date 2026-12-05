@@ -1,0 +1,87 @@
+---
+/**
+ * Plantilla de la confirmación de un borrado por plazos (T184, diseno.md S8, FR-084 y FR-085): qué se borra, qué se
+ * conserva, que no se puede deshacer y el nombre del torneo, que hay que escribir igual para activar el botón. El
+ * script la clona en su fila y deja solo las listas de su tipo.
+ */
+import type { Idioma } from '../../textos-navegacion';
+import { t } from '../textos-inscripciones';
+import '../formulario.css';
+import './panel.css';
+
+interface Props {
+	lang: Idioma;
+}
+
+const { lang } = Astro.props;
+---
+
+<template data-plantilla-borrado>
+	<form class="confirmacion-borrado" method="post" novalidate data-confirmacion-borrado>
+		<p class="titulo" data-pregunta-borrado tabindex="-1"></p>
+		<p data-de="inscripciones">{t(lang, 'panel_borrado_se_borra_inscripciones')}</p>
+		<p data-de="inscripciones">{t(lang, 'panel_borrado_se_conserva_inscripciones')}</p>
+		<p data-de="registros">{t(lang, 'panel_borrado_se_borra_registros')}</p>
+		<p data-de="registros">{t(lang, 'panel_borrado_se_conserva_registros')}</p>
+		<p>{t(lang, 'panel_borrado_no_deshacer')}</p>
+		<div class="campo">
+			<label class="campo-etiqueta" for="panel-borrado-nombre" data-borrado-escribir></label>
+			<!-- Sin correcciones del teclado: el nombre tiene que quedar exactamente como se escribe. -->
+			<input
+				class="campo-entrada"
+				id="panel-borrado-nombre"
+				type="text"
+				autocomplete="off"
+				autocorrect="off"
+				autocapitalize="off"
+				spellcheck="false"
+				data-borrado-nombre
+			/>
+		</div>
+		<div class="botones">
+			<button class="panel-senal" type="submit" data-borrado-si></button>
+			<button class="panel-senal" type="button" data-no>{t(lang, 'panel_cancelar')}</button>
+		</div>
+		<p class="fallo" data-fallo hidden></p>
+	</form>
+</template>
+
+<style>
+	.confirmacion-borrado {
+		display: flex;
+		flex-direction: column;
+		align-items: flex-start;
+		gap: var(--espacio-3);
+		width: 100%;
+		min-width: 0;
+		padding: var(--espacio-3);
+		background: var(--color-pedra);
+		border: 1px solid var(--color-linea);
+		border-radius: var(--radio-boton);
+	}
+
+	p {
+		max-width: 60ch;
+		margin: 0;
+		overflow-wrap: anywhere;
+	}
+
+	.titulo,
+	.fallo {
+		font-weight: 600;
+	}
+
+	.fallo[hidden] {
+		display: none;
+	}
+
+	.campo {
+		width: 100%;
+	}
+
+	.botones {
+		display: flex;
+		flex-wrap: wrap;
+		gap: var(--espacio-2);
+	}
+</style>

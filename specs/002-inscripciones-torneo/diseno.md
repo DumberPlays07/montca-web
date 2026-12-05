@@ -696,6 +696,7 @@ Frases neutras. Móvil primero también: se usa con la app del banco al lado. Si
 **Abrir y cerrar (HU-16):**
 
 - «Tancar les inscripcions» pide confirmar: «Ningú no podrà crear equips ni inscriure's. Els pagaments es poden continuar marcant. [Tancar] [Cancel·lar]».
+- «Obrir les inscripcions», si el cierre aún no ha pasado, también pide confirmar (aprobado el 05/12/2026): «Es podran crear equips i inscriure's fins al {fecha}. [Obrir] [Cancel·lar]» / «Se podrán crear equipos e inscribirse hasta el {fecha}. [Abrir] [Cancelar]», con `{fecha}` como en la línea de estado («20 de desembre»). Si el cierre ya ha pasado, el formulario de la fecha nueva hace de confirmación.
 - **Sin IBAN configurado** (`ibanConfigurado: false`, FR-060): «Obrir les inscripcions» sale desactivado y, debajo, en un aviso Pedra: «No es poden obrir les inscripcions: falta el compte bancari (IBAN) per als correus de pagament. Cal configurar-lo a Netlify.» Si se llega a pulsar igual (`iban_no_configurado`), la misma frase en la fila. Cerrar sigue disponible.
 - Con las inscripciones cerradas, la línea dice «Inscripcions tancades» (y «a mà» si `cerradaAMano`) y el botón es «Obrir les inscripcions». Si ya pasó el cierre, abrir pide fecha y hora nuevas (tres campos de fecha y uno de hora, hora de Madrid), encabezados por «Nova data de tancament», con la hora rotulada «Hora (de Madrid, per exemple 23:59)»; al abrir, el aviso «Inscripcions obertes»; con una fecha pasada: «La data de tancament ha de ser posterior a ara».
 
@@ -727,13 +728,17 @@ Cuando llega la fecha, la fila pasa arriba del todo como aviso Pedra. Al pulsar 
 │ ┌ Esborrar les dades d'inscripció ┐ │
 │ │ S'esborraran: equips, jugadors, │ │
 │ │ tutors, contactes d'emergència, │ │
-│ │ dades de salut, pagaments i la  │ │
-│ │ llista de qui no pot eixir en   │ │
-│ │ fotos.                          │ │
+│ │ dades de salut, pagaments, les  │ │
+│ │ caselles acceptades pels adults │ │
+│ │ i la llista de qui no pot eixir │ │
+│ │ en fotos.                       │ │
 │ │ Es conserven: els registres     │ │
-│ │ d'autorització, les imatges     │ │
-│ │ autoritzades i la llista de     │ │
-│ │ futures activitats.             │ │
+│ │ d'autorització, els permisos    │ │
+│ │ d'imatge vigents, la llista de  │ │
+│ │ persones que volen rebre        │ │
+│ │ informació de futures           │ │
+│ │ activitats i el registre        │ │
+│ │ d'administració del torneig.    │ │
 │ │ No es pot desfer. Cal esborrar  │ │
 │ │ també les exportacions fetes    │ │
 │ │ fora de la web.                 │ │
@@ -745,6 +750,28 @@ Cuando llega la fecha, la fila pasa arriba del todo como aviso Pedra. Al pulsar 
 ```
 
 Mismo patrón para «Esborrar els registres d'autorització» (03/01/2028) con su lista.
+
+**Frases del borrado** (aprobadas el 05/12/2026):
+
+| Caso | Valencià | Castellano |
+|---|---|---|
+| Botón de la fila | Esborrar… | Borrar… |
+| Fila hecha | Fet el {fecha}. | Hecho el {fecha}. |
+| Fila hecha, sin fecha (inscripciones, ya borrados los registros) | Ja està fet. | Ya está hecho. |
+| Inscripciones: se borra | S'esborraran: equips, jugadors, tutors, contactes d'emergència, dades de salut, pagaments, les caselles acceptades pels adults i la llista de qui no pot eixir en fotos. | Se borrarán: equipos, jugadores, tutores, contactos de emergencia, datos de salud, pagos, las casillas aceptadas por los adultos y la lista de quién no puede salir en fotos. |
+| Inscripciones: se conserva | Es conserven: els registres d'autorització, els permisos d'imatge vigents, la llista de persones que volen rebre informació de futures activitats i el registre d'administració del torneig. | Se conservan: los registros de autorización, los permisos de imagen vigentes, la lista de personas que quieren recibir información de futuras actividades y el registro de administración del torneo. |
+| Antes de confirmar | No es pot desfer. Cal esborrar també les exportacions fetes fora de la web. | No se puede deshacer. Hay que borrar también las exportaciones hechas fuera de la web. |
+| Nombre del torneo | Per a confirmar, cal escriure: {nombre} | Para confirmar, hay que escribir: {nombre} |
+| Botón de confirmar | Esborrar definitivament | Borrar definitivamente |
+| Registros: se borra | S'esborraran: els registres d'autorització (amb les dades de la verificació del correu) i el registre d'administració del torneig. | Se borrarán: los registros de autorización (con los datos de la verificación del correo) y el registro de administración del torneo. |
+| Registros: se conserva | Es conserven: els permisos d'imatge vigents, la llista de persones que volen rebre informació de futures activitats i l'anotació d'aquest esborrat. | Se conservan: los permisos de imagen vigentes, la lista de personas que quieren recibir información de futuras actividades y la anotación de este borrado. |
+| Anuncio, inscripciones | S'han esborrat les dades d'inscripció. | Se han borrado los datos de inscripción. |
+| Anuncio, registros | S'han esborrat els registres d'autorització. | Se han borrado los registros de autorización. |
+| `inscripciones_sin_borrar` | Primer cal esborrar les dades d'inscripció. | Primero hay que borrar los datos de inscripción. |
+| `plazo_no_cumplido` | Encara no es pot esborrar. Disponible a partir del {fecha}. | Todavía no se puede borrar. Disponible a partir del {fecha}. |
+| `confirmacion_incorrecta` | El nom no coincideix. Cal escriure'l tal com apareix. | El nombre no coincide. Hay que escribirlo tal como aparece. |
+
+Una fila hecha enseña la fecha del borrado, queda abajo con el botón desactivado y no vuelve a salir como aviso. El correo de aviso va solo en valenciano: «Des del {fecha} es pot usar el botó «{boton}» del panell.» y «Cal esborrar també les exportacions fetes fora de la web (fulls de càlcul, llistes per a l'asseguradora…).», donde `{boton}` es el título de la fila.
 
 | Estado | Qué se ve |
 |---|---|

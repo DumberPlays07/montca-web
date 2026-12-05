@@ -208,10 +208,10 @@ describe('manejarApiPublica · reparto', () => {
 		assert.equal(vistos.length, 0);
 	});
 
-	it('conUnaRutaSinCasoDeUso_respondeQueNoEstaImplementada', async () => {
+	it('conUnaRutaSinCasoDeUso_respondeNoDisponible', async () => {
 		const { respuesta } = await ejecutar(peticion('/api/acceso'), { casos: {} });
-		assert.equal(respuesta.status, 501);
-		assert.deepEqual(await respuesta.json(), { ok: false, error: 'no_implementado' });
+		assert.equal(respuesta.status, 503);
+		assert.deepEqual(await respuesta.json(), { ok: false, error: 'no_disponible' });
 	});
 
 	it('siElCasoDeUsoLanza_da503Generico', async () => {

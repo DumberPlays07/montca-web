@@ -2,7 +2,7 @@
  * Endpoints públicos de inscripción, bajo `/api/` (contracts/api-publica.md).
  *
  * El reparto y las respuestas comunes viven en `src/lib/inscripciones/api-publica.ts`, donde se prueban
- * sin Netlify. Cada caso de uso se enchufa en `casos` cuando existe; una ruta sin caso responde `501`.
+ * sin Netlify. Cada caso de uso se enchufa en `casos`.
  * La ruta de administración (`/api/admin/*`) es de `api-admin.mts` y se excluye aquí.
  */
 import textosLegalesGenerados from '../../src/content/legal/textos-legales.generated.json' with { type: 'json' };
@@ -97,8 +97,10 @@ const recuperar: CasoDeUso = (peticion) => {
 	return casoRecuperar(peticion);
 };
 
+export const casos: Record<string, CasoDeUso> = { equipos, acceso, 'jugadores/adulto': jugadoresAdulto, 'inscripciones/menor': inscripcionesMenor, 'inscripciones/menor/verificar': verificarCodigo, 'inscripciones/menor/reenviar': reenviarCodigo, 'inscripciones/menor/estado': estado, 'gestion/panel': panel, 'gestion/recuperar': recuperar };
+
 export default async (peticion: Request, contexto: Context): Promise<Response> =>
-	manejarApiPublica(peticion, { ip: contexto.ip, waitUntil: contexto.waitUntil?.bind(contexto) }, { entorno: process.env, casos: { equipos, acceso, 'jugadores/adulto': jugadoresAdulto, 'inscripciones/menor': inscripcionesMenor, 'inscripciones/menor/verificar': verificarCodigo, 'inscripciones/menor/reenviar': reenviarCodigo, 'inscripciones/menor/estado': estado, 'gestion/panel': panel, 'gestion/recuperar': recuperar } });
+	manejarApiPublica(peticion, { ip: contexto.ip, waitUntil: contexto.waitUntil?.bind(contexto) }, { entorno: process.env, casos });
 
 export const config: Config = {
 	path: '/api/*',

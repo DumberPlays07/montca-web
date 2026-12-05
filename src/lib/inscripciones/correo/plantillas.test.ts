@@ -991,3 +991,40 @@ ${ENLACE_GESTION}`));
 		assert.throws(() => construirC8({ ...C8, enlaceGestion: '/inscripcio/gestio/#g=abc' }), /enlace/i);
 	});
 });
+
+describe('aviso de borrado a los webmasters (T181, FR-081, FR-085, diseno.md pieza 10)', () => {
+	const DATOS = {
+		tipo: 'inscripciones' as const,
+		evento: 'Torneig de Nadal',
+		desde: new Date('2027-04-02T22:00:00Z'),
+		urlBase: 'https://montca.example/',
+		responderA: 'contacto@montca.example',
+	};
+
+	it('diceQueSePuedeBorrar_conQueBoton_yDesdeCuandoEnHoraDeMadrid', () => {
+		const { asunto, texto } = plantillas.construirAvisoBorrado(DATOS);
+		assert.equal(asunto, "Ja es poden esborrar les dades d'inscripció");
+		assert.ok(texto.includes("Des del 03/04/2027 es pot usar el botó «Esborrar les dades d'inscripció» del panell."));
+		assert.ok(texto.includes('Obrir el panell\nhttps://montca.example/admin/'));
+		assert.ok(texto.includes('Rep aquest correu perquè és webmaster de la web de Montca Actiu.'));
+	});
+
+	it('recuerdaBorrarTambienLasExportaciones', () => {
+		for (const tipo of ['inscripciones', 'registros'] as const) {
+			const { texto, html } = plantillas.construirAvisoBorrado({ ...DATOS, tipo });
+			const aviso = "Cal esborrar també les exportacions fetes fora de la web (fulls de càlcul, llistes per a l'asseguradora…).";
+			assert.ok(texto.includes(aviso));
+			assert.ok(html.includes('fulls de càlcul'));
+		}
+	});
+
+	it('elDeRegistrosNombraSuBoton', () => {
+		const { asunto, texto } = plantillas.construirAvisoBorrado({ ...DATOS, tipo: 'registros', desde: new Date('2028-01-02T23:00:00Z') });
+		assert.equal(asunto, "Ja es poden esborrar els registres d'autorització");
+		assert.ok(texto.includes("Des del 03/01/2028 es pot usar el botó «Esborrar els registres d'autorització» del panell."));
+	});
+
+	it('unaFechaQueNoSeEntiende_noSeEnvia', () => {
+		assert.throws(() => plantillas.construirAvisoBorrado({ ...DATOS, desde: new Date('no') }));
+	});
+});

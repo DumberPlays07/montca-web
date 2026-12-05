@@ -74,7 +74,7 @@ export async function despachar(opciones: OpcionesDespacho): Promise<ResultadoDe
  * después por su cuenta; el correo se marca como error reintentable y el reintento podría
  * repetirlo. Se acepta: es preferible a alargar la respuesta (research R7).
  */
-async function enviarConLimite(
+export async function enviarConLimite(
 	proveedor: ProveedorCorreo,
 	correo: CorreoSaliente,
 	tiempoMaximoMs: number,

@@ -15,7 +15,6 @@ import {
 	metodoNoPermitido,
 	noDisponible,
 	noEncontrada,
-	noImplementado,
 	peticionNoValida,
 } from './http.ts';
 import { leerCookies } from './sesion-admin.ts';
@@ -105,7 +104,8 @@ export async function manejarApiAdmin(
 		}
 		const caso = opciones.casos?.[ruta];
 		if (caso === undefined) {
-			return noImplementado();
+			// Todas las rutas tienen el suyo (lo comprueba un test); si faltara, no se ha guardado nada.
+			return noDisponible();
 		}
 		return caso({
 			ruta,

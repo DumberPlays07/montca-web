@@ -127,6 +127,12 @@ function contenidoFalso(): Nodo[] {
 			el('button', { 'data-sin-imagen-ver': '', 'aria-expanded': 'false' }, 'Veure la llista'),
 			oculto(el('div', { 'data-sin-imagen-lista': '' }, el('table', {}, el('tbody', { 'data-sin-imagen-filas': '' })))),
 		),
+		el('div', { 'data-borrado-arriba': '' }),
+		el(
+			'section',
+			{ 'data-borrados': '' },
+			el('div', { 'data-borrado-abajo': '' }, filaBorradoFalsa('inscripciones'), filaBorradoFalsa('registros')),
+		),
 	);
 	const carga = oculto(el('p', { 'data-carga-panel': '' }, 'Carregant les inscripcions…'));
 	const error = oculto(el('section', { id: 'panel-error-carga' }, el('h1', {}, "No s'ha pogut carregar el panell"), el('button', { 'data-reintentar': '' }, 'Tornar a provar')));
@@ -192,6 +198,23 @@ function contenidoFalso(): Nodo[] {
 		),
 		plantilla('sin-imagen', el('tr', {}, el('td', { 'data-celda-nombre': '' }), el('td', { 'data-celda-equipo': '' }))),
 		plantilla(
+			'borrado',
+			el(
+				'form',
+				{ 'data-confirmacion-borrado': '' },
+				el('p', { 'data-pregunta-borrado': '' }),
+				el('p', { 'data-de': 'inscripciones' }, t('ca', 'panel_borrado_se_borra_inscripciones')),
+				el('p', { 'data-de': 'inscripciones' }, t('ca', 'panel_borrado_se_conserva_inscripciones')),
+				el('p', { 'data-de': 'registros' }, t('ca', 'panel_borrado_se_borra_registros')),
+				el('p', { 'data-de': 'registros' }, t('ca', 'panel_borrado_se_conserva_registros')),
+				el('label', { 'data-borrado-escribir': '' }),
+				el('input', { 'data-borrado-nombre': '' }),
+				el('button', { type: 'submit', 'data-borrado-si': '' }),
+				el('button', { type: 'button', 'data-no': '' }, 'Cancel·lar'),
+				oculto(el('p', { 'data-fallo': '' })),
+			),
+		),
+		plantilla(
 			'confirmacion',
 			el(
 				'div',
@@ -224,6 +247,19 @@ function contenidoFalso(): Nodo[] {
 			),
 		),
 	];
+}
+
+function filaBorradoFalsa(tipo: 'inscripciones' | 'registros'): Nodo {
+	return oculto(
+		el(
+			'div',
+			{ 'data-borrado': tipo },
+			el('h3', { 'data-borrado-titulo': '' }, t('ca', `panel_borrado_titulo_${tipo}`)),
+			el('p', { 'data-borrado-estado': '' }),
+			el('button', { type: 'button', 'data-borrado-abrir': '' }, 'Esborrar…'),
+			el('div', { 'data-borrado-hueco': '' }),
+		),
+	);
 }
 
 function paginaFalsa() {
@@ -736,7 +772,7 @@ describe('panel · filtro único y contacto', () => {
 	it('al cambiar de filtro pide el panel con ese filtro', async () => {
 		const p = await dentro();
 		await p.filtrar('creado');
-		assert.deepEqual(p.llamadas.at(-1), { ruta: 'panel', cuerpo: { filtro: 'creado' }, metodo: 'POST' });
+		assert.deepEqual(delListado(p).at(-1), { ruta: 'panel', cuerpo: { filtro: 'creado' }, metodo: 'POST' });
 	});
 
 	it('el contacto solo sale con «Pendents de pagament», aunque la respuesta lo traiga', async () => {
@@ -801,7 +837,7 @@ describe('panel · búsqueda por concepto', () => {
 	it('manda la búsqueda con el filtro y despliega los equipos que devuelve, con el jugador resaltado', async () => {
 		const p = await dentro({ panel: [PANEL, panelCon([], [RAYOS])] });
 		await p.buscar('Los Rayos - Marta Garcia');
-		assert.deepEqual(p.llamadas.at(-1), { ruta: 'panel', cuerpo: { filtro: 'todos', busqueda: 'Los Rayos - Marta Garcia' }, metodo: 'POST' });
+		assert.deepEqual(delListado(p).at(-1), { ruta: 'panel', cuerpo: { filtro: 'todos', busqueda: 'Los Rayos - Marta Garcia' }, metodo: 'POST' });
 		assert.deepEqual(abiertos(p), [true]);
 		assert.ok(p.jugador('Marta García').classList.contains('resaltado'));
 		assert.ok(!p.jugador('Pau Llinares').classList.contains('resaltado'));
@@ -821,7 +857,7 @@ describe('panel · búsqueda por concepto', () => {
 		p.campo('panel-buscar').value = 'mar';
 		p.campo('panel-buscar').emitir('input');
 		await p.buscar('marta');
-		assert.equal(p.llamadas.length, 1);
+		assert.equal(delListado(p).length, 1);
 	});
 
 	it('sin resultados: la frase con lo buscado y «Esborrar la cerca», que vuelve a todo y plegado', async () => {
@@ -830,7 +866,7 @@ describe('panel · búsqueda por concepto', () => {
 		assert.equal(p.uno('[data-texto-vacio]').textContent, 'Cap equip ni jugador coincideix amb «Rayo».');
 		assert.ok(!p.uno('[data-borrar-busqueda]').hidden);
 		await p.pulsar(p.uno('[data-borrar-busqueda]'));
-		assert.deepEqual(p.llamadas.at(-1)!.cuerpo, { filtro: 'todos' });
+		assert.deepEqual(delListado(p).at(-1)!.cuerpo, { filtro: 'todos' });
 		assert.equal(p.campo('panel-buscar').value, '');
 		assert.equal(Nodo.enfocado, p.campo('panel-buscar'));
 		assert.deepEqual(abiertos(p), [false, false]);
@@ -843,7 +879,7 @@ describe('panel · búsqueda por concepto', () => {
 		p.uno('[data-filtro-panel]').emitir('submit', { preventDefault: () => (evitado = true) });
 		await tic();
 		assert.ok(evitado);
-		assert.deepEqual(p.llamadas.at(-1)!.cuerpo, { filtro: 'todos', busqueda: 'marta' });
+		assert.deepEqual(delListado(p).at(-1)!.cuerpo, { filtro: 'todos', busqueda: 'marta' });
 	});
 });
 
@@ -874,6 +910,50 @@ describe("panel · «Sense permís d'imatge»", () => {
 		assert.ok(p.visible('[data-contenido-panel]'));
 		assert.equal(p.uno('[data-sin-imagen-recuento]').textContent, t('ca', 'panel_error_cargar_datos'));
 		assert.ok(!p.visible('[data-sin-imagen-ver]'));
+	});
+});
+
+describe("panel · «Sense permís d'imatge» no se queda atrasado", () => {
+	const NADIE: RespuestaApi = { ok: true, jugadores: [] };
+	const recuento = (p: Panel) => p.uno('[data-sin-imagen-recuento]').textContent;
+
+	it('cada recarga del listado vuelve a pedir la lista', async () => {
+		const p = await dentro({ 'sin-imagen': [SIN_IMAGEN, NADIE] });
+		assert.equal(recuento(p), '2 jugadors');
+		p.uno('[data-filtro-panel]').emitir('submit');
+		await tic();
+		assert.equal(recuento(p), t('ca', 'panel_sin_imagen_vacia'));
+	});
+
+	it('una recarga del listado todavía sin responder no descarta la lista que venía de camino', async () => {
+		let responder!: (respuesta: RespuestaApi) => void;
+		const lenta = new Promise<RespuestaApi>((resolver) => {
+			responder = resolver;
+		});
+		// La recarga que viene después no llega a responder.
+		const p = await dentro({ panel: [PANEL, PANEL, new Promise<RespuestaApi>(() => {})], 'sin-imagen': [SIN_IMAGEN, lenta] });
+		p.uno('[data-filtro-panel]').emitir('submit');
+		await tic();
+		p.uno('[data-filtro-panel]').emitir('submit');
+		await tic();
+		responder(NADIE);
+		await tic();
+		assert.equal(recuento(p), t('ca', 'panel_sin_imagen_vacia'));
+	});
+
+	it('una respuesta antigua no pisa a una más nueva', async () => {
+		let responder!: (respuesta: RespuestaApi) => void;
+		const lenta = new Promise<RespuestaApi>((resolver) => {
+			responder = resolver;
+		});
+		const p = await dentro({ 'sin-imagen': [SIN_IMAGEN, lenta, NADIE] });
+		p.uno('[data-filtro-panel]').emitir('submit');
+		await tic();
+		p.uno('[data-filtro-panel]').emitir('submit');
+		await tic();
+		responder(SIN_IMAGEN);
+		await tic();
+		assert.equal(recuento(p), t('ca', 'panel_sin_imagen_vacia'));
 	});
 });
 
@@ -913,6 +993,8 @@ const confirmar = (p: Panel) => p.pulsar(confirmacion(p)!.querySelector('[data-s
 const cancelar = (p: Panel) => p.pulsar(confirmacion(p)!.querySelector('[data-no]')!);
 const anuncio = (p: Panel) => p.uno('[data-anuncio]').textContent;
 const escrituras = (p: Panel) => p.llamadas.filter((l) => !['panel', 'sin-imagen'].includes(l.ruta));
+// Detrás de cada listado va la lista sin permiso de imagen.
+const delListado = (p: Panel) => p.llamadas.filter((l) => l.ruta === 'panel');
 const pagoOk = (pagado: boolean): RespuestaApi => ({
 	ok: true,
 	jugador: { id: 'j2', estado: pagado ? 'pagado' : 'inscrito_pendiente_pago', pagado, confirmacionEnviada: true },
@@ -1325,7 +1407,7 @@ describe('panel · abrir y cerrar las inscripciones (FR-070, FR-060)', () => {
 		assert.equal(linea(p), t('ca', 'panel_inscripciones_cerradas_a_mano'));
 		assert.equal(alternar(p).textContent, t('ca', 'panel_abrir_inscripciones'));
 		assert.equal(Nodo.enfocado, alternar(p));
-		assert.equal(p.llamadas.at(-1)!.ruta, 'panel');
+		assert.equal(p.llamadas.slice(-2).map((l) => l.ruta).join(), 'panel,sin-imagen');
 	});
 
 	it('cancelar el cierre no manda nada; un fallo se dice en la confirmación', async () => {
@@ -1339,9 +1421,18 @@ describe('panel · abrir y cerrar las inscripciones (FR-070, FR-060)', () => {
 		assert.equal(confirmacion(p)!.querySelector('[data-fallo]')!.textContent, t('ca', 'panel_error_desar'));
 	});
 
-	it('cerradas a mano y sin haber pasado el cierre: abre directamente y avisa', async () => {
+	it('cerradas a mano y sin haber pasado el cierre: abrir pide confirmar diciendo hasta cuándo, y avisa', async () => {
 		const p = await dentro({ panel: [CERRADAS_A_MANO, PANEL], inscripciones: [torneoOk({})] });
 		await p.pulsar(alternar(p));
+		assert.equal(escrituras(p).length, 0);
+		assert.equal(pregunta(p), "Es podran crear equips i inscriure's fins al 20 de desembre.");
+		assert.equal(confirmacion(p)!.querySelector('[data-si]')!.textContent, 'Obrir');
+		await cancelar(p);
+		assert.equal(escrituras(p).length, 0);
+		assert.equal(Nodo.enfocado, alternar(p));
+		await p.pulsar(alternar(p));
+		await confirmar(p);
+		assert.equal(confirmacion(p), null);
 		assert.deepEqual(escrituras(p)[0]!.cuerpo, { accion: 'abrir' });
 		assert.equal(linea(p), 'Inscripcions obertes fins al 20 de desembre a les 23:59');
 		assert.equal(anuncio(p), t('ca', 'panel_aviso_inscripciones_abiertas'));
@@ -1362,6 +1453,7 @@ describe('panel · abrir y cerrar las inscripciones (FR-070, FR-060)', () => {
 	it('iban_no_configurado al abrir: la misma frase en la fila', async () => {
 		const p = await dentro({ panel: [CERRADAS_A_MANO], inscripciones: [{ ok: false, error: 'iban_no_configurado' }] });
 		await p.pulsar(alternar(p));
+		await confirmar(p);
 		assert.equal(p.uno('[data-aviso-abrir]').hidden, false);
 		assert.equal(p.uno('[data-aviso-abrir]').textContent, t('ca', 'panel_error_iban_no_configurado'));
 		assert.equal(linea(p), t('ca', 'panel_inscripciones_cerradas_a_mano'));
@@ -1406,6 +1498,7 @@ describe('panel · abrir y cerrar las inscripciones (FR-070, FR-060)', () => {
 	it('cierre_en_el_pasado de la API: aparecen los campos con la frase en la fecha', async () => {
 		const p = await dentro({ panel: [CERRADAS_A_MANO], inscripciones: [{ ok: false, error: 'cierre_en_el_pasado' }] });
 		await p.pulsar(alternar(p));
+		await confirmar(p);
 		assert.equal(p.uno('[data-formulario-abrir]').hidden, false);
 		assert.equal(errorDe(p, 'panel-cierre-fecha'), t('ca', 'panel_error_cierre_en_el_pasado'));
 	});
@@ -1417,6 +1510,180 @@ describe('panel · abrir y cerrar las inscripciones (FR-070, FR-060)', () => {
 		await p.salir();
 		assert.equal(p.uno('[data-formulario-abrir]').hidden, true);
 		assert.equal(p.campo('panel-cierre-hora').value, '');
+	});
+});
+
+// --- Borrado por plazos ------------------------------------------------------------------------------
+
+describe('panel · borrado por plazos (T184, FR-081, FR-084)', () => {
+	const aviso = (tipo: 'inscripciones' | 'registros', cambios: object) => ({
+		tipo,
+		fecha: tipo === 'inscripciones' ? '2027-04-02T22:00:00+00:00' : '2028-01-02T23:00:00+00:00',
+		disponible: false,
+		hecho: false,
+		hechoEn: null,
+		...cambios,
+	});
+	const conAvisos = (inscripciones: object = {}, registros: object = {}): RespuestaApi => ({
+		...PANEL,
+		ok: true,
+		avisosBorrado: [aviso('inscripciones', inscripciones), aviso('registros', registros)],
+	});
+	const ANTES = conAvisos();
+	const DISPONIBLE = conAvisos({ disponible: true });
+	const HECHO = conAvisos({ disponible: true, hecho: true, hechoEn: '2027-04-05T10:00:00+00:00' });
+
+	const fila = (p: Panel, tipo: string) => p.uno(`[data-borrado="${tipo}"]`);
+	const estado = (p: Panel, tipo: string) => fila(p, tipo).querySelector('[data-borrado-estado]')!.textContent;
+	const boton = (p: Panel, tipo: string) => fila(p, tipo).querySelector('[data-borrado-abrir]')!;
+	const enHueco = (p: Panel, hueco: string) => p.uno(hueco).querySelectorAll('[data-borrado]').map((nodo) => nodo.dataset.borrado);
+	const arriba = (p: Panel) => enHueco(p, '[data-borrado-arriba]');
+	const abajo = (p: Panel) => enHueco(p, '[data-borrado-abajo]');
+	const caja = (p: Panel) => p.raiz.querySelector('[data-confirmacion-borrado]');
+	const campoNombre = (p: Panel) => caja(p)!.querySelector('[data-borrado-nombre]')!;
+	const definitivo = (p: Panel) => caja(p)!.querySelector('[data-borrado-si]')!;
+	const fallo = (p: Panel) => caja(p)!.querySelector('[data-fallo]')!;
+	const escribir = (p: Panel, valor: string) => {
+		campoNombre(p).value = valor;
+		campoNombre(p).emitir('input');
+	};
+	const enviar = async (p: Panel) => {
+		caja(p)!.emitir('submit');
+		await tic();
+	};
+	const abrirBorrado = (p: Panel, tipo = 'inscripciones') => p.pulsar(boton(p, tipo));
+
+	it('antes de su fecha: las dos filas abajo, con el botón desactivado y el motivo', async () => {
+		const p = await dentro({ panel: [ANTES] });
+		assert.deepEqual([arriba(p), abajo(p)], [[], ['inscripciones', 'registros']]);
+		assert.equal(estado(p, 'inscripciones'), 'Disponible a partir del 03/04/2027.');
+		assert.equal(estado(p, 'registros'), 'Disponible a partir del 03/01/2028.');
+		for (const tipo of ['inscripciones', 'registros']) {
+			assert.equal(fila(p, tipo).hidden, false);
+			assert.equal(boton(p, tipo).disabled, true);
+			assert.equal(fila(p, tipo).classList.contains('pendiente'), false);
+			await abrirBorrado(p, tipo);
+		}
+		assert.equal(caja(p), null);
+	});
+
+	it('al llegar su fecha, la fila sube como aviso y el botón se activa', async () => {
+		const p = await dentro({ panel: [DISPONIBLE] });
+		assert.deepEqual([arriba(p), abajo(p)], [['inscripciones'], ['registros']]);
+		assert.equal(boton(p, 'inscripciones').disabled, false);
+		assert.equal(fila(p, 'inscripciones').classList.contains('pendiente'), true);
+		// «Disponible a partir del…» solo mientras todavía no se puede borrar.
+		assert.equal(estado(p, 'inscripciones'), '');
+		assert.equal(estado(p, 'registros'), 'Disponible a partir del 03/01/2028.');
+		assert.equal(boton(p, 'registros').disabled, true);
+	});
+
+	it('hecho: abajo, con su fecha, sin aviso y con el botón desactivado', async () => {
+		const p = await dentro({ panel: [HECHO] });
+		assert.deepEqual([arriba(p), abajo(p)], [[], ['inscripciones', 'registros']]);
+		assert.equal(estado(p, 'inscripciones'), 'Fet el 05/04/2027.');
+		assert.equal(boton(p, 'inscripciones').disabled, true);
+		assert.equal(fila(p, 'inscripciones').classList.contains('pendiente'), false);
+		const sinFecha = await dentro({ panel: [conAvisos({ disponible: true, hecho: true })] });
+		assert.equal(estado(sinFecha, 'inscripciones'), 'Ja està fet.');
+	});
+
+	it('la confirmación dice qué se borra y qué se conserva, y solo la de su tipo', async () => {
+		const p = await dentro({ panel: [conAvisos({ disponible: true }, { disponible: true })] });
+		await abrirBorrado(p, 'registros');
+		const texto = caja(p)!.textContent;
+		assert.ok(texto.includes(t('ca', 'panel_borrado_se_borra_registros')));
+		assert.ok(texto.includes(t('ca', 'panel_borrado_se_conserva_registros')));
+		assert.ok(!texto.includes(t('ca', 'panel_borrado_se_borra_inscripciones')));
+		assert.equal(caja(p)!.querySelector('[data-borrado-escribir]')!.textContent, 'Per a confirmar, cal escriure: Torneig de Nadal');
+		assert.equal(Nodo.enfocado, caja(p)!.querySelector('[data-pregunta-borrado]'));
+	});
+
+	it('con la confirmación abierta no se repite el título ni queda «Esborrar…»; al cerrar vuelven', async () => {
+		const p = await dentro({ panel: [DISPONIBLE, HECHO], borrado: [{ ok: true }] });
+		const titulo = () => fila(p, 'inscripciones').querySelector('[data-borrado-titulo]')!;
+		const aLaVista = () => [!titulo().hidden, !boton(p, 'inscripciones').hidden];
+		await abrirBorrado(p);
+		assert.deepEqual(aLaVista(), [false, false]);
+		await p.pulsar(caja(p)!.querySelector('[data-no]')!);
+		assert.deepEqual(aLaVista(), [true, true]);
+		await abrirBorrado(p);
+		escribir(p, 'Torneig de Nadal');
+		await enviar(p);
+		assert.deepEqual(aLaVista(), [true, true]);
+	});
+
+	it('«Esborrar definitivament» solo se activa si el nombre coincide exacto', async () => {
+		const p = await dentro({ panel: [DISPONIBLE] });
+		await abrirBorrado(p);
+		assert.equal(definitivo(p).disabled, true);
+		for (const valor of ['torneig de nadal', 'Torneig de Nadal ', ' Torneig de Nadal', 'Torneig']) {
+			escribir(p, valor);
+			assert.equal(definitivo(p).disabled, true, valor);
+			await enviar(p);
+		}
+		assert.equal(escrituras(p).length, 0);
+		escribir(p, 'Torneig de Nadal');
+		assert.equal(definitivo(p).disabled, false);
+	});
+
+	it('al borrar manda el tipo y lo escrito, recarga, lo anuncia y la fila queda hecha', async () => {
+		const p = await dentro({ panel: [DISPONIBLE, HECHO], borrado: [{ ok: true }], 'sin-imagen': [SIN_IMAGEN, { ok: true, jugadores: [] }] });
+		await abrirBorrado(p);
+		escribir(p, 'Torneig de Nadal');
+		await enviar(p);
+		assert.deepEqual(escrituras(p), [{ ruta: 'borrado', cuerpo: { tipo: 'inscripciones', confirmacion: 'Torneig de Nadal' }, metodo: 'POST' }]);
+		assert.equal(caja(p), null);
+		assert.equal(estado(p, 'inscripciones'), 'Fet el 05/04/2027.');
+		assert.equal(anuncio(p), "S'han esborrat les dades d'inscripció.");
+		assert.equal(Nodo.enfocado, fila(p, 'inscripciones').querySelector('[data-borrado-titulo]'));
+		assert.equal(p.uno('[data-sin-imagen-recuento]').textContent, t('ca', 'panel_sin_imagen_vacia'));
+	});
+
+	for (const [error, extra, frase] of [
+		['inscripciones_sin_borrar', {}, "Primer cal esborrar les dades d'inscripció."],
+		['confirmacion_incorrecta', {}, "El nom no coincideix. Cal escriure'l tal com apareix."],
+		['plazo_no_cumplido', { disponibleDesde: '2028-01-02T23:00:00+00:00' }, 'Encara no es pot esborrar. Disponible a partir del 03/01/2028.'],
+		['no_disponible', {}, t('ca', 'panel_error_desar')],
+	] as const) {
+		it(`si falla (${error}), la frase en la confirmación`, async () => {
+			const p = await dentro({ panel: [conAvisos({ disponible: true }, { disponible: true })], borrado: [{ ok: false, error, ...extra }] });
+			await abrirBorrado(p, 'registros');
+			escribir(p, 'Torneig de Nadal');
+			await enviar(p);
+			assert.equal(fallo(p).textContent, frase);
+			assert.equal(fallo(p).hidden, false);
+			assert.equal(definitivo(p).disabled, false);
+		});
+	}
+
+	it('un doble envío manda una sola petición', async () => {
+		const p = await dentro({ panel: [DISPONIBLE], borrado: [new Promise<RespuestaApi>(() => {})] });
+		await abrirBorrado(p);
+		escribir(p, 'Torneig de Nadal');
+		await enviar(p);
+		await enviar(p);
+		assert.equal(escrituras(p).length, 1);
+	});
+
+	it('«Cancel·lar» y Escape cierran sin mandar nada y devuelven el foco', async () => {
+		const p = await dentro({ panel: [DISPONIBLE] });
+		await abrirBorrado(p);
+		await p.pulsar(caja(p)!.querySelector('[data-no]')!);
+		assert.equal(caja(p), null);
+		assert.equal(Nodo.enfocado, boton(p, 'inscripciones'));
+		await abrirBorrado(p);
+		campoNombre(p).emitir('keydown', { key: 'Escape' });
+		assert.equal(caja(p), null);
+		assert.equal(escrituras(p).length, 0);
+	});
+
+	it('al salir se cierra la confirmación y las filas se esconden', async () => {
+		const p = await dentro({ panel: [DISPONIBLE] });
+		await abrirBorrado(p);
+		await p.salir();
+		assert.equal(caja(p), null);
+		assert.equal(fila(p, 'inscripciones').hidden, true);
 	});
 });
 
@@ -1449,6 +1716,7 @@ describe('panel · el foco no se pierde cuando algo falla', () => {
 		assert.equal(Nodo.enfocado, p.uno('[data-reenviar-correo]'));
 		Nodo.enfocado = null;
 		await p.pulsar(alternar(p));
+		await confirmar(p);
 		assert.equal(Nodo.enfocado, alternar(p));
 	});
 

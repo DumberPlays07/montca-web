@@ -18,7 +18,7 @@ El requisito más importante del modelo es que **borrar un grupo no se lleve por
 | **B · Datos de inscripción** (T2, T3, T9) | `equipo`, `jugador`, `tutor`, `datos_salud`, `verificacion`, `autorizacion_pendiente`, `jugador_consentimiento`, `pago_historial`, `correo_pendiente` | **A las 48 h** (los menores sin verificar). **Desde el 03/04/2027** (todo lo demás), con el botón «Borrar datos de inscripción» | `DELETE FROM equipo` / `jugador` con `ON DELETE CASCADE` |
 | **C · Registros conservados hasta 2028** (T4, T8) | `registro_autorizacion`, `registro_administracion` | **Desde el 03/01/2028**, con el botón «Borrar registros de autorización» | RPC de borrado que levanta la protección de inmutabilidad dentro de su transacción |
 | **D · Listas con otra vida** (T5, T6) | `consentimiento_imagen`, `lista_futuras_actividades` | **No** con el torneo: mientras la persona no retire el consentimiento o no se dé de baja | A mano (fuera de esta feature, ver research R13) |
-| *Técnicas* | `intento_acceso`, `aviso_borrado`, `verificacion_cerrada` | `intento_acceso`: a las 2 horas (hash de IP, máximo 24 h). `aviso_borrado`: con el registro de administración. `verificacion_cerrada`: a los 7 días, y antes si se borra el equipo | `pg_cron` / botón / cascada |
+| *Técnicas* | `intento_acceso`, `aviso_borrado`, `verificacion_cerrada` | `intento_acceso`: a las 2 horas (hash de IP, máximo 24 h). `aviso_borrado`: no se borra (sin datos personales; sin él los avisos volverían a salir). `verificacion_cerrada`: a los 7 días, y antes si se borra el equipo | `pg_cron` / botón / cascada |
 
 > **Lo que sobrevive al botón de 03/04/2027** (FR-082): los registros de autorización (C), los consentimientos de imagen vigentes y la lista de futuras actividades (D) y el registro de administración (C). Lo prueba un test de base de datos.
 > **Lo que se borra el 03/04/2027 y es fácil olvidar**: los **equipos sin jugadores**, la lista de quién no puede salir en fotos (que no es una tabla: son los jugadores con `imagen_aceptada = false`, así que se borra con ellos), los datos de salud y el historial de pagos.
@@ -200,7 +200,7 @@ Inmutabilidad: un disparador `BEFORE UPDATE OR DELETE` lanza una excepción **sa
 ## 7. Tablas técnicas
 
 - **`intento_acceso`**: `ip_hash`, `accion` y su límite: `codigo_equipo` (10 / 10 min), `estado_verificacion` (10 / 10 min), `recuperar_gestion` (5 / 10 min), `crear_equipo` (3 / 1 h), `formulario_tutor` (10 / 1 h), `verificar_codigo` (20 / 10 min), `reenviar_codigo` (10 / 1 h) y `sesion_admin` (5 / 10 min); `ventana` (inicio de la ventana de la acción: 10 min o 1 h), `contador`; PK `(ip_hash, accion, ventana)`. `pg_cron` cada 10 min borra lo de más de 2 h (como máximo 24 h, FR-028).
-- **`aviso_borrado`**: `torneo`, `tipo` (`inscripciones`, `registros`), `enviado_en`; PK `(torneo, tipo)`. Marca que el aviso del día de la fecha ya salió (se envía una vez, FR-081). La escribe `marcar_aviso_borrado` **después** de enviar el correo, así que un envío fallido se repite en la siguiente pasada de la función programada sin pasar por `correo_pendiente`. La borra `admin_borrar_registros_autorizacion` junto con el registro de administración.
+- **`aviso_borrado`**: `torneo`, `tipo` (`inscripciones`, `registros`), `enviado_en`; PK `(torneo, tipo)`. Marca que el aviso del día de la fecha ya salió (se envía una vez, FR-081). La escribe `marcar_aviso_borrado` **después** de enviar el correo, así que un envío fallido se repite en la siguiente pasada de la función programada sin pasar por `correo_pendiente`. No la borra ningún botón: no tiene datos personales y, sin ella, los avisos volverían a salir.
 - **`verificacion_cerrada`** (FR-104): rastro mínimo de un enlace de verificación que ya no está vivo, para que S6 diga qué pasó en vez de «enlace no válido». `token_reanudacion` (PK), `equipo_id` FK → `equipo` `ON DELETE CASCADE` (para dar nombre y categoría), `motivo` (`caducado`, `sustituido`, `verificado`), `cerrado_en`. **Ninguna columna de personas**: ni el menor, ni el tutor, ni su correo, ni `jugador_id`. La escriben `purgar_caducados` y `verificar_inscripcion` (`caducado`), `inscribir_menor` (`sustituido`) y `verificar_inscripcion` (`verificado`); el borrado por equipo completo (FR-051) no la escribe. `purgar_caducados` borra las filas de más de 7 días.
 
 ---
@@ -271,6 +271,7 @@ Inscripciones:       abiertas = no cerrada a mano  Y  ahora < cierre_efectivo
 | Verificación tras el cierre dentro de 48 h (P-18) | `verificar_inscripcion` no comprueba el cierre, sí las 48 h y que el equipo no esté completo |
 | Verificación con equipo completo: no se inscribe y **se borran los datos** | `verificar_inscripcion` |
 | Borrados por fecha | RPC de borrado compara con `fecha_borrado_*()`; el botón también se deshabilita en el panel |
+| El borrado de registros exige el de inscripciones | `admin_borrar_registros_autorizacion` comprueba su anotación |
 | Registros inmutables | Disparador |
 | Fecha de nacimiento del capitán infantil/cadete | **No llega a la base**: la Function solo manda la categoría resultante |
 

@@ -42,7 +42,6 @@ No van en la tabla de arriba porque la interfaz no les da un texto propio: el cl
 
 - `cuerpo_demasiado_grande` (**400**): el cuerpo pasa de 32 KB. También `cuerpo_no_valido` (400) si no es un objeto JSON y, en `/api/admin/`, `peticion_no_valida` (400) si falta `X-Montca-Panel: 1`. Los formularios reales no llegan a esto.
 - `no_encontrado` (**404**) y `metodo_no_permitido` (**405**, con `Allow: POST`): ruta desconocida o método que no es `POST`.
-- `no_implementado` (**501**, **temporal**): la ruta existe pero todavía no tiene caso de uso. Desaparece cuando se implemente cada endpoint; un test lista las rutas que aún lo devuelven y tiene que quedar vacío antes de abrir las inscripciones.
 
 ---
 

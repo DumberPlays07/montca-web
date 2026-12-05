@@ -14,9 +14,11 @@ import PantallaEstado from '../PantallaEstado.astro';
 import { t } from '../textos-inscripciones';
 import BarraPanel from './BarraPanel.astro';
 import ConfirmacionEnLinea from './ConfirmacionEnLinea.astro';
+import ConfirmacionPorNombre from './ConfirmacionPorNombre.astro';
 import CorreosFallidos from './CorreosFallidos.astro';
 import DialogoJugador from './DialogoJugador.astro';
 import EstadoInscripciones from './EstadoInscripciones.astro';
+import FilaBorrado from './FilaBorrado.astro';
 import FilaEquipo from './FilaEquipo.astro';
 import FilaJugador from './FilaJugador.astro';
 import FiltroEquipos from './FiltroEquipos.astro';
@@ -77,6 +79,8 @@ const nombresCategorias = Object.fromEntries(entrada.data.categorias.map((catego
 			</PantallaEstado>
 
 			<div class="contenido-panel" data-contenido-panel hidden>
+				<!-- Aquí sube el script el borrado que ya se puede hacer. -->
+				<div class="borrado-arriba" data-borrado-arriba></div>
 				<EstadoInscripciones lang={lang} />
 				<CorreosFallidos lang={lang} />
 				<FiltroEquipos lang={lang} />
@@ -89,6 +93,13 @@ const nombresCategorias = Object.fromEntries(entrada.data.categorias.map((catego
 				</div>
 				<div class="categorias" data-categorias></div>
 				<ListaSinImagen lang={lang} />
+				<section class="borrados" data-borrados aria-labelledby="panel-borrados-titulo" hidden>
+					<h2 id="panel-borrados-titulo">{t(lang, 'panel_borrado_seccion')}</h2>
+					<div class="borrado-abajo" data-borrado-abajo>
+						<FilaBorrado lang={lang} tipo="inscripciones" />
+						<FilaBorrado lang={lang} tipo="registros" />
+					</div>
+				</section>
 			</div>
 		</div>
 
@@ -102,6 +113,7 @@ const nombresCategorias = Object.fromEntries(entrada.data.categorias.map((catego
 		<FilaEquipo lang={lang} />
 		<FilaJugador lang={lang} />
 		<ConfirmacionEnLinea lang={lang} />
+		<ConfirmacionPorNombre lang={lang} />
 		<DialogoJugador lang={lang} />
 	</main>
 </PanelLayout>
@@ -132,8 +144,24 @@ const nombresCategorias = Object.fromEntries(entrada.data.categorias.map((catego
 	[data-contenido-panel][hidden],
 	[data-vacio][hidden],
 	[data-carga-panel][hidden],
-	[data-categoria-vacia][hidden] {
+	[data-categoria-vacia][hidden],
+	.borrados[hidden],
+	.borrado-arriba:empty {
 		display: none;
+	}
+
+	.borrado-arriba,
+	.borrado-abajo,
+	.borrados {
+		display: flex;
+		flex-direction: column;
+		gap: var(--espacio-4);
+		min-width: 0;
+	}
+
+	.borrados h2 {
+		margin: 0;
+		font-size: 1.25rem;
 	}
 
 	.contenido-panel,
