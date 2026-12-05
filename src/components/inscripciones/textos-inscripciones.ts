@@ -460,9 +460,6 @@ export const textosInscripciones = {
 		recuperar_boton: "Enviar l'enllaç",
 		recuperar_respuesta: "Si el codi i el correu coincideixen, rebrà l'enllaç en uns minuts.",
 
-		// Aviso de la página provisional: se quita con ella (T191).
-		gestion_proximamente:
-			"El panell de l'equip estarà disponible pròximament. Aquest enllaç continuarà sent vàlid: no cal demanar-ne un altre. Mentrestant, els companys es poden apuntar amb l'enllaç d'invitació o el codi de l'equip del correu.",
 	},
 	es: {
 		error_inscripciones_cerradas: 'Las inscripciones están cerradas.',
@@ -872,9 +869,6 @@ export const textosInscripciones = {
 		recuperar_boton: 'Enviar el enlace',
 		recuperar_respuesta: 'Si el código y el correo coinciden, recibirá el enlace en unos minutos.',
 
-		// Aviso de la página provisional: se quita con ella (T191).
-		gestion_proximamente:
-			'El panel del equipo estará disponible próximamente. Este enlace seguirá siendo válido: no hace falta pedir otro. Mientras tanto, los compañeros pueden apuntarse con el enlace de invitación o el código del equipo del correo.',
 	},
 } as const;
 
