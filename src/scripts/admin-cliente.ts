@@ -98,7 +98,16 @@ export interface OpcionesPanel {
 	ahora?: () => Date;
 }
 
+interface AvisoBorrado {
+	tipo: 'inscripciones' | 'registros';
+	fecha: string;
+	disponible: boolean;
+	hecho: boolean;
+	hechoEn: string | null;
+}
+
 interface Torneo {
+	nombre: string;
 	inscripcionesAbiertas: boolean;
 	cierreEfectivo: string | null;
 	cerradaAMano: boolean;
@@ -306,6 +315,7 @@ export function iniciarPanel(raiz: HTMLElement, opciones: OpcionesPanel): void {
 		cerrarConfirmacion?.();
 		cerrarDialogo();
 		equipos.clear();
+		pintarBorrados([]);
 		anunciar('');
 		correosPendientes = 0;
 		correosLista.replaceChildren();
@@ -349,6 +359,7 @@ export function iniciarPanel(raiz: HTMLElement, opciones: OpcionesPanel): void {
 			pintar(respuesta.categorias as Categoria[], pedido);
 			pintarRecuentoCorreos(Number(respuesta.correosFallidos ?? 0));
 			pintarEstado(respuesta.torneo as Torneo);
+			pintarBorrados((respuesta.avisosBorrado ?? []) as AvisoBorrado[]);
 			if (primera) {
 				acceso.hidden = true;
 				contenido.hidden = false;
@@ -1243,6 +1254,135 @@ export function iniciarPanel(raiz: HTMLElement, opciones: OpcionesPanel): void {
 		}
 		void abrirInscripciones(instante.toISOString());
 	});
+
+	// --- Borrado por plazos (FR-081 a FR-084) --------------------------------------------------------
+
+	/** Como en el correo de aviso: dd/mm/aaaa, en el día de Madrid. */
+	const diaDeMadrid = (instante: string) =>
+		new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/Madrid', day: '2-digit', month: '2-digit', year: 'numeric' }).format(new Date(instante));
+
+	const TIPOS_DE_BORRADO = ['inscripciones', 'registros'] as const;
+	const filaDeBorrado = (tipo: string) => uno(`[data-borrado="${tipo}"]`);
+
+	/** Pone cada fila en su estado. La que ya se puede borrar y no está hecha va arriba, como aviso. */
+	function pintarBorrados(avisos: AvisoBorrado[]): void {
+		const arriba = uno('[data-borrado-arriba]');
+		const abajo = uno('[data-borrado-abajo]');
+		let quedanAbajo = false;
+		for (const tipo of TIPOS_DE_BORRADO) {
+			const fila = filaDeBorrado(tipo);
+			const aviso = avisos.find((a) => a.tipo === tipo);
+			fila.hidden = aviso === undefined;
+			const pendiente = aviso !== undefined && aviso.disponible && !aviso.hecho;
+			fila.classList.toggle('pendiente', pendiente);
+			uno<HTMLButtonElement>('[data-borrado-abrir]', fila).disabled = !pendiente;
+			uno('[data-borrado-estado]', fila).textContent =
+				aviso === undefined
+					? ''
+					: !aviso.hecho
+						? texto('panel_borrado_disponible_desde', { fecha: diaDeMadrid(aviso.fecha) })
+						: aviso.hechoEn === null
+							? texto('panel_borrado_hecho_sin_fecha')
+							: texto('panel_borrado_hecho', { fecha: diaDeMadrid(aviso.hechoEn) });
+			(pendiente ? arriba : abajo).append(fila);
+			quedanAbajo ||= aviso !== undefined && !pendiente;
+		}
+		uno('[data-borrados]').hidden = !quedanAbajo;
+	}
+
+	/** `ConfirmacionPorNombre`: qué se borra, qué se conserva y el nombre del torneo escrito igual (FR-084). */
+	function pedirBorradoPorPlazo(tipo: (typeof TIPOS_DE_BORRADO)[number]): void {
+		cerrarConfirmacion?.();
+		const fila = filaDeBorrado(tipo);
+		const boton = uno<HTMLButtonElement>('[data-borrado-abrir]', fila);
+		const nombre = torneo!.nombre;
+		const caja = clonar('borrado');
+		for (const parrafo of caja.querySelectorAll<HTMLElement>('[data-de]')) {
+			if (parrafo.getAttribute('data-de') !== tipo) {
+				parrafo.remove();
+			}
+		}
+		const titulo = uno('[data-pregunta-borrado]', caja);
+		titulo.textContent = texto(`panel_borrado_titulo_${tipo}`);
+		uno('[data-borrado-escribir]', caja).textContent = texto('panel_borrado_escribir', { nombre });
+		const campo = uno<HTMLInputElement>('[data-borrado-nombre]', caja);
+		const si = uno<HTMLButtonElement>('[data-borrado-si]', caja);
+		const linea = uno('[data-fallo]', caja);
+		si.textContent = texto('panel_borrado_definitivo');
+		si.disabled = true;
+		let enviando = false;
+		const coincide = () => campo.value === nombre;
+		const cerrar = () => {
+			caja.remove();
+			if (cerrarConfirmacion === cerrar) {
+				cerrarConfirmacion = null;
+			}
+		};
+		const cancelar = () => {
+			cerrar();
+			boton.focus();
+		};
+		campo.addEventListener('input', () => {
+			si.disabled = enviando || !coincide();
+		});
+		uno('[data-no]', caja).addEventListener('click', cancelar);
+		caja.addEventListener('keydown', (evento) => {
+			if ((evento as KeyboardEvent).key === 'Escape') {
+				evento.preventDefault();
+				cancelar();
+			}
+		});
+		caja.addEventListener('submit', (evento) => {
+			evento.preventDefault();
+			if (enviando || !coincide()) {
+				return;
+			}
+			enviando = true;
+			si.disabled = true;
+			linea.hidden = true;
+			void (async () => {
+				const sesion = generacion;
+				const respuesta = await cliente.llamar('borrado', { tipo, confirmacion: campo.value });
+				if (sesion !== generacion) {
+					return;
+				}
+				enviando = false;
+				if (respuesta.ok) {
+					cerrar();
+					await cargar();
+					anunciar(texto(`panel_borrado_anuncio_${tipo}`));
+					uno('[data-borrado-titulo]', filaDeBorrado(tipo)).focus();
+					return;
+				}
+				if (expulsado(respuesta)) {
+					return;
+				}
+				si.disabled = !coincide();
+				linea.textContent =
+					respuesta.error === 'plazo_no_cumplido'
+						? texto('panel_error_plazo_no_cumplido', { fecha: diaDeMadrid(String(respuesta.disponibleDesde)) })
+						: respuesta.error === 'inscripciones_sin_borrar'
+							? texto('panel_error_inscripciones_sin_borrar')
+							: respuesta.error === 'confirmacion_incorrecta'
+								? texto('panel_error_confirmacion_incorrecta')
+								: texto('panel_error_desar');
+				linea.hidden = false;
+				anunciar(linea.textContent ?? '');
+			})();
+		});
+		cerrarConfirmacion = cerrar;
+		uno('[data-borrado-hueco]', fila).append(caja);
+		titulo.focus();
+	}
+
+	for (const tipo of TIPOS_DE_BORRADO) {
+		const boton = uno<HTMLButtonElement>('[data-borrado-abrir]', filaDeBorrado(tipo));
+		boton.addEventListener('click', () => {
+			if (torneo !== null && !boton.disabled) {
+				pedirBorradoPorPlazo(tipo);
+			}
+		});
+	}
 
 	// --- «Sense permís d'imatge» (FR-108) ------------------------------------------------------------
 

@@ -1,0 +1,67 @@
+---
+/**
+ * Fila de un borrado por plazos (T184, diseno.md S8, FR-081): título, motivo o estado, y el botón, que sale
+ * desactivado antes de su fecha y una vez hecho. Cuando se puede borrar, el script la sube como aviso Pedra.
+ * Los textos con fechas y la visibilidad los pone el script.
+ */
+import type { Idioma } from '../../textos-navegacion';
+import { t } from '../textos-inscripciones';
+import './panel.css';
+
+interface Props {
+	lang: Idioma;
+	tipo: 'inscripciones' | 'registros';
+}
+
+const { lang, tipo } = Astro.props;
+const idTitulo = `panel-borrado-titulo-${tipo}`;
+const idEstado = `panel-borrado-estado-${tipo}`;
+---
+
+<div class="fila-borrado" data-borrado={tipo} hidden>
+	<h3 id={idTitulo} data-borrado-titulo tabindex="-1">{t(lang, `panel_borrado_titulo_${tipo}`)}</h3>
+	<p id={idEstado} data-borrado-estado></p>
+	{/* Los dos botones dicen lo mismo: el título los distingue. */}
+	<button class="panel-senal" type="button" data-borrado-abrir aria-describedby={`${idTitulo} ${idEstado}`} disabled>
+		{t(lang, 'panel_borrado_boton')}
+	</button>
+	<div class="hueco" data-borrado-hueco></div>
+</div>
+
+<style>
+	.fila-borrado {
+		display: flex;
+		flex-direction: column;
+		align-items: flex-start;
+		gap: var(--espacio-2);
+		min-width: 0;
+		max-width: 40rem;
+	}
+
+	.fila-borrado[hidden],
+	.hueco:empty {
+		display: none;
+	}
+
+	/* La pone el script cuando ya se puede borrar. */
+	.fila-borrado:global(.pendiente) {
+		padding: var(--espacio-3);
+		background: var(--color-pedra);
+		border-radius: var(--radio-boton);
+	}
+
+	h3,
+	p {
+		max-width: 60ch;
+		margin: 0;
+		overflow-wrap: anywhere;
+	}
+
+	h3 {
+		font-size: 1rem;
+	}
+
+	.hueco {
+		width: 100%;
+	}
+</style>
