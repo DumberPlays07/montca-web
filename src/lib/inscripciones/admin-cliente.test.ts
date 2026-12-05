@@ -736,7 +736,7 @@ describe('panel · filtro único y contacto', () => {
 	it('al cambiar de filtro pide el panel con ese filtro', async () => {
 		const p = await dentro();
 		await p.filtrar('creado');
-		assert.deepEqual(p.llamadas.at(-1), { ruta: 'panel', cuerpo: { filtro: 'creado' }, metodo: 'POST' });
+		assert.deepEqual(delListado(p).at(-1), { ruta: 'panel', cuerpo: { filtro: 'creado' }, metodo: 'POST' });
 	});
 
 	it('el contacto solo sale con «Pendents de pagament», aunque la respuesta lo traiga', async () => {
@@ -801,7 +801,7 @@ describe('panel · búsqueda por concepto', () => {
 	it('manda la búsqueda con el filtro y despliega los equipos que devuelve, con el jugador resaltado', async () => {
 		const p = await dentro({ panel: [PANEL, panelCon([], [RAYOS])] });
 		await p.buscar('Los Rayos - Marta Garcia');
-		assert.deepEqual(p.llamadas.at(-1), { ruta: 'panel', cuerpo: { filtro: 'todos', busqueda: 'Los Rayos - Marta Garcia' }, metodo: 'POST' });
+		assert.deepEqual(delListado(p).at(-1), { ruta: 'panel', cuerpo: { filtro: 'todos', busqueda: 'Los Rayos - Marta Garcia' }, metodo: 'POST' });
 		assert.deepEqual(abiertos(p), [true]);
 		assert.ok(p.jugador('Marta García').classList.contains('resaltado'));
 		assert.ok(!p.jugador('Pau Llinares').classList.contains('resaltado'));
@@ -821,7 +821,7 @@ describe('panel · búsqueda por concepto', () => {
 		p.campo('panel-buscar').value = 'mar';
 		p.campo('panel-buscar').emitir('input');
 		await p.buscar('marta');
-		assert.equal(p.llamadas.length, 1);
+		assert.equal(delListado(p).length, 1);
 	});
 
 	it('sin resultados: la frase con lo buscado y «Esborrar la cerca», que vuelve a todo y plegado', async () => {
@@ -830,7 +830,7 @@ describe('panel · búsqueda por concepto', () => {
 		assert.equal(p.uno('[data-texto-vacio]').textContent, 'Cap equip ni jugador coincideix amb «Rayo».');
 		assert.ok(!p.uno('[data-borrar-busqueda]').hidden);
 		await p.pulsar(p.uno('[data-borrar-busqueda]'));
-		assert.deepEqual(p.llamadas.at(-1)!.cuerpo, { filtro: 'todos' });
+		assert.deepEqual(delListado(p).at(-1)!.cuerpo, { filtro: 'todos' });
 		assert.equal(p.campo('panel-buscar').value, '');
 		assert.equal(Nodo.enfocado, p.campo('panel-buscar'));
 		assert.deepEqual(abiertos(p), [false, false]);
@@ -843,7 +843,7 @@ describe('panel · búsqueda por concepto', () => {
 		p.uno('[data-filtro-panel]').emitir('submit', { preventDefault: () => (evitado = true) });
 		await tic();
 		assert.ok(evitado);
-		assert.deepEqual(p.llamadas.at(-1)!.cuerpo, { filtro: 'todos', busqueda: 'marta' });
+		assert.deepEqual(delListado(p).at(-1)!.cuerpo, { filtro: 'todos', busqueda: 'marta' });
 	});
 });
 
@@ -874,6 +874,50 @@ describe("panel · «Sense permís d'imatge»", () => {
 		assert.ok(p.visible('[data-contenido-panel]'));
 		assert.equal(p.uno('[data-sin-imagen-recuento]').textContent, t('ca', 'panel_error_cargar_datos'));
 		assert.ok(!p.visible('[data-sin-imagen-ver]'));
+	});
+});
+
+describe("panel · «Sense permís d'imatge» no se queda atrasado", () => {
+	const NADIE: RespuestaApi = { ok: true, jugadores: [] };
+	const recuento = (p: Panel) => p.uno('[data-sin-imagen-recuento]').textContent;
+
+	it('cada recarga del listado vuelve a pedir la lista', async () => {
+		const p = await dentro({ 'sin-imagen': [SIN_IMAGEN, NADIE] });
+		assert.equal(recuento(p), '2 jugadors');
+		p.uno('[data-filtro-panel]').emitir('submit');
+		await tic();
+		assert.equal(recuento(p), t('ca', 'panel_sin_imagen_vacia'));
+	});
+
+	it('una recarga del listado todavía sin responder no descarta la lista que venía de camino', async () => {
+		let responder!: (respuesta: RespuestaApi) => void;
+		const lenta = new Promise<RespuestaApi>((resolver) => {
+			responder = resolver;
+		});
+		// La recarga que viene después no llega a responder.
+		const p = await dentro({ panel: [PANEL, PANEL, new Promise<RespuestaApi>(() => {})], 'sin-imagen': [SIN_IMAGEN, lenta] });
+		p.uno('[data-filtro-panel]').emitir('submit');
+		await tic();
+		p.uno('[data-filtro-panel]').emitir('submit');
+		await tic();
+		responder(NADIE);
+		await tic();
+		assert.equal(recuento(p), t('ca', 'panel_sin_imagen_vacia'));
+	});
+
+	it('una respuesta antigua no pisa a una más nueva', async () => {
+		let responder!: (respuesta: RespuestaApi) => void;
+		const lenta = new Promise<RespuestaApi>((resolver) => {
+			responder = resolver;
+		});
+		const p = await dentro({ 'sin-imagen': [SIN_IMAGEN, lenta, NADIE] });
+		p.uno('[data-filtro-panel]').emitir('submit');
+		await tic();
+		p.uno('[data-filtro-panel]').emitir('submit');
+		await tic();
+		responder(SIN_IMAGEN);
+		await tic();
+		assert.equal(recuento(p), t('ca', 'panel_sin_imagen_vacia'));
 	});
 });
 
@@ -913,6 +957,8 @@ const confirmar = (p: Panel) => p.pulsar(confirmacion(p)!.querySelector('[data-s
 const cancelar = (p: Panel) => p.pulsar(confirmacion(p)!.querySelector('[data-no]')!);
 const anuncio = (p: Panel) => p.uno('[data-anuncio]').textContent;
 const escrituras = (p: Panel) => p.llamadas.filter((l) => !['panel', 'sin-imagen'].includes(l.ruta));
+// Detrás de cada listado va la lista sin permiso de imagen.
+const delListado = (p: Panel) => p.llamadas.filter((l) => l.ruta === 'panel');
 const pagoOk = (pagado: boolean): RespuestaApi => ({
 	ok: true,
 	jugador: { id: 'j2', estado: pagado ? 'pagado' : 'inscrito_pendiente_pago', pagado, confirmacionEnviada: true },
@@ -1325,7 +1371,7 @@ describe('panel · abrir y cerrar las inscripciones (FR-070, FR-060)', () => {
 		assert.equal(linea(p), t('ca', 'panel_inscripciones_cerradas_a_mano'));
 		assert.equal(alternar(p).textContent, t('ca', 'panel_abrir_inscripciones'));
 		assert.equal(Nodo.enfocado, alternar(p));
-		assert.equal(p.llamadas.at(-1)!.ruta, 'panel');
+		assert.equal(p.llamadas.slice(-2).map((l) => l.ruta).join(), 'panel,sin-imagen');
 	});
 
 	it('cancelar el cierre no manda nada; un fallo se dice en la confirmación', async () => {

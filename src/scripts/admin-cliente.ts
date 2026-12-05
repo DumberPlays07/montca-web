@@ -175,6 +175,7 @@ export function iniciarPanel(raiz: HTMLElement, opciones: OpcionesPanel): void {
 	const abiertos = new Set<string>();
 	/** Cada consulta del listado lleva un número: la respuesta de una anterior se ignora. */
 	let consulta = 0;
+	let consultaSinImagen = 0;
 	let temporizador: ReturnType<typeof setTimeout> | undefined;
 	/** Cambia cada vez que se vacía el panel: lo que responda después ya no se pinta. */
 	let generacion = 0;
@@ -352,8 +353,9 @@ export function iniciarPanel(raiz: HTMLElement, opciones: OpcionesPanel): void {
 				acceso.hidden = true;
 				contenido.hidden = false;
 				salirBoton.hidden = false;
-				await cargarSinImagen();
 			}
+			// En cada recarga: la lista cambia con lo que se borra aquí o desde otro sitio.
+			await cargarSinImagen();
 		} else if (respuesta.error === 'sin_sesion') {
 			pedirContrasena(inicial ? undefined : 'panel_error_sin_sesion');
 		} else if (respuesta.error === 'mfa_requerida') {
@@ -1250,10 +1252,13 @@ export function iniciarPanel(raiz: HTMLElement, opciones: OpcionesPanel): void {
 	}
 
 	async function cargarSinImagen(): Promise<void> {
-		const numero = consulta;
+		consultaSinImagen += 1;
+		const numero = consultaSinImagen;
+		const sesion = generacion;
 		const respuesta = await cliente.llamar('sin-imagen', {});
-		// Si mientras tanto se ha salido o se ha pedido otra cosa, no se pintan nombres.
-		if (numero !== consulta) {
+		// Si mientras tanto se ha salido o hay una petición más nueva de esta lista, no se pintan nombres. Una recarga del
+		// listado no la descarta por sí sola: es otra consulta.
+		if (numero !== consultaSinImagen || sesion !== generacion) {
 			return;
 		}
 		const jugadores = respuesta.ok ? (respuesta.jugadores as Array<{ nombre: string; equipo: string }>) : [];
