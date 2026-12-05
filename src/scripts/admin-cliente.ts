@@ -1277,7 +1277,7 @@ export function iniciarPanel(raiz: HTMLElement, opciones: OpcionesPanel): void {
 			fila.classList.toggle('pendiente', pendiente);
 			uno<HTMLButtonElement>('[data-borrado-abrir]', fila).disabled = !pendiente;
 			uno('[data-borrado-estado]', fila).textContent =
-				aviso === undefined
+				aviso === undefined || pendiente
 					? ''
 					: !aviso.hecho
 						? texto('panel_borrado_disponible_desde', { fecha: diaDeMadrid(aviso.fecha) })
@@ -1312,8 +1312,11 @@ export function iniciarPanel(raiz: HTMLElement, opciones: OpcionesPanel): void {
 		si.disabled = true;
 		let enviando = false;
 		const coincide = () => campo.value === nombre;
+		// Abierta, la confirmación ocupa el sitio del título y del botón de la fila.
+		const deLaFila = [uno('[data-borrado-titulo]', fila), boton];
 		const cerrar = () => {
 			caja.remove();
+			deLaFila.forEach((nodo) => (nodo.hidden = false));
 			if (cerrarConfirmacion === cerrar) {
 				cerrarConfirmacion = null;
 			}
@@ -1372,6 +1375,7 @@ export function iniciarPanel(raiz: HTMLElement, opciones: OpcionesPanel): void {
 		});
 		cerrarConfirmacion = cerrar;
 		uno('[data-borrado-hueco]', fila).append(caja);
+		deLaFila.forEach((nodo) => (nodo.hidden = true));
 		titulo.focus();
 	}
 

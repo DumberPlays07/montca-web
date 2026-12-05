@@ -1572,6 +1572,9 @@ describe('panel · borrado por plazos (T184, FR-081, FR-084)', () => {
 		assert.deepEqual([arriba(p), abajo(p)], [['inscripciones'], ['registros']]);
 		assert.equal(boton(p, 'inscripciones').disabled, false);
 		assert.equal(fila(p, 'inscripciones').classList.contains('pendiente'), true);
+		// «Disponible a partir del…» solo mientras todavía no se puede borrar.
+		assert.equal(estado(p, 'inscripciones'), '');
+		assert.equal(estado(p, 'registros'), 'Disponible a partir del 03/01/2028.');
 		assert.equal(boton(p, 'registros').disabled, true);
 	});
 
@@ -1594,6 +1597,20 @@ describe('panel · borrado por plazos (T184, FR-081, FR-084)', () => {
 		assert.ok(!texto.includes(t('ca', 'panel_borrado_se_borra_inscripciones')));
 		assert.equal(caja(p)!.querySelector('[data-borrado-escribir]')!.textContent, 'Per a confirmar, cal escriure: Torneig de Nadal');
 		assert.equal(Nodo.enfocado, caja(p)!.querySelector('[data-pregunta-borrado]'));
+	});
+
+	it('con la confirmación abierta no se repite el título ni queda «Esborrar…»; al cerrar vuelven', async () => {
+		const p = await dentro({ panel: [DISPONIBLE, HECHO], borrado: [{ ok: true }] });
+		const titulo = () => fila(p, 'inscripciones').querySelector('[data-borrado-titulo]')!;
+		const aLaVista = () => [!titulo().hidden, !boton(p, 'inscripciones').hidden];
+		await abrirBorrado(p);
+		assert.deepEqual(aLaVista(), [false, false]);
+		await p.pulsar(caja(p)!.querySelector('[data-no]')!);
+		assert.deepEqual(aLaVista(), [true, true]);
+		await abrirBorrado(p);
+		escribir(p, 'Torneig de Nadal');
+		await enviar(p);
+		assert.deepEqual(aLaVista(), [true, true]);
 	});
 
 	it('«Esborrar definitivament» solo se activa si el nombre coincide exacto', async () => {
