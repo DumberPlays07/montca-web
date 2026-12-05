@@ -431,6 +431,11 @@ export const textosInscripciones = {
 		panel_nueva_fecha_cierre: 'Nova data de tancament',
 		panel_hora_cierre: 'Hora (de Madrid, per exemple 23:59)',
 		panel_aviso_inscripciones_abiertas: 'Inscripcions obertes',
+
+		// --- Panel del capitán: aviso provisional hasta T191 (S7) --------------------------------
+		gestion_titulo: "Panell de l'equip",
+		gestion_proximamente:
+			"El panell de l'equip estarà disponible pròximament. Aquest enllaç continuarà sent vàlid: no cal demanar-ne un altre. Mentrestant, els companys es poden apuntar amb l'enllaç d'invitació o el codi de l'equip del correu.",
 	},
 	es: {
 		error_inscripciones_cerradas: 'Las inscripciones están cerradas.',
@@ -811,6 +816,11 @@ export const textosInscripciones = {
 		panel_nueva_fecha_cierre: 'Nueva fecha de cierre',
 		panel_hora_cierre: 'Hora (de Madrid, por ejemplo 23:59)',
 		panel_aviso_inscripciones_abiertas: 'Inscripciones abiertas',
+
+		// --- Panel del capitán: aviso provisional hasta T191 (S7) --------------------------------
+		gestion_titulo: 'Panel del equipo',
+		gestion_proximamente:
+			'El panel del equipo estará disponible próximamente. Este enlace seguirá siendo válido: no hace falta pedir otro. Mientras tanto, los compañeros pueden apuntarse con el enlace de invitación o el código del equipo del correo.',
 	},
 } as const;
 

@@ -9,6 +9,7 @@
     "dev": "astro dev",
     "prebuild": "npm run generar:legal && npm run comprobar:textos",
     "build": "astro build",
+    "postbuild": "node --test scripts/enlaces-equipo.dist-test.ts",
     "preview": "astro preview",
     "astro": "astro",
     "test": "npm run generar:legal && node --test \"src/lib/**/*.test.ts\" \"scripts/**/*.test.ts\"",

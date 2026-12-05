@@ -1,0 +1,56 @@
+---
+/**
+ * PROVISIONAL (hasta T191): `/inscripcio/gestio/#g=…` y su versión castellana `/es/inscripcio/gestio/`. El panel del
+ * capitán (US20) no existe todavía, pero su enlace ya sale en la confirmación de crear equipo y en el correo C1: aquí
+ * solo se avisa. T191 la sustituye por el panel en las mismas rutas.
+ *
+ * No lleva script: el `#g=` no se lee ni se envía a ningún sitio. `noindex` (research R10); la cabecera va además en
+ * `netlify.toml`.
+ */
+import { getEntry } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { IMAGEN_COMPARTIR_POR_DEFECTO } from '../imagen-compartir';
+import { type Idioma } from '../textos-navegacion';
+import PantallaEstado from './PantallaEstado.astro';
+import { t } from './textos-inscripciones';
+
+interface Props {
+	lang: Idioma;
+}
+
+const { lang } = Astro.props;
+
+/** El torneo de esta edición: el `id` de su YAML. */
+const TORNEO = 'torneig-nadal-2026';
+
+const entrada = await getEntry('eventos', TORNEO);
+if (entrada === undefined) {
+	throw new Error(`PaginaGestionEquipo: falta src/content/eventos/${TORNEO}.yaml`);
+}
+const evento = entrada.data;
+const titulo = t(lang, 'gestion_titulo');
+---
+
+<BaseLayout
+	title={`${titulo} · ${evento.nombre[lang]}`}
+	description={evento.resumen[lang]}
+	image={IMAGEN_COMPARTIR_POR_DEFECTO.src}
+	imageAlt={IMAGEN_COMPARTIR_POR_DEFECTO.alt}
+	lang={lang}
+>
+	<meta slot="head" name="robots" content="noindex, nofollow" />
+
+	<main class="pagina-inscripcion">
+		<PantallaEstado id="gestion-proximamente" titulo={titulo}>
+			<p>{t(lang, 'gestion_proximamente')}</p>
+		</PantallaEstado>
+	</main>
+</BaseLayout>
+
+<style>
+	.pagina-inscripcion {
+		max-width: var(--ancho-maximo);
+		margin: 0 auto;
+		padding: var(--espacio-4) var(--margen-lateral) var(--espacio-8);
+	}
+</style>
