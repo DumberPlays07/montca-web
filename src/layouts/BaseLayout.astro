@@ -64,8 +64,6 @@ const imagenCompartir = await getImage({
 });
 
 // Las redes sociales necesitan la URL completa de la imagen, no una ruta relativa.
-// TODO: definir `site` en astro.config.mjs cuando exista el dominio (A-11); hasta
-// entonces la URL sale con el host local y no sirve para compartir de verdad.
 const imageUrl = new URL(imagenCompartir.src, Astro.site ?? Astro.url).href;
 
 // Las dos funciones del vuelo se publican tal cual (`.toString()`): no pueden usar nada de fuera de su cuerpo.
