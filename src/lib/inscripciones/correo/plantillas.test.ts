@@ -627,7 +627,7 @@ describe('construirC3 · recordatorio de verificación (contracts/correos.md, di
 			const { asunto, texto, html } = construirC3({ ...C3, idioma });
 			const textos = textosCorreos[idioma];
 			assert.equal(asunto, textos.titulo_c3);
-			compruebaDato({ texto, html }, textos.c3_borrado_el, BORRADO[idioma]);
+			compruebaDato({ texto, html }, idioma === 'ca' ? 'Esborrat previst' : 'Borrado previsto', BORRADO[idioma]);
 			compruebaDato({ texto, html }, textos.detalle_equipo, 'Els Xicotets');
 			compruebaDato({ texto, html }, textos.detalle_menor, 'Xènia Provamenor Inventada');
 			sinNegritaNiLetraGrandeAlrededor(html);
