@@ -123,6 +123,8 @@ const eventos = defineCollection({
 				categorias: z.array(categoria).min(1),
 				menus: menus.optional(),
 				normas: z.array(texto).optional(),
+				// Ruta de la página con la normativa completa, en valenciano.
+				rutaNormas: z.string().regex(/^\/(?!\/)\S*$/).optional(),
 				preguntas: z.array(z.object({ pregunta: texto, respuesta: texto })).optional(),
 				imagenCompartir: image().optional(),
 			})

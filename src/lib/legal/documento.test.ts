@@ -38,6 +38,10 @@ describe('htmlLegal: formato', () => {
 		assert.equal(html('## Uno\n\n### Dos\n\n- **a:** *b*\n- `c`'), '<h2>Uno</h2>\n<h3>Dos</h3>\n<ul><li><strong>a:</strong> <em>b</em></li><li><code>c</code></li></ul>');
 	});
 
+	it('listas numeradas (las usan las normas del torneo)', () => {
+		assert.equal(html('1. uno\n2. **dos**'), '<ol><li>uno</li><li><strong>dos</strong></li></ol>');
+	});
+
 	it('cada celda lleva el nombre de su columna, para apilar la tabla en el móvil', () => {
 		const tabla = html(['| A | B |', '| --- | --- |', '| 1 | 2 |'].join(String.fromCharCode(10)));
 		assert.match(tabla, /^<table><thead><tr><th scope="col">A<\/th><th scope="col">B<\/th><\/tr><\/thead>/);
@@ -53,7 +57,7 @@ describe('htmlLegal: formato', () => {
 	});
 
 	it('falla ante un formato que no sabe publicar', () => {
-		for (const texto of ['1. uno', '> cita', '#### cuatro']) {
+		for (const texto of ['> cita', '#### cuatro', '1. uno\nsuelto']) {
 			assert.throws(() => html(texto), /formato/, texto);
 		}
 	});

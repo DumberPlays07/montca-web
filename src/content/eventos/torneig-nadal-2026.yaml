@@ -69,7 +69,8 @@ menus:
       dias: 2
       servicios: [esmorzar, dinar]
       totalCentimos: 3200
-# normas: pendientes de Montca. Mientras no estén, el apartado no sale.
+# Página con la normativa completa (texto en src/content/normas/). En castellano se le antepone `/es`.
+rutaNormas: "/esdeveniments/torneig-nadal-2026/normes/"
 # Preguntas: el texto en valenciano tal cual de docs/info-montca.md.
 preguntas:
   - pregunta: { ca: "Què inclou la inscripció?", es: "¿Qué incluye la inscripción?" }

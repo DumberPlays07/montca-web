@@ -9,12 +9,14 @@ import { type ClaveRuta, type Idioma, t } from './textos-navegacion';
 
 interface Props {
 	lang: Idioma;
-	pagina: Extract<ClaveRuta, 'avisoLegal' | 'privacidad' | 'cookies'>;
+	/** Página legal; las normas de un evento pasan `titulo` en su lugar. */
+	pagina?: Extract<ClaveRuta, 'avisoLegal' | 'privacidad' | 'cookies'>;
+	titulo?: string;
 	html: string;
 }
 
 const { lang, pagina, html } = Astro.props;
-const titulo = t(lang, pagina);
+const titulo = Astro.props.titulo ?? (pagina ? t(lang, pagina) : '');
 ---
 
 <BaseLayout
@@ -38,7 +40,7 @@ const titulo = t(lang, pagina);
 	}
 
 	/* Línea de lectura de 65–70 caracteres (DESIGN.md, Body). Las tablas pueden ser más anchas. */
-	.legal :global(:is(h1, h2, h3, p, ul)) {
+	.legal :global(:is(h1, h2, h3, p, ul, ol)) {
 		max-width: 68ch;
 	}
 

@@ -20,7 +20,8 @@ interface Props {
 }
 
 const { lang, evento } = Astro.props;
-const { categorias, precio, inscripcion, normas } = evento;
+const { categorias, precio, inscripcion, normas, rutaNormas } = evento;
+const hrefNormas = rutaNormas && `${lang === 'es' ? '/es' : ''}${rutaNormas}`;
 const filas = [
 	{ titulo: t(lang, 'nascuts'), valor: (cat: (typeof categorias)[number]) => cat.nacidos[lang] },
 	{ titulo: t(lang, 'equiposMaximo'), valor: (cat: (typeof categorias)[number]) => String(cat.maxEquipos) },
@@ -76,15 +77,18 @@ const filas = [
 			</dd>
 		</div>
 		{
-			normas && normas.length > 0 && (
+			(hrefNormas || (normas && normas.length > 0)) && (
 				<div>
 					<dt>{t(lang, 'normes')}</dt>
 					<dd>
-						<ul class="normes">
-							{normas.map((norma) => (
-								<li>{norma[lang]}</li>
-							))}
-						</ul>
+						{normas && normas.length > 0 && (
+							<ul class="normes">
+								{normas.map((norma) => (
+									<li>{norma[lang]}</li>
+								))}
+							</ul>
+						)}
+						{hrefNormas && <a href={hrefNormas}>{t(lang, 'normativaCompleta')}</a>}
 					</dd>
 				</div>
 			)
