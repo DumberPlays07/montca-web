@@ -333,7 +333,7 @@ describe('POST /api/inscripciones/menor', () => {
 });
 
 describe('endpoints que todavía no tienen respuesta de ejemplo', () => {
-	it('dicen no_implementado, como el servidor, en vez de inventar una respuesta', async () => {
+	it('dicen no_implementado en vez de inventar una respuesta', async () => {
 		const sim = simulador();
 		for (const ruta of [
 			'/api/inscripciones/menor/verificar',

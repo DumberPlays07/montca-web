@@ -60,7 +60,7 @@ Petición: `{}`. Respuesta: `{ ok: true, jugadores: [{ nombre, equipo }] }`, ord
 | `POST /api/admin/borrado` | `{ tipo: "inscripciones" \| "registros", confirmacion }` | Borra el grupo B o el C (data-model §1). `confirmacion` debe ser exactamente el nombre del torneo. Errores: `plazo_no_cumplido` (409, con `disponibleDesde`) si no ha llegado la fecha, `inscripciones_sin_borrar` (409; solo `registros`, si el borrado de inscripciones no está hecho), `confirmacion_incorrecta` (409). Anota la acción **sin guardar los datos borrados** (FR-082 a FR-084) |
 
 ## Reglas
-- Los códigos `cuerpo_demasiado_grande` (400), `peticion_no_valida` (400), `no_encontrado` (404), `metodo_no_permitido` (405) y el temporal `no_implementado` (501) son los de [api-publica.md](api-publica.md#códigos-que-solo-salen-del-servidor-sin-texto-en-la-interfaz).
+- Los códigos `cuerpo_demasiado_grande` (400), `peticion_no_valida` (400), `no_encontrado` (404), y `metodo_no_permitido` (405) son los de [api-publica.md](api-publica.md#códigos-que-solo-salen-del-servidor-sin-texto-en-la-interfaz).
 - El botón de borrado del panel está deshabilitado antes de su fecha, **y el servidor lo vuelve a comprobar** (FR-081).
 - Ninguna acción acepta datos del navegador sobre quién es el webmaster: sale de la sesión.
 - Códigos propios del panel: `credenciales` (401), `codigo_mfa` (401), `sin_sesion` (401), `mfa_requerida` (403), `no_autorizado` (403), `mfa_ya_activa` (409), `mfa_sin_alta` (409), `jugador_no_verificado` (409), `plazo_no_cumplido`, `inscripciones_sin_borrar` y `confirmacion_incorrecta` (409), `correo_no_reenviable` (409), `cierre_en_el_pasado` (409), `iban_no_configurado` (409), `nombre_repetido` y `nombre_ofensivo` (409), `limite_intentos` (429).
