@@ -166,6 +166,28 @@ describe('manejarApiPublica · reparto', () => {
 		assert.equal(vistos[0].configuracion.supabaseUrl, 'https://ejemplo.supabase.co');
 	});
 
+	it('elCasoDeUsoPuedeDejarTrabajoParaDespuesDeResponder_siElEntornoLoPermite', async () => {
+		const aplazadas: Promise<unknown>[] = [];
+		const tarea = Promise.resolve();
+		let sinPermiso: unknown;
+		const caso: CasoDeUso = async ({ enSegundoPlano }) => {
+			enSegundoPlano?.(tarea);
+			sinPermiso = enSegundoPlano;
+			return exito({});
+		};
+		const opciones = { entorno: ENTORNO, casos: { acceso: caso } };
+		const original = console.log;
+		console.log = () => {};
+		try {
+			await manejarApiPublica(peticion('/api/acceso'), { ip: IP, waitUntil: (promesa) => { aplazadas.push(promesa); } }, opciones);
+			assert.deepEqual(aplazadas, [tarea]);
+			await manejarApiPublica(peticion('/api/acceso'), { ip: IP }, opciones);
+			assert.equal(sinPermiso, undefined);
+		} finally {
+			console.log = original;
+		}
+	});
+
 	it('alCasoDeUsoSoloLeLlegaElHmacDeLaIp', async () => {
 		const { vistos } = await ejecutar(peticion('/api/acceso'));
 		assert.match(vistos[0].ipHash, /^[0-9a-f]{64}$/);
@@ -186,10 +208,10 @@ describe('manejarApiPublica · reparto', () => {
 		assert.equal(vistos.length, 0);
 	});
 
-	it('conUnaRutaSinCasoDeUso_respondeQueNoEstaImplementada', async () => {
+	it('conUnaRutaSinCasoDeUso_respondeNoDisponible', async () => {
 		const { respuesta } = await ejecutar(peticion('/api/acceso'), { casos: {} });
-		assert.equal(respuesta.status, 501);
-		assert.deepEqual(await respuesta.json(), { ok: false, error: 'no_implementado' });
+		assert.equal(respuesta.status, 503);
+		assert.deepEqual(await respuesta.json(), { ok: false, error: 'no_disponible' });
 	});
 
 	it('siElCasoDeUsoLanza_da503Generico', async () => {

@@ -2,11 +2,11 @@
  * Endpoints del panel de webmaster, bajo `/api/admin/` (contracts/api-admin.md).
  *
  * El reparto y las comprobaciones comunes (`X-Montca-Panel: 1`, `Content-Type: application/json`) viven en
- * `src/lib/inscripciones/api-admin.ts`; la sesión, en `sesion-admin.ts`. Cada caso de uso se enchufa aquí; una ruta
- * sin caso responde `501`.
+ * `src/lib/inscripciones/api-admin.ts`; la sesión, en `sesion-admin.ts`. Cada caso de uso se enchufa aquí.
  */
 import textosLegalesGenerados from '../../src/content/legal/textos-legales.generated.json' with { type: 'json' };
 import { manejarApiAdmin, type CasoDeUsoAdmin } from '../../src/lib/inscripciones/api-admin.ts';
+import { casoBorrado } from '../../src/lib/inscripciones/casos-de-uso/admin-borrado.ts';
 import { casoCorreos } from '../../src/lib/inscripciones/casos-de-uso/admin-correos.ts';
 import { casoBorrarEquipo, casoRenombrarEquipo } from '../../src/lib/inscripciones/casos-de-uso/admin-equipo.ts';
 import { casoCambiarInscripciones } from '../../src/lib/inscripciones/casos-de-uso/admin-inscripciones.ts';
@@ -31,7 +31,7 @@ const pago: CasoDeUsoAdmin = (peticion) => {
 	return casoPago(peticion);
 };
 
-const casos: Record<string, CasoDeUsoAdmin> = {
+export const casos: Record<string, CasoDeUsoAdmin> = {
 	sesion: casoSesion(),
 	'sesion/mfa/alta': casoMfaAlta(),
 	'sesion/mfa': casoMfa(),
@@ -44,6 +44,7 @@ const casos: Record<string, CasoDeUsoAdmin> = {
 	'equipo/borrar': casoBorrarEquipo(),
 	inscripciones: casoCambiarInscripciones(),
 	correos: casoCorreos(),
+	borrado: casoBorrado(),
 };
 
 export default async (peticion: Request, contexto: Context): Promise<Response> =>

@@ -463,7 +463,7 @@ description: "Tareas de la spec 002: inscripciones del Torneo de Navidad"
 - [x] T175 [US18] Pablo · `src/scripts/eventos-cliente.ts`: guarda `estado` con el recuento, lo pasa a `calcularEstado` en cada repintado y pinta la fecha de `cierreEfectivo` con `diaMes` de `fechas.ts`; con `sin-fuente` o `error`, como hoy
 - [x] T176 [US18] Pablo · Botón «Crear un equip» por categoría en `src/components/eventos/PlazasPorCategoria.astro` (secundario verde, nombre accesible con la categoría, enlace a `crear-equip/?categoria=<id>`; no sale con «Completa», `proximament`, `tancades` ni sin dirección de inscripción; sale con error de carga) y uso del mismo bloque en `PortalInscripcion.astro` en lugar del botón único de T058 (diseno.md pieza 9 y P, D2, FR-078)
 - [x] T177 [P] [US18] Saúl · Claves del botón por categoría y de los estados del portal (las dos completas, cerradas, error de plazas) en `textos-inscripciones.ts` (diseno.md P)
-- [ ] T178 [US18] Compartido · Comprobación manual: con `PUBLIC_FUENTE_PLAZAS=supabase` contra la base local, el contador cambia al recargar tras crear y borrar un equipo (menos de 1 minuto), «Completa» sin botón, cerrar a mano cambia la página del torneo a «tancades» sin publicar, y el estado se entiende sin color (US18, SC-009, quickstart M10)
+- [x] T178 [US18] Compartido · Comprobación manual: con `PUBLIC_FUENTE_PLAZAS=supabase` contra la base local, el contador cambia al recargar tras crear y borrar un equipo (menos de 1 minuto), «Completa» sin botón, cerrar a mano cambia la página del torneo a «tancades» sin publicar, y el estado se entiende sin color (US18, SC-009, quickstart M10) **Hecha (05/12/2026).**
 
 ---
 
@@ -473,13 +473,13 @@ description: "Tareas de la spec 002: inscripciones del Torneo de Navidad"
 
 **Independent Test**: moviendo `ultimo_dia`, el panel avisa, el botón se activa, el borrado del 03/04/2027 deja los registros de autorización, la imagen vigente y futuras actividades, y el del 03/01/2028 deja solo su propia anotación.
 
-- [ ] T179 [P] [US19] Saúl · pgTAP `supabase/tests/24_borrados.test.sql`: antes de su fecha → `plazo_no_cumplido` con `disponibleDesde`; `confirmacion_incorrecta`; lo que sobrevive al 03/04/2027 (C y D, también equipos sin jugadores borrados); el del 03/01/2028 borra C y deja su anotación; `avisos_borrado_vencidos` devuelve cada aviso hasta que `marcar_aviso_borrado` lo anota, y después ya no (contrato RPC, prueba 4; FR-081 a FR-086, SC-013)
-- [ ] T180 [US19] Saúl · RPC `admin_borrar_datos_inscripcion` y `admin_borrar_registros_autorizacion` (interruptor de inmutabilidad dentro de su transacción y anotación propia) en `…_rpc_administracion.sql`, y `avisos_borrado_vencidos` (único sitio que lee `auth.users`; no marca nada) y `marcar_aviso_borrado` en `…_rpc_tareas.sql` (contrato RPC)
-- [ ] T181 [US19] Saúl · Plantilla del aviso de borrado en `correo/plantillas.ts` (qué botón, desde cuándo y borrar también las exportaciones fuera de la web) con su test, y envío directo, sin cola, en `netlify/functions/tareas-programadas.mts`: `avisos_borrado_vencidos` → enviar a cada webmaster → `marcar_aviso_borrado` solo si salió (FR-081, FR-085, contracts/correos.md)
-- [ ] T182 [US19] Saúl · `casos-de-uso/admin-borrado.ts` y ruta `POST /api/admin/borrado` en `netlify/functions/api-admin.mts`; `avisosBorrado` en la respuesta del panel (contracts/api-admin.md)
-- [ ] T183 [P] [US19] Saúl · Claves de las filas de borrado y de la confirmación por nombre en `textos-inscripciones.ts` (diseno.md S8)
-- [ ] T184 [P] [US19] Pablo · `src/components/inscripciones/panel/FilaBorrado.astro` (desactivado con su motivo antes de la fecha; arriba como aviso Pedra cuando llega) y `ConfirmacionPorNombre.astro` (lista de lo que se borra y lo que se conserva; «Esborrar definitivament» activo solo si el nombre coincide exacto); lógica en `src/scripts/admin-cliente.ts` (Saúl) (diseno.md S8)
-- [ ] T185 [US19] Saúl · Comprobaciones de quickstart §6 (borrado de inscripciones, de registros y antes de la fecha) contra la base local, anotando el resultado en el PR
+- [x] T179 [P] [US19] Saúl · pgTAP `supabase/tests/24_borrados.test.sql`: antes de su fecha → `plazo_no_cumplido` con `disponibleDesde`; `confirmacion_incorrecta`; lo que sobrevive al 03/04/2027 (C y D, también equipos sin jugadores borrados); el del 03/01/2028 borra C y deja su anotación; `avisos_borrado_vencidos` devuelve cada aviso hasta que `marcar_aviso_borrado` lo anota, y después ya no (contrato RPC, prueba 4; FR-081 a FR-086, SC-013) El de registros exige el de inscripciones y no borra `aviso_borrado` (05/12/2026).
+- [x] T180 [US19] Saúl · RPC `admin_borrar_datos_inscripcion` y `admin_borrar_registros_autorizacion` (interruptor de inmutabilidad dentro de su transacción y anotación propia) en `…_rpc_administracion.sql`, y `avisos_borrado_vencidos` (único sitio que lee `auth.users`; no marca nada) y `marcar_aviso_borrado` en `…_rpc_tareas.sql` (contrato RPC) Hechas en la migración nueva `20261205200000_borrado_por_plazos.sql` (las aplicadas no se editan), que además reemplaza `admin_panel` para devolver `hecho` y `hecho_en`.
+- [x] T181 [US19] Saúl · Plantilla del aviso de borrado en `correo/plantillas.ts` (qué botón, desde cuándo y borrar también las exportaciones fuera de la web) con su test, y envío directo, sin cola, en `netlify/functions/tareas-programadas.mts`: `avisos_borrado_vencidos` → enviar a cada webmaster → `marcar_aviso_borrado` solo si salió (FR-081, FR-085, contracts/correos.md)
+- [x] T182 [US19] Saúl · `casos-de-uso/admin-borrado.ts` y ruta `POST /api/admin/borrado` en `netlify/functions/api-admin.mts`; `avisosBorrado` en la respuesta del panel (contracts/api-admin.md)
+- [x] T183 [P] [US19] Saúl · Claves de las filas de borrado y de la confirmación por nombre en `textos-inscripciones.ts` (diseno.md S8)
+- [x] T184 [P] [US19] Pablo · `src/components/inscripciones/panel/FilaBorrado.astro` (desactivado con su motivo antes de la fecha; arriba como aviso Pedra cuando llega) y `ConfirmacionPorNombre.astro` (lista de lo que se borra y lo que se conserva; «Esborrar definitivament» activo solo si el nombre coincide exacto); lógica en `src/scripts/admin-cliente.ts` (Saúl) (diseno.md S8)
+- [x] T185 [US19] Saúl · Comprobaciones de quickstart §6 (borrado de inscripciones, de registros y antes de la fecha) contra la base local, anotando el resultado en el PR (hecho el 05/12/2026: las tres, también en Chrome a 360 y 1280 px)
 
 ---
 
@@ -489,14 +489,14 @@ description: "Tareas de la spec 002: inscripciones del Torneo de Navidad"
 
 **Independent Test**: abrir el enlace de gestión de un equipo con jugadores en los tres estados y comprobar nombres y estados sin correos, teléfonos, fechas, DNI ni salud; recuperar el enlace solo al correo con el que se creó.
 
-- [ ] T186 [P] [US20] Saúl · pgTAP `supabase/tests/25_panel_capitan.test.sql`: `panel_capitan` solo devuelve nombres, estados, estado del equipo, mínimo, máximo, faltan y quedan; `recuperar_gestion` responde siempre igual y solo encola C8 si coinciden (FR-073 a FR-075)
-- [ ] T187 [P] [US20] Saúl · `casos-de-uso/panel-capitan.test.ts` y `recuperar-gestion.test.ts`: respuesta sin campos de contacto, siempre `200 { ok: true }` al recuperar, límite de 5 por 10 min (acción `recuperar_gestion`); y plantilla C8 en `correo/plantillas.test.ts`
-- [ ] T188 [US20] Saúl · RPC `panel_capitan` y `recuperar_gestion` en `…_rpc_publicas.sql`, plantilla C8, casos de uso y rutas `POST /api/gestion/panel` y `/api/gestion/recuperar` en `netlify/functions/api-publica.mts` (contracts/api-publica.md)
-- [ ] T189 [P] [US20] Saúl · Claves de S7 y de «He perdut l'enllaç del panell» (frases neutras en S7; usted en el formulario de recuperar) en `textos-inscripciones.ts` (diseno.md S7 y P)
-- [ ] T190 [P] [US20] Pablo · `src/components/inscripciones/MarcadorPlazasEquipo.astro` (decorativo, `aria-hidden`) y `PanelCapitan.astro` (S7: estado primero, lista con `EtiquetaEstado`, `BloqueCompartir`, aviso de enlace privado, contacto por WhatsApp; sin botón de compartir el panel), y la sección desplegable de recuperar en `PortalInscripcion.astro` (diseno.md S7 y P, D3)
-- [ ] T191 [US20] Compartido · Páginas `src/pages/inscripcio/gestio.astro` y `src/pages/es/inscripcio/gestio.astro` (research R10). Nota: en el arreglo `hotfix/pagina-gestio` se crearon como página provisional de aviso (`PaginaGestionEquipo.astro`), porque el enlace de C1 daba 404; T191 la sustituye por el panel
-- [ ] T192 [US20] Saúl · En `src/scripts/inscripciones-cliente.ts`: leer `#g=`, cargar el panel y sus estados (cerradas, completo, enlace no válido con el formulario de recuperar) y enviar la recuperación (diseno.md S7)
-- [ ] T193 [US20] Compartido · Comprobación manual M8 del quickstart: solo nombres y estados, y el enlace de invitación no lleva al panel (FR-074, SC-015)
+- [x] T186 [P] [US20] Saúl · pgTAP `supabase/tests/25_panel_capitan.test.sql`: `panel_capitan` solo devuelve nombres, estados, estado del equipo, mínimo, máximo, faltan y quedan; `recuperar_gestion` responde siempre igual y solo encola C8 si coinciden (FR-073 a FR-075)
+- [x] T187 [P] [US20] Saúl · `casos-de-uso/panel-capitan.test.ts` y `recuperar-gestion.test.ts`: respuesta sin campos de contacto, siempre `200 { ok: true }` al recuperar, límite de 5 por 10 min (acción `recuperar_gestion`); y plantilla C8 en `correo/plantillas.test.ts`
+- [x] T188 [US20] Saúl · RPC `panel_capitan` y `recuperar_gestion` en `…_rpc_publicas.sql`, plantilla C8, casos de uso y rutas `POST /api/gestion/panel` y `/api/gestion/recuperar` en `netlify/functions/api-publica.mts` (contracts/api-publica.md). Nota: las RPC van en la migración nueva `20261205180000_panel_capitan.sql`, porque las inscripciones ya estaban abiertas
+- [x] T189 [P] [US20] Saúl · Claves de S7 y de «He perdut l'enllaç del panell» (frases neutras en S7; usted en el formulario de recuperar) en `textos-inscripciones.ts` (diseno.md S7 y P)
+- [x] T190 [P] [US20] Pablo · `src/components/inscripciones/MarcadorPlazasEquipo.astro` (decorativo, `aria-hidden`) y `PanelCapitan.astro` (S7: estado primero, lista con `EtiquetaEstado`, `BloqueCompartir`, aviso de enlace privado, contacto por WhatsApp; sin botón de compartir el panel), y la sección desplegable de recuperar en `PortalInscripcion.astro` (diseno.md S7 y P, D3)
+- [x] T191 [US20] Compartido · Páginas `src/pages/inscripcio/gestio.astro` y `src/pages/es/inscripcio/gestio.astro` (research R10). Nota: en el arreglo `hotfix/pagina-gestio` se crearon como página provisional de aviso (`PaginaGestionEquipo.astro`), porque el enlace de C1 daba 404; T191 la sustituyó por el panel
+- [x] T192 [US20] Saúl · En `src/scripts/inscripciones-cliente.ts`: leer `#g=`, cargar el panel y sus estados (cerradas, completo, enlace no válido con el formulario de recuperar) y enviar la recuperación (diseno.md S7)
+- [x] T193 [US20] Compartido · Comprobación manual M8 del quickstart: solo nombres y estados, y el enlace de invitación no lleva al panel (FR-074, SC-015). Hecho en local el 05/12/2026 con datos ficticios
 
 ---
 
@@ -513,7 +513,7 @@ description: "Tareas de la spec 002: inscripciones del Torneo de Navidad"
 - [ ] T200 [P] Compartido · Consola del navegador sin errores, pestaña de red sin peticiones fallidas y doble clic en cada «Enviar» con un solo resultado y un solo correo (quickstart M9 y M12, FR-018)
 - [ ] T201 Pablo · `/impeccable audit` de todas las pantallas nuevas, con los puntos O4 (errores sin color propio) y O5 (confirmar el primer pago sin pasar de 30 s, SC-014) de diseno.md
 - [ ] T202 Compartido · Prueba con personas: al menos 10 intentos de tutor (menos de 5 min, SC-001) y de capitán y adulto (menos de 3 min, SC-002) desde el móvil, anotando el resultado en el PR
-- [ ] T203 Compartido · Ruta real de las normas en lugar de `/ruta-de-las-normas` en `docs/legal/consentimientos.md` (punto abierto O7 de diseno.md; la casilla no se publica con un enlace roto)
+- [x] T203 Compartido · Ruta real de las normas en lugar de `/ruta-de-las-normas` en `docs/legal/consentimientos.md` (punto abierto O7 de diseno.md; la casilla no se publica con un enlace roto) **Hecha (05/12/2026).**
 - [ ] T204 Pablo · `/impeccable document` para añadir a `DESIGN.md` los componentes de formulario, las etiquetas de estado, el panel y la plantilla de correo (diseno.md §6)
 - [ ] T205 Compartido · Repasar los mensajes de spec.md contra `specs/002-inscripciones-torneo/checklists/requirements.md` y comparar los campos que recoge cada formulario y cada tabla con `docs/legal/tratamientos.md` (FR-087: ninguno de más); actualizar el estado de C-05 y C-06 en `docs/tareas.md`
 
@@ -525,23 +525,23 @@ description: "Tareas de la spec 002: inscripciones del Torneo de Navidad"
 
 ### Referencias (no se duplican)
 
-- [ ] T206 Referencia · **B-08** en `docs/tareas.md`: publicar en la web la política de privacidad, el aviso legal y la de cookies aprobados por Montca el 29/11/2026. **Bloquea abrir las inscripciones** (FR-042, FR-099); T036 hace fallar el build si falta
-- [ ] T207 Referencia · **A-32** en `docs/tareas.md`: sitio de Netlify en la cuenta de Montca (antes de configurar Supabase, el correo y el dominio en producción)
-- [ ] T208 Referencia · **A-14** en `docs/tareas.md`: proyecto Supabase de Montca en la UE
-- [ ] T209 Referencia · **A-33** en `docs/tareas.md`: cuenta de Brevo de Montca, DPA, verificación del dominio (SPF, DKIM y DMARC empezando en `p=none`) antes de probar los correos, y clave de API solo en Netlify
-- [ ] T210 Referencia · **A-12** en `docs/tareas.md`: conectar `montcactiu.com` a Netlify y publicar con el dominio, sin tocar los registros de Brevo
+- [x] T206 Referencia · **B-08** en `docs/tareas.md`: publicar en la web la política de privacidad, el aviso legal y la de cookies aprobados por Montca el 29/11/2026. **Bloquea abrir las inscripciones** (FR-042, FR-099); T036 hace fallar el build si falta **Hecha (05/12/2026).**
+- [x] T207 Referencia · **A-32** en `docs/tareas.md`: sitio de Netlify en la cuenta de Montca (antes de configurar Supabase, el correo y el dominio en producción) **Hecha (05/12/2026).**
+- [x] T208 Referencia · **A-14** en `docs/tareas.md`: proyecto Supabase de Montca en la UE **Hecha (05/12/2026).**
+- [x] T209 Referencia · **A-33** en `docs/tareas.md`: cuenta de Brevo de Montca, DPA, verificación del dominio (SPF, DKIM y DMARC empezando en `p=none`) antes de probar los correos, y clave de API solo en Netlify **Hecha (05/12/2026).**
+- [x] T210 Referencia · **A-12** en `docs/tareas.md`: conectar `montcactiu.com` a Netlify y publicar con el dominio, sin tocar los registros de Brevo **Hecha (05/12/2026).**
 - [ ] T211 Referencia · Decisiones de Montca pendientes, anotadas en `docs/decisiones.md` antes de abrir: copias de seguridad y pausa por inactividad de Supabase gratuito (punto abierto O7 del research), valor del **IBAN** (O8), lista de términos ofensivos (O1) y criterio de duplicado por correo en juvenil/sénior (O4) — O4 ya está anotado (02/12/2026); quedan O1, O7 y O8
 
 ### Tareas propias de la spec (no están en `docs/tareas.md`)
 
-- [ ] T212 Saúl · Aplicar las migraciones al Supabase de Montca (tras A-14) y sembrar el torneo con `scripts/sembrar-torneo.ts`; registro público de Auth desactivado y cuentas de webmaster creadas a mano y añadidas a `webmaster`; cada webmaster da de alta su segundo factor TOTP en el primer acceso (obligatorio, FR-109) (research R9, quickstart §7)
-- [ ] T213 Saúl · Variables de Netlify solo en el contexto `production` y solo para Functions (las de research R11, con `CORREO_PROVEEDOR=brevo`); *deploy previews* sin claves de la base; `PUBLIC_FUENTE_PLAZAS=supabase` en producción (research R11)
+- [x] T212 Saúl · Aplicar las migraciones al Supabase de Montca (tras A-14) y sembrar el torneo con `scripts/sembrar-torneo.ts`; registro público de Auth desactivado y cuentas de webmaster creadas a mano y añadidas a `webmaster`; cada webmaster da de alta su segundo factor TOTP en el primer acceso (obligatorio, FR-109) (research R9, quickstart §7) **Hecha (05/12/2026).**
+- [x] T213 Saúl · Variables de Netlify solo en el contexto `production` y solo para Functions (las de research R11, con `CORREO_PROVEEDOR=brevo`); *deploy previews* sin claves de la base; `PUBLIC_FUENTE_PLAZAS=supabase` en producción (research R11) **Hecha (05/12/2026).** Nota: alcance solo Functions a revisar con el plan de pago de Netlify.
 - [x] T214 Saúl · En el PR que abre las inscripciones, añadir a `scripts/legal/textos-publicados.json` el SHA-256 de cada texto que sale a producción (contracts/textos-legales.md, regla 2)
   - Hecho para las casillas, que es lo que el generador comprueba. Queda para después proteger también los recuadros (`capas-formularios.md`) y las páginas legales.
-- [ ] T215 Saúl · Comprobar en producción la función programada (frecuencia admitida, O6, y «Run now» de Netlify) y que un correo de cada tipo llega a una bandeja real y no a spam, con las cabeceras en verde y sin enlaces reescritos (plan §6, quickstart §7)
-- [ ] T216 Compartido · Abrir las inscripciones con el botón del panel y comprobar en la página del torneo que cambia a «obertes» sin volver a publicar (quickstart §7)
+- [ ] T215 Saúl · Comprobar en producción la función programada (frecuencia admitida, O6, y «Run now» de Netlify) y que un correo de cada tipo llega a una bandeja real y no a spam, con las cabeceras en verde y sin enlaces reescritos (plan §6, quickstart §7) **Falta (05/12/2026):** ver un C3 real; C8 llega con US20.
+- [x] T216 Compartido · Abrir las inscripciones con el botón del panel y comprobar en la página del torneo que cambia a «obertes» sin volver a publicar (quickstart §7) **Hecha (05/12/2026).**
 - [x] T217 Pablo · Borrar `src/pages/muestra-formularios.astro` (página de muestra de los componentes de T042 a T045, `noindex`, sin enlazar) **antes de abrir las inscripciones** (T216), y comprobar que no queda en `dist/` ni ninguna referencia a ella
-- [ ] T219 Saúl · Comprobar con la cuenta real de Brevo, antes de abrir, que un enlace con `#t=…` llega entero tras la reescritura de enlaces (si se pierde el fragmento, no se abren las inscripciones hasta resolverlo) y cómo responde la API al superar el límite diario (confirmar o corregir `not_enough_credits` en `src/lib/inscripciones/correo/brevo.ts`). Viene de T032.
+- [ ] T219 Saúl · Comprobar con la cuenta real de Brevo, antes de abrir, que un enlace con `#t=…` llega entero tras la reescritura de enlaces (si se pierde el fragmento, no se abren las inscripciones hasta resolverlo) y cómo responde la API al superar el límite diario (confirmar o corregir `not_enough_credits` en `src/lib/inscripciones/correo/brevo.ts`). Viene de T032. **Falta (05/12/2026):** ver qué responde Brevo al límite diario.
 
 ---
 

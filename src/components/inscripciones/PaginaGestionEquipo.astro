@@ -1,17 +1,22 @@
 ---
 /**
- * PROVISIONAL (hasta T191): `/inscripcio/gestio/#g=…` y su versión castellana `/es/inscripcio/gestio/`. El panel del
- * capitán (US20) no existe todavía, pero su enlace ya sale en la confirmación de crear equipo y en el correo C1: aquí
- * solo se avisa. T191 la sustituye por el panel en las mismas rutas.
+ * `/inscripcio/gestio/#g=…` y su versión castellana `/es/inscripcio/gestio/` (T191, US20, research R10): el panel del
+ * capitán. Es la dirección que sale en la confirmación de crear equipo y en los correos C1 y C8.
  *
- * No lleva script: el `#g=` no se lee ni se envía a ningún sitio. `noindex` (research R10); la cabecera va además en
- * `netlify.toml`.
+ * Ni el nombre del equipo ni el de ningún jugador están en el HTML publicado (FR-088): los escribe el script con la
+ * respuesta de `POST /api/gestion/panel`. El token va en el fragmento, que el navegador no envía al servidor.
+ * `noindex`; la cabecera va además en `netlify.toml`. Sin JavaScript sale el contacto de Montca (diseno.md §2).
  */
 import { getEntry } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
+import { calcularEstado } from '../../lib/eventos/estado';
+import { CORREO_CONTACTO, urlWhatsapp } from '../contacto';
 import { IMAGEN_COMPARTIR_POR_DEFECTO } from '../imagen-compartir';
+import { t as tEvento } from '../textos-eventos';
 import { type Idioma } from '../textos-navegacion';
-import PantallaEstado from './PantallaEstado.astro';
+import AvisoFormulario from './AvisoFormulario.astro';
+import PanelCapitan from './PanelCapitan.astro';
+import { textosPanelCapitan } from './textos-gestion';
 import { t } from './textos-inscripciones';
 
 interface Props {
@@ -28,11 +33,14 @@ if (entrada === undefined) {
 	throw new Error(`PaginaGestionEquipo: falta src/content/eventos/${TORNEO}.yaml`);
 }
 const evento = entrada.data;
-const titulo = t(lang, 'gestion_titulo');
+const textos = textosPanelCapitan(lang);
+const categorias = evento.categorias.map((categoria) => ({ id: categoria.id, nombre: categoria.nombre[lang] }));
+const maximoDeJugadores = Math.max(...evento.categorias.map((categoria) => categoria.maxJugadores));
+const whatsapp = urlWhatsapp(lang);
 ---
 
 <BaseLayout
-	title={`${titulo} · ${evento.nombre[lang]}`}
+	title={`${textos.titulo} · ${evento.nombre[lang]}`}
 	description={evento.resumen[lang]}
 	image={IMAGEN_COMPARTIR_POR_DEFECTO.src}
 	imageAlt={IMAGEN_COMPARTIR_POR_DEFECTO.alt}
@@ -40,17 +48,56 @@ const titulo = t(lang, 'gestion_titulo');
 >
 	<meta slot="head" name="robots" content="noindex, nofollow" />
 
-	<main class="pagina-inscripcion">
-		<PantallaEstado id="gestion-proximamente" titulo={titulo}>
-			<p>{t(lang, 'gestion_proximamente')}</p>
-		</PantallaEstado>
+	<main class="pagina-inscripcion" data-pagina-gestion>
+		<noscript>
+			<AvisoFormulario tipo="error">
+				<p>{t(lang, 'panel_sin_javascript')}</p>
+				<p><a href={whatsapp ?? `mailto:${CORREO_CONTACTO}`}>{tEvento(lang, 'escribenosParaApuntarte')}</a></p>
+			</AvisoFormulario>
+		</noscript>
+
+		<PanelCapitan
+			lang={lang}
+			textos={textos}
+			categorias={categorias}
+			torneo={evento.nombre[lang]}
+			maximoDeJugadores={maximoDeJugadores}
+			inscripcion={{
+				estado: calcularEstado(evento, new Date()),
+				apertura: evento.inscripcion.apertura,
+				cierre: evento.inscripcion.cierre,
+			}}
+			enlaceWhatsapp={whatsapp}
+		/>
 	</main>
 </BaseLayout>
+
+<script>
+	import { clienteDelEntorno, iniciarPanelCapitan, iniciarRecuperarEnlace } from '../../scripts/inscripciones-cliente';
+
+	const pagina = document.querySelector<HTMLElement>('[data-pagina-gestion]');
+	const panel = pagina?.querySelector<HTMLElement>('[data-panel-capitan]');
+	if (panel) {
+		const lang = panel.dataset.idioma === 'es' ? 'es' : 'ca';
+		void clienteDelEntorno(import.meta.env.PUBLIC_INSCRIPCIONES_MODO).then((cliente) => {
+			iniciarPanelCapitan(panel, { cliente });
+			const recuperar = panel.querySelector<HTMLFormElement>('form[data-recuperar-enlace]');
+			if (recuperar !== null) {
+				iniciarRecuperarEnlace(recuperar, { cliente, lang });
+			}
+		});
+	}
+</script>
 
 <style>
 	.pagina-inscripcion {
 		max-width: var(--ancho-maximo);
 		margin: 0 auto;
 		padding: var(--espacio-4) var(--margen-lateral) var(--espacio-8);
+	}
+
+	/* Una lista y unos formularios se leen mejor en columna estrecha (diseno.md §2). */
+	.pagina-inscripcion :global([data-panel-capitan]) {
+		max-width: 40rem;
 	}
 </style>

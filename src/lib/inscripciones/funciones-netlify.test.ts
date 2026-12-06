@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { afterEach, beforeEach, describe, it } from 'node:test';
-import apiAdmin, { config as configAdmin } from '../../../netlify/functions/api-admin.mts';
-import apiPublica, { config as configPublica } from '../../../netlify/functions/api-publica.mts';
+import apiAdmin, { casos as casosAdmin, config as configAdmin } from '../../../netlify/functions/api-admin.mts';
+import apiPublica, { casos as casosPublicos, config as configPublica } from '../../../netlify/functions/api-publica.mts';
 import tareasProgramadas, { config as configTareas } from '../../../netlify/functions/tareas-programadas.mts';
 import { RUTAS_ADMIN } from './api-admin.ts';
 import { RUTAS_PUBLICAS } from './api-publica.ts';
@@ -77,13 +77,13 @@ describe('api-publica.mts', () => {
 		assert.deepEqual(await respuesta.json(), { ok: false, error: 'no_disponible' });
 	});
 
-	it('conLaConfiguracionCompleta_unaRutaSinCasoDeUsoDa501', async () => {
+	it('conLaConfiguracionCompleta_elPanelDelCapitanTieneSuCasoDeUso', async () => {
 		process.env.SUPABASE_URL = 'https://ejemplo.supabase.co';
 		process.env.SUPABASE_SERVICE_ROLE_KEY = 'clave-falsa';
 		process.env.IP_HASH_PEPPER = 'pepper-ip-falso';
 		process.env.CODIGO_HASH_PEPPER = 'pepper-codigo-falso';
 		const respuesta = await apiPublica(post('/api/gestion/panel'), CONTEXTO);
-		assert.equal(respuesta.status, 501);
+		assert.equal(respuesta.status, 400);
 	});
 });
 
@@ -120,35 +120,9 @@ describe('tareas-programadas.mts', () => {
 	});
 });
 
-describe('rutas que todavía responden no_implementado', () => {
-	// ESTE TEST TIENE QUE QUEDAR VACÍO ANTES DE ABRIR LAS INSCRIPCIONES. Cada tarea que añade el caso
-	// de uso de un endpoint lo quita de esta lista; mientras una ruta siga aquí, responde 501 y la
-	// interfaz mostraría «servicio caído». Con la lista vacía, se puede borrar el 501 de `http.ts`.
-	const PENDIENTES_DE_CASO_DE_USO = [
-		'/api/gestion/panel',
-		'/api/gestion/recuperar',
-		'/api/admin/borrado',
-	];
-
-	it('lasRutasDeLasFunctionsQueDan501SonLasDeLaLista', async () => {
-		// Las rutas del panel ya hablan con Auth y con la base: una dirección cerrada hace que fallen al momento
-		// (503) en vez de esperar a la red. Aquí solo importa cuáles dan 501.
-		process.env.SUPABASE_URL = 'http://127.0.0.1:9';
-		process.env.SUPABASE_SERVICE_ROLE_KEY = 'clave-falsa';
-		process.env.PUBLIC_SUPABASE_ANON_KEY = 'clave-publica-falsa';
-		process.env.IP_HASH_PEPPER = 'pepper-ip-falso';
-		process.env.CODIGO_HASH_PEPPER = 'pepper-codigo-falso';
-		process.env.IBAN_ASOCIACION = 'IBAN-DE-PRUEBA';
-		process.env.CORREO_PROVEEDOR = 'memoria';
-		const todas = [...Object.keys(RUTAS_PUBLICAS).map((ruta) => `/api/${ruta}`), ...Object.keys(RUTAS_ADMIN).map((ruta) => `/api/admin/${ruta}`)];
-		const conNoImplementado: string[] = [];
-		for (const ruta of todas) {
-			const admin = ruta.startsWith('/api/admin/');
-			const respuesta = await (admin ? apiAdmin : apiPublica)(post(ruta, admin ? { 'x-montca-panel': '1' } : {}), CONTEXTO);
-			if (respuesta.status === 501) {
-				conNoImplementado.push(ruta);
-			}
-		}
-		assert.deepEqual(conNoImplementado.sort(), [...PENDIENTES_DE_CASO_DE_USO].sort());
+describe('cada ruta tiene su caso de uso', () => {
+	it('en la API pública y en la del panel, sin rutas de más ni de menos', () => {
+		assert.deepEqual(Object.keys(casosPublicos).sort(), Object.keys(RUTAS_PUBLICAS).sort());
+		assert.deepEqual(Object.keys(casosAdmin).sort(), Object.keys(RUTAS_ADMIN).sort());
 	});
 });

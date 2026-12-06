@@ -23,7 +23,7 @@
  *   Con token: usa `TOKENS_PRUEBA` (`invalido`, `completo`, `cerradas`, `infantil`, `juvenil`).
  *
  * Los endpoints que todavía no tienen respuesta de ejemplo (verificar, reenviar, estado y gestión)
- * dicen `no_implementado`, como el servidor, en vez de inventarla.
+ * dicen `no_implementado` en vez de inventarla.
  */
 import type { RespuestaApi, SimuladorApi } from './inscripciones-cliente.ts';
 

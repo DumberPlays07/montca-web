@@ -154,8 +154,8 @@ describe('manejarApiAdmin', () => {
 		assert.deepEqual(vistos[0].cuerpo, {});
 	});
 
-	it('sinCasoDeUso_respondeQueNoEstaImplementada', async () => {
+	it('sinCasoDeUso_respondeNoDisponible', async () => {
 		const { respuesta } = await ejecutar(peticion('/api/admin/panel'), { casos: {} });
-		assert.equal(respuesta.status, 501);
+		assert.equal(respuesta.status, 503);
 	});
 });

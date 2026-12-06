@@ -17,6 +17,7 @@ import { enlaceDeVerificacion, enlacesDelEquipo } from '../enlaces-equipo.ts';
 import type { Repositorio } from '../repositorio.ts';
 import type { DatosEventoPorIdioma } from '../textos-legales.ts';
 import { correoC1 } from './c1.ts';
+import { correoC8 } from './c8.ts';
 import { correoDeConfirmacion } from './confirmacion.ts';
 import { despachar } from './despachar.ts';
 import { esFila, idiomaDe, texto, type Fila } from './fila.ts';
@@ -60,7 +61,7 @@ export interface ResumenReintentos {
 
 type Constructor = (fila: Fila, dependencias: DependenciasReintentos) => CorreoSaliente;
 
-/** Una entrada por tipo con plantilla y datos para montarlo. C8 se añade con su tarea. */
+/** Una entrada por tipo con plantilla y datos para montarlo. */
 const CONSTRUCTORES: Readonly<Record<string, Constructor>> = {
 	C1: construirC1DesdeLaFila,
 	C3: construirC3DesdeLaFila,
@@ -68,6 +69,7 @@ const CONSTRUCTORES: Readonly<Record<string, Constructor>> = {
 	C5: (fila, dependencias) => construirPagoDesdeLaFila('C5', fila, dependencias),
 	C6: (fila, dependencias) => correoDeConfirmacion('C6', fila, dependencias),
 	C7: (fila, dependencias) => correoDeConfirmacion('C7', fila, dependencias),
+	C8: construirC8DesdeLaFila,
 };
 
 const TIPOS_DE_PAGO: readonly string[] = ['C4', 'C5'];
@@ -151,6 +153,25 @@ function construirC1DesdeLaFila(fila: Fila, dependencias: DependenciasReintentos
 		equipo: { nombre: texto(equipo.nombre, 'nombre'), categoria: texto(equipo.categoria, 'categoria') },
 		codigo: texto(equipo.codigo, 'codigo'),
 		...enlaces,
+		urlBase: dependencias.origen,
+		responderA: dependencias.responderA,
+	});
+}
+
+/** C8: el enlace del panel, a quien creó el equipo. */
+function construirC8DesdeLaFila(fila: Fila, dependencias: DependenciasReintentos): CorreoSaliente {
+	if (!esFila(fila.equipo)) {
+		throw new Error('La fila no tiene equipo.');
+	}
+	const equipo = fila.equipo;
+	const idioma = idiomaDe(equipo.idioma);
+	const { enlaceGestion } = enlacesDelEquipo(dependencias.origen, idioma, '', texto(equipo.token_gestion, 'token_gestion'));
+	return correoC8({
+		para: texto(equipo.contacto_correo, 'contacto_correo'),
+		idioma,
+		evento: dependencias.datosEvento[idioma].evento,
+		equipo: { nombre: texto(equipo.nombre, 'nombre') },
+		enlaceGestion,
 		urlBase: dependencias.origen,
 		responderA: dependencias.responderA,
 	});

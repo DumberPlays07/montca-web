@@ -1,0 +1,61 @@
+---
+/**
+ * «He perdut l'enllaç del panell» (T190, US20 crit. 8, diseno.md P): código del equipo, correo con el que se creó y
+ * «Enviar l'enllaç» (secundario verde: la teja del portal es «Entrar»). Lo usan el portal y la pantalla de enlace no
+ * válido del panel. Es un formulario: va de vosté. No lleva título: lo pone quien lo usa.
+ *
+ * `method="post"`: sin el script, el correo no acaba nunca en la dirección.
+ *
+ * ── Lo que usa el script (T192) ──
+ * `form#<id>[data-recuperar-enlace]`, con los campos `codigo` (`#<id>-codigo`) y `correo` (`#<id>-correo`), cada uno
+ * con su error `<campo>-error`; el botón `[data-boton-enviar]`; la respuesta `[data-respuesta]` (oculta, siempre la
+ * misma, coincidan o no) y el aviso de límite o de fallo `[data-aviso-envio]` con `[data-texto-aviso]`. Las dos regiones
+ * `role="status"` están siempre en la página, vacías.
+ */
+import AvisoFormulario from './AvisoFormulario.astro';
+import BotonEnviar from './BotonEnviar.astro';
+import CampoCodigo from './CampoCodigo.astro';
+import CampoTexto from './CampoTexto.astro';
+import type { TextosRecuperarEnlace } from './tipos-inscripciones';
+
+interface Props {
+	/** Identificador del formulario; los campos son `{id}-codigo` y `{id}-correo`. */
+	id: string;
+	textos: TextosRecuperarEnlace;
+}
+
+const { id, textos } = Astro.props;
+---
+
+<form class="recuperar" id={id} method="post" data-recuperar-enlace novalidate>
+	<CampoCodigo id={`${id}-codigo`} name="codigo" etiqueta={textos.etiquetaCodigo} />
+	<CampoTexto id={`${id}-correo`} name="correo" etiqueta={textos.etiquetaCorreo} ayuda={textos.ayudaCorreo} tipo="email" autocomplete="email" inputmode="email" autocapitalize="off" />
+	<BotonEnviar texto={textos.boton} textoOcupado={textos.enviando} principal={false} />
+	<div role="status">
+		<div data-respuesta hidden>
+			<AvisoFormulario tipo="informacion">
+				<p>{textos.respuesta}</p>
+			</AvisoFormulario>
+		</div>
+		<div data-aviso-envio hidden>
+			<AvisoFormulario>
+				<p data-texto-aviso></p>
+			</AvisoFormulario>
+		</div>
+	</div>
+</form>
+
+<style>
+	.recuperar {
+		display: flex;
+		flex-direction: column;
+		gap: var(--espacio-3);
+		width: 100%;
+		min-width: 0;
+	}
+
+	[data-respuesta][hidden],
+	[data-aviso-envio][hidden] {
+		display: none;
+	}
+</style>

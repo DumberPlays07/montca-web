@@ -1,9 +1,8 @@
 /**
  * Reparto de rutas de la API pública (`netlify/functions/api-publica.mts`, contracts/api-publica.md).
  *
- * ESQUELETO: reparte por ruta, responde `404` (ruta desconocida), `405` (no es `POST`), `503`
- * (falta configuración o IP), `400` (cuerpo mal formado) y `501` mientras la ruta no tenga caso de
- * uso. Todavía no habla con la base. Cada caso de uso se enchufa en `casos` cuando exista.
+ * Reparte por ruta y responde `404` (ruta desconocida), `405` (no es `POST`), `503` (falta
+ * configuración o IP) y `400` (cuerpo mal formado). Cada caso de uso se enchufa en `casos`.
  *
  * La IP en claro no sale de aquí: el caso de uso solo recibe `HMAC-SHA-256(IP, IP_HASH_PEPPER)`
  * (research R4). El registro técnico lleva el nombre de la ruta, el código de error y la duración
@@ -11,12 +10,14 @@
  */
 import { hashearIp, type Entorno } from './codigos.ts';
 import { leerConfiguracion, type Configuracion, type Requisitos } from './configuracion.ts';
-import { conRegistro, leerCuerpoJson, metodoNoPermitido, noDisponible, noEncontrada, noImplementado } from './http.ts';
+import { conRegistro, leerCuerpoJson, metodoNoPermitido, noDisponible, noEncontrada } from './http.ts';
 
 /** Lo único que las Functions necesitan del `Context` de Netlify. */
 export interface ContextoApi {
 	/** IP del cliente (`context.ip`). */
 	ip: string;
+	/** `context.waitUntil`: la Function sigue viva hasta que acabe la promesa, con la respuesta ya dada. */
+	waitUntil?: (promesa: Promise<unknown>) => void;
 }
 
 /** Lo que recibe un caso de uso: nunca la IP en claro. */
@@ -26,6 +27,8 @@ export interface PeticionApi {
 	/** `HMAC-SHA-256(IP, IP_HASH_PEPPER)`. */
 	ipHash: string;
 	configuracion: Configuracion;
+	/** Para dejar trabajo para después de responder; solo si el entorno lo permite. */
+	enSegundoPlano?: (promesa: Promise<unknown>) => void;
 }
 
 export type CasoDeUso = (peticion: PeticionApi) => Promise<Response>;
@@ -89,13 +92,15 @@ export async function manejarApiPublica(
 		}
 		const caso = opciones.casos?.[ruta];
 		if (caso === undefined) {
-			return noImplementado();
+			// Todas las rutas tienen el suyo (lo comprueba un test); si faltara, no se ha guardado nada.
+			return noDisponible();
 		}
 		return caso({
 			ruta,
 			cuerpo: cuerpo.cuerpo,
 			ipHash: hashearIp(contexto.ip, opciones.entorno),
 			configuracion: resultado.configuracion,
+			enSegundoPlano: contexto.waitUntil,
 		});
 	});
 }

@@ -2,7 +2,7 @@
  * Endpoints públicos de inscripción, bajo `/api/` (contracts/api-publica.md).
  *
  * El reparto y las respuestas comunes viven en `src/lib/inscripciones/api-publica.ts`, donde se prueban
- * sin Netlify. Cada caso de uso se enchufa en `casos` cuando existe; una ruta sin caso responde `501`.
+ * sin Netlify. Cada caso de uso se enchufa en `casos`.
  * La ruta de administración (`/api/admin/*`) es de `api-admin.mts` y se excluye aquí.
  */
 import textosLegalesGenerados from '../../src/content/legal/textos-legales.generated.json' with { type: 'json' };
@@ -12,6 +12,8 @@ import { casoCrearEquipo } from '../../src/lib/inscripciones/casos-de-uso/crear-
 import { casoEstadoVerificacion } from '../../src/lib/inscripciones/casos-de-uso/estado-verificacion.ts';
 import { casoInscribirAdulto } from '../../src/lib/inscripciones/casos-de-uso/inscribir-adulto.ts';
 import { casoInscribirMenor } from '../../src/lib/inscripciones/casos-de-uso/inscribir-menor.ts';
+import { casoPanelCapitan } from '../../src/lib/inscripciones/casos-de-uso/panel-capitan.ts';
+import { casoRecuperarGestion } from '../../src/lib/inscripciones/casos-de-uso/recuperar-gestion.ts';
 import { casoReenviar } from '../../src/lib/inscripciones/casos-de-uso/reenviar.ts';
 import { casoVerificar } from '../../src/lib/inscripciones/casos-de-uso/verificar.ts';
 import type { Config, Context } from '../../src/lib/inscripciones/netlify-tipos.ts';
@@ -82,8 +84,23 @@ const reenviarCodigo: CasoDeUso = (peticion) => {
 
 const estado: CasoDeUso = casoEstadoVerificacion();
 
+const panel: CasoDeUso = casoPanelCapitan({ origen: (process.env.URL ?? '').trim() });
+
+let casoRecuperar: CasoDeUso | undefined;
+
+const recuperar: CasoDeUso = (peticion) => {
+	casoRecuperar ??= casoRecuperarGestion({
+		textosLegales: leerTextosLegales(textosLegalesGenerados),
+		torneo: TORNEO_ACTUAL,
+		origen: (process.env.URL ?? '').trim(),
+	});
+	return casoRecuperar(peticion);
+};
+
+export const casos: Record<string, CasoDeUso> = { equipos, acceso, 'jugadores/adulto': jugadoresAdulto, 'inscripciones/menor': inscripcionesMenor, 'inscripciones/menor/verificar': verificarCodigo, 'inscripciones/menor/reenviar': reenviarCodigo, 'inscripciones/menor/estado': estado, 'gestion/panel': panel, 'gestion/recuperar': recuperar };
+
 export default async (peticion: Request, contexto: Context): Promise<Response> =>
-	manejarApiPublica(peticion, { ip: contexto.ip }, { entorno: process.env, casos: { equipos, acceso, 'jugadores/adulto': jugadoresAdulto, 'inscripciones/menor': inscripcionesMenor, 'inscripciones/menor/verificar': verificarCodigo, 'inscripciones/menor/reenviar': reenviarCodigo, 'inscripciones/menor/estado': estado } });
+	manejarApiPublica(peticion, { ip: contexto.ip, waitUntil: contexto.waitUntil?.bind(contexto) }, { entorno: process.env, casos });
 
 export const config: Config = {
 	path: '/api/*',

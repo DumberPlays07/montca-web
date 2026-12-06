@@ -68,7 +68,7 @@ describe('reintentarCorreos · qué se reclama', () => {
 		const { dependencias, llamadas } = montar([]);
 		await reintentarCorreos(dependencias);
 		const [reclamo] = llamadasA(llamadas, 'reclamar_correos');
-		assert.deepEqual(reclamo.parametros.p_tipos, ['C1', 'C3', 'C4', 'C5', 'C6', 'C7']);
+		assert.deepEqual(reclamo.parametros.p_tipos, ['C1', 'C3', 'C4', 'C5', 'C6', 'C7', 'C8']);
 		assert.ok(!tiposQueSeReintentan(IBAN_DE_PRUEBA).includes('C2'), 'el código de C2 no se guarda: no se puede volver a construir (research R7)');
 		assert.equal(typeof reclamo.parametros.p_limite, 'number');
 	});
@@ -252,7 +252,7 @@ describe('reintentarCorreos · C4 y C5 (T142, FR-057, FR-060)', () => {
 			// Aunque la base los devolviera, no se envían ni se marcan: siguen pendientes.
 			const { dependencias, llamadas, proveedor } = montar([filaDePago(ID_1, 'C4'), filaDePago(ID_2, 'C5')], iban);
 			const resumen = await reintentarCorreos(dependencias);
-			assert.deepEqual(llamadasA(llamadas, 'reclamar_correos')[0].parametros.p_tipos, ['C1', 'C3', 'C6', 'C7']);
+			assert.deepEqual(llamadasA(llamadas, 'reclamar_correos')[0].parametros.p_tipos, ['C1', 'C3', 'C6', 'C7', 'C8']);
 			assert.equal(proveedor.enviados.length, 0);
 			assert.equal(llamadasA(llamadas, 'marcar_correo').length, 0);
 			assert.equal(resumen.noEnviados, 0);
@@ -300,7 +300,7 @@ describe('reintentarCorreos · C3, el recordatorio a las 24 h (T129, FR-049)', (
 	it('saleTambienSinIban', async () => {
 		const { dependencias, proveedor, llamadas } = montar([filaC3()], null);
 		await reintentarCorreos(dependencias);
-		assert.deepEqual(llamadasA(llamadas, 'reclamar_correos')[0].parametros.p_tipos, ['C1', 'C3', 'C6', 'C7']);
+		assert.deepEqual(llamadasA(llamadas, 'reclamar_correos')[0].parametros.p_tipos, ['C1', 'C3', 'C6', 'C7', 'C8']);
 		assert.equal(proveedor.enviados.length, 1);
 	});
 

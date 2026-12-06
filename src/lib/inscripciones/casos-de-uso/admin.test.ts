@@ -195,7 +195,7 @@ describe('POST /api/admin/panel', () => {
 		ok: true,
 		torneo: { nombre: 'Torneig de Nadal', inscripciones_abiertas: true, cierre_efectivo: '2026-12-20T22:59:00+00:00', cerrada_a_mano: false },
 		categorias: [{ id: 'infantil-cadet', equipos: 5, max_equipos: 8, equipos_lista: [EQUIPO_RPC] }],
-		avisos_borrado: [{ tipo: 'inscripciones', fecha: '2027-04-03T00:00:00+02:00', disponible: false }],
+		avisos_borrado: [{ tipo: 'inscripciones', fecha: '2027-04-03T00:00:00+02:00', disponible: false, hecho: false, hecho_en: null }],
 		correos_fallidos: 3,
 	} as const;
 
@@ -205,7 +205,7 @@ describe('POST /api/admin/panel', () => {
 			ok: true,
 			torneo: { nombre: 'Torneig de Nadal', inscripcionesAbiertas: true, cierreEfectivo: '2026-12-20T22:59:00+00:00', cerradaAMano: false, ibanConfigurado: true },
 			categorias: [{ id: 'infantil-cadet', equipos: 5, maxEquipos: 8, equiposList: [EQUIPO_API] }],
-			avisosBorrado: [{ tipo: 'inscripciones', fecha: '2027-04-03T00:00:00+02:00', disponible: false }],
+			avisosBorrado: [{ tipo: 'inscripciones', fecha: '2027-04-03T00:00:00+02:00', disponible: false, hecho: false, hechoEn: null }],
 			correosFallidos: 3,
 		});
 		const sinIban = ejecutar(accionPanel, {}, { admin_panel: PANEL }, { ...CONFIGURACION, iban: null });

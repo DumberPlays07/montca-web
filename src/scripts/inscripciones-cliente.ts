@@ -29,6 +29,7 @@ import { mensajeCompartir } from '../components/inscripciones/textos-crear-equip
 import { rellenar, t, textosInscripciones } from '../components/inscripciones/textos-inscripciones.ts';
 import { FALLOS_DE_UN_CODIGO, MINUTOS_DE_UN_CODIGO } from '../components/inscripciones/textos-verificacion.ts';
 import { equiposPorCategoria, fechaEnMadrid, plazasCategoria } from '../lib/eventos/estado.ts';
+import { diaMes } from '../lib/eventos/fechas.ts';
 import type { FuentePlazas } from '../lib/eventos/fuente-plazas.ts';
 import { LIMITES_POR_DEFECTO, categoriaPorAnio, categoriaPorFecha } from '../lib/inscripciones/categoria.ts';
 import { LONGITUD_MAXIMA_NOMBRE, limpiarNombre } from '../lib/inscripciones/normalizar.ts';
@@ -2700,4 +2701,292 @@ export function iniciarEntrarConCodigo(formulario: HTMLFormElement, opciones: Op
 			limpiarEntradaConCodigo(formulario);
 		},
 	};
+}
+
+// ---------------------------------------------------------------------------------------------
+// Panel del capitán y recuperar su enlace (T192, US20)
+// ---------------------------------------------------------------------------------------------
+
+const RUTA_PANEL = '/api/gestion/panel';
+const RUTA_RECUPERAR = '/api/gestion/recuperar';
+
+type EstadoDeJugador = 'pagado' | 'inscrito_pendiente_pago' | 'pendiente_verificacion';
+/** El orden del resumen (diseno.md S7) y la clave de cada recuento. */
+const RESUMEN_DEL_PANEL: ReadonlyArray<[EstadoDeJugador, string]> = [
+	['pagado', 'gestion_resumen_pagados'],
+	['inscrito_pendiente_pago', 'gestion_resumen_pendientes_pago'],
+	['pendiente_verificacion', 'gestion_resumen_pendientes_verificacion'],
+];
+
+/** La respuesta de `/api/gestion/panel` (contracts/api-publica.md). */
+interface DatosDelPanel {
+	equipo: { nombre: string; categoria: string; estado: string; codigo: string; enlaceInvitacion: string };
+	cierreEfectivo: string;
+	inscripcionesAbiertas: boolean;
+	jugadores: Array<{ nombre: string; estado: EstadoDeJugador }>;
+	minimo: number;
+	maximo: number;
+	faltanParaMinimo: number;
+	plazasLibres: number;
+}
+
+/** `null` si la respuesta no tiene la forma del contrato: mejor «servicio caído» que un panel a medias. */
+function leerPanel(respuesta: RespuestaApi): DatosDelPanel | null {
+	if (!respuesta.ok) {
+		return null;
+	}
+	const datos = respuesta as unknown as DatosDelPanel;
+	const numeros = [datos.minimo, datos.maximo, datos.faltanParaMinimo, datos.plazasLibres];
+	return typeof datos.equipo?.nombre === 'string' &&
+		typeof datos.equipo.codigo === 'string' &&
+		typeof datos.equipo.enlaceInvitacion === 'string' &&
+		typeof datos.cierreEfectivo === 'string' &&
+		Array.isArray(datos.jugadores) &&
+		numeros.every((numero) => Number.isInteger(numero))
+		? datos
+		: null;
+}
+
+/** «1 pagat» o «2 pendents de pagament»: la variante `_uno` del diccionario para el singular. */
+function contar(lang: Idioma, clave: string, n: number, huecos: Record<string, string | number> = {}): string {
+	return rellenar(diccionario(lang)[n === 1 ? `${clave}_uno` : clave]!, { n, ...huecos });
+}
+
+export interface OpcionesPanelCapitan {
+	cliente: ClienteApi;
+	/** Solo para las pruebas: por defecto, `window`. */
+	ventana?: { location: { hash: string; origin: string }; addEventListener(tipo: 'hashchange', funcion: () => void): void };
+}
+
+/**
+ * Panel del capitán (S7): lee el token de `#g=`, pide el panel y lo pinta. `raiz` es `[data-panel-capitan]`.
+ * El token solo viaja en el cuerpo de la petición: no se escribe en la página, en la consola, en el almacenamiento
+ * ni en ninguna dirección. Los nombres se escriben como texto.
+ */
+export function iniciarPanelCapitan(raiz: HTMLElement, opciones: OpcionesPanelCapitan): void {
+	const ventana = opciones.ventana ?? window;
+	const lang: Idioma = raiz.dataset.idioma === 'es' ? 'es' : 'ca';
+	const textos = diccionario(lang);
+	const categorias = JSON.parse(raiz.dataset.categorias ?? '[]') as Array<{ id: string; nombre: string }>;
+	const uno = (selector: string) => raiz.querySelector<HTMLElement>(selector);
+	const nombreEquipo = uno('[data-equipo-nombre]');
+	// El interior del `h1` tal como llega (barra y texto de carga): se restaura al volver a cargar.
+	const interiorDeCarga = Array.from(nombreEquipo?.childNodes ?? []).map((nodo) => nodo.cloneNode(true));
+	let peticionEnCurso = 0;
+	/** El token del panel que se está viendo; `null` si no hay ninguno. */
+	let cargado: string | null = null;
+
+	const escribir = (selector: string, texto: string) => {
+		uno(selector)?.replaceChildren(texto);
+		mostrar(uno(selector), texto !== '');
+	};
+
+	function ver(parte: 'carga' | 'contenido' | 'gestion-enlace-no-valido' | 'gestion-servicio-caido'): void {
+		mostrar(uno('[data-cabecera-equipo]'), parte === 'carga' || parte === 'contenido');
+		mostrar(uno('[data-estado-carga]'), parte === 'carga');
+		mostrar(uno('[data-panel-contenido]'), parte === 'contenido');
+		mostrar(uno('#gestion-enlace-no-valido'), parte === 'gestion-enlace-no-valido');
+		mostrar(uno('#gestion-servicio-caido'), parte === 'gestion-servicio-caido');
+		if (parte === 'gestion-enlace-no-valido' || parte === 'gestion-servicio-caido') {
+			uno(`#${parte}-titulo`)?.focus();
+		}
+	}
+
+	/**
+	 * Varios datos en una línea. El punto que los separa lo dibuja el CSS (Floating Dot Rule de DESIGN.md); para el
+	 * lector de pantalla queda una coma oculta.
+	 */
+	function escribirDatos(selector: string, datos: string[]): void {
+		const linea = uno(selector);
+		if (linea === null) {
+			return;
+		}
+		const nodo = (clase: string, texto: string) => {
+			const hijo = linea.ownerDocument.createElement('span');
+			hijo.setAttribute('class', clase);
+			hijo.textContent = texto;
+			return hijo;
+		};
+		linea.replaceChildren(
+			...datos.flatMap((dato, i) => (i === 0 ? [nodo('dato', dato)] : [nodo('solo-lectores', ', '), nodo('dato', dato)])),
+		);
+		mostrar(linea, datos.length > 0);
+	}
+
+	function pintarInscripcion(datos: DatosDelPanel): void {
+		const linea = uno('[data-estat]');
+		if (linea === null) {
+			return;
+		}
+		const estado = datos.inscripcionesAbiertas ? 'obertes' : 'tancades';
+		const texto = datos.inscripcionesAbiertas
+			? rellenar(linea.getAttribute('data-plantilla-obertes') ?? '', { fecha: diaMes(datos.cierreEfectivo) })
+			: (linea.getAttribute('data-texto-tancades') ?? '');
+		linea.setAttribute('data-estado', estado);
+		linea.querySelector('[data-texto-estat]')?.replaceChildren(texto);
+	}
+
+	function pintarEquipo(datos: DatosDelPanel): void {
+		const { equipo, minimo, maximo, plazasLibres, faltanParaMinimo } = datos;
+		const cuentan = datos.jugadores.filter((jugador) => jugador.estado !== 'pendiente_verificacion').length;
+		nombreEquipo?.replaceChildren(equipo.nombre);
+		escribir('[data-equipo-categoria]', categorias.find((categoria) => categoria.id === equipo.categoria)?.nombre ?? '');
+		pintarInscripcion(datos);
+		if (equipo.estado === 'completo') {
+			escribir('[data-estado-titulo]', textos.gestion_completo!);
+			escribir('[data-estado-frase]', '');
+		} else if (equipo.estado === 'inscrito') {
+			escribir('[data-estado-titulo]', textos.gestion_inscrito!);
+			escribir('[data-estado-frase]', contar(lang, 'gestion_quedan', plazasLibres, { max: maximo }));
+		} else {
+			escribir('[data-estado-titulo]', textos.conf_titulo!);
+			escribir('[data-estado-frase]', contar(lang, 'gestion_faltan', faltanParaMinimo, { min: minimo }));
+		}
+		raiz.querySelectorAll<HTMLElement>('[data-marca]').forEach((marca, i) => {
+			marca.hidden = i >= maximo;
+			for (const [atributo, puesto] of [['data-ocupada', i < cuentan], ['data-minimo', i === minimo - 1]] as const) {
+				if (puesto) {
+					marca.setAttribute(atributo, '');
+				} else {
+					marca.removeAttribute(atributo);
+				}
+			}
+		});
+		escribirDatos('[data-marcador-texto]', rellenar(textos.gestion_marcador!, { n: cuentan, max: maximo, min: minimo }).split(' · '));
+	}
+
+	function pintarJugadores(datos: DatosDelPanel): void {
+		const recuentos = RESUMEN_DEL_PANEL.map(([estado, clave]) => {
+			const n = datos.jugadores.filter((jugador) => jugador.estado === estado).length;
+			return n === 0 ? '' : contar(lang, clave, n);
+		});
+		escribirDatos('[data-resumen]', recuentos.filter((texto) => texto !== ''));
+		const filas = datos.jugadores.flatMap((jugador) => {
+			const plantilla = raiz.querySelector<HTMLTemplateElement>(`[data-plantilla-jugador="${jugador.estado}"]`);
+			const fila = plantilla?.content.firstElementChild?.cloneNode(true) as HTMLElement | undefined;
+			fila?.querySelector('[data-nombre]')?.replaceChildren(jugador.nombre);
+			return fila === undefined ? [] : [fila];
+		});
+		uno('[data-lista-jugadores]')?.replaceChildren(...filas);
+		mostrar(uno('[data-sin-jugadores]'), datos.jugadores.length === 0);
+		mostrar(uno('[data-nota-pendiente]'), datos.jugadores.some((jugador) => jugador.estado === 'pendiente_verificacion'));
+	}
+
+	/** Cómo apuntarse, solo si todavía cabe alguien. El enlace de gestión no entra en este bloque (D3). */
+	function pintarCompartir(datos: DatosDelPanel): void {
+		const { equipo, inscripcionesAbiertas } = datos;
+		const admite = inscripcionesAbiertas && equipo.estado !== 'completo';
+		mostrar(uno('[data-seccion-compartir]'), admite);
+		mostrar(uno('[data-sin-plazas]'), !inscripcionesAbiertas);
+		const enlace = admite ? new URL(equipo.enlaceInvitacion, ventana.location.origin).href : '';
+		uno('[data-enlace-invitacion]')?.replaceChildren(enlace);
+		uno('[data-codigo-grupo="1"]')?.replaceChildren(admite ? equipo.codigo.slice(0, CIFRAS_POR_GRUPO_DEL_CODIGO) : '');
+		uno('[data-codigo-grupo="2"]')?.replaceChildren(admite ? equipo.codigo.slice(CIFRAS_POR_GRUPO_DEL_CODIGO) : '');
+		uno('[data-bloque-compartir]')?.setAttribute(
+			'data-mensaje-compartir',
+			admite ? mensajeCompartir(lang, { equipo: equipo.nombre, torneo: raiz.dataset.torneo ?? '', enlace, codigo: equipo.codigo }) : '',
+		);
+	}
+
+	async function resolver(): Promise<void> {
+		const numero = ++peticionEnCurso;
+		const token = leerFragmento(ventana.location.hash).g ?? null;
+		cargado = null;
+		nombreEquipo?.replaceChildren(...interiorDeCarga.map((nodo) => nodo.cloneNode(true)));
+		ver('carga');
+		if (token === null) {
+			ver('gestion-enlace-no-valido');
+			return;
+		}
+		const respuesta = await opciones.cliente.llamar(RUTA_PANEL, { token, idioma: lang });
+		// Una respuesta vieja no pisa a una más nueva (el fragmento cambió mientras se esperaba).
+		if (numero !== peticionEnCurso) {
+			return;
+		}
+		const datos = leerPanel(respuesta);
+		if (datos === null) {
+			ver(!respuesta.ok && respuesta.error === 'enlace_no_valido' ? 'gestion-enlace-no-valido' : 'gestion-servicio-caido');
+			return;
+		}
+		cargado = token;
+		pintarEquipo(datos);
+		pintarJugadores(datos);
+		pintarCompartir(datos);
+		ver('contenido');
+	}
+
+	uno('[data-reintentar]')?.addEventListener('click', () => void resolver());
+	ventana.addEventListener('hashchange', () => {
+		// Con un panel a la vista, un ancla («Salta al contingut») o el mismo enlace no lo vuelven a cargar.
+		const token = leerFragmento(ventana.location.hash).g;
+		if (cargado !== null && (token === undefined || token === cargado)) {
+			return;
+		}
+		void resolver();
+	});
+	void resolver();
+}
+
+/**
+ * «He perdut l'enllaç del panell» (`form[data-recuperar-enlace]`, diseno.md P): valida el código y el correo y los
+ * envía. La respuesta es siempre la misma, coincidan o no (FR-075).
+ */
+export function iniciarRecuperarEnlace(formulario: HTMLFormElement, opciones: { cliente: ClienteApi; lang: Idioma }): void {
+	const { lang } = opciones;
+	const textos = diccionario(lang);
+	const codigo = formulario.querySelector<HTMLInputElement>('input[name="codigo"]');
+	const correo = formulario.querySelector<HTMLInputElement>('input[name="correo"]');
+	const boton = formulario.querySelector<HTMLElement>('[data-boton-enviar]');
+	const respuesta = formulario.querySelector<HTMLElement>('[data-respuesta]');
+	const aviso = formulario.querySelector<HTMLElement>('[data-aviso-envio]');
+	if (codigo === null || correo === null || boton === null) {
+		return;
+	}
+
+	function verAviso(texto: string | null): void {
+		aviso?.querySelector('[data-texto-aviso]')?.replaceChildren(texto ?? '');
+		mostrar(aviso, texto !== null);
+	}
+
+	/** Devuelve los segundos de freno si el servidor frenó este intento. */
+	async function enviar(): Promise<number | undefined> {
+		verAviso(null);
+		mostrar(respuesta, false);
+		const lectura = leerCodigoEscrito(codigo!.value);
+		const escrito = correo!.value.trim();
+		const errorCodigo = lectura.ok ? null : textos.codigo_error_formato!;
+		const errorCorreo = esCorreoValido(escrito) ? null : textos.campo_correo!;
+		pintarErrorCampo(formulario, codigo!.id, errorCodigo);
+		pintarErrorCampo(formulario, correo!.id, errorCorreo);
+		if (!lectura.ok || errorCorreo !== null) {
+			(lectura.ok ? correo! : codigo!).focus();
+			return undefined;
+		}
+		const resultado = await opciones.cliente.llamar(RUTA_RECUPERAR, { codigo: lectura.codigo, correo: escrito, idioma: lang });
+		if (resultado.ok) {
+			mostrar(respuesta, true);
+			return undefined;
+		}
+		verAviso(textoDeError(lang, resultado));
+		if (resultado.error !== 'limite_intentos') {
+			return undefined;
+		}
+		return Math.max(1, Math.ceil(resultado.reintentarEnSegundos ?? ESPERA_POR_DEFECTO_SEGUNDOS));
+	}
+
+	formulario.addEventListener('submit', (evento) => {
+		evento.preventDefault();
+		if ((boton as HTMLButtonElement).disabled) {
+			return;
+		}
+		void ejecutarOcupado(boton, enviar).then((freno) => {
+			if (freno !== undefined) {
+				(boton as HTMLButtonElement).disabled = true;
+				setTimeout(() => {
+					(boton as HTMLButtonElement).disabled = false;
+					verAviso(null);
+				}, freno * 1000);
+			}
+		});
+	});
 }
