@@ -504,7 +504,7 @@ description: "Tareas de la spec 002: inscripciones del Torneo de Navidad"
 
 **Purpose**: las comprobaciones del quickstart y la revisión de diseño, sobre todas las pantallas.
 
-- [ ] T194 Compartido · Quickstart §1 y §2 completos: `supabase db reset` sobre base vacía, `npm test`, `npm run test:db` y `npm run test:e2e` en verde; la tabla de concurrencia con **exactamente 1** éxito en cada escenario (si sale 2 es un fallo de bloqueo, no un test que ajustar) (SC-003)
+- [x] T194 Compartido · Quickstart §1 y §2 completos: `supabase db reset` sobre base vacía, `npm test`, `npm run test:db` y `npm run test:e2e` en verde; la tabla de concurrencia con **exactamente 1** éxito en cada escenario (si sale 2 es un fallo de bloqueo, no un test que ajustar) (SC-003) **Hecha (06/12/2026)**: `supabase db reset` local sin errores (10 migraciones); `npm test` 1949 pasan, 0 fallos, 0 canceladas; `npm run test:db` 782 pasan (21 ficheros); `npm run test:e2e` 128 pasan, 0 fallos; concurrencia: exactamente 1 éxito en cada escenario.
 - [ ] T195 [P] Compartido · Quickstart §3: `npm run generar:legal` normal y con `CONTEXT=production`; los dos pasan, porque `docs/legal/` no tiene ninguna marca `BORRADOR` (valenciano aprobado por Saúl el 28/11/2026). Con `BORRADOR` añadido a mano a un texto en una copia local, el de producción falla y dice cuál (FR-098, FR-099)
 - [ ] T196 [P] Compartido · A 360 px y 375 px y en escritorio, todas las pantallas (P, S1 a S8, panel) sin desplazamiento horizontal, también con zoom al 200 % (FR-095, SC-010, diseno.md §5)
 - [ ] T197 [P] Compartido · Recorrido completo **solo con teclado** de cada formulario y del panel, en el orden visual, con el foco al título o al resumen al cambiar de estado (FR-095, quickstart M11)
