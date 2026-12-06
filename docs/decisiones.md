@@ -81,6 +81,7 @@ Lo que hay en el repositorio no es intocable: se hace lo más útil para la asoc
 | 2026-12-01 | **Herramientas de desarrollo de la spec 002**: la CLI de Supabase y Docker (base local y pgTAP) y, opcional, la CLI de Netlify (`netlify dev`); y **`yaml@2.9.1` como `devDependency`** (la versión que ya instala Astro) para que los scripts lean el YAML del evento. Ninguna librería nueva en tiempo de ejecución | Constitución VI: las herramientas nuevas las aprueba la otra persona. Son de desarrollo, no entran en la web ni en las Functions (research R12) | Acordada (Pablo) |
 | 2026-12-05 | **Claves nuevas de Supabase** (`sb_publishable_…` y `sb_secret_…`) en las variables de siempre (`PUBLIC_SUPABASE_ANON_KEY` y `SUPABASE_SERVICE_ROLE_KEY`) | Funcionan sin cambiar código: en las llamadas a la base la misma clave va en `apikey` y en `Authorization` | Acordada |
 | 2026-12-05 | **Variables de Netlify de las inscripciones:** las secretas, marcadas como secretas y solo en el contexto Production | En el plan gratuito no se podía limitar su alcance a Functions (research R11 lo pedía) | Acordada |
+| 2026-12-06 | **O8: el IBAN de Montca** para el pago por transferencia está configurado en las variables de Netlify (producción) desde la apertura del 05/12/2026. El valor no va al repositorio | Es un dato de la asociación: vive solo en Netlify, como el resto de variables de las inscripciones | Acordada |
 
 ## 3. Legal y datos
 
