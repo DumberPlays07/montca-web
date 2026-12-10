@@ -8,11 +8,19 @@
  */
 import type { Idioma } from './textos-navegacion';
 
+// Créditos del mapa (B-24): las licencias los dan en inglés y el de Copernicus tiene que ir literal,
+// así que son iguales en los dos idiomas. Fuente: `scripts/mapa/README.md`, "Atribución obligatoria".
+const ATRIBUCION_COPERNICUS =
+	'produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved';
+const ATRIBUCION_OSM = '© OpenStreetMap contributors';
+
 const textos = {
 	ca: {
 		mapaTitulo: 'Mapa de Mariola',
 		regionMapa: 'Mapa de Mariola: tria un lloc per a anar a cada apartat',
 		llisca: 'Llisca per a veure tota la serra',
+		atribucionCopernicus: ATRIBUCION_COPERNICUS,
+		atribucionOsm: ATRIBUCION_OSM,
 		destinosTitulo: 'Tria per on començar',
 		cerrarVineta: 'Tanca',
 		entra: 'Entra',
@@ -38,6 +46,8 @@ const textos = {
 		mapaTitulo: 'Mapa de Mariola',
 		regionMapa: 'Mapa de Mariola: elige un lugar para ir a cada apartado',
 		llisca: 'Desliza para ver toda la sierra',
+		atribucionCopernicus: ATRIBUCION_COPERNICUS,
+		atribucionOsm: ATRIBUCION_OSM,
 		destinosTitulo: 'Elige por dónde empezar',
 		cerrarVineta: 'Cerrar',
 		entra: 'Entra',
