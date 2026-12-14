@@ -77,6 +77,11 @@ const Contenedor = enParrafos ? 'p' : 'span';
 }
 
 <style>
+	/* Una palabra larga (el correo de la asociación) se parte si no cabe: sin desplazamiento horizontal (FR-095). */
+	.texto-legal {
+		overflow-wrap: anywhere;
+	}
+
 	p.texto-legal {
 		margin: 0;
 	}
