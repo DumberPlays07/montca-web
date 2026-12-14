@@ -19,7 +19,6 @@ export const SECCIONES_PROXIMAMENT = [
 	'repte',
 	'escuelas',
 	'galeria',
-	'quienesSomos',
 	'contacto',
 ] as const;
 
@@ -38,7 +37,6 @@ const textos = {
 		repte: 'El Repte 5 Cims i el seu Passaport de segells.',
 		escuelas: 'Activitats a mida per a escoles, AMPA i grups: ací podràs demanar-nos pressupost.',
 		galeria: 'Aviat hi haurà fotos de les nostres activitats.',
-		quienesSomos: "Qui hi ha darrere de Montca Actiu, l'associació juvenil i esportiva de Cocentaina.",
 		contacto: 'Ací tindràs totes les maneres de contactar amb Montca. Mentrestant, escriu-nos per WhatsApp.',
 	},
 	es: {
@@ -53,7 +51,6 @@ const textos = {
 		repte: 'El Repte 5 Cims y su Pasaporte de sellos.',
 		escuelas: 'Actividades a medida para escuelas, AMPA y grupos: aquí podrás pedirnos presupuesto.',
 		galeria: 'Pronto habrá fotos de nuestras actividades.',
-		quienesSomos: 'Quién está detrás de Montca Actiu, la asociación juvenil y deportiva de Cocentaina.',
 		contacto: 'Aquí tendrás todas las formas de contactar con Montca. Mientras tanto, escríbenos por WhatsApp.',
 	},
 } as const;
