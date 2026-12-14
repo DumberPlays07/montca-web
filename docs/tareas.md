@@ -1,6 +1,6 @@
 # Tareas · Web Montca Actiu
 
-Actualizado: 2026-12-06 (C-05, C-06 y C-07 al día tras el release #180; spec 001 cerrada salvo lo indicado; antes, 2026-12-05: estado contrastado con el código y los PR: B-07 y C-04 hechas; B-02, B-14, C-05, C-06 y C-07 empezadas; notas de B-12, B-13 y B-19 al día; nueva B-24, atribución del mapa; antes, el mismo día: A-12, A-14, A-33 y B-17 hechas; antes, 2026-12-04: B-08 hecha: páginas legales publicadas; antes, 2026-11-29: A-33: pasos 1 a 5 hechos, cuenta de Brevo de Montca creada; antes, 2026-11-29: A-32 hecha: web en un sitio nuevo de Netlify en la cuenta de Montca; antes, 2026-11-29: A-17 y A-18 hechas: Montca aprueba los textos legales; antes, 2026-11-28: A-33: crear la cuenta de Brevo de Montca; A-32: transferir el sitio de Netlify a la cuenta de Montca; A-03 y A-26 descartadas y C-04, C-05 y C-06 ajustadas a las historias de inscripción; antes, 2026-11-25: catálogo y Repte de Montca: A-08 y A-09 empezadas; el mapa pasa a ser el menú de la web: nuevas B-21, B-22, B-23 y A-31; B-19 se replantea). Las decisiones que justifican este reparto están en [decisiones.md](decisiones.md).
+Actualizado: 2026-12-14 (nueva B-25, pulido de inscripciones tras el cierre; antes, 2026-12-06: C-05, C-06 y C-07 al día tras el release #180; spec 001 cerrada salvo lo indicado; antes, 2026-12-05: estado contrastado con el código y los PR: B-07 y C-04 hechas; B-02, B-14, C-05, C-06 y C-07 empezadas; notas de B-12, B-13 y B-19 al día; nueva B-24, atribución del mapa; antes, el mismo día: A-12, A-14, A-33 y B-17 hechas; antes, 2026-12-04: B-08 hecha: páginas legales publicadas; antes, 2026-11-29: A-33: pasos 1 a 5 hechos, cuenta de Brevo de Montca creada; antes, 2026-11-29: A-32 hecha: web en un sitio nuevo de Netlify en la cuenta de Montca; antes, 2026-11-29: A-17 y A-18 hechas: Montca aprueba los textos legales; antes, 2026-11-28: A-33: crear la cuenta de Brevo de Montca; A-32: transferir el sitio de Netlify a la cuenta de Montca; A-03 y A-26 descartadas y C-04, C-05 y C-06 ajustadas a las historias de inscripción; antes, 2026-11-25: catálogo y Repte de Montca: A-08 y A-09 empezadas; el mapa pasa a ser el menú de la web: nuevas B-21, B-22, B-23 y A-31; B-19 se replantea). Las decisiones que justifican este reparto están en [decisiones.md](decisiones.md).
 
 Cada tarea está clasificada por **cómo se hace**:
 
@@ -145,6 +145,19 @@ Estado: ✅ Acabada (con su PR) · 🟡 Empezada · ⬜ Pendiente · ➖ No apli
 | B-22 | **Escena de entrada del mapa**, una sola vez al cargar: la boira se levanta, ráfagas de brisa, una bandada de pájaros en V y dos o tres excursionistas (torso de colores vivos distintos del amarillo de los botones y del teja; cabeza en tres tonos de piel) que suben un tramo del sendero y se quedan quietos. Sin bucles; con movimiento reducido no hay escena y los excursionistas salen quietos. Apartado propio en la sección Movimiento de DESIGN.md | P | M | `animate` + Impeccable | B-19 | ✅ Acabada: PR #116. Los excursionistas suben en zigzag y los pájaros cruzan despacio: la escena dura hasta 4,9 s (WCAG 2.2.2) |
 | B-23 | **Galeria**: página con las fotos que Montca apruebe (permiso de imagen confirmado, sin la carpeta "Fotos scape room salesianos", sin GPS) | P | S | Astro + `Foto` | A-31 | 🟡 Empezada: página Pròximament y botón en el mapa (#112); faltan las fotos (A-31) |
 | B-24 | Atribución del mapa (Copernicus DEM y OpenStreetMap) según [decisiones.md](decisiones.md) (20/11) y `scripts/mapa/README.md` | P | S | Astro | — | ✅ Acabada: PR #183 (créditos completos justo debajo del mapa) |
+| B-25 | Pulido de inscripciones tras el cierre (después del 20/12/2026): lista debajo de la tabla | P (+ S en lo que toque su zona) | M | Astro + CSS | Cierre de inscripciones (20/12/2026) | ⬜ Pendiente |
+
+**B-25 · Qué entra** (no antes del 20/12/2026):
+
+- **Audit T201:** #7 (hueco del nombre en S4/S5 en escritorio), #8 (flecha y marca de estado en S8) y #12 (`1.75rem` fuera de escala en `PantallaEstado`).
+- **Reflujo a 180 px (T196):** tabla de S1, títulos de tramo de S5, portal y código de equipo de S7.
+- **Incoherencias del #190:**
+  - panel de webmasters: flecha, radios del filtro y «Veure dades»;
+  - C1: el enlace de invitación va fuera del bloque clave;
+  - correo: peso 700 y botones sin radio;
+  - `h1` fuera de escala (es el #12 del audit);
+  - comentario desfasado sobre la sombra en `global.css`.
+- **JSON-LD:** revisar el `validFrom` al preparar el siguiente evento (sale de la apertura del YAML, 25/11, y la web abrió el 05/12).
 
 ---
 
