@@ -1,0 +1,268 @@
+---
+/**
+ * Página de contacto (B-11). WhatsApp es el canal principal, con el botón secundario (verde) de DESIGN.md;
+ * debajo, el segundo número, el correo, los dos enlaces y los datos de registro. Sin formulario (será C-03),
+ * sin mapa incrustado y sin nada de terceros.
+ */
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Icono from './Icono.astro';
+import { CORREO_CONTACTO, WHATSAPP_NUMERO, WHATSAPP_NUMERO_SECUNDARIO, numeroLegible, urlWhatsapp } from './contacto';
+import { IMAGEN_COMPARTIR_POR_DEFECTO } from './imagen-compartir';
+import { NOMBRE_LEGAL, NUMERO_REGISTRO, textosContacto } from './textos-contacto';
+import { type Idioma, ruta, t as tNavegacion } from './textos-navegacion';
+
+interface Props {
+	lang: Idioma;
+}
+
+const { lang } = Astro.props;
+const textos = textosContacto[lang];
+const titulo = tNavegacion(lang, 'contacto');
+
+const principal = urlWhatsapp(lang);
+const secundario = urlWhatsapp(lang, WHATSAPP_NUMERO_SECUNDARIO);
+
+const enlaces = [
+	{ clave: 'escuelas', frase: textos.escuelas },
+	{ clave: 'eventos', frase: textos.eventos },
+] as const;
+---
+
+<BaseLayout
+	title={`${titulo} · Montca Actiu`}
+	description={textos.descripcion}
+	image={IMAGEN_COMPARTIR_POR_DEFECTO.src}
+	imageAlt={IMAGEN_COMPARTIR_POR_DEFECTO.alt}
+	lang={lang}
+>
+	<main class="pagina-contacto">
+		<h1>{titulo}</h1>
+		<p class="intro">{textos.intro}</p>
+
+		{
+			principal !== null && (
+				<section class="whatsapp" aria-labelledby="contacto-whatsapp">
+					<h2 id="contacto-whatsapp">{textos.tituloWhatsapp}</h2>
+					<a class="boton-whatsapp-principal" href={principal} target="_blank" rel="noopener">
+						<Icono nombre="whatsapp" />
+						<span>
+							{textos.escribirAl} <span class="sin-partir">{numeroLegible(WHATSAPP_NUMERO)}</span>
+						</span>
+						<span class="solo-lector"> ({textos.nuevaPestana})</span>
+					</a>
+					{secundario !== null && (
+						<p class="otro">
+							<span>{textos.otroNumero}</span>
+							<a class="enlace" href={secundario} target="_blank" rel="noopener">
+								{numeroLegible(WHATSAPP_NUMERO_SECUNDARIO)}
+								<span class="solo-lector"> (WhatsApp, {textos.nuevaPestana})</span>
+							</a>
+						</p>
+					)}
+				</section>
+			)
+		}
+
+		<section aria-labelledby="contacto-correo">
+			<h2 id="contacto-correo">{textos.tituloCorreo}</h2>
+			<a class="enlace correo" href={`mailto:${CORREO_CONTACTO}`}>
+				<Icono nombre="correo" />
+				<span>{CORREO_CONTACTO}</span>
+			</a>
+		</section>
+
+		<section aria-labelledby="contacto-enlaces">
+			<h2 id="contacto-enlaces">{textos.tituloEnlaces}</h2>
+			<ul class="destinos">
+				{
+					enlaces.map(({ clave, frase }) => (
+						<li>
+							<a class="destino" href={ruta(lang, clave)}>
+								<span class="destino-texto">
+									<span class="destino-nombre">{tNavegacion(lang, clave)}</span>
+									<span class="destino-frase">{frase}</span>
+								</span>
+								<Icono nombre="seguir" />
+							</a>
+						</li>
+					))
+				}
+			</ul>
+		</section>
+
+		<p class="legal">
+			<strong>{NOMBRE_LEGAL}</strong>. {textos.registro} <span class="sin-partir">{NUMERO_REGISTRO}</span>.
+		</p>
+	</main>
+</BaseLayout>
+
+<style>
+	.pagina-contacto {
+		max-width: var(--ancho-maximo);
+		margin: 0 auto;
+		padding: var(--espacio-6) var(--margen-lateral) var(--espacio-8);
+	}
+
+	/* Una sola columna de lectura, alineada a la izquierda como el resto de páginas. */
+	.pagina-contacto > * {
+		max-width: 40rem;
+	}
+
+	/* Display (DESIGN.md). */
+	h1 {
+		margin: 0 0 var(--espacio-3);
+		font-size: clamp(2.25rem, 1.5rem + 3vw, 3.5rem);
+		line-height: 1.05;
+		letter-spacing: -0.01em;
+	}
+
+	.intro {
+		margin: 0;
+		font-size: 1.125rem;
+		line-height: 1.45;
+		text-wrap: pretty;
+	}
+
+	section {
+		margin-top: var(--espacio-8);
+	}
+
+	h2 {
+		margin: 0 0 var(--espacio-3);
+		font-size: 1.25rem;
+	}
+
+	/* El canal principal va en su plano Herba clara (DESIGN.md: superficies teñidas, sin sombra). */
+	.whatsapp {
+		padding: var(--espacio-4);
+		background: var(--color-herba-clara);
+		border-radius: var(--radio-boton);
+	}
+
+	/* Botón secundario (verde), el de WhatsApp en DESIGN.md. 48 px y a todo el ancho en el móvil. */
+	.boton-whatsapp-principal {
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		gap: var(--espacio-2);
+		min-height: 3rem;
+		padding: var(--espacio-2) var(--espacio-6);
+		background: var(--color-verd-bosc);
+		color: var(--color-boira);
+		font-size: 1.125rem;
+		font-weight: 600;
+		font-variant-numeric: tabular-nums;
+		text-align: center;
+		text-decoration: none;
+		border-radius: var(--radio-boton);
+		transition:
+			background-color var(--transicion),
+			transform var(--duracion-rapida) var(--curva-salida);
+	}
+
+	.boton-whatsapp-principal:hover,
+	.boton-whatsapp-principal:active {
+		background: var(--color-tinta);
+		text-decoration: underline;
+		text-decoration-thickness: 2px;
+	}
+
+	.boton-whatsapp-principal:active {
+		transform: scale(var(--escala-pulsado));
+	}
+
+	@media (min-width: 48rem) {
+		.boton-whatsapp-principal {
+			display: inline-flex;
+		}
+	}
+
+	.otro {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		column-gap: var(--espacio-2);
+		margin: var(--espacio-2) 0 0;
+	}
+
+	/* Enlaces de texto en Verd bosc (sobre Herba clara la teja es para acciones) y 44 px de alto. */
+	.enlace {
+		display: inline-flex;
+		align-items: center;
+		gap: var(--espacio-2);
+		min-height: var(--zona-tactil);
+		color: var(--color-verd-bosc);
+		font-weight: 600;
+		font-variant-numeric: tabular-nums;
+		overflow-wrap: anywhere;
+	}
+
+	.enlace:hover {
+		text-decoration-thickness: 2px;
+	}
+
+	.correo {
+		max-width: 100%;
+	}
+
+	.correo span {
+		min-width: 0;
+	}
+
+	.destinos {
+		margin: 0;
+		padding: 0;
+		list-style: none;
+		border-top: 1px solid var(--color-linea);
+	}
+
+	.destinos li {
+		border-bottom: 1px solid var(--color-linea);
+	}
+
+	.destino {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: var(--espacio-3);
+		min-height: var(--zona-tactil);
+		padding: var(--espacio-3) var(--espacio-2);
+		color: var(--color-tinta);
+		text-decoration: none;
+		border-radius: var(--radio-senal);
+		transition: background-color var(--transicion);
+	}
+
+	.destino:hover,
+	.destino:active {
+		background: var(--color-herba-clara);
+	}
+
+	.destino-texto {
+		display: flex;
+		flex-direction: column;
+		min-width: 0;
+	}
+
+	.destino-nombre {
+		color: var(--color-verd-bosc);
+		font-size: 1.125rem;
+		font-weight: 600;
+	}
+
+	.destino :global(.icono) {
+		color: var(--color-verd-bosc);
+	}
+
+	.legal {
+		margin: var(--espacio-12) 0 0;
+		font-size: 0.875rem;
+		line-height: 1.55;
+		text-wrap: pretty;
+	}
+
+	/* El teléfono del botón y el número de registro no se parten en dos líneas. */
+	.sin-partir {
+		white-space: nowrap;
+	}
+</style>
