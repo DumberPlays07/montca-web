@@ -1,0 +1,155 @@
+---
+/**
+ * Página "Qui som" (B-11): el texto de Montca, la foto del equipo y los enlaces para seguir.
+ *
+ * La foto sale sola cuando haya un archivo en `src/assets/fotos/equip/` (se usa el primero por nombre);
+ * mientras la carpeta no exista, la página no deja ningún hueco visible.
+ */
+import type { ImageMetadata } from 'astro';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Foto from './Foto.astro';
+import Icono from './Icono.astro';
+import { IMAGEN_COMPARTIR_POR_DEFECTO } from './imagen-compartir';
+import { type Idioma, ruta, t as tNavegacion } from './textos-navegacion';
+import { textosQuiSom } from './textos-qui-som';
+
+interface Props {
+	lang: Idioma;
+}
+
+const { lang } = Astro.props;
+const textos = textosQuiSom[lang];
+
+const fotos = import.meta.glob<ImageMetadata>('../assets/fotos/equip/*.{jpg,jpeg,png,webp,JPG,JPEG,PNG}', {
+	eager: true,
+	import: 'default',
+});
+const fotoEquipo = Object.entries(fotos).sort(([a], [b]) => a.localeCompare(b))[0]?.[1];
+const altEquipo = { ca: textosQuiSom.ca.altEquipo, es: textosQuiSom.es.altEquipo };
+
+const destinos = ['actividades', 'eventos', 'contacto'] as const;
+---
+
+<BaseLayout
+	title={`${tNavegacion(lang, 'quienesSomos')} · Montca Actiu`}
+	description={textos.descripcion}
+	image={IMAGEN_COMPARTIR_POR_DEFECTO.src}
+	imageAlt={IMAGEN_COMPARTIR_POR_DEFECTO.alt}
+	lang={lang}
+>
+	<main class="pagina-qui-som">
+		<h1>{textos.titulo}</h1>
+
+		{textos.parrafos.map((parrafo, i) => (
+			<>
+				<p>{parrafo}</p>
+				{/* La foto va tras el primer párrafo: primero quiénes son, después sus caras. */}
+				{i === 0 && fotoEquipo && (
+					<div class="foto-equipo">
+						<Foto src={fotoEquipo} alt={altEquipo} lang={lang} ancho={640} principal />
+					</div>
+				)}
+			</>
+		))}
+
+		<p class="destacada">{textos.destacada}</p>
+		<p>{textos.cierre}</p>
+
+		<nav aria-label={textos.navegacion}>
+			<ul class="destinos">
+				{
+					destinos.map((clave) => (
+						<li>
+							<a class="destino" href={ruta(lang, clave)}>
+								<span>{tNavegacion(lang, clave)}</span>
+								<Icono nombre="seguir" />
+							</a>
+						</li>
+					))
+				}
+			</ul>
+		</nav>
+	</main>
+</BaseLayout>
+
+<style>
+	.pagina-qui-som {
+		max-width: var(--ancho-maximo);
+		margin: 0 auto;
+		padding: var(--espacio-6) var(--margen-lateral) var(--espacio-8);
+	}
+
+	/* Una sola columna de lectura, alineada a la izquierda como el resto de páginas. */
+	.pagina-qui-som > * {
+		max-width: 40rem;
+	}
+
+	/* Display (DESIGN.md). */
+	h1 {
+		margin: 0 0 var(--espacio-6);
+		font-size: clamp(2.25rem, 1.5rem + 3vw, 3.5rem);
+		line-height: 1.05;
+		letter-spacing: -0.01em;
+	}
+
+	p {
+		margin: 0 0 var(--espacio-4);
+		font-size: 1.125rem;
+		line-height: 1.55;
+		text-wrap: pretty;
+	}
+
+	.foto-equipo {
+		margin: var(--espacio-6) 0;
+		overflow: hidden;
+		border-radius: var(--radio-boton);
+	}
+
+	/* Frase destacada: plano Pedra (superficie cálida puntual de DESIGN.md) y tipo Headline en Verd bosc. */
+	.destacada {
+		margin: var(--espacio-8) 0;
+		padding: var(--espacio-6) var(--espacio-4);
+		background: var(--color-pedra);
+		border-radius: var(--radio-boton);
+		color: var(--color-verd-bosc);
+		font-size: clamp(1.5rem, 1.25rem + 1vw, 2rem);
+		font-weight: 800;
+		line-height: 1.15;
+		text-wrap: balance;
+	}
+
+	nav {
+		margin-top: var(--espacio-8);
+	}
+
+	.destinos {
+		margin: 0;
+		padding: 0;
+		list-style: none;
+		border-top: 1px solid var(--color-linea);
+	}
+
+	.destinos li {
+		border-bottom: 1px solid var(--color-linea);
+	}
+
+	.destino {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: var(--espacio-3);
+		min-height: var(--zona-tactil);
+		padding: var(--espacio-3) var(--espacio-2);
+		color: var(--color-verd-bosc);
+		font-size: 1.125rem;
+		font-weight: 600;
+		text-decoration: none;
+		border-radius: var(--radio-senal);
+		transition: background-color var(--transicion);
+	}
+
+	.destino:hover,
+	.destino:active {
+		background: var(--color-herba-clara);
+	}
+</style>
