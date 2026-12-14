@@ -137,6 +137,12 @@ svg {
 	border-radius: var(--radio-senal);
 }
 
+/* Títulos y bloques que reciben el foco por código (`tabindex="-1"`): no son controles, así que no
+   llevan anillo, que los haría parecer un campo o una acción. */
+:is(h1, h2, h3, p, span, section, div)[tabindex='-1']:focus-visible {
+	outline: none;
+}
+
 ::selection {
 	background: var(--color-herba-clara);
 	color: var(--color-tinta);
