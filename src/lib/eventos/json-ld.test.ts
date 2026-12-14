@@ -12,8 +12,14 @@ function torneo(precio: EventoParaJsonLd['precio'] = { confirmado: false }): Eve
 		],
 		lugar: { nombre: 'Poliesportiu Municipal de Cocentaina', direccion: '', localidad: 'Cocentaina' },
 		precio,
+		sitio: 'https://montcactiu.com/',
+		imagen: 'https://montcactiu.com/_astro/imagen-compartir.jpg',
+		inscripcionUrl: '/esdeveniments/torneig-nadal-2026/inscripcio/',
+		apertura: '2026-11-25T00:00:00+01:00',
 	};
 }
+
+const DE_PAGO = { confirmado: true, importeCentimos: 1000 };
 
 describe('eventoJsonLd', () => {
 	it('es un SportsEvent con nombre, fechas, estado y modo presencial', () => {
@@ -43,8 +49,30 @@ describe('eventoJsonLd', () => {
 		assert.equal(eventoJsonLd(evento).location.address.streetAddress, 'Carrer Major, 1');
 	});
 
-	it('el organizador es Montca Actiu', () => {
-		assert.deepEqual(eventoJsonLd(torneo()).organizer, { '@type': 'SportsOrganization', name: 'Montca Actiu' });
+	it('el organizador es Montca Actiu, con la dirección de la web', () => {
+		assert.deepEqual(eventoJsonLd(torneo()).organizer, {
+			'@type': 'SportsOrganization',
+			name: 'Montca Actiu',
+			url: 'https://montcactiu.com',
+		});
+	});
+
+	it('lleva la imagen para compartir, con precio o sin él', () => {
+		for (const precio of [{ confirmado: false }, DE_PAGO]) {
+			assert.equal(eventoJsonLd(torneo(precio)).image, 'https://montcactiu.com/_astro/imagen-compartir.jpg');
+		}
+	});
+
+	it('la imagen, el enlace y la fecha de oferta no pasan a las jornadas', () => {
+		for (const jornada of eventoJsonLd(torneo(DE_PAGO)).subEvent) {
+			assert.deepEqual(Object.keys(jornada), ['@type', 'name', 'startDate', 'endDate', 'location']);
+		}
+	});
+
+	it('no anuncia participantes ni disponibilidad de plazas', () => {
+		const datos = eventoJsonLd(torneo(DE_PAGO));
+		assert.equal('performer' in datos, false);
+		assert.equal('availability' in datos.offers!, false);
 	});
 
 	it('una subjornada por día', () => {
@@ -61,7 +89,30 @@ describe('eventoJsonLd', () => {
 
 	it('con precio confirmado lleva offers en euros', () => {
 		const datos = eventoJsonLd(torneo({ confirmado: true, importeCentimos: 1000 }));
-		assert.deepEqual(datos.offers, { '@type': 'Offer', price: 10, priceCurrency: 'EUR' });
+		assert.deepEqual(datos.offers, {
+			'@type': 'Offer',
+			price: 10,
+			priceCurrency: 'EUR',
+			url: 'https://montcactiu.com/esdeveniments/torneig-nadal-2026/inscripcio/',
+			validFrom: '2026-11-25T00:00:00+01:00',
+		});
+	});
+
+	it('en castellano la oferta enlaza la inscripción en castellano', () => {
+		const evento = { ...torneo(DE_PAGO), inscripcionUrl: '/es/esdeveniments/torneig-nadal-2026/inscripcio/' };
+		assert.equal(eventoJsonLd(evento).offers?.url, 'https://montcactiu.com/es/esdeveniments/torneig-nadal-2026/inscripcio/');
+	});
+
+	it('sin página de inscripción, la oferta va sin enlace', () => {
+		const datos = eventoJsonLd({ ...torneo(DE_PAGO), inscripcionUrl: null });
+		assert.equal('url' in datos.offers!, false);
+		assert.equal(datos.offers?.validFrom, '2026-11-25T00:00:00+01:00');
+	});
+
+	it('la apertura se escribe con la hora de Madrid, también en verano y si viene en UTC', () => {
+		const validFrom = (apertura: string) => eventoJsonLd({ ...torneo(DE_PAGO), apertura }).offers?.validFrom;
+		assert.equal(validFrom('2026-11-24T23:00:00Z'), '2026-11-25T00:00:00+01:00');
+		assert.equal(validFrom('2027-06-30T22:00:00Z'), '2027-07-01T00:00:00+02:00');
 	});
 
 	it('el precio sale de los céntimos, con decimales si los hay', () => {

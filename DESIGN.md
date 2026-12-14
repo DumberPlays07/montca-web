@@ -443,7 +443,7 @@ import foto from '../assets/fotos/actividades/nom-de-la-foto.jpg';
 
 **Dónde se guardan**
 
-- En `src/assets/`: el mapa en `src/assets/mapa/` y las fotos en `src/assets/fotos/<sección>/` (`actividades/`, `sports/`, `equip/`…), con nombres en minúsculas, sin espacios ni tildes.
+- En `src/assets/`: el mapa en `src/assets/mapa/`; las fotos irán en una carpeta fotos, con una subcarpeta por sección (actividades, sports, equip…), con nombres en minúsculas, sin espacios ni tildes.
 - **Nunca en `public/`**: lo que va ahí se sirve tal cual, sin optimizar. `public/` es solo para el favicon y archivos que tengan que servirse sin cambios.
 - **El repositorio es público.** Antes de subir una foto:
   - que tenga permiso de imagen de quien sale en ella; nunca nada de la carpeta "Fotos scape room salesianos" (decisión del 2026-11-18);

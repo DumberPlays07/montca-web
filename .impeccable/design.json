@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-11-25T15:21:37+00:00",
+  "generatedAt": "2026-12-10T10:05:16.072Z",
   "title": "Design System: Montca Actiu",
   "extensions": {
     "colorMeta": {
@@ -198,6 +198,96 @@
         "role": "neutral",
         "displayName": "Hover sobre verde",
         "canonical": "rgb(241 246 239 / 0.08)"
+      },
+      "roig-motxilla": {
+        "role": "neutral",
+        "displayName": "Roig motxilla",
+        "canonical": "oklch(53.9% 0.189 20.6)",
+        "tonalRamp": [
+          "#250000",
+          "#440c11",
+          "#7f0016",
+          "#a52834",
+          "#cb4d53",
+          "#f57376",
+          "#fab2b0",
+          "#ffd8d6"
+        ]
+      },
+      "blau-cantimplora": {
+        "role": "neutral",
+        "displayName": "Blau cantimplora",
+        "canonical": "oklch(51.0% 0.132 255.7)",
+        "tonalRamp": [
+          "#000a23",
+          "#0f2440",
+          "#0c3f79",
+          "#2e5e9c",
+          "#4e7fbf",
+          "#71a4e7",
+          "#aecaee",
+          "#d5f1ff"
+        ]
+      },
+      "morat-bruc": {
+        "role": "neutral",
+        "displayName": "Morat bruc",
+        "canonical": "oklch(49.3% 0.166 307.7)",
+        "tonalRamp": [
+          "#140022",
+          "#2e183f",
+          "#542277",
+          "#73439a",
+          "#9463bd",
+          "#ba88e5",
+          "#d5bbed",
+          "#fce2ff"
+        ]
+      },
+      "pell-clara": {
+        "role": "neutral",
+        "displayName": "Pell clara",
+        "canonical": "oklch(85.7% 0.069 63.8)",
+        "tonalRamp": [
+          "#140801",
+          "#2f2114",
+          "#55391c",
+          "#75563a",
+          "#977658",
+          "#bc9a7b",
+          "#d6c4b3",
+          "#feebd9"
+        ]
+      },
+      "pell-bruna": {
+        "role": "neutral",
+        "displayName": "Pell bruna",
+        "canonical": "oklch(66.4% 0.096 57.1)",
+        "tonalRamp": [
+          "#180600",
+          "#341e0e",
+          "#5f330b",
+          "#80512c",
+          "#a2714c",
+          "#c9956f",
+          "#dec1ad",
+          "#ffe8d3"
+        ]
+      },
+      "pell-fosca": {
+        "role": "neutral",
+        "displayName": "Pell fosca",
+        "canonical": "oklch(42.8% 0.071 50.2)",
+        "tonalRamp": [
+          "#160702",
+          "#311f16",
+          "#593621",
+          "#79543e",
+          "#9b735d",
+          "#c19780",
+          "#d9c2b5",
+          "#ffe9dc"
+        ]
       }
     },
     "typographyMeta": {
@@ -215,7 +305,7 @@
       },
       "marca": {
         "displayName": "Marca",
-        "purpose": "\"Montca Actiu\" en cabecera y pie hasta que llegue el logo (A-07)."
+        "purpose": "Sin uso: el nombre \"Montca Actiu\" lo pone el logo."
       },
       "title": {
         "displayName": "Title",
@@ -227,7 +317,7 @@
       },
       "label": {
         "displayName": "Label",
-        "purpose": "Selector de idioma, avisos legales y datos rápidos y marca de un evento (\"Montca Sports\")."
+        "purpose": "Selector VAL / CAST, avisos legales y la marca de un evento (\"Montca Sports\" sobre el nombre)."
       },
       "label-barra": {
         "displayName": "Label barra",
@@ -235,14 +325,20 @@
       },
       "marca-pie": {
         "displayName": "Marca del pie",
-        "purpose": "\"Montca Actiu\" en el pie, más grande que en la cabecera."
+        "purpose": "Sin uso: en el pie va el logo en blanco."
       },
       "nav-escritorio": {
         "displayName": "Menú de escritorio",
         "purpose": "Enlaces del menú horizontal desde 64rem."
       }
     },
-    "shadows": [],
+    "shadows": [
+      {
+        "name": "sombra-panel",
+        "value": "0 -4px 16px rgb(31 51 36 / 0.12)",
+        "purpose": "Solo el panel de ficha que sube desde abajo en el móvil (Terrace Rule)."
+      }
+    ],
     "motion": [
       {
         "name": "duracion-rapida",
@@ -262,7 +358,7 @@
       {
         "name": "escalon",
         "value": "40ms",
-        "purpose": "Entre picos al aparecer; el último empieza como mucho a los 400 ms."
+        "purpose": "Entre botones del mapa al aparecer; el último empieza como mucho a los 400 ms (con 8 botones, a los 280 ms). Vale 0 con movimiento reducido."
       },
       {
         "name": "curva-salida",
@@ -298,6 +394,16 @@
         "name": "desplazamiento-flecha",
         "value": "3px",
         "purpose": "La flecha de la franja y de la cuenta atrás avanza al hover (solo ratón). Vale 0 con movimiento reducido."
+      },
+      {
+        "name": "elevacion-hover",
+        "value": "-2px",
+        "purpose": "Lo que sube un botón del mapa al pasar el ratón. Vale 0 con movimiento reducido."
+      },
+      {
+        "name": "escala-pico-activo",
+        "value": "1.33",
+        "purpose": "Pico pequeño del mapa al pasar el ratón o seleccionado. Vale 1 con movimiento reducido."
       },
       {
         "name": "transicion",
@@ -344,7 +450,7 @@
       "refersTo": "button-primary",
       "description": "Reserva, Apunta't, Demana pressupost: la acción principal de cada pantalla.",
       "html": "<a class=\"ds-boton-accion\" href=\"#\">Reserva</a>",
-      "css": ".ds-boton-accion { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 0 24px; background: var(--color-teula, #9c5530); color: #ffffff; font-family: Overpass, system-ui, sans-serif; font-weight: 600; text-decoration: none; border-radius: 6px; transition: background-color 160ms ease-out; } .ds-boton-accion:hover, .ds-boton-accion:active { background: var(--color-teula-fosca, #743d21); text-decoration: underline; text-decoration-thickness: 2px; } .ds-boton-accion:focus-visible { outline: 3px solid var(--color-teula, #9c5530); outline-offset: 2px; }"
+      "css": ".ds-boton-accion { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 0 24px; background: var(--color-teula, #9c5530); color: #ffffff; font-family: Overpass, system-ui, sans-serif; font-weight: 600; text-decoration: none; border-radius: 6px; transition: background-color 160ms cubic-bezier(0.23, 1, 0.32, 1), transform 100ms cubic-bezier(0.23, 1, 0.32, 1); } .ds-boton-accion:hover, .ds-boton-accion:active { background: var(--color-teula-fosca, #743d21); text-decoration: underline; text-decoration-thickness: 2px; } .ds-boton-accion:focus-visible { outline: 3px solid var(--color-teula, #9c5530); outline-offset: 2px; } .ds-boton-accion:active { transform: scale(0.97); } @media (prefers-reduced-motion: reduce) { .ds-boton-accion:active { transform: none; } }"
     },
     {
       "name": "Control de señal",
@@ -360,7 +466,7 @@
       "refersTo": "button-secundario",
       "description": "Botón de WhatsApp de escritorio: importante, pero sin competir con Reserva; nunca en teja.",
       "html": "<a class=\"ds-boton-secundario\" href=\"#\"><svg width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M4 20l1.3-4A8 8 0 1 1 8.4 19z\"/><path d=\"M9 9.5c0 3 2.5 5.5 5.5 5.5l1.2-1.4-2-1-1 .8a4 4 0 0 1-2.1-2.1l.8-1-1-2z\"/></svg><span>WhatsApp</span></a>",
-      "css": ".ds-boton-secundario { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 24px; background: var(--color-verd-bosc, #375639); color: var(--color-boira, #f1f6ef); font-family: Overpass, system-ui, sans-serif; font-weight: 600; text-decoration: none; border-radius: 6px; transition: background-color 160ms ease-out; } .ds-boton-secundario:hover, .ds-boton-secundario:active { background: var(--color-tinta, #1f3324); text-decoration: underline; text-decoration-thickness: 2px; } .ds-boton-secundario:focus-visible { outline: 3px solid var(--color-teula, #9c5530); outline-offset: 2px; }"
+      "css": ".ds-boton-secundario { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 24px; background: var(--color-verd-bosc, #375639); color: var(--color-boira, #f1f6ef); font-family: Overpass, system-ui, sans-serif; font-weight: 600; text-decoration: none; border-radius: 6px; transition: background-color 160ms cubic-bezier(0.23, 1, 0.32, 1), transform 100ms cubic-bezier(0.23, 1, 0.32, 1); } .ds-boton-secundario:hover, .ds-boton-secundario:active { background: var(--color-tinta, #1f3324); text-decoration: underline; text-decoration-thickness: 2px; } .ds-boton-secundario:focus-visible { outline: 3px solid var(--color-teula, #9c5530); outline-offset: 2px; } .ds-boton-secundario:active { transform: scale(0.97); } @media (prefers-reduced-motion: reduce) { .ds-boton-secundario:active { transform: none; } }"
     },
     {
       "name": "Cabecera (escritorio)",
@@ -478,12 +584,12 @@
     ],
     "dos": [
       "**Do** poner toda imagen con `Foto.astro`, con su texto alternativo en VAL y CAST, y guardarla en `src/assets/`.",
-      "**Do** sacar todo color nuevo del mapa (`src/assets/mapa/mapa-mariola.webp`) y comprobar su contraste antes de usarlo.",
+      "**Do** sacar todo color nuevo del mapa (`src/assets/mapa/mapa-mariola.webp`) y comprobar su contraste antes de usarlo. Las excepciones tienen su motivo escrito en Colors: el Groc sender y los colores de la escena del mapa.",
       "**Do** reservar la teja (#9c5530) para la acción principal y la marca de \"estás aquí\"; lo que solo informa (el estado de un evento) va en Verd bosc.",
       "**Do** poner en Verd bosc el texto pequeño sobre Pedra y Herba clara.",
       "**Do** mantener cada zona táctil en al menos 44 × 44 px y el foco visible: anillo teja sobre fondos claros y teja clara (#f0b890) sobre verde bosque.",
       "**Do** diseñar cada pieza primero a 375 px y comprobarla después en escritorio.",
-      "**Do** seguir la sección Movimiento: tres duraciones, dos curvas, solo `transform` y `opacity` (más el color de hover y pulsado), nada en bucle y una alternativa con `prefers-reduced-motion`."
+      "**Do** seguir la sección Movimiento: tres duraciones, dos curvas (más la de la escena), solo `transform` y `opacity` (más el color de hover y pulsado), nada en bucle y una alternativa con `prefers-reduced-motion`."
     ],
     "donts": [
       "**Don't** poner fotos en `public/`, ni con `<img>` a mano, ni subir originales con metadatos de ubicación.",

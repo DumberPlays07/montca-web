@@ -212,6 +212,12 @@ const visible = 1 - RECORTE_SUPERIOR - RECORTE_INFERIOR;
 		</div>
 	</div>
 
+	<!-- Atribución obligatoria (B-24): fuera de la caja, así no tapa botones ni se mueve con el mapa. -->
+	<p class="creditos" lang="en">
+		<span>{t(lang, 'atribucionCopernicus')}</span>
+		<a href="https://www.openstreetmap.org/copyright">{t(lang, 'atribucionOsm')}</a>
+	</p>
+
 	<!-- Entre el mapa y la lista: los accesos de la portada. -->
 	<slot />
 
@@ -246,6 +252,29 @@ const visible = 1 - RECORTE_SUPERIOR - RECORTE_INFERIOR;
 
 	.caja {
 		position: relative;
+	}
+
+	/* ---- Créditos del mapa: letra pequeña pegada a él (resta el hueco de la rejilla). ---- */
+	.creditos {
+		max-width: 70ch;
+		margin: calc(var(--espacio-2) - var(--espacio-8)) 0 0;
+		color: var(--color-tinta);
+		font-size: 0.8125rem;
+		line-height: 1.45;
+		text-wrap: pretty;
+	}
+
+	.creditos span {
+		display: block;
+	}
+
+	/* Zona pulsable de 44 px de alto (principio V). */
+	.creditos a {
+		display: inline-flex;
+		align-items: center;
+		min-height: var(--zona-tactil);
+		color: var(--color-verd-bosc);
+		text-underline-offset: 0.2em;
 	}
 
 	/* ---- Marco: en el móvil, el mapa se desliza dentro de él, de borde a borde de la pantalla. ---- */

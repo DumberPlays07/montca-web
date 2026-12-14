@@ -76,15 +76,27 @@ const { texto, textoOcupado, ocupado = false, principal = true, id, type = 'subm
 		background: var(--color-tinta);
 	}
 
-	/* Ocupado: más oscuro y con el cursor de espera; lo que lo dice es el texto, no el color. */
+	/* Desactivado (no se puede enviar): sin plano, para que no parezca que se puede pulsar. */
 	.boton-enviar:disabled {
+		background: transparent;
+		color: var(--color-tinta);
+		border: 1px solid var(--color-linea);
+		text-decoration: none;
+		cursor: not-allowed;
+	}
+
+	/* Ocupado: más oscuro y con el cursor de espera; lo que lo dice es el texto, no el color. */
+	.boton-enviar[aria-busy='true'] {
 		background: var(--color-teula-fosca);
+		color: var(--color-blanco);
+		border: 0;
 		text-decoration: none;
 		cursor: progress;
 	}
 
-	.boton-enviar.secundario:disabled {
+	.boton-enviar.secundario[aria-busy='true'] {
 		background: var(--color-tinta);
+		color: var(--color-boira);
 	}
 
 	@media (min-width: 48rem) {

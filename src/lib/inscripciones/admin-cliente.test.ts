@@ -189,6 +189,7 @@ function contenidoFalso(): Nodo[] {
 				el('p', {}, el('span', { 'data-nombre-jugador': '' }), oculto(el('span', { 'data-capitan': '' }, 'capità/ana'))),
 				el('span', { 'data-etiquetas-jugador': '' }, ...etiquetas('pagado', 'inscrito_pendiente_pago', 'pendiente_verificacion')),
 				el('div', { 'data-pago': '' }, el('input', { type: 'checkbox', 'data-casilla-pago': '' }), el('label', { 'data-etiqueta-pago': '' }, el('span', {}, 'Pagat'), el('span', { 'data-pago-de': '' }))),
+				oculto(el('p', { 'data-error-pago': '' }, el('span', { 'data-texto-error-pago': '' }))),
 				oculto(el('p', { 'data-no-verificado': '' }, 'No es pot marcar fins que el tutor verifique.')),
 				oculto(el('p', { 'data-contacto': '' })),
 				el('button', { type: 'button', 'data-ver-datos': '' }, 'Veure dades'),
@@ -1055,8 +1056,10 @@ describe('panel · marcar el pago (FR-066, O5)', () => {
 		await tic();
 		assert.equal(casilla(p, 'Marta García').checked, true);
 		assert.equal(casilla(p, 'Marta García').disabled, false);
-		assert.equal(linea().textContent, t('ca', 'panel_error_desar'));
-		assert.equal(linea().hidden, false);
+		assert.equal(linea().hidden, true);
+		const error = p.jugador('Marta García').querySelector('[data-error-pago]')!;
+		assert.equal(error.textContent, t('ca', 'panel_error_desar'));
+		assert.equal(error.hidden, false);
 		assert.equal(anuncio(p), t('ca', 'panel_error_desar'));
 	});
 

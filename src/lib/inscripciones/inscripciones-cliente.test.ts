@@ -453,6 +453,51 @@ describe('ejecutarOcupado', () => {
 	});
 });
 
+describe('ejecutarOcupado · el foco (T197)', () => {
+	/** Como el navegador: al desactivar el botón que tiene el foco, el foco cae en `body`. */
+	function botonEnDocumento(conFoco = true) {
+		const boton = botonFalso();
+		const doc = { body: new Falso('body'), activeElement: null as Falso | null };
+		doc.activeElement = conFoco ? boton : doc.body;
+		boton.ownerDocument = doc as unknown as Falso['ownerDocument'];
+		let desactivado = false;
+		Object.defineProperty(boton, 'disabled', {
+			get: () => desactivado,
+			set: (valor: boolean) => {
+				desactivado = valor;
+				if (valor && doc.activeElement === boton) {
+					doc.activeElement = doc.body;
+				}
+			},
+		});
+		boton.focus = () => {
+			doc.activeElement = boton;
+		};
+		return { boton, doc };
+	}
+
+	it('si el botón tenía el foco, lo recupera al terminar', async () => {
+		const { boton, doc } = botonEnDocumento();
+		await ejecutarOcupado(comoDom(boton), async () => {});
+		assert.equal(doc.activeElement, boton);
+	});
+
+	it('si la acción lleva el foco a otro sitio, no se lo quita', async () => {
+		const { boton, doc } = botonEnDocumento();
+		const campo = new Falso('input');
+		await ejecutarOcupado(comoDom(boton), async () => {
+			doc.activeElement = campo;
+		});
+		assert.equal(doc.activeElement, campo);
+	});
+
+	it('si el botón no tenía el foco, no lo coge', async () => {
+		const { boton, doc } = botonEnDocumento(false);
+		await ejecutarOcupado(comoDom(boton), async () => {});
+		assert.equal(doc.activeElement, doc.body);
+	});
+});
+
 function resumenFalso(): { resumen: Falso; titulo: Falso; lista: Falso } {
 	const resumen = new Falso('section');
 	resumen.hidden = true;

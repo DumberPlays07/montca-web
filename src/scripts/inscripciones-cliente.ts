@@ -145,7 +145,9 @@ export async function clienteDelEntorno(
 	modo: string | undefined,
 	opciones: OpcionesClienteDelEntorno = {},
 ): Promise<ClienteApi> {
-	if (modo === 'prueba') {
+	// La condición lee la variable aquí mismo: Vite la sustituye al construir y, sin `prueba`, quita el `import()` y el
+	// simulador no llega a `dist/` (FR-088). `!import.meta.env` es para las pruebas de Node, donde no existe.
+	if (modo === 'prueba' && (!import.meta.env || import.meta.env.PUBLIC_INSCRIPCIONES_MODO === 'prueba')) {
 		const { crearSimulador } = await import('./inscripciones-prueba.ts');
 		return crearClienteApi({ simulador: crearSimulador({ retardoMs: opciones.retardoMs }) });
 	}
@@ -311,17 +313,34 @@ export function marcarBotonOcupado(boton: HTMLElement, ocupado: boolean): void {
 /**
  * Ejecuta `accion` con el botón ocupado y lo libera al terminar, aunque falle. Si el botón ya está
  * ocupado (doble clic, Enter repetido), no hace nada y devuelve `undefined`.
+ *
+ * Desactivar el botón le quita el foco: si lo tenía y la acción no lo ha llevado a otro sitio, se lo devuelve.
  */
 export async function ejecutarOcupado<T>(boton: HTMLElement, accion: () => Promise<T>): Promise<T | undefined> {
 	if (boton.getAttribute('aria-busy') === 'true') {
 		return undefined;
 	}
+	const documento = boton.ownerDocument;
+	const teniaFoco = documento?.activeElement === boton;
 	marcarBotonOcupado(boton, true);
 	try {
 		return await accion();
 	} finally {
 		marcarBotonOcupado(boton, false);
+		const foco = documento?.activeElement;
+		if (teniaFoco && (foco === null || foco === documento.body || foco === boton)) {
+			// Sin desplazar la página: quien envía puede estar leyendo el aviso que ha salido.
+			boton.focus({ preventScroll: true });
+		}
 	}
+}
+
+/** Freno por límite de intentos: el botón se desactiva y, si tenía el foco, pasa antes al campo. */
+function desactivarPorFreno(boton: HTMLElement, campo: HTMLElement): void {
+	if (boton.ownerDocument?.activeElement === boton) {
+		campo.focus();
+	}
+	(boton as HTMLButtonElement).disabled = true;
 }
 
 export interface ErrorDeCampo {
@@ -2645,7 +2664,7 @@ export function iniciarEntrarConCodigo(formulario: HTMLFormElement, opciones: Op
 	}
 
 	function frenar(segundos: number): void {
-		(boton as HTMLButtonElement).disabled = true;
+		desactivarPorFreno(boton!, campo!);
 		clearTimeout(temporizador);
 		temporizador = setTimeout(() => {
 			(boton as HTMLButtonElement).disabled = false;
@@ -2981,7 +3000,7 @@ export function iniciarRecuperarEnlace(formulario: HTMLFormElement, opciones: { 
 		}
 		void ejecutarOcupado(boton, enviar).then((freno) => {
 			if (freno !== undefined) {
-				(boton as HTMLButtonElement).disabled = true;
+				desactivarPorFreno(boton, codigo);
 				setTimeout(() => {
 					(boton as HTMLButtonElement).disabled = false;
 					verAviso(null);

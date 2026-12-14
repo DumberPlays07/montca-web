@@ -603,6 +603,16 @@ export function iniciarPanel(raiz: HTMLElement, opciones: OpcionesPanel): void {
 		}
 	}
 
+	/** El error al guardar un pago va junto a la casilla, con su icono; sin mensaje, se oculta. */
+	function errorDePago(jugadorId: string, mensaje: string): void {
+		const fila = filaPintada('jugador', jugadorId);
+		if (fila !== null) {
+			const linea = uno('[data-error-pago]', fila);
+			uno('[data-texto-error-pago]', linea).textContent = mensaje;
+			linea.hidden = mensaje === '';
+		}
+	}
+
 	/** Cambia la fila de un equipo por otra con lo nuevo, sin plegarla. */
 	function repintarEquipo(equipo: Equipo): HTMLElement | null {
 		const vieja = filaPintada('equipo', equipo.id);
@@ -696,6 +706,7 @@ export function iniciarPanel(raiz: HTMLElement, opciones: OpcionesPanel): void {
 			antes.disabled = true;
 		}
 		anunciar('');
+		errorDePago(jugador.id, '');
 		estadoDeFila(jugador.id, texto('panel_desando'));
 		const sesion = generacion;
 		const respuesta = await cliente.llamar('pago', { jugadorId: jugador.id, pagado });
@@ -712,7 +723,8 @@ export function iniciarPanel(raiz: HTMLElement, opciones: OpcionesPanel): void {
 				casilla.disabled = false;
 				casilla.focus();
 			}
-			estadoDeFila(jugador.id, texto('panel_error_desar'));
+			estadoDeFila(jugador.id, '');
+			errorDePago(jugador.id, texto('panel_error_desar'));
 			anunciar(texto('panel_error_desar'));
 			return;
 		}
