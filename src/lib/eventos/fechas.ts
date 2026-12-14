@@ -18,6 +18,27 @@ export function diaMesAnio(instante: string): string {
 	return `${dia}/${mes}/${anio}`;
 }
 
+/** "2026-11-25T00:00:00+01:00": el mismo instante, con la hora y el desfase de Madrid. */
+export function isoEnMadrid(instante: string): string {
+	const partes = Object.fromEntries(
+		new Intl.DateTimeFormat('en-GB', {
+			timeZone: 'Europe/Madrid',
+			year: 'numeric',
+			month: '2-digit',
+			day: '2-digit',
+			hour: '2-digit',
+			minute: '2-digit',
+			second: '2-digit',
+			hourCycle: 'h23',
+			timeZoneName: 'longOffset',
+		})
+			.formatToParts(new Date(instante))
+			.map((parte) => [parte.type, parte.value]),
+	);
+	const desfase = partes.timeZoneName.replace('GMT', '');
+	return `${partes.year}-${partes.month}-${partes.day}T${partes.hour}:${partes.minute}:${partes.second}${desfase}`;
+}
+
 /** Día y mes con dos cifras ("27" y "12") para los numerales grandes de las jornadas. */
 export function numeralJornada(fecha: string): { dia: string; mes: string } {
 	const [, mes, dia] = fecha.split('-');
