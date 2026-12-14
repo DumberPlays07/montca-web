@@ -9,9 +9,10 @@
  */
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import EnlaceVolver from '../EnlaceVolver.astro';
-import { IMAGEN_COMPARTIR_POR_DEFECTO } from '../imagen-compartir';
+import { IMAGEN_COMPARTIR_POR_DEFECTO, imagenParaCompartir } from '../imagen-compartir';
 import { type Idioma, ruta } from '../textos-navegacion';
 import { t } from '../textos-eventos';
+import { destinoInscripcion } from '../../lib/eventos/enlaces';
 import { calcularEstado } from '../../lib/eventos/estado';
 import { eventoJsonLd, jsonLdComoTexto } from '../../lib/eventos/json-ld';
 import CartellEvento from './CartellEvento.astro';
@@ -33,6 +34,11 @@ const { inscripcion } = evento;
 // Sin fuente de plazas (antes de la consulta pública) el estado solo depende de las fechas y del cierre a mano.
 const estado = calcularEstado(evento, new Date());
 
+const imagen = evento.imagenCompartir
+	? { src: evento.imagenCompartir, alt: IMAGEN_COMPARTIR_POR_DEFECTO.alt }
+	: IMAGEN_COMPARTIR_POR_DEFECTO;
+const sitio = Astro.site ?? Astro.url;
+
 const jsonLd = jsonLdComoTexto(
 	eventoJsonLd({
 		nombre: evento.nombre[lang],
@@ -40,12 +46,12 @@ const jsonLd = jsonLdComoTexto(
 		jornadas: evento.jornadas.map((jornada) => ({ fecha: jornada.fecha, nombre: jornada.nombre[lang] })),
 		lugar: evento.lugar,
 		precio: evento.precio,
+		sitio: sitio.href,
+		imagen: (await imagenParaCompartir(imagen.src, sitio)).url,
+		inscripcionUrl: destinoInscripcion(evento, lang),
+		apertura: inscripcion.apertura,
 	}),
 );
-
-const imagen = evento.imagenCompartir
-	? { src: evento.imagenCompartir, alt: IMAGEN_COMPARTIR_POR_DEFECTO.alt }
-	: IMAGEN_COMPARTIR_POR_DEFECTO;
 ---
 
 <BaseLayout
