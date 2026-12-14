@@ -285,6 +285,14 @@ describe('«He perdut l’enllaç del panell»', () => {
 		assert.equal(r.aviso.hidden, true);
 	});
 
+	it('límite de intentos con el foco en el botón: pasa al código, que no se desactiva (T197)', async () => {
+		const r = recuperar({ ok: false, error: 'limite_intentos', reintentarEnSegundos: 0.05 });
+		Nodo.enfocado = r.uno('[data-boton-enviar]');
+		await r.enviar('004217', 'a@ejemplo.test');
+		assert.equal(Nodo.enfocado, r.uno('#r-codigo'));
+		await new Promise((resolver) => setTimeout(resolver, 1100));
+	});
+
 	it('otro fallo: aviso, lo escrito sigue y se puede reintentar', async () => {
 		const r = recuperar({ ok: false, error: 'no_disponible' }, { ok: true });
 		await r.enviar('004217', 'a@ejemplo.test');
