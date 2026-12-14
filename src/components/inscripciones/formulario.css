@@ -59,16 +59,19 @@
 	box-shadow: inset 0 0 0 1px var(--color-tinta);
 }
 
-/* Mensaje de error: icono + texto, entre la ayuda y el campo. */
+/* Mensaje de error: icono + texto sobre plano Pedra, para que no se confunda con la etiqueta. */
 .campo-error {
 	display: flex;
 	align-items: flex-start;
 	gap: var(--espacio-2);
 	margin: 0;
+	padding: var(--espacio-2) var(--espacio-3);
+	background: var(--color-pedra);
 	color: var(--color-tinta);
 	font-size: 1rem;
 	font-weight: 600;
 	line-height: 1.4;
+	border-radius: var(--radio-boton);
 }
 
 .campo-error[hidden] {

@@ -5,6 +5,7 @@
  * pago pendiente, lo escribe el script) y «Veure dades».
  */
 import type { Idioma } from '../../textos-navegacion';
+import Icono from '../../Icono.astro';
 import EtiquetaEstado from '../EtiquetaEstado.astro';
 import '../formulario.css';
 import { t } from '../textos-inscripciones';
@@ -36,6 +37,10 @@ const { lang } = Astro.props;
 					<span class="solo-lector" data-pago-de></span>
 				</label>
 			</div>
+			<p class="campo-error" data-error-pago hidden>
+				<Icono nombre="error" />
+				<span data-texto-error-pago></span>
+			</p>
 		</div>
 		<p data-no-verificado hidden>{t(lang, 'panel_no_verificado')}</p>
 		<p class="contacto" data-contacto hidden></p>
@@ -108,6 +113,10 @@ const { lang } = Astro.props;
 	.pago {
 		display: flex;
 		align-items: center;
+		margin-left: auto;
+	}
+
+	.estado .campo-error {
 		margin-left: auto;
 	}
 
