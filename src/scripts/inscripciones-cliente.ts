@@ -145,7 +145,9 @@ export async function clienteDelEntorno(
 	modo: string | undefined,
 	opciones: OpcionesClienteDelEntorno = {},
 ): Promise<ClienteApi> {
-	if (modo === 'prueba') {
+	// La condición lee la variable aquí mismo: Vite la sustituye al construir y, sin `prueba`, quita el `import()` y el
+	// simulador no llega a `dist/` (FR-088). `!import.meta.env` es para las pruebas de Node, donde no existe.
+	if (modo === 'prueba' && (!import.meta.env || import.meta.env.PUBLIC_INSCRIPCIONES_MODO === 'prueba')) {
 		const { crearSimulador } = await import('./inscripciones-prueba.ts');
 		return crearClienteApi({ simulador: crearSimulador({ retardoMs: opciones.retardoMs }) });
 	}
