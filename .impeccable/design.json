@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-12-10T10:05:16.072Z",
+  "generatedAt": "2026-12-14T11:28:16.691Z",
   "title": "Design System: Montca Actiu",
   "extensions": {
     "colorMeta": {
@@ -336,7 +336,7 @@
       {
         "name": "sombra-panel",
         "value": "0 -4px 16px rgb(31 51 36 / 0.12)",
-        "purpose": "Solo el panel de ficha que sube desde abajo en el móvil (Terrace Rule)."
+        "purpose": "El panel de ficha que sube desde abajo en el móvil y el detalle de un jugador en el panel de webmasters (Terrace Rule)."
       }
     ],
     "motion": [
@@ -523,6 +523,68 @@
       "description": "Bloque Herba clara con los equipos que ocupan plaza en una categoría (\"N de M equips\" o \"Completa\"), sin ningún dato personal ni lista de equipos.",
       "html": "<section class=\"ds-categoria\"><h3>Juvenil/Sènior</h3><p class=\"ds-nacidos\">Nascuts: 2010 o abans</p><p class=\"ds-plazas\">2 de 6 equips</p></section>",
       "css": ".ds-categoria { padding: 16px; background: var(--color-herba-clara, #dff3d7); color: var(--color-tinta, #1f3324); border-radius: 6px; font-family: Overpass, system-ui, sans-serif; } .ds-categoria h3 { margin: 0; color: var(--color-verd-bosc, #375639); font-size: 1.25rem; font-weight: 800; line-height: 1.15; } .ds-nacidos { margin: 4px 0 12px; } .ds-plazas { margin: 0; color: var(--color-verd-bosc, #375639); font-size: 1.5rem; font-weight: 800; line-height: 1.2; }"
+    },
+    {
+      "name": "Campo de texto",
+      "kind": "input",
+      "refersTo": "campo-entrada",
+      "description": "Etiqueta, ayuda, error y campo, en ese orden.",
+      "html": "<div class=\"ds-campo\"><label for=\"ds-n\">Nom de l'equip</label><p>Com eixirà en la web del torneig</p><input id=\"ds-n\" type=\"text\"></div>",
+      "css": ".ds-campo { display: flex; flex-direction: column; gap: 4px; font-family: Overpass, system-ui, sans-serif; color: var(--color-tinta, #1f3324); font-size: 1rem; } .ds-campo label { font-weight: 600; } .ds-campo p { margin: 0; } .ds-campo input { min-height: 48px; padding: 8px 12px; background: var(--color-blanco, #ffffff); color: inherit; font: inherit; border: 1px solid var(--color-verd-fulla, #527742); border-radius: 6px; } .ds-campo input:focus-visible { outline: 3px solid var(--color-teula, #9c5530); outline-offset: 2px; }"
+    },
+    {
+      "name": "Error de campo",
+      "kind": "input",
+      "refersTo": "campo-error",
+      "description": "Icono y mensaje en 600 sobre Pedra, sin color propio; el campo pasa a borde Tinta de 2 px.",
+      "html": "<div class=\"ds-error\"><p><svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M12 3.5l9.5 16.5h-19z\"/><path d=\"M12 10v4.5\"/><path d=\"M12 17.2h.01\"/></svg><span>Aquest camp és obligatori</span></p><input type=\"text\" aria-invalid=\"true\" aria-label=\"Nom i cognoms\"></div>",
+      "css": ".ds-error { display: flex; flex-direction: column; gap: 4px; font-family: Overpass, system-ui, sans-serif; color: var(--color-tinta, #1f3324); } .ds-error p { display: flex; gap: 8px; margin: 0; padding: 8px 12px; background: var(--color-pedra, #f3e6c8); font-weight: 600; border-radius: 6px; } .ds-error input { min-height: 48px; padding: 8px 12px; background: var(--color-blanco, #ffffff); font: inherit; border: 1px solid var(--color-tinta, #1f3324); box-shadow: inset 0 0 0 1px var(--color-tinta, #1f3324); border-radius: 6px; }"
+    },
+    {
+      "name": "Resumen de errores",
+      "kind": "custom",
+      "refersTo": "resumen-errores",
+      "description": "Arriba del formulario al enviar con errores; recibe el foco.",
+      "html": "<section class=\"ds-resumen\"><p><svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M12 3.5l9.5 16.5h-19z\"/><path d=\"M12 10v4.5\"/><path d=\"M12 17.2h.01\"/></svg><span>Hi ha 2 coses per corregir</span></p><ul><li><a href=\"#\">Nom de l'equip: aquest camp és obligatori</a></li><li><a href=\"#\">Telèfon: aquest camp és obligatori</a></li></ul></section>",
+      "css": ".ds-resumen { padding: 16px; background: var(--color-blanco, #ffffff); color: var(--color-tinta, #1f3324); font-family: Overpass, system-ui, sans-serif; border: 2px solid var(--color-tinta, #1f3324); border-radius: 6px; } .ds-resumen p { display: flex; align-items: center; gap: 8px; margin: 0; font-size: 1.125rem; font-weight: 800; } .ds-resumen ul { margin: 8px 0 0; padding-left: 24px; } .ds-resumen a { display: inline-flex; align-items: center; min-height: 44px; color: inherit; font-weight: 600; text-decoration: underline; } .ds-resumen a:focus-visible { outline: 3px solid var(--color-teula, #9c5530); outline-offset: 2px; }"
+    },
+    {
+      "name": "Casilla",
+      "kind": "input",
+      "description": "Marca de 24 px en zona de 44 px; marcada se distingue por la forma, no solo por el color.",
+      "html": "<label class=\"ds-casilla\"><input type=\"checkbox\" checked><span>Pagat</span></label>",
+      "css": ".ds-casilla { display: inline-flex; align-items: center; min-height: 44px; font-family: Overpass, system-ui, sans-serif; color: var(--color-tinta, #1f3324); cursor: pointer; } .ds-casilla input { appearance: none; display: grid; place-items: center; width: 44px; height: 44px; margin: 0; } .ds-casilla input::before, .ds-casilla input::after { grid-area: 1 / 1; content: ''; } .ds-casilla input::before { width: 24px; height: 24px; background: var(--color-blanco, #ffffff); border: 2px solid var(--color-tinta, #1f3324); border-radius: 4px; } .ds-casilla input:checked::before { background: var(--color-verd-bosc, #375639); border-color: var(--color-verd-bosc, #375639); } .ds-casilla input:checked::after { width: 12px; height: 6px; margin-top: -2px; border-bottom: 3px solid #ffffff; border-left: 3px solid #ffffff; transform: rotate(-45deg); } .ds-casilla input:focus-visible { outline: 3px solid var(--color-teula, #9c5530); outline-offset: 2px; }"
+    },
+    {
+      "name": "Botón de enviar",
+      "kind": "button",
+      "refersTo": "button-enviar",
+      "description": "La teja de un formulario, con sus estados normal, ocupado y desactivado.",
+      "html": "<div class=\"ds-envio\"><button type=\"button\">Crear l'equip</button><button type=\"button\" disabled aria-busy=\"true\">Enviant…</button><button type=\"button\" disabled>Verificar</button></div>",
+      "css": ".ds-envio { display: flex; flex-wrap: wrap; gap: 8px; } .ds-envio button { min-height: 48px; padding: 8px 24px; background: var(--color-teula, #9c5530); color: #ffffff; font-family: Overpass, system-ui, sans-serif; font-size: 1.125rem; font-weight: 600; border: 0; border-radius: 6px; cursor: pointer; } .ds-envio button:hover, .ds-envio button:active { background: var(--color-teula-fosca, #743d21); text-decoration: underline; text-decoration-thickness: 2px; } .ds-envio button:focus-visible { outline: 3px solid var(--color-teula, #9c5530); outline-offset: 2px; } .ds-envio button:disabled { background: transparent; color: var(--color-tinta, #1f3324); border: 1px solid rgb(55 86 57 / 0.18); text-decoration: none; cursor: not-allowed; } .ds-envio button[aria-busy='true'] { background: var(--color-teula-fosca, #743d21); color: #ffffff; border: 0; cursor: progress; }"
+    },
+    {
+      "name": "Etiqueta de estado",
+      "kind": "chip",
+      "refersTo": "etiqueta-estado",
+      "description": "Siempre con su palabra; plano y marca solo ayudan.",
+      "html": "<div class=\"ds-estados\"><span class=\"ds-pagado\"><i class=\"ds-llena\"></i>pagat</span><span class=\"ds-pendiente\"><i></i>pendent de pagament</span><span>pendent de verificació</span></div>",
+      "css": ".ds-estados { display: flex; flex-wrap: wrap; gap: 8px; } .ds-estados span { display: inline-flex; align-items: center; gap: 8px; padding: 4px 12px; background: var(--color-boira, #f1f6ef); color: var(--color-tinta, #1f3324); font-family: Overpass, system-ui, sans-serif; font-size: 0.875rem; font-weight: 600; letter-spacing: 0.02em; border: 1px solid rgb(55 86 57 / 0.18); border-radius: 4px; } .ds-estados .ds-pagado { background: var(--color-herba-clara, #dff3d7); border-color: transparent; } .ds-estados .ds-pendiente { background: var(--color-pedra, #f3e6c8); border-color: transparent; } .ds-estados i { box-sizing: border-box; width: 16px; height: 6px; border: 2px solid var(--color-verd-bosc, #375639); } .ds-estados i.ds-llena { background: var(--color-verd-bosc, #375639); }"
+    },
+    {
+      "name": "Fila de equipo del panel",
+      "kind": "custom",
+      "description": "La cabecera entera despliega el equipo.",
+      "html": "<button class=\"ds-fila\" type=\"button\" aria-expanded=\"false\"><b>Equip de prova</b><span>inscrit</span><small>7 jugadors · 4 pagats</small></button>",
+      "css": ".ds-fila { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; width: 100%; min-height: 44px; padding: 12px 8px; background: transparent; color: var(--color-tinta, #1f3324); font-family: Overpass, system-ui, sans-serif; text-align: left; border: 0; border-bottom: 1px solid rgb(55 86 57 / 0.18); cursor: pointer; } .ds-fila b { font-size: 1.125rem; font-weight: 800; } .ds-fila span { padding: 4px 12px; background: var(--color-herba-clara, #dff3d7); font-size: 0.875rem; font-weight: 600; border-radius: 4px; } .ds-fila small { width: 100%; font-size: 1rem; } .ds-fila:hover { background: var(--color-herba-clara, #dff3d7); } .ds-fila:focus-visible { outline: 3px solid var(--color-teula, #9c5530); outline-offset: 2px; }"
+    },
+    {
+      "name": "Confirmación en línea",
+      "kind": "card",
+      "refersTo": "panel-confirmacion",
+      "description": "Pregunta y dos botones señal donde se ha pulsado; sin color de peligro.",
+      "html": "<div class=\"ds-confirma\"><p>Treure este jugador de l'equip? No es pot desfer.</p><button type=\"button\">Treure</button><button type=\"button\">Cancel·lar</button></div>",
+      "css": ".ds-confirma { display: flex; flex-wrap: wrap; gap: 8px; padding: 12px; background: var(--color-pedra, #f3e6c8); color: var(--color-tinta, #1f3324); font-family: Overpass, system-ui, sans-serif; border-radius: 6px; } .ds-confirma p { width: 100%; margin: 0; } .ds-confirma button { min-height: 44px; padding: 8px 16px; background: transparent; color: var(--color-verd-bosc, #375639); font: inherit; font-weight: 600; border: 1px solid rgb(55 86 57 / 0.18); border-radius: 4px; cursor: pointer; } .ds-confirma button:hover { background: var(--color-herba-clara, #dff3d7); } .ds-confirma button:focus-visible { outline: 3px solid var(--color-teula, #9c5530); outline-offset: 2px; }"
     }
   ],
   "narrative": {

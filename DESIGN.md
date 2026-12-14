@@ -156,11 +156,62 @@ components:
   pie:
     backgroundColor: "{colors.verd-bosc}"
     textColor: "{colors.boira}"
+  campo-entrada:
+    backgroundColor: "{colors.blanco}"
+    textColor: "{colors.tinta}"
+    typography: "{typography.body}"
+    rounded: "{rounded.boton}"
+    padding: "8px 12px"
+    height: "48px"
+  campo-error:
+    backgroundColor: "{colors.pedra}"
+    textColor: "{colors.tinta}"
+    rounded: "{rounded.boton}"
+    padding: "8px 12px"
+  resumen-errores:
+    backgroundColor: "{colors.blanco}"
+    textColor: "{colors.tinta}"
+    rounded: "{rounded.boton}"
+    padding: "16px"
+  aviso-formulario:
+    backgroundColor: "{colors.pedra}"
+    textColor: "{colors.tinta}"
+    rounded: "{rounded.boton}"
+    padding: "16px"
+  button-enviar:
+    backgroundColor: "{colors.teula}"
+    textColor: "{colors.blanco}"
+    rounded: "{rounded.boton}"
+    padding: "8px 24px"
+    height: "48px"
+  button-enviar-ocupado:
+    backgroundColor: "{colors.teula-fosca}"
+    textColor: "{colors.blanco}"
+  button-enviar-desactivado:
+    backgroundColor: "transparent"
+    textColor: "{colors.tinta}"
+  etiqueta-estado:
+    backgroundColor: "{colors.boira}"
+    textColor: "{colors.tinta}"
+    typography: "{typography.label}"
+    rounded: "{rounded.senal}"
+    padding: "4px 12px"
+  etiqueta-estado-confirmado:
+    backgroundColor: "{colors.herba-clara}"
+    textColor: "{colors.tinta}"
+  etiqueta-estado-pendiente-pago:
+    backgroundColor: "{colors.pedra}"
+    textColor: "{colors.tinta}"
+  panel-confirmacion:
+    backgroundColor: "{colors.pedra}"
+    textColor: "{colors.tinta}"
+    rounded: "{rounded.boton}"
+    padding: "12px"
 ---
 
 # Design System: Montca Actiu
 
-> Acordado con Pablo en la B-09 (2026-11-22) y recogido de lo construido con `/impeccable document`. Actualizado el 2026-11-25 con lo construido en C-04 (T047): el tamaño Display y los componentes de eventos; y el mismo día, con el Groc sender de los botones del mapa-menú (B-21). El 2026-11-26, con la escena de entrada del mapa (B-22). Los colores salen medidos de la ilustración `src/assets/mapa/mapa-mariola.webp`. Los tokens del frontmatter son las variables CSS de `src/styles/global.css` (`--color-*`, `--espacio-*`, `--radio-*`): si cambia uno, se cambian los dos. Los detalles que el formato no admite (foco, movimiento, puntos de corte) están en `.impeccable/design.json`.
+> Acordado con Pablo en la B-09 (2026-11-22) y recogido de lo construido con `/impeccable document`. Actualizado el 2026-11-25 con lo construido en C-04 (T047): el tamaño Display y los componentes de eventos; y el mismo día, con el Groc sender de los botones del mapa-menú (B-21). El 2026-11-26, con la escena de entrada del mapa (B-22). El 2026-12-14, con los formularios, las etiquetas de estado, el panel y los correos de las inscripciones (T204). Los colores salen medidos de la ilustración `src/assets/mapa/mapa-mariola.webp`. Los tokens del frontmatter son las variables CSS de `src/styles/global.css` (`--color-*`, `--espacio-*`, `--radio-*`): si cambia uno, se cambian los dos. Los detalles que el formato no admite (foco, movimiento, puntos de corte) están en `.impeccable/design.json`.
 
 ## Overview
 
@@ -274,7 +325,7 @@ Ritmo de espaciado sobre una base de 8 px (4 px para ajustes finos), con más ai
 
 La web es plana. La profundidad sale de **planos de color**, igual que en el mapa los bancales se separan por tono y no por sombra: neblina → herba clara → crema → verde bosque. Las barras fijas se separan del contenido con una línea de 1 px en un verde translúcido, no con una sombra.
 
-El menú desplegable del móvil tampoco lleva sombra: ocupa toda la pantalla entre la cabecera y la barra, con fondo Boira, así que no flota sobre nada. La única excepción prevista es el panel de ficha que sube desde abajo en el móvil (otra tarea), que puede llevar una sombra suave hacia arriba para leerse como una capa encima del mapa.
+El menú desplegable del móvil tampoco lleva sombra: ocupa toda la pantalla entre la cabecera y la barra, con fondo Boira, así que no flota sobre nada. La única excepción prevista es el panel de ficha que sube desde abajo en el móvil (otra tarea), que puede llevar una sombra suave hacia arriba para leerse como una capa encima del mapa. Desde las inscripciones, el detalle de un jugador en el panel de webmasters (un `<dialog>`) usa la misma sombra: es la otra capa que flota.
 
 ### Named Rules
 
@@ -364,7 +415,7 @@ El estado de reposo es el final (boira, brisa y pájaros con `opacity: 0`; excur
 
 ## Components
 
-Señales del camino: pocas, claras y siempre en el mismo sitio. Todas viven en `src/components/` y se montan en `src/layouts/BaseLayout.astro`.
+Señales del camino: pocas, claras y siempre en el mismo sitio. Las de navegación viven en `src/components/` y se montan en `src/layouts/BaseLayout.astro`; las de las inscripciones, en `src/components/inscripciones/`.
 
 ### Buttons
 
@@ -406,7 +457,7 @@ Señales del camino: pocas, claras y siempre en el mismo sitio. Todas viven en `
 
 ### Iconos
 
-Trazo de 2 px, 24 × 24, extremos y uniones redondeados, en `currentColor` y decorativos (`aria-hidden`): siempre van con texto. Están en `Icono.astro`: menú, cerrar, agenda, actividades (dos picos de Mariola), WhatsApp, correo, volver, seguir (la flecha → de la franja), lugar (chincheta) y externo (enlace que se abre fuera).
+Trazo de 2 px, 24 × 24, extremos y uniones redondeados, en `currentColor` y decorativos (`aria-hidden`): siempre van con texto. Están en `Icono.astro`: menú, cerrar, agenda, actividades (dos picos de Mariola), WhatsApp, correo, volver, seguir (la flecha → de la franja), lugar (chincheta) y externo (enlace que se abre fuera). Las inscripciones añaden copiar, compartir, información, error, correcto y candado (enlace privado).
 
 ### Eventos
 
@@ -454,6 +505,67 @@ import foto from '../assets/fotos/actividades/nom-de-la-foto.jpg';
 
 - `BaseLayout` exige `image` (importada de `src/assets`) e `imageAlt` (`{ ca, es }`). Genera un JPG con la proporción de las redes (1200 × 630, 1,91:1) **sin ampliar**: con una imagen más estrecha usa su ancho (el mapa actual da 1024 × 538).
 - Si la página no tiene una propia, usa `IMAGEN_COMPARTIR_POR_DEFECTO` (`src/components/imagen-compartir.ts`), que de momento es el mapa (hasta A-07 y B-14).
+
+### Formularios de inscripción
+
+Los campos y avisos de las inscripciones (spec 002) viven en `src/components/inscripciones/`; los estilos comunes de campos, casillas y radios, en `src/components/inscripciones/formulario.css`. Sin colores, radios ni sombras propios. El formulario va en una columna.
+
+- **Campo:** de arriba abajo, etiqueta, ayuda, error y control, con 4 px entre ellos. Fondo Blanco, borde de 1 px Verd fulla, radio de 6 px, 48 px de alto, relleno de 8 × 12 px y texto de 1rem (con menos, iOS amplía la página al enfocar). Los cortos (DNI, teléfono) no pasan de 16rem.
+- **Fecha de nacimiento:** tres campos numéricos (día y mes de 4.5rem, año de 6rem, cifras centradas y tabulares) en un `fieldset`, con una sola ayuda y un solo error.
+- **Código de 6 cifras:** un solo campo de 10rem como máximo, texto de 1.125rem, cifras tabulares y espaciado 0.12em.
+- **Etiqueta:** 1rem, peso 600, Tinta, encima del campo (la `legend` en un `fieldset`). Lo opcional se dice en la etiqueta; los campos obligatorios no llevan asterisco.
+- **Ayuda:** 1rem, peso 400, máximo 60 caracteres por línea, entre la etiqueta y el error.
+- **Error de campo:** icono de aviso de 20 px y mensaje en peso 600 sobre plano Pedra (6 px de radio, 8 × 12 px de relleno), **sin color propio**. El campo pasa a borde Tinta de 2 px (el segundo píxel va por dentro, así nada se mueve); una casilla o un radio, a borde de 3 px.
+- **Resumen de errores:** arriba del formulario, fondo Blanco, borde Tinta de 2 px, radio de 6 px y 16 px de relleno. Título con icono (1.125rem, 800) y un enlace por error, en Tinta, peso 600, subrayado y de 44 px de alto. Es el único `role="alert"`, recibe el foco al fallar el envío y los datos escritos no se borran.
+- **Casillas y radios:** marca de 24 px (borde Tinta de 2 px; la casilla con radio de 4 px, el radio redondo) dentro de una zona de 44 px. Marcada, relleno Verd bosc y además una marca o un punto Blanco: no depende del color. Con `forced-colors` usan `Highlight`.
+- **Casilla legal:** título corto en Label y Verd bosc, error debajo, y la marca junto al texto literal completo (1rem, 1.55), que es su etiqueta. Las obligatorias llevan un asterisco Roig motxilla en el margen de la zona pulsable, con un texto para lectores de pantalla y una línea que lo explica encima de las casillas. Nunca premarcada.
+- **Tramo:** `fieldset` con marca de pintura Verd bosc de 20 × 6 px y título de 1.25rem, 800, Verd bosc; con número y punto CSS cuando el formulario los numera. Los bloques opcionales se abren con un botón señal (`aria-expanded`), sin animación.
+- **Aviso:** plano Pedra, radio de 6 px, 16 px de relleno, icono a la izquierda (información, error, correcto o candado) y título en 600. Sin franja lateral.
+- **Recuadro informativo** (protección de datos): plano Herba clara, radio de 6 px, 16 px de relleno, título de 1.125rem y 800 en Verd bosc, entero y abierto, con unos 65–70 caracteres por línea.
+- **Botón de enviar:** teja, texto blanco de 1.125rem y 600, 48 px de alto, radio de 6 px; a todo el ancho en el móvil y desde 48rem con el ancho de su texto (16rem como mínimo). Variante secundaria (verde) cuando otra acción de la pantalla es la principal.
+  - **Normal:** en `hover` y `active`, Teula fosca (o Tinta en el secundario) y texto subrayado de 2 px.
+  - **Ocupado** (`aria-busy="true"`): además de desactivado, Teula fosca (Tinta en el secundario), otro texto («Enviant…»), sin subrayado y cursor `progress`. Sin rueda que gire.
+  - **Desactivado** (no se puede enviar): fondo transparente, borde de 1 px `linea`, texto Tinta, sin subrayado y cursor `not-allowed`.
+- **Foco:** el del sistema (3 px a 2 px de distancia, Teula). Los títulos y bloques que reciben el foco por código (`tabindex="-1"`) no llevan anillo, porque parecerían un campo o una acción.
+
+### Etiquetas de estado
+
+`EtiquetaEstado.astro`. El estado **se dice siempre con su palabra**, en Label (0.875rem, 600, espaciado 0.02em) y Tinta; el plano y la marca solo ayudan. Radio de 4 px y relleno de 4 × 12 px. La marca es un rectángulo de 16 × 6 px con borde Verd bosc de 2 px, decorativo.
+
+| Estado (texto en castellano) | Plano | Marca |
+|---|---|---|
+| Jugador: «pagado» | Herba clara | Rellena |
+| Jugador: «pendiente de pago» | Pedra | Solo borde |
+| Jugador: «pendiente de verificación» | Boira con borde `linea` | Sin marca |
+| Equipo: «creado» | Boira con borde `linea` | Sin marca |
+| Equipo: «inscrito» | Herba clara | Solo borde |
+| Equipo: «completo» | Herba clara | Rellena |
+
+En el panel del capitán, el estado del equipo no va en etiqueta: es el título de un plano Herba clara, con una frase y el **marcador de plazas** (una marca por plaza, rellenas en Verd bosc las ocupadas y con borde `linea` las libres, con una separación tras el mínimo; decorativo, porque el texto de debajo dice lo mismo).
+
+### Panel
+
+Dos paneles: el del capitán (solo lectura, dentro de la web) y el de webmasters (`/admin/`, con barra propia y sin la navegación pública). El de webmasters comparte el botón señal en `src/components/inscripciones/panel/panel.css`; desactivado no cambia de plano.
+
+- **Barra (webmasters):** título de 1.25rem y «Eixir» (señal), con línea inferior `linea`.
+- **Fila del capitán:** nombre en peso 600 y su etiqueta, repartidos a los lados (la etiqueta baja si no cabe), 44 px de alto como mínimo y línea inferior `linea`. No hay nada que parezca editable.
+- **Fila de equipo:** toda la cabecera es el botón que despliega (`aria-expanded`, `hover` en Herba clara): flecha Verd bosc que gira 90° al abrir, nombre de 1.125rem y 800, etiqueta y recuento en dos datos separados por punto CSS. Un equipo destacado va en plano Pedra **y lo dice con una frase**.
+- **Despliegue:** sin animar la altura. Debajo van las filas de jugador, los botones señal («Canviar el nom», «Esborrar l'equip» con icono) y el hueco de la confirmación. El buscado se resalta con el nombre en 800 y 1.125rem, no solo con color.
+- **Fila de jugador:** nombre (600) y «capitán» en Label; debajo, la etiqueta de estado y, a la derecha, la casilla de pago de 44 px con su texto (no sale si está pendiente de verificación, y una frase lo explica); el contacto con enlaces de 44 px cuando se filtra por pago pendiente, y «Veure dades» (señal). Las filas se separan con una línea `linea`.
+- **Error de fila:** el mismo error de campo (icono, 600, Pedra), junto a la casilla y alineado a la derecha.
+- **Confirmación en línea:** plano Pedra, 6 px de radio y 12 px de relleno: la pregunta, el botón de la acción y «Cancel·lar» (los dos señal) y, si falla, la frase en 600. La de un borrado por plazos añade borde `linea` y un campo donde escribir el nombre del torneo. **No hay color de peligro:** borrar se distingue por la palabra, el icono y la confirmación.
+- **Detalle de un jugador:** `<dialog>` a pantalla completa en el móvil y de 32rem desde 40rem, fondo Boira, 6 px de radio en escritorio y `--sombra-panel`. Los datos de salud van aparte, en plano Pedra.
+- **Bloques del panel:** correos fallidos en plano Pedra; «Sense permís d'imatge» como recuento y tabla de dos columnas con líneas `linea`; la fila de un borrado que ya se puede hacer sube arriba como plano Pedra. Las columnas de contenido no pasan de 40rem.
+
+### Plantilla de correo
+
+`src/lib/inscripciones/correo/plantillas.ts`, común a C1–C8 y al aviso de borrado. HTML con tablas y estilos en línea, más una versión en texto plano con el mismo orden. **Sin imágenes, sin `<style>` y sin fuente web.** Los colores van escritos como hex en el archivo (un correo no lee las variables CSS): si cambia un token de los que usa, se cambia también ahí.
+
+- **Estructura:** una columna de 600 px como máximo sobre Boira, con 24 px a los lados. De arriba abajo: vista previa oculta, marca en texto, título, introducción, bloque clave, botón principal, enlaces de texto, detalles («**Rótulo:** valor»), autorizaciones, siguientes pasos (lista numerada), aviso y pie tras una línea de 1 px Verd bosc.
+- **Tipografía:** `Overpass, Arial, Helvetica, sans-serif` (Overpass solo si el equipo la tiene). Cuerpo de 16 px e interlineado 1.5 en Tinta; título de 24 px, 700, Verd bosc; marca de 14 px, 700, Verd bosc; enlaces completos y pie de 14 px; un dato sin rótulo (el código de C2), 20 px y 700.
+- **Colores:** fondo Boira; bloque clave en Herba clara y aviso en Pedra (16 px de relleno); títulos, enlaces y línea del pie en Verd bosc; botón principal en Teula con texto Blanco.
+- **Botón:** uno como mucho, de 44 px de alto y 24 px de relleno lateral, en peso 700 y sin radio, con la dirección completa debajo. Los demás enlaces son de texto subrayado, también con su dirección.
+- **Reglas:** el código nunca va en el asunto ni en la vista previa; todo texto libre se escapa; `color-scheme: light dark` para los programas que invierten colores.
 
 ## Do's and Don'ts
 

@@ -514,7 +514,7 @@ description: "Tareas de la spec 002: inscripciones del Torneo de Navidad"
 - [x] T201 Pablo · `/impeccable audit` de todas las pantallas nuevas, con los puntos O4 (errores sin color propio) y O5 (confirmar el primer pago sin pasar de 30 s, SC-014) de diseno.md **Hecha (14/12/2026): auditoría del 10/12 y arreglos en el PR #185; O5 sigue sin medir con una persona (T202).**
 - [ ] T202 Compartido · Prueba con personas: al menos 10 intentos de tutor (menos de 5 min, SC-001) y de capitán y adulto (menos de 3 min, SC-002) desde el móvil, anotando el resultado en el PR
 - [x] T203 Compartido · Ruta real de las normas en lugar de `/ruta-de-las-normas` en `docs/legal/consentimientos.md` (punto abierto O7 de diseno.md; la casilla no se publica con un enlace roto) **Hecha (05/12/2026).**
-- [ ] T204 Pablo · `/impeccable document` para añadir a `DESIGN.md` los componentes de formulario, las etiquetas de estado, el panel y la plantilla de correo (diseno.md §6)
+- [x] T204 Pablo · `/impeccable document` para añadir a `DESIGN.md` los componentes de formulario, las etiquetas de estado, el panel y la plantilla de correo (diseno.md §6) **Hecha (14/12/2026), PR #190.**
 - [ ] T205 Compartido · Repasar los mensajes de spec.md contra `specs/002-inscripciones-torneo/checklists/requirements.md` y comparar los campos que recoge cada formulario y cada tabla con `docs/legal/tratamientos.md` (FR-087: ninguno de más); actualizar el estado de C-05 y C-06 en `docs/tareas.md`
 
 ---
