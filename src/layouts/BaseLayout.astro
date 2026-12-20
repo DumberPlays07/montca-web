@@ -8,6 +8,7 @@ import { imagenParaCompartir } from '../components/imagen-compartir';
 import Pie from '../components/Pie.astro';
 import { type TextoAlternativo, exigirTextoAlternativo } from '../components/imagenes';
 import { ruta } from '../components/textos-navegacion';
+import { alternativas, esIndexable, urlAbsoluta } from '../lib/seo/seo';
 import { TIPO_VUELO, activarVuelo, vieneDelMapa } from '../lib/vuelo';
 import '../styles/global.css';
 
@@ -47,6 +48,13 @@ exigirTextoAlternativo(imageAlt, `la imagen para compartir de ${Astro.url.pathna
 
 const { url: imageUrl, ancho: anchoCompartir, alto: altoCompartir } = await imagenParaCompartir(image, Astro.site ?? Astro.url);
 
+// Canónica y hreflang (B-14) solo en las páginas que se indexan: no en la 404 ni en la gestión, la
+// inscripción o las páginas con enlace de equipo, que ya llevan noindex.
+const rutaPagina = Astro.url.pathname;
+const indexable = esIndexable(rutaPagina);
+const canonica = urlAbsoluta(rutaPagina);
+const enlacesIdioma = alternativas(rutaPagina);
+
 // Las dos funciones del vuelo se publican tal cual (`.toString()`): no pueden usar nada de fuera de su cuerpo.
 const configuracionVuelo = { tipo: TIPO_VUELO, inicios: [ruta('ca', 'inicio'), ruta('es', 'inicio')] };
 const scriptVuelo = `(${activarVuelo})(window, ${JSON.stringify(configuracionVuelo)}, ${vieneDelMapa});`;
@@ -77,6 +85,8 @@ const scriptVuelo = `(${activarVuelo})(window, ${JSON.stringify(configuracionVue
 		<meta property="og:image:height" content={String(altoCompartir)} />
 		<meta property="og:image:alt" content={imageAlt[lang]} />
 		<title>{title}</title>
+		{indexable && <link rel="canonical" href={canonica} />}
+		{indexable && enlacesIdioma.map((alt) => <link rel="alternate" hreflang={alt.hreflang} href={alt.href} />)}
 		<slot name="head" />
 	</head>
 	<body>
