@@ -3,7 +3,7 @@
 -- (misma clave_envio), capitán infantil/cadete sin fila de jugador y correos C1 y C4 encolados.
 -- El reloj no se falsea (data-model §8, principio 4): lo cerrado se prepara moviendo las fechas del torneo.
 begin;
-select plan(51);
+select plan(52);
 
 -- El punto de partida no depende de la semilla: ningún equipo, el torneo abierto y los dos términos
 -- prohibidos de ejemplo (uno por modo).
@@ -12,6 +12,9 @@ delete from inscripciones.consentimiento_imagen;
 delete from inscripciones.lista_futuras_actividades;
 update inscripciones.torneo set cerrada_a_mano = false, cierre_efectivo = now() + interval '30 days';
 delete from inscripciones.termino_prohibido;
+-- O1 (20/12/2026): Montca no quiere lista de términos, así que en producción la tabla está vacía.
+-- Con ella vacía, ningún nombre es ofensivo (ni los de ejemplo de abajo).
+select is(inscripciones.nombre_ofensivo('palabrota insultoejemplo'), false, 'sin términos, el filtro no rechaza ningún nombre (O1)');
 insert into inscripciones.termino_prohibido (termino_norm, modo) values
   ('palabrota', 'palabra'),
   ('insultoejemplo', 'contiene');
