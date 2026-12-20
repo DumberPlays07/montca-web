@@ -1,0 +1,375 @@
+---
+/**
+ * Página Escoles i AMPA (B-11): qué actividades puede pedir un grupo, cómo se piden y, cuando Montca
+ * las pase, las preguntas frecuentes. Arriba, las dos acciones (pedir presupuesto en Contacte y
+ * WhatsApp), para llegar en pocos toques sin leer toda la página (PRODUCT.md).
+ *
+ * Sin fotos: no hay ninguna aprobada para esta sección (las de los colegios no tienen permiso de imagen).
+ * Cuando exista el formulario de solicitudes (C-03) en Contacte, el botón de presupuesto ya lleva allí.
+ */
+import preguntasJson from '../data/preguntas-escoles-ampa.json';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { leerPreguntas } from '../lib/escoles/preguntas';
+import Icono from './Icono.astro';
+import PreguntesFrequents from './eventos/PreguntesFrequents.astro';
+import { WHATSAPP_NUMERO, urlWhatsapp } from './contacto';
+import { IMAGEN_COMPARTIR_POR_DEFECTO } from './imagen-compartir';
+import { textosEscoles } from './textos-escoles';
+import { type Idioma, ruta, t as tNavegacion } from './textos-navegacion';
+
+interface Props {
+	lang: Idioma;
+}
+
+const { lang } = Astro.props;
+const textos = textosEscoles[lang];
+const titulo = tNavegacion(lang, 'escuelas');
+const whatsapp = urlWhatsapp(lang, WHATSAPP_NUMERO, textos.mensajeWhatsapp);
+// Con la lista vacía, PreguntesFrequents no pinta nada: ni título ni hueco.
+const preguntas = leerPreguntas(preguntasJson);
+const destinos = ['actividades', 'eventos', 'contacto'] as const;
+---
+
+<BaseLayout
+	title={`${titulo} · Montca Actiu`}
+	description={textos.descripcion}
+	image={IMAGEN_COMPARTIR_POR_DEFECTO.src}
+	imageAlt={IMAGEN_COMPARTIR_POR_DEFECTO.alt}
+	lang={lang}
+>
+	<main class="pagina-escoles">
+		<h1>{titulo}</h1>
+		<p class="intro">{textos.intro}</p>
+
+		<div class="acciones">
+			<a class="boton-presupuesto" href={ruta(lang, 'contacto')}>
+				{textos.pedirPresupuesto}
+				<Icono nombre="seguir" />
+			</a>
+			{
+				whatsapp !== null && (
+					<a class="boton-whatsapp" href={whatsapp} target="_blank" rel="noopener">
+						<Icono nombre="whatsapp" />
+						<span>{textos.escribirWhatsapp}</span>
+						<span class="solo-lector"> ({textos.nuevaPestana})</span>
+					</a>
+				)
+			}
+		</div>
+
+		<section aria-labelledby="escoles-actividades">
+			<h2 id="escoles-actividades">{textos.tituloActividades}</h2>
+			<ul class="actividades">
+				{
+					textos.actividades.map((actividad) => (
+						<li>
+							<h3>{actividad.nombre}</h3>
+							<p class="formato">{actividad.formato}</p>
+							<p class="descripcion">{actividad.descripcion}</p>
+							<dl class="datos">
+								<div>
+									<dt>{textos.etiquetaPublico}</dt>
+									<dd>{actividad.publico}</dd>
+								</div>
+								<div>
+									<dt>{textos.etiquetaGrupo}</dt>
+									<dd>{actividad.grupo}</dd>
+								</div>
+							</dl>
+						</li>
+					))
+				}
+			</ul>
+		</section>
+
+		<section class="pasos" aria-labelledby="escoles-pasos">
+			<h2 id="escoles-pasos">{textos.tituloPasos}</h2>
+			<ol>
+				{textos.pasos.map((paso) => <li>{paso}</li>)}
+			</ol>
+		</section>
+
+		<div class="preguntas">
+			<PreguntesFrequents lang={lang} preguntas={preguntas} />
+		</div>
+
+		<section aria-labelledby="escoles-enlaces">
+			<h2 id="escoles-enlaces">{textos.tituloEnlaces}</h2>
+			<ul class="destinos">
+				{
+					destinos.map((clave) => (
+						<li>
+							<a class="destino" href={ruta(lang, clave)}>
+								<span class="destino-texto">
+									<span class="destino-nombre">{tNavegacion(lang, clave)}</span>
+									<span>{textos.frasesEnlaces[clave]}</span>
+								</span>
+								<Icono nombre="seguir" />
+							</a>
+						</li>
+					))
+				}
+			</ul>
+		</section>
+	</main>
+</BaseLayout>
+
+<style>
+	.pagina-escoles {
+		max-width: var(--ancho-maximo);
+		margin: 0 auto;
+		padding: var(--espacio-6) var(--margen-lateral) var(--espacio-8);
+	}
+
+	/* Una sola columna de lectura, alineada a la izquierda como Contacte y Qui som. */
+	.pagina-escoles > * {
+		max-width: 40rem;
+	}
+
+	/* Display (DESIGN.md). */
+	h1 {
+		margin: 0 0 var(--espacio-3);
+		font-size: clamp(2.25rem, 1.5rem + 3vw, 3.5rem);
+		line-height: 1.05;
+		letter-spacing: -0.01em;
+	}
+
+	.intro {
+		margin: 0;
+		font-size: 1.125rem;
+		line-height: 1.45;
+		text-wrap: pretty;
+	}
+
+	section,
+	.preguntas:not(:empty) {
+		margin-top: var(--espacio-12);
+	}
+
+	h2 {
+		margin: 0 0 var(--espacio-4);
+		font-size: clamp(1.5rem, 1.25rem + 1vw, 2rem);
+		line-height: 1.15;
+		text-wrap: balance;
+	}
+
+	/* Acciones: la teja es la acción principal (Paint Mark Rule); WhatsApp, el botón secundario verde. */
+	.acciones {
+		display: flex;
+		flex-wrap: wrap;
+		gap: var(--espacio-3);
+		margin-top: var(--espacio-6);
+	}
+
+	.boton-presupuesto,
+	.boton-whatsapp {
+		display: inline-flex;
+		flex: 1 1 14rem;
+		align-items: center;
+		justify-content: center;
+		gap: var(--espacio-2);
+		min-height: 3rem;
+		padding: var(--espacio-2) var(--espacio-4);
+		font-size: 1.125rem;
+		font-weight: 600;
+		text-align: center;
+		text-decoration: none;
+		border-radius: var(--radio-boton);
+		transition:
+			background-color var(--transicion),
+			transform var(--duracion-rapida) var(--curva-salida);
+	}
+
+	@media (min-width: 48rem) {
+		.boton-presupuesto,
+		.boton-whatsapp {
+			flex: 0 0 auto;
+			padding-inline: var(--espacio-6);
+		}
+	}
+
+	.boton-presupuesto {
+		background: var(--color-teula);
+		color: var(--color-blanco);
+	}
+
+	.boton-presupuesto:hover,
+	.boton-presupuesto:active {
+		background: var(--color-teula-fosca);
+		text-decoration: underline;
+		text-decoration-thickness: 2px;
+	}
+
+	.boton-whatsapp {
+		background: var(--color-verd-bosc);
+		color: var(--color-boira);
+	}
+
+	.boton-whatsapp:hover,
+	.boton-whatsapp:active {
+		background: var(--color-tinta);
+		text-decoration: underline;
+		text-decoration-thickness: 2px;
+	}
+
+	.boton-presupuesto:active,
+	.boton-whatsapp:active {
+		transform: scale(var(--escala-pulsado));
+	}
+
+	/* Actividades: filas separadas por línea, como las preguntas y los destinos; sin tarjetas. */
+	.actividades {
+		margin: 0;
+		padding: 0;
+		list-style: none;
+		border-top: 1px solid var(--color-linea);
+	}
+
+	.actividades > li {
+		padding: var(--espacio-6) 0;
+		border-bottom: 1px solid var(--color-linea);
+	}
+
+	/* Title (DESIGN.md: nombres de actividad), con el peso de los títulos para que la fila se lea de un vistazo. */
+	h3 {
+		margin: 0;
+		color: var(--color-verd-bosc);
+		font-size: 1.125rem;
+		font-weight: 800;
+		line-height: 1.2;
+	}
+
+	.formato {
+		margin: var(--espacio-1) 0 0;
+		color: var(--color-verd-fulla);
+		font-size: 0.9375rem;
+		font-weight: 600;
+	}
+
+	.descripcion {
+		margin: var(--espacio-3) 0 0;
+		font-size: 1rem;
+		line-height: 1.55;
+		text-wrap: pretty;
+	}
+
+	/* Datos de la actividad: rótulo en negrita y valor. Cuando caben, los dos en la misma línea. */
+	.datos {
+		display: flex;
+		flex-wrap: wrap;
+		column-gap: var(--espacio-4);
+		row-gap: var(--espacio-1);
+		margin: var(--espacio-3) 0 0;
+		font-size: 0.9375rem;
+		line-height: 1.45;
+	}
+
+	.datos > div {
+		display: flex;
+		gap: var(--espacio-2);
+	}
+
+	.datos dt {
+		flex-shrink: 0;
+		font-weight: 700;
+	}
+
+	.datos dt::after {
+		content: ':';
+	}
+
+	.datos dd {
+		margin: 0;
+	}
+
+	/* Pasos: plano Herba clara (superficie teñida, sin sombra) y números grandes en Verd bosc. */
+	.pasos {
+		padding: var(--espacio-6) var(--espacio-4);
+		background: var(--color-herba-clara);
+		border-radius: var(--radio-boton);
+	}
+
+	@media (min-width: 48rem) {
+		.pasos {
+			padding: var(--espacio-8);
+		}
+	}
+
+	.pasos ol {
+		margin: 0;
+		padding: 0;
+		list-style: none;
+		counter-reset: paso;
+	}
+
+	.pasos li {
+		position: relative;
+		padding-left: 2.75rem;
+		font-size: 1.125rem;
+		line-height: 1.5;
+		text-wrap: pretty;
+		counter-increment: paso;
+	}
+
+	.pasos li + li {
+		margin-top: var(--espacio-4);
+	}
+
+	.pasos li::before {
+		content: counter(paso);
+		position: absolute;
+		top: -0.15em;
+		left: 0;
+		color: var(--color-verd-bosc);
+		font-size: clamp(1.5rem, 1.25rem + 1vw, 2rem);
+		font-weight: 800;
+		line-height: 1;
+		font-variant-numeric: tabular-nums;
+	}
+
+	.destinos {
+		margin: 0;
+		padding: 0;
+		list-style: none;
+		border-top: 1px solid var(--color-linea);
+	}
+
+	.destinos li {
+		border-bottom: 1px solid var(--color-linea);
+	}
+
+	.destino {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: var(--espacio-3);
+		min-height: var(--zona-tactil);
+		padding: var(--espacio-3) var(--espacio-2);
+		color: var(--color-tinta);
+		text-decoration: none;
+		border-radius: var(--radio-senal);
+		transition: background-color var(--transicion);
+	}
+
+	.destino:hover,
+	.destino:active {
+		background: var(--color-herba-clara);
+	}
+
+	.destino-texto {
+		display: flex;
+		flex-direction: column;
+		min-width: 0;
+	}
+
+	.destino-nombre {
+		color: var(--color-verd-bosc);
+		font-size: 1.125rem;
+		font-weight: 600;
+	}
+
+	.destino :global(.icono) {
+		color: var(--color-verd-bosc);
+		flex-shrink: 0;
+	}
+</style>
