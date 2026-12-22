@@ -1,13 +1,16 @@
 ---
 /**
  * Página de contacto (B-11). WhatsApp es el canal principal, con el botón secundario (verde) de DESIGN.md;
- * debajo, el segundo número, el correo, los dos enlaces y los datos de registro. Sin formulario (será C-03),
- * sin mapa incrustado y sin nada de terceros.
+ * debajo, el segundo número, el correo, el formulario de solicitudes (`#formulari`, C-03, spec 003), los dos
+ * enlaces y los datos de registro. Sin mapa incrustado y sin nada de terceros. El formulario trata de usted
+ * (D7) aunque el resto de la página tutee.
  */
 import BaseLayout from '../layouts/BaseLayout.astro';
 import Icono from './Icono.astro';
 import { CORREO_CONTACTO, WHATSAPP_NUMERO, WHATSAPP_NUMERO_SECUNDARIO, numeroLegible, urlWhatsapp } from './contacto';
 import { IMAGEN_COMPARTIR_POR_DEFECTO } from './imagen-compartir';
+import FormularioSolicitud from './solicitudes/FormularioSolicitud.astro';
+import { textosSolicitudes } from './solicitudes/textos-solicitudes';
 import { NOMBRE_LEGAL, NUMERO_REGISTRO, textosContacto } from './textos-contacto';
 import { type Idioma, ruta, t as tNavegacion } from './textos-navegacion';
 
@@ -17,6 +20,7 @@ interface Props {
 
 const { lang } = Astro.props;
 const textos = textosContacto[lang];
+const textosFormulario = textosSolicitudes[lang];
 const titulo = tNavegacion(lang, 'contacto');
 
 const principal = urlWhatsapp(lang);
@@ -69,6 +73,12 @@ const enlaces = [
 				<Icono nombre="correo" />
 				<span>{CORREO_CONTACTO}</span>
 			</a>
+		</section>
+
+		<section class="solicitud" id="formulari" aria-labelledby="contacto-formulario">
+			<h2 id="contacto-formulario">{textosFormulario.titulo}</h2>
+			<p class="solicitud-intro">{textosFormulario.intro}</p>
+			<FormularioSolicitud lang={lang} />
 		</section>
 
 		<section aria-labelledby="contacto-enlaces">
@@ -207,6 +217,17 @@ const enlaces = [
 
 	.correo span {
 		min-width: 0;
+	}
+
+	/* El enlace `#formulari` (Escoles, `?activitat=`) deja el título a la vista bajo la cabecera, que se queda arriba al bajar. */
+	.solicitud {
+		scroll-margin-top: calc(var(--espacio-12) + var(--espacio-8));
+	}
+
+	.solicitud-intro {
+		margin: 0 0 var(--espacio-6);
+		line-height: 1.45;
+		text-wrap: pretty;
 	}
 
 	.destinos {

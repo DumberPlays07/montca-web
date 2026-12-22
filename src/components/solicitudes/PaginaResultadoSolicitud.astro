@@ -1,0 +1,217 @@
+---
+/**
+ * Página de agradecimiento o de error del formulario de solicitudes (spec 003, diseno.md §4, D14).
+ *
+ * Misma maqueta que Contacte: una columna y el `h1` Display. Las dos llevan `noindex` y no salen en el
+ * sitemap (`RUTAS_SIN_INDEXAR` de `src/lib/seo/seo.ts`). A las dos se llega con o sin JavaScript: sin él,
+ * por la redirección de la Function; con él, el script navega aquí.
+ *
+ * - `gracies`: qué pasa ahora, WhatsApp si corre prisa y la vuelta a la portada.
+ * - `error`: aviso de que no ha llegado, WhatsApp y correo, y la vuelta al formulario.
+ */
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Icono from '../Icono.astro';
+import { CORREO_CONTACTO, urlWhatsapp } from '../contacto';
+import { IMAGEN_COMPARTIR_POR_DEFECTO } from '../imagen-compartir';
+import AvisoFormulario from '../inscripciones/AvisoFormulario.astro';
+import { type Idioma, ruta } from '../textos-navegacion';
+import { textosSolicitudes } from './textos-solicitudes';
+
+interface Props {
+	lang: Idioma;
+	variante: 'gracies' | 'error';
+}
+
+const { lang, variante } = Astro.props;
+const textos = textosSolicitudes[lang];
+const esGracias = variante === 'gracies';
+const whatsapp = urlWhatsapp(lang);
+const tituloPagina = esGracias ? textos.graciasTituloPagina : textos.errorTituloPagina;
+---
+
+<BaseLayout
+	title={`${tituloPagina} · Montca Actiu`}
+	description={esGracias ? textos.graciasDescripcion : textos.errorDescripcion}
+	image={IMAGEN_COMPARTIR_POR_DEFECTO.src}
+	imageAlt={IMAGEN_COMPARTIR_POR_DEFECTO.alt}
+	lang={lang}
+>
+	<meta slot="head" name="robots" content="noindex, nofollow" />
+	<main class="pagina-resultado" data-resultado-solicitud={variante}>
+		<h1>{esGracias ? textos.graciasTitulo : textos.errorTitulo}</h1>
+
+		{
+			esGracias ? (
+				<>
+					<section aria-labelledby="resultado-ahora">
+						<h2 id="resultado-ahora">{textos.graciasAhora}</h2>
+						<ol class="pasos">
+							<li>{textos.graciasPaso1}</li>
+							<li>{textos.graciasPaso2}</li>
+							<li>{textos.graciasPaso3}</li>
+						</ol>
+					</section>
+					{whatsapp !== null && (
+						<section class="prisa" aria-labelledby="resultado-prisa">
+							<h2 id="resultado-prisa">{textos.graciasPrisa}</h2>
+							<p>{textos.graciasPrisaTexto}</p>
+							<a class="boton-whatsapp" href={whatsapp} target="_blank" rel="noopener">
+								<Icono nombre="whatsapp" />
+								<span>{textos.escribirWhatsapp}</span>
+								<span class="solo-lector"> ({textos.nuevaPestana})</span>
+							</a>
+						</section>
+					)}
+					<p class="volver">
+						<a class="enlace" href={ruta(lang, 'inicio')}>{textos.volverInicio}</a>
+					</p>
+				</>
+			) : (
+				<>
+					<AvisoFormulario tipo="error" titulo={textos.errorAvisoTitulo}>
+						<p>{textos.errorAvisoTexto}</p>
+					</AvisoFormulario>
+					<section>
+						<p>{textos.errorAlternativa}</p>
+						<div class="alternativas">
+							{whatsapp !== null && (
+								<a class="boton-whatsapp" href={whatsapp} target="_blank" rel="noopener">
+									<Icono nombre="whatsapp" />
+									<span>{textos.escribirWhatsapp}</span>
+									<span class="solo-lector"> ({textos.nuevaPestana})</span>
+								</a>
+							)}
+							<a class="enlace" href={`mailto:${CORREO_CONTACTO}`}>
+								<Icono nombre="correo" />
+								<span>{CORREO_CONTACTO}</span>
+							</a>
+						</div>
+					</section>
+					<p class="volver">
+						<a class="enlace" href={`${ruta(lang, 'contacto')}#formulari`}>{textos.volverFormulario}</a>
+					</p>
+				</>
+			)
+		}
+	</main>
+</BaseLayout>
+
+<style>
+	.pagina-resultado {
+		max-width: var(--ancho-maximo);
+		margin: 0 auto;
+		padding: var(--espacio-6) var(--margen-lateral) var(--espacio-8);
+	}
+
+	.pagina-resultado > * {
+		max-width: 40rem;
+	}
+
+	/* Display (DESIGN.md), como Contacte. */
+	h1 {
+		margin: 0 0 var(--espacio-6);
+		font-size: clamp(2.25rem, 1.5rem + 3vw, 3.5rem);
+		line-height: 1.05;
+		letter-spacing: -0.01em;
+		text-wrap: balance;
+	}
+
+	section {
+		margin-top: var(--espacio-8);
+	}
+
+	h2 {
+		margin: 0 0 var(--espacio-3);
+		font-size: 1.25rem;
+	}
+
+	p {
+		margin: 0;
+		line-height: 1.55;
+		text-wrap: pretty;
+	}
+
+	.pasos {
+		display: flex;
+		flex-direction: column;
+		gap: var(--espacio-2);
+		margin: 0;
+		padding-left: var(--espacio-6);
+		font-size: 1.125rem;
+		line-height: 1.45;
+	}
+
+	/* Plano Herba clara, como el bloque de WhatsApp de Contacte. */
+	.prisa {
+		display: flex;
+		flex-direction: column;
+		gap: var(--espacio-3);
+		padding: var(--espacio-4);
+		background: var(--color-herba-clara);
+		border-radius: var(--radio-boton);
+	}
+
+	.prisa h2 {
+		margin: 0;
+	}
+
+	.alternativas {
+		display: flex;
+		flex-direction: column;
+		align-items: flex-start;
+		gap: var(--espacio-3);
+		margin-top: var(--espacio-3);
+	}
+
+	/* Botón secundario (verde) de DESIGN.md, el de WhatsApp de Contacte. */
+	.boton-whatsapp {
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		gap: var(--espacio-2);
+		width: 100%;
+		min-height: 3rem;
+		padding: var(--espacio-2) var(--espacio-6);
+		background: var(--color-verd-bosc);
+		color: var(--color-boira);
+		font-size: 1.125rem;
+		font-weight: 600;
+		text-align: center;
+		text-decoration: none;
+		border-radius: var(--radio-boton);
+		transition: background-color var(--transicion);
+	}
+
+	.boton-whatsapp:hover,
+	.boton-whatsapp:active {
+		background: var(--color-tinta);
+		text-decoration: underline;
+		text-decoration-thickness: 2px;
+	}
+
+	@media (min-width: 48rem) {
+		.boton-whatsapp {
+			display: inline-flex;
+			width: auto;
+		}
+	}
+
+	.enlace {
+		display: inline-flex;
+		align-items: center;
+		gap: var(--espacio-2);
+		min-height: var(--zona-tactil);
+		max-width: 100%;
+		color: var(--color-verd-bosc);
+		font-weight: 600;
+		overflow-wrap: anywhere;
+	}
+
+	.enlace:hover {
+		text-decoration-thickness: 2px;
+	}
+
+	.volver {
+		margin-top: var(--espacio-8);
+	}
+</style>

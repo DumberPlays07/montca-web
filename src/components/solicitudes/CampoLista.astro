@@ -1,0 +1,64 @@
+---
+/**
+ * Desplegable nativo de un formulario (spec 003, diseno.md §2): la actividad de las solicitudes.
+ *
+ * Mismas piezas que `CampoTexto` de inscripciones (etiqueta, ayuda, hueco de error, `aria-describedby`).
+ * La primera opción va vacía («Trie una activitat») y es la elegida si no se pasa `valor`. Nativo a
+ * propósito: en el móvil abre la rueda del sistema y se maneja con el teclado sin nada más.
+ */
+import ErrorCampo from '../inscripciones/ErrorCampo.astro';
+import '../inscripciones/formulario.css';
+
+interface Props {
+	id: string;
+	name: string;
+	etiqueta: string;
+	opcionVacia: string;
+	opciones: { valor: string; etiqueta: string }[];
+	valor?: string;
+	ayuda?: string;
+	error?: string;
+}
+
+const { id, name, etiqueta, opcionVacia, opciones, valor = '', ayuda, error } = Astro.props;
+
+const idAyuda = `${id}-ayuda`;
+const idError = `${id}-error`;
+const descritoPor = [ayuda ? idAyuda : null, idError].filter(Boolean).join(' ');
+---
+
+<div class="campo" data-campo>
+	<label class="campo-etiqueta" for={id}>{etiqueta}</label>
+	{
+		ayuda && (
+			<p class="campo-ayuda" id={idAyuda}>
+				{ayuda}
+			</p>
+		)
+	}
+	<ErrorCampo id={idError} texto={error} />
+	<select
+		class="campo-entrada campo-lista"
+		id={id}
+		name={name}
+		aria-invalid={error ? 'true' : undefined}
+		aria-describedby={descritoPor}
+	>
+		<option value="" selected={valor === ''}>{opcionVacia}</option>
+		{
+			opciones.map((opcion) => (
+				<option value={opcion.valor} selected={opcion.valor === valor}>
+					{opcion.etiqueta}
+				</option>
+			))
+		}
+	</select>
+</div>
+
+<style>
+	/* No se estira en escritorio: la opción más larga cabe en 24rem. */
+	.campo-lista {
+		max-width: 24rem;
+		cursor: pointer;
+	}
+</style>
