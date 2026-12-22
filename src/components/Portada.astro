@@ -8,7 +8,11 @@
  * cuenta atrás del próximo evento (B-13): enlaza a la página del evento y Esdeveniments sigue siendo
  * el camino a la lista.
  */
+import { getImage } from 'astro:assets';
+import logoCompleto from '../assets/logo/logo-completo.png';
 import BaseLayout from '../layouts/BaseLayout.astro';
+import { jsonLdComoTexto } from '../lib/eventos/json-ld';
+import { DOMINIO, organizacionJsonLd } from '../lib/seo/seo';
 import CuentaAtras from './eventos/CuentaAtras.astro';
 import FranjaEsdeveniment from './eventos/FranjaEsdeveniment.astro';
 import Icono from './Icono.astro';
@@ -26,6 +30,12 @@ const { lang } = Astro.props;
 
 const enlaceWhatsapp = urlWhatsapp(lang);
 const enlaceContacto = enlaceWhatsapp ?? `mailto:${CORREO_CONTACTO}`;
+
+// Datos para buscadores de la asociación (B-14). El logo, en PNG y con 512 px de ancho (Google pide 112 px o más).
+const logo = await getImage({ src: logoCompleto, width: 512, format: 'png' });
+const organizacion = jsonLdComoTexto(
+	organizacionJsonLd({ logo: new URL(logo.src, DOMINIO).href, descripcion: tNavegacion(lang, 'lema'), correo: CORREO_CONTACTO }),
+);
 ---
 
 <BaseLayout
@@ -35,6 +45,8 @@ const enlaceContacto = enlaceWhatsapp ?? `mailto:${CORREO_CONTACTO}`;
 	imageAlt={IMAGEN_COMPARTIR_POR_DEFECTO.alt}
 	lang={lang}
 >
+	<script slot="head" type="application/ld+json" set:html={organizacion} />
+
 	<main>
 		<FranjaEsdeveniment lang={lang} />
 

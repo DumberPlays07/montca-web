@@ -11,7 +11,7 @@ import type { EstadoRemoto, PlazasCategoria } from './fuente-plazas.ts';
 /** `id` del evento al que pertenecen: el del YAML del torneo. */
 export const EVENTO_PRUEBA = 'torneig-nadal-2026';
 
-/** Con los máximos del torneo (8 y 6) dan "5 de 8 equips" y "2 de 6 equips". */
+/** Con los máximos del torneo (6 y 8) dan "5 de 6 equips" y "2 de 8 equips". */
 export const plazasPrueba: PlazasCategoria[] = [
 	{ categoria: 'infantil-cadet', equiposActuales: 5 },
 	{ categoria: 'juvenil-senior', equiposActuales: 2 },

@@ -201,7 +201,7 @@ select results_eq(
 select results_eq(
   $$ select c ->> 'id', (c ->> 'equipos')::int, (c ->> 'max_equipos')::int
        from jsonb_array_elements(pg_temp.panel('creado') -> 'categorias') c $$,
-  $$ values ('infantil-cadet', 1, 8), ('juvenil-senior', 2, 6) $$, 'las plazas usadas no dependen del filtro');
+  $$ values ('infantil-cadet', 1, 6), ('juvenil-senior', 2, 8) $$, 'las plazas usadas no dependen del filtro');
 
 select ok(not jsonb_path_exists(pg_temp.panel(), '$.**.contacto'), 'sin el filtro de pago no sale ningún contacto');
 select is(
@@ -275,7 +275,7 @@ select is(public.admin_sacar_jugador(pg_temp.wm(), gen_random_uuid()) ->> 'error
 create temp table borrado as select public.admin_borrar_equipo(pg_temp.wm(), (select id from equipo_creado)) as r;
 select is((select r - 'ok' from borrado),
   (select jsonb_build_object('equipo_id', id,
-            'categoria', jsonb_build_object('id', 'infantil-cadet', 'equipos', 0, 'max_equipos', 8)) from equipo_creado),
+            'categoria', jsonb_build_object('id', 'infantil-cadet', 'equipos', 0, 'max_equipos', 6)) from equipo_creado),
   'libera la plaza');
 select results_eq(
   $$ select public.resolver_acceso(p_codigo => '500001') ->> 'error',

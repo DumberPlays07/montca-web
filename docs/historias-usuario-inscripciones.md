@@ -650,7 +650,7 @@ Plazos tomados del registro de tratamientos (`docs/legal/tratamientos.md`) y de 
 |---|---|---|---|
 | P-01 | Años juvenil/sénior | Nacidos en **2010 o antes**. | RN-03 |
 | P-02 | Capitán menor de edad | En infantil/cadete, el formulario de crear equipo pide el correo del tutor legal, un teléfono de contacto y la fecha de nacimiento del capitán, que solo sirve para comprobar la categoría. | HU-01, HU-02, HU-03 |
-| P-03 | Límites | Infantil/cadete: máx. 8 equipos, de 5 a 10 jugadores. Juvenil/sénior: máx. 6 equipos, de 5 a 12 jugadores. Cuentan los jugadores en `inscrito, pendiente de pago` o `pagado`. | RN-13, RN-14 |
+| P-03 | Límites | Infantil/cadete: máx. 6 equipos, de 5 a 10 jugadores. Juvenil/sénior: máx. 8 equipos, de 5 a 12 jugadores (hasta el 20/12/2026 eran 8 y 6). Cuentan los jugadores en `inscrito, pendiente de pago` o `pagado`. | RN-13, RN-14 |
 | P-04 | Un jugador en varios equipos | No: un jugador solo puede estar en un equipo por torneo. | RN-15, HU-05b |
 | P-05 | Nombres de equipo | No se aceptan repetidos ni ofensivos; se pide otro nombre explicando el motivo. | RN-18, HU-01 |
 | P-06 | Plazo de inscripción | Hasta el **20/12**. Un webmaster puede abrir o cerrar a mano. Los administradores contactan con quien no haya pagado. | RN-16, HU-12, HU-16 |
