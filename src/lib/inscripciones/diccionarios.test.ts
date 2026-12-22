@@ -13,6 +13,7 @@ import { join } from 'node:path';
 import { describe, it } from 'node:test';
 import { textosInscripciones } from '../../components/inscripciones/textos-inscripciones.ts';
 import { textosCorreos } from './correo/textos-correos.ts';
+import { textosSolicitudes } from '../../components/solicitudes/textos-solicitudes.ts';
 
 type Idioma = 'ca' | 'es';
 type Diccionario = Record<Idioma, Record<string, string>>;
@@ -24,6 +25,8 @@ const IDIOMAS: Idioma[] = ['ca', 'es'];
 const DICCIONARIOS_CON_USTED: Array<{ nombre: string; textos: Diccionario }> = [
 	{ nombre: 'textos-inscripciones', textos: textosInscripciones },
 	{ nombre: 'textos-correos', textos: textosCorreos },
+	// Formulario de solicitudes (spec 003, D7): de usted, aunque Contacte tutee.
+	{ nombre: 'textos-solicitudes', textos: textosSolicitudes },
 ];
 
 // --- Detector de tuteo -------------------------------------------------------------------------
