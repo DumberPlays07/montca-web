@@ -45,6 +45,13 @@ describe('rutas privadas e indexables', () => {
 		});
 	}
 
+	it('las páginas de agradecimiento y error del formulario (C-03) no se indexan, pero no son privadas', () => {
+		for (const ruta of ['/contacte/gracies/', '/es/contacte/gracias/', '/contacte/error/', '/es/contacte/error/']) {
+			assert.equal(esIndexable(ruta), false, ruta);
+			assert.equal(esRutaPrivada(ruta), false, ruta);
+		}
+	});
+
 	it('la 404 no se indexa', () => {
 		assert.equal(esIndexable('/404/'), false);
 		assert.equal(esIndexable('/404.html'), false);

@@ -24,6 +24,14 @@ const PREFIJO_CASTELLANO = '/es';
  */
 const RUTAS_PRIVADAS: RegExp[] = [/^\/admin\//, /^\/inscripcio\//, /^\/esdeveniments\/[^/]+\/inscripcio\//];
 
+/**
+ * Páginas públicas que no se indexan ni salen en el sitemap, pero que no son privadas (no van en
+ * `robots.txt` ni en `netlify.toml`): las de agradecimiento y error del formulario de solicitudes
+ * (C-03, spec 003). Llevan `noindex` en la propia página. Sin el prefijo `/es`: la castellana de
+ * agradecimiento es `/es/contacte/gracias/`, por eso van las dos formas.
+ */
+const RUTAS_SIN_INDEXAR: RegExp[] = [/^\/contacte\/(gracies|gracias|error)\/$/];
+
 /** Ruta sin el prefijo del castellano (`/es/agenda/` → `/agenda/`, `/es/` → `/`). */
 function sinPrefijo(ruta: string): string {
 	if (ruta === PREFIJO_CASTELLANO || ruta.startsWith(`${PREFIJO_CASTELLANO}/`)) {
@@ -51,7 +59,7 @@ export function esPagina404(ruta: string): boolean {
 
 /** Indica si la ruta sale en el sitemap y lleva canónica y `hreflang`. */
 export function esIndexable(ruta: string): boolean {
-	return !esPagina404(ruta) && !esRutaPrivada(ruta);
+	return !esPagina404(ruta) && !esRutaPrivada(ruta) && !RUTAS_SIN_INDEXAR.some((patron) => patron.test(sinPrefijo(ruta)));
 }
 
 /** La misma página en los dos idiomas. Todas las páginas públicas existen en los dos. */
