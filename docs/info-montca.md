@@ -29,8 +29,10 @@ Datos de Montca que pueden aparecer en la web y que usan las specs y los textos 
 
 | Categoría       | Nacidos en              | Equipos (máx.) | Jugadores por equipo |
 | --------------- | ----------------------- | -------------- | -------------------- |
-| Infantil/Cadet  | 2011, 2012, 2013 y 2014 | 8              | 5–10                 |
-| Juvenil/Sènior  | 2010 o antes            | 6              | 5–12                 |
+| Infantil/Cadet  | 2011, 2012, 2013 y 2014 | 6              | 5–10                 |
+| Juvenil/Sènior  | 2010 o antes            | 8              | 5–12                 |
+
+El 20/12/2026, a petición de Montca, los máximos de equipos pasan de 8 a 6 en Infantil/Cadet y de 6 a 8 en Juvenil/Sènior.
 
 ## Preguntes freqüents del torneig
 

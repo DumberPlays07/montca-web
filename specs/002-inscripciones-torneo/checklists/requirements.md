@@ -35,4 +35,4 @@
 - Menciones técnicas que se dejan a propósito: «cifrado con *hash*» (FR-028, FR-045) y «clave pública» (FR-055) salen de requisitos de privacidad de `docs/legal/tratamientos.md` §5 y de las historias (8.3), no de una elección de tecnología. Nombres de proveedor, de base de datos y de tareas programadas no aparecen.
 - Los mensajes literales de las historias («Ya hay un equipo con este nombre», etc.) se han mantenido tal cual. Los de pantallas que no son formularios ni correos (HU-15 crit. 3) se redactan con frases neutras, no de usted (constitución 2.1.0).
 - Los textos de las casillas y los recuadros informativos no se copian en la spec: se referencian por archivo e identificador en `docs/legal/` para no divergir de ellos.
-- Los textos de las casillas juvenil/sénior están aprobados por Montca (PR #128); solo falta su traducción al valenciano.
+- Los textos de las casillas juvenil/sénior están aprobados por Montca (PR #128) y traducidos al valenciano (PR #132).
