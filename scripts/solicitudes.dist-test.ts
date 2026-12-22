@@ -46,6 +46,11 @@ describe('páginas de agradecimiento y error', () => {
 		});
 	}
 
+	it('el selector de idioma del agradecimiento lleva a su traducción, que se llama distinto', () => {
+		assert.match(leer('contacte/gracies/index.html'), /class="idioma" href="\/es\/contacte\/gracias\/"/);
+		assert.match(leer('es/contacte/gracias/index.html'), /class="idioma" href="\/contacte\/gracies\/"/);
+	});
+
 	it('la página de error enlaza de vuelta al formulario', () => {
 		assert.match(leer('contacte/error/index.html'), /href="\/contacte\/#formulari"/);
 		assert.match(leer('es/contacte/error/index.html'), /href="\/es\/contacte\/#formulari"/);
