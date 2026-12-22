@@ -302,13 +302,13 @@ Ninguno bloquea `/speckit-tasks`; cada uno tiene dueño y un valor por defecto.
 
 | # | Qué | Quién | Valor por defecto del plan |
 |---|---|---|---|
-| O1 | Lista inicial de términos ofensivos para nombres de equipo | Montca (con Saúl) | La tabla nace vacía y los tests usan términos de prueba. El filtro automático **no es efectivo hasta que haya lista**; el renombrado manual sí. |
+| O1 | Lista inicial de términos ofensivos para nombres de equipo | Montca (con Saúl) | **Resuelto (20/12/2026): Montca no quiere lista.** La tabla se queda vacía en producción (los términos de `supabase/seed.sql` son solo para la base local) y el filtro, con la tabla vacía, no rechaza ningún nombre (pgTAP 10). Si un equipo se apunta con un nombre inadecuado, un webmaster lo renombra desde el panel y Montca habla con el capitán. El mecanismo del filtro se mantiene por si algún día se quiere usar. Ver `docs/decisiones.md`. |
 | O2 | ~~Revisión de los textos en valenciano (FR-098)~~ | — | **Resuelto (28/11/2026):** la traducción la revisó y aprobó Saúl (`docs/decisiones.md`, PR #132). Los valores de `{fechas}` y `{lugar}` salen del YAML del evento. La marca `BORRADOR` sigue bloqueando el build de producción para los textos futuros |
 | O3 | ~~Marcador de versión en `docs/legal/privacidad.md`~~ | — | **Hecho (PR #133):** `Versión: privacidad-v1 · Fecha: 28/11/2026`. Se guarda el identificador (R8) |
 | O4 | ~~RN-15: «también si coincide el correo». El plan lo interpreta como duplicado **solo por correo** en juvenil/sénior~~ | — | **Confirmado por Montca (02/12/2026):** dos adultos no pueden inscribirse con el mismo correo; se mantiene el índice `jugador_correo_unico` (`docs/decisiones.md`) |
 | O5 | ~~Proveedor de correo (Brevo): DPA vigente, subencargados, cuenta de Montca~~ y dominio verificado | Saúl (A-33, paso 6) | **Hecho salvo el dominio (29/11/2026):** cuenta de Montca creada, DPA aceptado y subencargados revisados (A-33, pasos 1 a 5). Falta verificar el dominio de envío (A-33, paso 6). |
 | O6 | Frecuencia mínima de las funciones programadas de Netlify en el plan gratuito | Saúl, al implementar | `*/10`; si no se admite, `@hourly`. |
-| O7 | Supabase en plan gratuito: sin copias de seguridad automáticas y pausa por inactividad | Montca + Saúl (coste) | Se acepta durante el torneo; hay que decidirlo antes de abrir (constitución VI: si algo cuesta dinero, se decide con Montca). |
+| O7 | Supabase en plan gratuito: sin copias de seguridad automáticas y pausa por inactividad | Montca + Saúl (coste) | **Resuelto (20/12/2026):** se sigue en el plan gratuito. Si Supabase avisa de que va a pausar el proyecto por inactividad, se reactiva desde el panel de Supabase. Ver `docs/decisiones.md`. |
 | O8 | Valor del IBAN y, si se quiere, el nombre del titular | Montca | `IBAN_ASOCIACION` sin valor: las inscripciones no se pueden abrir (R11, FR-060). |
 | O9 | Que `destinoInscripcion` respete el prefijo `/es/` | Pablo/Saúl, al implementar | — |
 | O10 | Pantalla para retirar el consentimiento de imagen y darse de baja de futuras actividades | Otra spec | Manual desde Supabase. |

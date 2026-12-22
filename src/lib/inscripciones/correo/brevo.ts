@@ -11,9 +11,14 @@
  *   destinatario y es de Enterprise (en otros planes se ignora); `contactPixelTrackingConsent`
  *   solo anonimiza si la cuenta tiene activada esa función. Por eso la implementación no intenta
  *   desactivar nada: el seguimiento queda en el modo anónimo de la cuenta (R6).
- * - Errores: solo documenta `400 { code, message }` (por ejemplo `invalid_parameter`,
- *   `not_enough_credits`, `unauthorized`). El límite diario, el 401/403 y el 429 NO están
- *   documentados: se tratan por su HTTP y por esos códigos, y hay que revisarlo con la cuenta real.
+ * - Errores: el punto de acceso solo documenta `400 { code, message }` (por ejemplo `invalid_parameter`,
+ *   `not_enough_credits`, `Insufficient credits`, `unauthorized`).
+ * - Revisado el 20/12/2026 (T219): la documentación general (https://developers.brevo.com/docs/how-it-works)
+ *   da `402 Payment Required` = «la cuenta necesita activación o más créditos», `not_enough_credits` =
+ *   «créditos insuficientes» y `429` = límite de peticiones por segundo u hora (cabeceras
+ *   `x-sib-ratelimit-*`, /docs/api-limits y /docs/limit-headers). NINGUNA página dice qué responde este
+ *   punto de acceso al llegar al **límite diario** del plan gratuito. Por eso se reintenta con cualquiera
+ *   de las tres señales (402, 429 o código de sin créditos); falta verlo con la cuenta real.
  *
  * Nunca lanza y nunca devuelve ni registra el destinatario, el cuerpo, la clave ni el `message`
  * del proveedor (puede repetir la dirección): solo un código corto (FR-091).
@@ -81,7 +86,7 @@ async function clasificarFallo(respuesta: Response): Promise<ResultadoEnvio> {
 	const estado = respuesta.status;
 	const codigoProveedor = await leerCodigo(respuesta);
 	const sinCupo = codigoProveedor !== null && CODIGOS_SIN_CUPO.includes(codigoProveedor);
-	const reintentable = estado === 429 || estado >= 500 || sinCupo;
+	const reintentable = estado === 402 || estado === 429 || estado >= 500 || sinCupo;
 	return { ok: false, codigo: codigoProveedor ?? `http_${estado}`, reintentable };
 }
 
