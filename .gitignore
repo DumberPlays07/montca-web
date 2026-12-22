@@ -30,6 +30,9 @@ __pycache__/
 # capturas de movimiento que genera `/impeccable animate` (se regeneran)
 .impeccable/review/
 
+# configuración personal de Impeccable (la compartida es .impeccable/config.json)
+.impeccable/config.local.json
+
 # motor de Impeccable: lo descarga el lanzador en ~/.impeccable, no se sube
 .claude/skills/impeccable/scripts/bin/
 

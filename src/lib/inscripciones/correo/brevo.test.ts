@@ -103,6 +103,18 @@ describe('proveedorBrevo', () => {
 		}
 	});
 
+	it('con402SinCodigoConocido_esReintentable', async () => {
+		// Brevo documenta el 402 como «la cuenta necesita activación o más créditos» (developers.brevo.com/docs/how-it-works).
+		for (const caso of [{ texto: 'Payment Required' }, { cuerpo: { code: 'permission_denied', message: 'sin cupo' } }]) {
+			const { proveedor: p } = proveedor({ estado: 402, ...caso });
+			const resultado = await p.enviar(CORREO);
+			assert.equal(resultado.ok, false);
+			if (!resultado.ok) {
+				assert.equal(resultado.reintentable, true, JSON.stringify(caso));
+			}
+		}
+	});
+
 	it('conParametroInvalido_noEsReintentableYLlevaElCodigoDelProveedor', async () => {
 		const { proveedor: p } = proveedor({ estado: 400, cuerpo: { code: 'invalid_parameter', message: 'marta@ejemplo.test no es válido' } });
 		assert.deepEqual(await p.enviar(CORREO), { ok: false, codigo: 'invalid_parameter', reintentable: false });

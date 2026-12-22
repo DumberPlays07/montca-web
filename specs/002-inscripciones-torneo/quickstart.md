@@ -87,8 +87,8 @@ Sin esperar días reales: **se mueven las fechas de los datos** (no el reloj).
 - [ ] Variables de Netlify solo para el contexto `production` y para Functions; las *deploy previews* **sin** claves de la base.
 - [ ] `IBAN_ASOCIACION` con el IBAN real de Montca (y revisado por ellos).
 - [ ] Los textos de `docs/legal/` sin `BORRADOR` (castellano aprobado por Montca y valenciano por Saúl, 28/11/2026) y el build de producción pasa; `privacidad.md` con `Versión: privacidad-v1` y Brevo, y `tratamientos.md` con Brevo (hecho en el PR #133); falta anotar el DPA de Brevo con su fecha (A-33).
-- [ ] Lista de términos ofensivos entregada por Montca y cargada (si no, avisar de que el filtro no actúa).
-- [ ] Montca sabe que **el plan gratuito de Supabase no tiene copia de seguridad automática** y que se pausa por inactividad; decisión anotada.
+- [x] Lista de términos ofensivos: **Montca no quiere lista** (O1, 20/12/2026). La tabla se queda vacía y el filtro no actúa; los nombres inadecuados se renombran desde el panel.
+- [x] Montca sabe que **el plan gratuito de Supabase no tiene copia de seguridad automática** y que se pausa por inactividad; decisión anotada (O7, 20/12/2026: se sigue en el plan gratuito y se reactiva si Supabase avisa).
 - [x] `docs/decisiones.md` con el proveedor de correo y `pg_cron` (PR #133).
 - [ ] `docs/decisiones.md` con la aprobación de Pablo de la CLI de Supabase, Docker y `yaml` como `devDependency`.
 - [ ] La cuenta atrás: abrir las inscripciones con el botón del panel y comprobar en la página del torneo que cambia a «obertes» sin publicar de nuevo.
