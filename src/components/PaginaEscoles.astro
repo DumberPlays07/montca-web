@@ -5,7 +5,7 @@
  * WhatsApp), para llegar en pocos toques sin leer toda la página (PRODUCT.md).
  *
  * Sin fotos: no hay ninguna aprobada para esta sección (las de los colegios no tienen permiso de imagen).
- * Cuando exista el formulario de solicitudes (C-03) en Contacte, el botón de presupuesto ya lleva allí.
+ * El botón de presupuesto lleva al formulario de solicitudes de Contacte (C-03, ancla `#formulari`) con el tipo «Escola o AMPA» ya elegido (`?tipus=escola`). Mientras C-03 no esté publicado, el ancla no existe y se queda arriba de Contacte.
  */
 import preguntasJson from '../data/preguntas-escoles-ampa.json';
 import BaseLayout from '../layouts/BaseLayout.astro';
@@ -42,7 +42,7 @@ const destinos = ['actividades', 'eventos', 'contacto'] as const;
 		<p class="intro">{textos.intro}</p>
 
 		<div class="acciones">
-			<a class="boton-presupuesto" href={ruta(lang, 'contacto')}>
+			<a class="boton-presupuesto" href={`${ruta(lang, 'contacto')}?tipus=escola#formulari`}>
 				{textos.pedirPresupuesto}
 				<Icono nombre="seguir" />
 			</a>
