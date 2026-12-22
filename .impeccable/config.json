@@ -1,0 +1,14 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "design-system-font",
+        "value": "\\s*overpass",
+        "createdAt": "2026-12-01T01:14:22.043Z",
+        "reason": "diseno.md pieza 10 (spec 002): correos con Overpass y alternativa Arial/Helvetica; los programas de correo no cargan web fonts"
+      }
+    ]
+  }
+}

@@ -45,11 +45,11 @@ describe('construirSemilla · datos del torneo', () => {
 });
 
 describe('construirSemilla · categorías', () => {
-	it('infantil/cadet: 8 equipos, 5 a 10 jugadores, nacidos de 2011 a 2014', () => {
+	it('infantil/cadet: 6 equipos, 5 a 10 jugadores, nacidos de 2011 a 2014', () => {
 		const infantil = construirSemilla(ID_TORNEO, yamlReal()).categorias.find((c) => c.categoria === 'infantil-cadet');
 		assert.deepEqual(infantil, {
 			categoria: 'infantil-cadet',
-			maxEquipos: 8,
+			maxEquipos: 6,
 			minJugadores: 5,
 			maxJugadores: 10,
 			anioDesde: 2011,
@@ -57,11 +57,11 @@ describe('construirSemilla · categorías', () => {
 		});
 	});
 
-	it('juvenil/sènior: sin año mínimo (null), nacidos en 2010 o antes', () => {
+	it('juvenil/sènior: 8 equipos, sin año mínimo (null), nacidos en 2010 o antes', () => {
 		const juvenil = construirSemilla(ID_TORNEO, yamlReal()).categorias.find((c) => c.categoria === 'juvenil-senior');
 		assert.deepEqual(juvenil, {
 			categoria: 'juvenil-senior',
-			maxEquipos: 6,
+			maxEquipos: 8,
 			minJugadores: 5,
 			maxJugadores: 12,
 			anioDesde: null,

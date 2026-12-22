@@ -60,7 +60,7 @@ Función `inscripciones_abiertas(torneo)` = `NOT cerrada_a_mano AND ahora < cier
 Funciones `fecha_borrado_inscripciones(torneo)` y `fecha_borrado_registros(torneo)` devuelven `ultimo_dia + 3 meses` y `ultimo_dia + 1 año`, a las 00:00 de Madrid.
 
 ### `categoria_torneo`
-`torneo` + `categoria` (PK compuesta, los `id` del YAML: `infantil-cadet`, `juvenil-senior`), `max_equipos`, `min_jugadores`, `max_jugadores`, `anio_nacimiento_desde` (nullable), `anio_nacimiento_hasta` (nullable). Valores: infantil/cadete 8 / 5 / 10, años 2011 a 2014; juvenil/sénior 6 / 5 / 12, años hasta 2010. Se **siembra desde el YAML** con un script (`scripts/sembrar-torneo`), nunca a mano: los años salen de `anioNacimientoDesde` y `anioNacimientoHasta` de cada categoría, y el importe de `torneo`, de `precio.importeCentimos` (research R11); un test compara el YAML con la semilla. Esta fila es la que se bloquea para contar plazas (research R2).
+`torneo` + `categoria` (PK compuesta, los `id` del YAML: `infantil-cadet`, `juvenil-senior`), `max_equipos`, `min_jugadores`, `max_jugadores`, `anio_nacimiento_desde` (nullable), `anio_nacimiento_hasta` (nullable). Valores: infantil/cadete 6 / 5 / 10, años 2011 a 2014; juvenil/sénior 8 / 5 / 12, años hasta 2010 (hasta el 20/12/2026, 8 y 6 equipos). Se **siembra desde el YAML** con un script (`scripts/sembrar-torneo`), nunca a mano: los años salen de `anioNacimientoDesde` y `anioNacimientoHasta` de cada categoría, y el importe de `torneo`, de `precio.importeCentimos` (research R11); un test compara el YAML con la semilla. Esta fila es la que se bloquea para contar plazas (research R2).
 
 ### `webmaster`
 `usuario_id` uuid PK → `auth.users(id) ON DELETE CASCADE`, `alta_en`. Lista de permitidos: estar en Supabase Auth no basta.

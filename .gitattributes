@@ -1,0 +1,27 @@
+# Saltos de línea: todo el texto se guarda con LF en el repositorio y se
+# saca con LF en cualquier sistema. Así Windows, macOS y Linux ven el mismo
+# contenido y no aparecen cientos de archivos "modificados" solo por CRLF.
+* text=auto eol=lf
+
+# Scripts de Windows: cmd.exe necesita CRLF
+*.cmd text eol=crlf
+*.bat text eol=crlf
+
+# Binarios: ni se convierten ni se intentan comparar como texto
+*.png   binary
+*.jpg   binary
+*.jpeg  binary
+*.gif   binary
+*.webp  binary
+*.avif  binary
+*.ico   binary
+*.pdf   binary
+*.woff  binary
+*.woff2 binary
+*.ttf   binary
+*.otf   binary
+*.eot   binary
+*.zip   binary
+*.mp4   binary
+*.webm  binary
+*.mp3   binary
