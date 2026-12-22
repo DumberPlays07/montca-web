@@ -85,6 +85,8 @@ export interface TextosFormularioCrearEquipo {
 	// Pantallas de estado (se muestran por script en lugar del formulario)
 	cerradasTitulo: string;
 	cerradasFrase: string;
+	/** La misma frase con el hueco `{fecha}`: el script pone el cierre de la vista pública. */
+	cerradasPlantilla: string;
 	volverTorneo: string;
 	/** Puede llevar el hueco `{categoria}`; lo sustituye el script. */
 	categoriaCompletaTitulo: string;

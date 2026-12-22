@@ -31,7 +31,7 @@ import type { DatosEvento } from './tipos';
 import BotoInscripcio from './BotoInscripcio.astro';
 import DatosPruebaPlazas from './DatosPruebaPlazas.astro';
 import EstatInscripcio from './EstatInscripcio.astro';
-import type { EstadoInscripcion } from '../../lib/eventos/estado';
+import { type EstadoInscripcion, cierreEfectivo } from '../../lib/eventos/estado';
 import { urlCrearEquipo } from '../../lib/eventos/enlaces';
 import { diaMes } from '../../lib/eventos/fechas';
 import { validarEntornoFuente } from '../../lib/eventos/fuente-plazas';
@@ -65,7 +65,7 @@ const fuente = validarEntornoFuente({
 });
 const hayFuente = fuente !== 'ninguna';
 
-const fechaCierre = diaMes(evento.inscripcion.cierre);
+const fechaCierre = diaMes(cierreEfectivo(evento.inscripcion));
 ---
 
 {
@@ -85,7 +85,7 @@ const fechaCierre = diaMes(evento.inscripcion.cierre);
 							lang={lang}
 							estado={estado}
 							apertura={evento.inscripcion.apertura}
-							cierre={evento.inscripcion.cierre}
+							cierre={cierreEfectivo(evento.inscripcion)}
 						/>
 						{/* No sale con las inscripciones abiertas (ya está en la línea de estado) ni cerradas. */}
 						<p class="cierre" data-plantilla-cierre={t(lang, 'cierreInscripciones')}>
