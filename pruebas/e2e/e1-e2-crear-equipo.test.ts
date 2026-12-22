@@ -415,7 +415,7 @@ describe('E1 y E2 · crear un equipo (US1)', () => {
 			contacto: { correo: `t${i}@example.test`, telefono: '600111222' },
 			privacidadLeida: true,
 		});
-		// La categoría tiene 8 plazas: la semilla ocupa 1 y E2 otra; caben los tres de este test.
+		// La categoría tiene 6 plazas: la semilla ocupa 1 y E2 otra; caben los tres de este test.
 		for (const i of [1, 2, 3]) {
 			assert.equal((await llamar(nuevo(i), ip)).estado, 200);
 		}

@@ -219,7 +219,7 @@ Estado: ✅ Acabada (con su PR) · 🟡 Empezada · ⬜ Pendiente · ➖ No apli
 - La casilla de imagen es una sola en cada formulario. Se guarda si cada persona la ha marcado, para la lista de C-06.
 - Al crear el equipo, el capitán (o su tutor, en infantil/cadete) recibe **por correo el enlace de invitación, un código de 6 cifras y un enlace de gestión**. Se entra en un equipo con el enlace o con el código (con límite de intentos) y se llega al formulario de la categoría del equipo.
 - Categoría por año de nacimiento: **Infantil/Cadet** 2011–2014 · **Juvenil/Sènior** 2010 o antes. Hay menores en las dos.
-- Límites: Infantil/Cadet máx. 8 equipos, 5–10 jugadores · Juvenil/Sènior máx. 6 equipos, 5–12 jugadores.
+- Límites: Infantil/Cadet máx. 6 equipos, 5–10 jugadores · Juvenil/Sènior máx. 8 equipos, 5–12 jugadores (hasta el 20/12/2026 eran 8 y 6; los cambió Montca).
 - Estados del equipo, calculados solos (HU-17): **creado** (menos de 5 jugadores) → **inscrito** (5 o más) → **completo** (10 en infantil/cadete, 12 en juvenil/sénior). Un equipo `creado` ya ocupa plaza de su categoría.
 - Página de confirmación tras crear el equipo: dice que el enlace llega por correo. Otra más sencilla para cada jugador que se apunta.
 - Las páginas con enlace de equipo no se indexan (`noindex`).

@@ -19,8 +19,8 @@ insert into inscripciones.categoria_torneo
   (torneo, categoria, max_equipos, min_jugadores, max_jugadores,
    anio_nacimiento_desde, anio_nacimiento_hasta)
 values
-  ('torneig-nadal-2026', 'infantil-cadet', 8, 5, 10, 2011, 2014),
-  ('torneig-nadal-2026', 'juvenil-senior', 6, 5, 12, null, 2010);
+  ('torneig-nadal-2026', 'infantil-cadet', 6, 5, 10, 2011, 2014),
+  ('torneig-nadal-2026', 'juvenil-senior', 8, 5, 12, null, 2010);
 
 -- Términos de ejemplo del filtro de nombres de equipo (research O1: la lista real la da
 -- Montca). Inventados, solo para poder probar los dos modos.
