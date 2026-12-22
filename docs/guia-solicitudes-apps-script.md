@@ -39,7 +39,7 @@ Antes de empezar:
 1. En la barra de arriba, en el desplegable de funciones, elige **`prepararHoja`** y pulsa **Ejecutar**.
 2. Sale «Se necesita autorización» → **Revisar permisos** → elige la cuenta de Montca.
 3. Sale «Google no ha verificado esta aplicación». Es normal: el script es vuestro y no está publicado. Pulsa **Configuración avanzada** → **Ir a Sol·licituds Montca (no seguro)**.
-4. Revisa la lista (ver y editar hojas de cálculo, enviar correo en tu nombre, conectar a un servicio externo, ejecutar cuando no estás presente) y pulsa **Permitir**.
+4. Revisa la lista (ver y editar hojas de cálculo, enviar correo en tu nombre, ejecutar cuando no estás presente) y pulsa **Permitir**.
 
 **Qué ves:** en el registro de ejecución, «Ejecución completada». En el Sheet hay dos pestañas:
 
