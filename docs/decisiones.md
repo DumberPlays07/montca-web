@@ -1,6 +1,6 @@
 # Decisiones · Web Montca Actiu
 
-Actualizado: 2026-12-20 (plazas del torneo 6/8, cierre automático y reapertura manual, O1 sin lista de términos, O7 plan gratuito de Supabase; antes, 2026-12-14: O4: el error de campo sin color propio; antes, 2026-12-05: flujo con la rama develop, claves y variables de Supabase en producción; antes, 2026-12-04: domicilio del aviso legal y fila de cookies de la gestión; antes, 2026-11-29: A-32: Netlify pasa a un sitio nuevo en la cuenta de Montca; antes, 2026-11-28: historias de usuario de las inscripciones sobre los documentos legales; antes, 2026-11-20: el mapa de Mariola es una imagen con botones encima; el repositorio pasa a público; nombre del responsable de datos aceptado por Montca; registro de tratamientos de datos, A-19, y constitución v2.0.0). Las tareas que salen de aquí están en [tareas.md](tareas.md).
+Actualizado: 2026-12-22 (nombre «Montca Actiu» en Google; registro TXT de Search Console; antes, 2026-12-20: plazas del torneo 6/8, cierre automático y reapertura manual, O1 sin lista de términos, O7 plan gratuito de Supabase; antes, 2026-12-14: O4: el error de campo sin color propio; antes, 2026-12-05: flujo con la rama develop, claves y variables de Supabase en producción; antes, 2026-12-04: domicilio del aviso legal y fila de cookies de la gestión; antes, 2026-11-29: A-32: Netlify pasa a un sitio nuevo en la cuenta de Montca; antes, 2026-11-28: historias de usuario de las inscripciones sobre los documentos legales; antes, 2026-11-20: el mapa de Mariola es una imagen con botones encima; el repositorio pasa a público; nombre del responsable de datos aceptado por Montca; registro de tratamientos de datos, A-19, y constitución v2.0.0). Las tareas que salen de aquí están en [tareas.md](tareas.md).
 
 Estado: **Acordada** (Saúl y Pablo, o Montca) · **Por confirmar** (propuesta de uno, falta el visto bueno del otro) · **Pendiente** (aún sin decidir).
 
@@ -55,6 +55,8 @@ Lo que hay en el repositorio no es intocable: se hace lo más útil para la asoc
 | 2026-12-20 | **Plazas del torneo: Infantil/Cadet máx. 6 equipos y Juvenil/Sènior máx. 8** (antes 8 y 6). Los jugadores por equipo no cambian (5–10 y 5–12). En infantil había 2 equipos, así que nadie se queda fuera | Lo pide Iker (presidente de Montca). PR #198; falta aplicarlo en la base de producción | Acordada |
 | 2026-12-20 | **Cierre y reapertura del torneo:** las inscripciones se cierran solas el 20/12/2026 a las 23:59 e Iker las reabre a mano desde el panel nada más cerrarse. La reapertura manual ya está probada. Punto zanjado | Montca quiere seguir aceptando equipos después de la fecha publicada | Acordada |
 | 2026-12-20 | **O1: sin lista de términos ofensivos.** La tabla `termino_prohibido` se queda vacía en producción y el filtro automático no actúa (el mecanismo se mantiene). Si un equipo se apunta con un nombre inadecuado, un webmaster lo renombra desde el panel y Montca habla con el capitán para que no se repita. Los términos de `supabase/seed.sql` son solo para la base local | Decisión de Montca: prefieren revisarlo a mano | Acordada |
+| 2026-12-20 | **Nombre público de la asociación: «Montca Actiu»**, también en Google Business, donde la ficha que ya existía se llamaba «Montca Adventure». La web y el JSON-LD ya usan «Montca Actiu» | Decidido por Saúl: un solo nombre en todas partes | Acordada |
+| 2026-12-20 | **Ficha de Google Business: se completa la que ya existía** (verificada por Montca) en vez de crear otra, y la dirección se oculta: Montca da servicio en una zona, no atiende en un local | Dos fichas se penalizan; la dirección es un domicilio particular | Acordada |
 
 ## 2. Arquitectura y tecnología
 
@@ -86,6 +88,7 @@ Lo que hay en el repositorio no es intocable: se hace lo más útil para la asoc
 | 2026-12-05 | **Variables de Netlify de las inscripciones:** las secretas, marcadas como secretas y solo en el contexto Production | En el plan gratuito no se podía limitar su alcance a Functions (research R11 lo pedía) | Acordada |
 | 2026-12-06 | **O8: el IBAN de Montca** para el pago por transferencia está configurado en las variables de Netlify (producción) desde la apertura del 05/12/2026. El valor no va al repositorio | Es un dato de la asociación: vive solo en Netlify, como el resto de variables de las inscripciones | Acordada |
 | 2026-12-20 | **O7: Supabase sigue en el plan gratuito** (sin copia de seguridad automática y con pausa por inactividad). Si Supabase avisa de que va a pausar el proyecto, se reactiva desde su panel | Coste 0 € (constitución VI); el riesgo se acepta con Montca | Acordada |
+| 2026-12-20 | **Search Console:** propiedad de dominio `montcactiu.com` verificada con un registro TXT en el DNS de OVH. **Ese registro no se borra nunca**: sin él se pierde la verificación. Bing Webmaster Tools se ha dado de alta importando el sitio desde Search Console | Una sola verificación sirve para todas las URL del dominio y para Bing | Acordada |
 
 ## 3. Legal y datos
 
