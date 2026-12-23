@@ -1,6 +1,6 @@
 # Información básica junto a cada formulario
 
-Texto de A-17 en castellano, **aprobado por Montca el 29/11/2026**, y la línea «Destinatarios» del apartado 1 (Google), **el 23/12/2026** junto con la `privacidad-v2` (falta que Saúl revise su valenciano). Es la "primera capa": un recuadro corto junto al botón de enviar de cada formulario, con enlace a la [política de privacidad](privacidad.md). Traducción al valenciano revisada y aprobada el 28/11/2026; los recuadros `-ca` van debajo de cada recuadro en castellano. B-08 los pasa a `src/content`. Adaptado el 2026-11-28 a las [historias de usuario de las inscripciones](../historias-usuario-inscripciones.md) v3.1.
+Texto de A-17 en castellano, **aprobado por Montca el 29/11/2026**, y la línea «Destinatarios» del apartado 1 (Google), **el 23/12/2026** junto con la `privacidad-v2` (valenciano revisado por Saúl el mismo día). Es la "primera capa": un recuadro corto junto al botón de enviar de cada formulario, con enlace a la [política de privacidad](privacidad.md). Traducción al valenciano revisada y aprobada el 28/11/2026; los recuadros `-ca` van debajo de cada recuadro en castellano. B-08 los pasa a `src/content`. Adaptado el 2026-11-28 a las [historias de usuario de las inscripciones](../historias-usuario-inscripciones.md) v3.1.
 
 Notas para quien mantenga estos textos (no forman parte del texto publicado):
 

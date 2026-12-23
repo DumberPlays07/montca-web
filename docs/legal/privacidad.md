@@ -1,6 +1,6 @@
 # Política de privacidad
 
-Texto de A-17. La `privacidad-v1` la **aprobó Montca el 29/11/2026** (valenciano revisado el 28/11/2026). La `privacidad-v2` (formulario de solicitudes y Google con una cuenta gratuita) la **aprobó Montca el 23/12/2026**; falta que Saúl revise el valenciano de los párrafos nuevos; el texto `-ca` va debajo del texto en castellano. B-08 lo pasa a `src/content`. Sale de [tratamientos.md](tratamientos.md): si cambia algo allí, se cambia aquí. Adaptado el 2026-11-28 a las [historias de usuario de las inscripciones](../historias-usuario-inscripciones.md) v3.1.
+Texto de A-17. La `privacidad-v1` la **aprobó Montca el 29/11/2026** (valenciano revisado el 28/11/2026). La `privacidad-v2` (formulario de solicitudes y Google con una cuenta gratuita) la **aprobó Montca el 23/12/2026** (valenciano revisado por Saúl el 23/12/2026); el texto `-ca` va debajo del texto en castellano. B-08 lo pasa a `src/content`. Sale de [tratamientos.md](tratamientos.md): si cambia algo allí, se cambia aquí. Adaptado el 2026-11-28 a las [historias de usuario de las inscripciones](../historias-usuario-inscripciones.md) v3.1.
 
 Notas para quien mantenga estos textos (no forman parte del texto publicado):
 
