@@ -1,12 +1,12 @@
 # Política de privacidad
 
-Texto de A-17 en castellano, **aprobado por Montca el 29/11/2026**. Traducción al valenciano revisada y aprobada el 28/11/2026; el texto `-ca` va debajo del texto en castellano. B-08 lo pasa a `src/content`. Sale de [tratamientos.md](tratamientos.md): si cambia algo allí, se cambia aquí. Adaptado el 2026-11-28 a las [historias de usuario de las inscripciones](../historias-usuario-inscripciones.md) v3.1.
+Texto de A-17. La `privacidad-v1` la **aprobó Montca el 29/11/2026** (valenciano revisado el 28/11/2026). **Los cambios de la `privacidad-v2` (23/12/2026: formulario de solicitudes y Google con una cuenta gratuita) están pendientes de que los apruebe Montca y de revisar el valenciano**: esta versión no se publica antes; el texto `-ca` va debajo del texto en castellano. B-08 lo pasa a `src/content`. Sale de [tratamientos.md](tratamientos.md): si cambia algo allí, se cambia aquí. Adaptado el 2026-11-28 a las [historias de usuario de las inscripciones](../historias-usuario-inscripciones.md) v3.1.
 
 Notas para quien mantenga estos textos (no forman parte del texto publicado):
 
 - Los plazos están escritos de forma relativa ("después de la última jornada del evento") para que la política sirva para todos los eventos sin cambiarla.
 - El proveedor de correo es **Brevo** (A-33). Su lista de subencargados se comprobó el 29/11/2026, al crear la cuenta de Montca y aceptar sus términos (el contrato de encargo forma parte de ellos), y es la de [tratamientos.md](tratamientos.md), sección 4. Hay que volver a mirarla cuando Brevo avise de un cambio (avisa por correo o en la cuenta, con 30 días para oponerse).
-- **Versión de la política.** El identificador de la cabecera (`privacidad-v1`) es el que guarda el registro de autorizaciones (HU-10). **Cualquier cambio del texto publicado, en cualquiera de los dos idiomas, sube la versión** (`privacidad-v2`…) con su fecha, y las dos versiones llevan siempre el mismo identificador. Los registros antiguos conservan la versión que aceptó cada persona.
+- **Versión de la política.** El identificador de la cabecera (`privacidad-v2`) es el que guarda el registro de autorizaciones (HU-10). **Cualquier cambio del texto publicado, en cualquiera de los dos idiomas, sube la versión** (`privacidad-v3`…) con su fecha y la de «Última actualización», y las dos versiones llevan siempre el mismo identificador. Los registros antiguos conservan la versión que aceptó cada persona y siguen siendo válidos. El texto de la `privacidad-v1` se recupera con `git show 7082191:docs/legal/privacidad.md`.
 - El domicilio de la asociación no aparece aquí: está en el aviso legal, al que se enlaza.
 - No se escribe el IBAN ni ninguna fecha límite de pago: el repositorio es público y Montca controla los pagos directamente.
 - Los textos de las casillas de imagen, información de actividades, datos de salud y autorización del tutor van en A-18. Los recuadros que acompañan a cada formulario están en [capas-formularios.md](capas-formularios.md).
@@ -15,9 +15,9 @@ Notas para quien mantenga estos textos (no forman parte del texto publicado):
 
 # Política de privacidad
 
-Versión: privacidad-v1 · Fecha: 28/11/2026
+Versión: privacidad-v2 · Fecha: 23/12/2026
 
-Última actualización: [fecha de publicación]
+Última actualización: 23/12/2026
 
 En la Associació Juvenil i Esportiva Montca Actiu tratamos sus datos personales con cuidado y solo para lo que le explicamos aquí. Esta política se aplica a los datos que usted nos facilita a través de esta web: el formulario de solicitudes y las inscripciones en nuestros eventos.
 
@@ -34,9 +34,9 @@ Para cualquier cuestión sobre sus datos, puede escribirnos al correo indicado.
 
 ### 2.1. Solicitudes a través del formulario
 
-Si nos escribe para pedir información o un presupuesto de una actividad, tratamos los datos que nos facilite en el formulario: tipo de solicitante, nombre, correo electrónico, teléfono, centro o entidad, número de personas, edades, fecha aproximada y mensaje.
+Si nos escribe para pedir información o un presupuesto de una actividad, tratamos los datos que nos facilite en el formulario: tipo de solicitante, nombre, correo electrónico, teléfono, centro o entidad, número de personas, edades, fecha aproximada, actividad que le interesa y mensaje. Guardamos también el idioma en que nos escribe, la fecha de envío, la versión de esta política publicada en ese momento y lo que anotamos para seguir su solicitud (estado, persona que la atiende y notas).
 
-- **Finalidad:** responder a su solicitud y hacer su seguimiento.
+- **Finalidad:** responder a su solicitud, por correo electrónico o por WhatsApp si nos ha dejado su teléfono, y hacer su seguimiento.
 - **Base legal:** la aplicación de medidas precontractuales a petición suya (art. 6.1.b del RGPD).
 - **Conservación:** doce meses desde que cerramos su solicitud.
 
@@ -102,13 +102,13 @@ Si marca la casilla correspondiente al inscribirse, le enviaremos por correo ele
 - **Base legal:** su consentimiento (art. 6.1.a del RGPD y art. 21 de la Ley 34/2002, de servicios de la sociedad de la información y de comercio electrónico), que es opcional.
 - **Conservación:** hasta que se dé de baja. Cada correo incluye una forma sencilla de hacerlo.
 
-### 2.8. Seguridad de las inscripciones
+### 2.8. Seguridad de las inscripciones y de los formularios
 
-Para que nadie pueda adivinar códigos ni usar los formularios de forma abusiva, ponemos límites de intentos: al entrar en un equipo con su código de 6 cifras, al crear equipos, al enviar el formulario de un menor, al introducir o pedir el código de verificación, al consultar el estado de una verificación, al recuperar el enlace del panel del equipo y al entrar en la gestión de Montca Actiu. Para aplicarlos guardamos la dirección IP de la conexión, cifrada con una función *hash*, de modo que no se guarda tal cual.
+Para que nadie pueda adivinar códigos ni usar los formularios de forma abusiva, ponemos límites de intentos: al entrar en un equipo con su código de 6 cifras, al crear equipos, al enviar el formulario de un menor, al introducir o pedir el código de verificación, al consultar el estado de una verificación, al recuperar el enlace del panel del equipo, al entrar en la gestión de Montca Actiu y al enviar el formulario de solicitudes. Para aplicarlos guardamos la dirección IP de la conexión, cifrada con una función *hash*, de modo que no se guarda tal cual. En el caso del formulario de solicitudes, esa dirección cifrada se guarda en Google (apartado 5).
 
-- **Finalidad:** proteger las inscripciones de accesos no autorizados.
-- **Base legal:** nuestro interés legítimo en la seguridad de las inscripciones (art. 6.1.f del RGPD).
-- **Conservación:** como máximo 24 horas.
+- **Finalidad:** proteger las inscripciones de accesos no autorizados y los formularios de un uso abusivo.
+- **Base legal:** nuestro interés legítimo en la seguridad de las inscripciones y de los formularios (art. 6.1.f del RGPD).
+- **Conservación:** como máximo 24 horas; en el formulario de solicitudes, como máximo una hora.
 
 ## 3. Datos obligatorios y opcionales
 
@@ -118,18 +118,20 @@ En cada formulario se indica qué datos son obligatorios. Sin ellos no podemos a
 
 - **A la aseguradora del evento**, los datos de la inscripción necesarios para dar de alta el seguro de los participantes. La aseguradora no recibe datos de salud.
 - **A los servicios de emergencia y a los profesionales sanitarios**, cuando sea necesario, los datos de salud y de contacto del menor, con la autorización que da el tutor en una casilla específica.
+- **A Google**, los datos del formulario de solicitudes, porque los guardamos en una cuenta gratuita de Google (apartado 5).
 - **En nuestra web y en los perfiles oficiales de la asociación**, solo las imágenes de quienes hayan dado su permiso (apartado 2.6).
 
 No comunicamos sus datos a nadie más, salvo obligación legal.
 
-## 5. Proveedores que tratan datos por nuestra cuenta
+## 5. Proveedores que usamos
 
-Para que la web funcione contamos con proveedores que tratan datos siguiendo nuestras instrucciones y con un contrato que les obliga a protegerlos:
+Para que la web funcione contamos con estos proveedores, que tratan datos siguiendo nuestras instrucciones y con un contrato que les obliga a protegerlos:
 
 - **Supabase**, base de datos de las inscripciones, con los datos alojados en servidores de la Unión Europea.
-- **Netlify, Inc.**, alojamiento de la web y procesamiento de los formularios de inscripción, en Estados Unidos.
-- **Google**, gestión de las solicitudes del formulario y envío de correos, en Estados Unidos.
+- **Netlify, Inc.**, alojamiento de la web y procesamiento de los formularios, en Estados Unidos.
 - **Brevo**, empresa con sede en Francia, para el envío de los correos de las inscripciones y los avisos de los eventos, con los datos alojados en servidores de la Unión Europea.
+
+Con **Google** no tenemos ese contrato. Las solicitudes del formulario se guardan en una hoja de cálculo de Google, en Estados Unidos. Desde nuestro correo de Gmail se envían el aviso que recibimos nosotros, con los datos de su solicitud, y la confirmación que recibe usted. Usamos una cuenta gratuita de Google, así que Google trata estos datos según sus propias condiciones del servicio y su [política de privacidad](https://policies.google.com/privacy), y no con un contrato de encargo firmado con nosotros. Solo tienen acceso a las solicitudes las personas de Montca Actiu que las atienden y, si hace falta para el mantenimiento, quienes mantienen la web.
 
 ## 6. Transferencias internacionales
 
@@ -163,9 +165,9 @@ Si cambiamos esta política, publicaremos aquí la nueva versión con su fecha. 
 
 # Política de privacitat
 
-Versió: privacidad-v1 · Data: 28/11/2026
+Versió: privacidad-v2 · Data: 23/12/2026
 
-Última actualització: [data de publicació]
+Última actualització: 23/12/2026
 
 A l'Associació Juvenil i Esportiva Montca Actiu tractem les seues dades personals amb cura i només per al que li expliquem ací. Aquesta política s'aplica a les dades que vosté ens facilita a través d'aquesta web: el formulari de sol·licituds i les inscripcions en els nostres esdeveniments.
 
@@ -182,9 +184,9 @@ Per a qualsevol qüestió sobre les seues dades, pot escriure'ns al correu indic
 
 ### 2.1. Sol·licituds a través del formulari
 
-Si ens escriu per a demanar informació o un pressupost d'una activitat, tractem les dades que ens facilite en el formulari: tipus de sol·licitant, nom, correu electrònic, telèfon, centre o entitat, nombre de persones, edats, data aproximada i missatge.
+Si ens escriu per a demanar informació o un pressupost d'una activitat, tractem les dades que ens facilite en el formulari: tipus de sol·licitant, nom, correu electrònic, telèfon, centre o entitat, nombre de persones, edats, data aproximada, activitat que li interessa i missatge. Guardem també l'idioma en què ens escriu, la data d'enviament, la versió d'aquesta política publicada en aquell moment i el que anotem per a seguir la seua sol·licitud (estat, persona que l'atén i notes).
 
-- **Finalitat:** respondre a la seua sol·licitud i fer-ne el seguiment.
+- **Finalitat:** respondre a la seua sol·licitud, per correu electrònic o per WhatsApp si ens ha deixat el seu telèfon, i fer-ne el seguiment.
 - **Base legal:** l'aplicació de mesures precontractuals a petició seua (art. 6.1.b del RGPD).
 - **Conservació:** dotze mesos des que tanquem la seua sol·licitud.
 
@@ -250,13 +252,13 @@ Si marca la casella corresponent en inscriure's, li enviarem per correu electrò
 - **Base legal:** el seu consentiment (art. 6.1.a del RGPD i art. 21 de la Llei 34/2002, de serveis de la societat de la informació i de comerç electrònic), que és opcional.
 - **Conservació:** fins que es done de baixa. Cada correu inclou una manera senzilla de fer-ho.
 
-### 2.8. Seguretat de les inscripcions
+### 2.8. Seguretat de les inscripcions i dels formularis
 
-Perquè ningú puga endevinar codis ni usar els formularis de manera abusiva, posem límits d'intents: en entrar en un equip amb el seu codi de 6 xifres, en crear equips, en enviar el formulari d'un menor, en introduir o demanar el codi de verificació, en consultar l'estat d'una verificació, en recuperar l'enllaç del panell de l'equip i en entrar en la gestió de Montca Actiu. Per a aplicar-los guardem l'adreça IP de la connexió, xifrada amb una funció *hash*, de manera que no es guarda tal qual.
+Perquè ningú puga endevinar codis ni usar els formularis de manera abusiva, posem límits d'intents: en entrar en un equip amb el seu codi de 6 xifres, en crear equips, en enviar el formulari d'un menor, en introduir o demanar el codi de verificació, en consultar l'estat d'una verificació, en recuperar l'enllaç del panell de l'equip, en entrar en la gestió de Montca Actiu i en enviar el formulari de sol·licituds. Per a aplicar-los guardem l'adreça IP de la connexió, xifrada amb una funció *hash*, de manera que no es guarda tal qual. En el cas del formulari de sol·licituds, aquesta adreça xifrada es guarda en Google (apartat 5).
 
-- **Finalitat:** protegir les inscripcions d'accessos no autoritzats.
-- **Base legal:** el nostre interés legítim en la seguretat de les inscripcions (art. 6.1.f del RGPD).
-- **Conservació:** com a màxim 24 hores.
+- **Finalitat:** protegir les inscripcions d'accessos no autoritzats i els formularis d'un ús abusiu.
+- **Base legal:** el nostre interés legítim en la seguretat de les inscripcions i dels formularis (art. 6.1.f del RGPD).
+- **Conservació:** com a màxim 24 hores; en el formulari de sol·licituds, com a màxim una hora.
 
 ## 3. Dades obligatòries i opcionals
 
@@ -266,18 +268,20 @@ En cada formulari s'indica quines dades són obligatòries. Sense elles no podem
 
 - **A l'asseguradora de l'esdeveniment**, les dades de la inscripció necessàries per a donar d'alta l'assegurança dels participants. L'asseguradora no rep dades de salut.
 - **Als serveis d'emergència i als professionals sanitaris**, quan siga necessari, les dades de salut i de contacte del menor, amb l'autorització que dona el tutor en una casella específica.
+- **A Google**, les dades del formulari de sol·licituds, perquè les guardem en un compte gratuït de Google (apartat 5).
 - **En la nostra web i en els perfils oficials de l'associació**, només les imatges de qui haja donat el seu permís (apartat 2.6).
 
 No comuniquem les seues dades a ningú més, llevat d'obligació legal.
 
-## 5. Proveïdors que tracten dades per compte nostre
+## 5. Proveïdors que usem
 
-Perquè la web funcione comptem amb proveïdors que tracten dades seguint les nostres instruccions i amb un contracte que els obliga a protegir-les:
+Perquè la web funcione comptem amb aquests proveïdors, que tracten dades seguint les nostres instruccions i amb un contracte que els obliga a protegir-les:
 
 - **Supabase**, base de dades de les inscripcions, amb les dades allotjades en servidors de la Unió Europea.
-- **Netlify, Inc.**, allotjament de la web i processament dels formularis d'inscripció, als Estats Units.
-- **Google**, gestió de les sol·licituds del formulari i enviament de correus, als Estats Units.
+- **Netlify, Inc.**, allotjament de la web i processament dels formularis, als Estats Units.
 - **Brevo**, empresa amb seu a França, per a l'enviament dels correus de les inscripcions i els avisos dels esdeveniments, amb les dades allotjades en servidors de la Unió Europea.
+
+Amb **Google** no tenim aquest contracte. Les sol·licituds del formulari es guarden en un full de càlcul de Google, als Estats Units. Des del nostre correu de Gmail s'envien l'avís que rebem nosaltres, amb les dades de la seua sol·licitud, i la confirmació que rep vosté. Usem un compte gratuït de Google, així que Google tracta aquestes dades segons les seues pròpies condicions del servei i la seua [política de privacitat](https://policies.google.com/privacy), i no amb un contracte d'encàrrec signat amb nosaltres. Només tenen accés a les sol·licituds les persones de Montca Actiu que les atenen i, si cal per al manteniment, les persones que mantenen la web.
 
 ## 6. Transferències internacionals
 

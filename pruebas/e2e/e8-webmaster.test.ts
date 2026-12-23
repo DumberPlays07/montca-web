@@ -313,7 +313,7 @@ describe('E8 · acciones del webmaster', () => {
 		const [c6] = enviados;
 		assert.equal(c6.para, 'tutora.laia.e8@example.test');
 		assert.equal(c6.asunto, 'Inscripción confirmada');
-		for (const dato of ['Laia Menor E8', EQUIPO_MENORES, '5 de abril de 2013', 'privacidad-v1', 'tutora.laia.e8@example.test']) {
+		for (const dato of ['Laia Menor E8', EQUIPO_MENORES, '5 de abril de 2013', textosLegalesGenerados.versionPrivacidad, 'tutora.laia.e8@example.test']) {
 			assert.ok(c6.texto.includes(dato), dato);
 		}
 		// Las siete casillas, con el texto que se guardó y su palabra: A4 y A7 sin marcar.
