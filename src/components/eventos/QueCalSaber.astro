@@ -143,10 +143,11 @@ const filas = [
 	}
 
 	/*
-	 * Por debajo de 375 px (23.4375rem: también con la letra del navegador más grande) la tabla se apila. Los roles ARIA del marcado mantienen su significado de
-	 * tabla aunque `display: block` haga que algunos lectores la traten como texto suelto. La fila de
-	 * cabeceras se oculta solo a la vista: cada celda pone delante el nombre de su categoría con
-	 * `data-categoria`, y `/ ''` evita que el lector de pantalla lo lea dos veces.
+	 * Por debajo de 375 px (en rem, para que cuente también la letra grande del navegador) la tabla se
+	 * apila. Los roles ARIA del marcado mantienen su significado de tabla aunque `display: block` haga que
+	 * algunos lectores la traten como texto suelto. La fila de cabeceras se oculta solo a la vista: cada
+	 * celda pone delante el nombre de su categoría con `data-categoria`, y `/ ''` evita que el lector de
+	 * pantalla lo lea dos veces.
 	 */
 	@media (width < 23.4375rem) {
 		table,
