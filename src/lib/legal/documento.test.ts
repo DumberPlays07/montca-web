@@ -93,9 +93,17 @@ describe('privacidad.md publicada', () => {
 		const html = htmlLegal(PRIVACIDAD, lang);
 
 		it(`${lang}: lleva la versión, la fecha y lo que exige comprobar:privacidad`, () => {
-			assert.match(html, /privacidad-v1/);
-			assert.match(html, /04\/12\/2026/);
+			assert.match(html, /privacidad-v2/);
+			assert.match(html, /(?:Última actualización|Última actualització): 23\/12\/2026/);
 			assert.ok(visible(html).includes(textoDeApartado(PRIVACIDAD, lang)));
+		});
+
+		it(`${lang}: Google no está entre los proveedores con contrato, y se dice que la cuenta es gratuita`, () => {
+			const apartado = html.slice(html.indexOf('<h2>5. '), html.indexOf('<h2>6. '));
+			const conContrato = apartado.slice(0, apartado.indexOf('</ul>'));
+			assert.match(conContrato, /Supabase/);
+			assert.doesNotMatch(conContrato, /Google/);
+			assert.match(visible(apartado.slice(conContrato.length)), /(?:Con Google no tenemos ese contrato|Amb Google no tenim aquest contracte)\..*(?:cuenta gratuita|compte gratuït) de Google/);
 		});
 
 		it(`${lang}: sin marcas de Markdown, marcadores ni notas internas`, () => {

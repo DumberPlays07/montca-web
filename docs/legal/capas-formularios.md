@@ -1,6 +1,6 @@
 # Información básica junto a cada formulario
 
-Texto de A-17 en castellano, **aprobado por Montca el 29/11/2026**. Es la "primera capa": un recuadro corto junto al botón de enviar de cada formulario, con enlace a la [política de privacidad](privacidad.md). Traducción al valenciano revisada y aprobada el 28/11/2026; los recuadros `-ca` van debajo de cada recuadro en castellano. B-08 los pasa a `src/content`. Adaptado el 2026-11-28 a las [historias de usuario de las inscripciones](../historias-usuario-inscripciones.md) v3.1.
+Texto de A-17 en castellano, **aprobado por Montca el 29/11/2026**, y la línea «Destinatarios» del apartado 1 (Google), **el 23/12/2026** junto con la `privacidad-v2` (valenciano revisado por Saúl el mismo día). Es la "primera capa": un recuadro corto junto al botón de enviar de cada formulario, con enlace a la [política de privacidad](privacidad.md). Traducción al valenciano revisada y aprobada el 28/11/2026; los recuadros `-ca` van debajo de cada recuadro en castellano. B-08 los pasa a `src/content`. Adaptado el 2026-11-28 a las [historias de usuario de las inscripciones](../historias-usuario-inscripciones.md) v3.1.
 
 Notas para quien mantenga estos textos (no forman parte del texto publicado):
 
@@ -22,6 +22,8 @@ Notas para quien mantenga estos textos (no forman parte del texto publicado):
 >
 > **Base legal:** su petición de información o presupuesto.
 >
+> **Destinatarios:** Google. Guardamos su solicitud en una cuenta gratuita de Google, en Estados Unidos, y Google la trata según sus propias condiciones, no con un contrato de encargo con nosotros.
+>
 > **Conservación:** doce meses desde que cerramos su solicitud.
 >
 > **Derechos:** acceso, rectificación, supresión y demás derechos escribiendo a montcaadventure@gmail.com.
@@ -41,6 +43,8 @@ Casilla obligatoria:
 > **Finalitat:** respondre a la seua sol·licitud i fer-ne el seguiment.
 >
 > **Base legal:** la seua petició d'informació o pressupost.
+>
+> **Destinataris:** Google. Guardem la seua sol·licitud en un compte gratuït de Google, als Estats Units, i Google la tracta segons les seues pròpies condicions, no amb un contracte d'encàrrec amb nosaltres.
 >
 > **Conservació:** dotze mesos des que tanquem la seua sol·licitud.
 >
