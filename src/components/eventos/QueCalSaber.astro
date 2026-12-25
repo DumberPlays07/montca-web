@@ -88,7 +88,7 @@ const filas = [
 								))}
 							</ul>
 						)}
-						{hrefNormas && <a href={hrefNormas}>{t(lang, 'normativaCompleta')}</a>}
+						{hrefNormas && <a class="enlace-normas" href={hrefNormas}>{t(lang, 'normativaCompleta')}</a>}
 					</dd>
 				</div>
 			)
@@ -206,6 +206,12 @@ const filas = [
 	dd {
 		margin: 0;
 		max-width: 65ch;
+	}
+
+	.enlace-normas {
+		display: inline-flex;
+		align-items: center;
+		min-height: var(--zona-tactil);
 	}
 
 	.normes {
