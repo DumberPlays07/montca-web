@@ -250,7 +250,8 @@ describe('crear equipo · la fecha del capitán', () => {
 	] as const) {
 		it(`${caso}: el error en el campo, el foco en el día y no avanza`, async () => {
 			const p = await montar();
-			await p.fecha(...partes);
+			const [dia, mes, anyo] = partes;
+			await p.fecha(dia, mes, anyo);
 			assert.equal(p.errorDe('crear-fecha'), texto);
 			assert.equal(Nodo.enfocado, p.uno('#crear-fecha-dia'));
 			assert.equal(p.formulario(JUVENIL).hidden, true);
