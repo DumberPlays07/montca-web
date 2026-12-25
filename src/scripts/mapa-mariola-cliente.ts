@@ -10,7 +10,7 @@
  * Los botones del mapa llevan en `data-*` lo que la viñeta enseña (lugar, título, frase y enlace) y los
  * picos, lo de su ficha (nombre y altura). Cada panel es uno solo: al pulsar otro punto se rellena con el suyo.
  */
-import { colocarFicha } from '../lib/mapa';
+import { colocarFicha } from '../lib/mapa.ts';
 
 /** Hueco entre el punto y la viñeta en escritorio: la mitad de la zona pulsable más un margen. */
 const HUECO_VINETA_PX = 30;

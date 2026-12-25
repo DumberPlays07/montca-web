@@ -47,6 +47,9 @@ export class Nodo {
 		const clases = () => (this.atributos.get('class') ?? '').split(' ').filter(Boolean);
 		return {
 			contains: (clase: string) => clases().includes(clase),
+			add: (clase: string) => {
+				this.atributos.set('class', [...clases().filter((otra) => otra !== clase), clase].join(' '));
+			},
 			toggle: (clase: string, poner: boolean) => {
 				const otras = clases().filter((otra) => otra !== clase);
 				this.atributos.set('class', (poner ? [...otras, clase] : otras).join(' '));
