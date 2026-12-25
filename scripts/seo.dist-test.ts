@@ -115,6 +115,14 @@ describe('hreflang en dist/', () => {
 		}
 	});
 
+	it('la 404 enlaza en cada idioma a las páginas de ese idioma', () => {
+		const html = leerDist('404.html');
+		const bloque = (lang: string) => html.match(new RegExp(`<section[^>]*lang="${lang}"[\\s\\S]*?</section>`))?.[0] ?? '';
+		const internos = (lang: string) => [...bloque(lang).matchAll(/href="(\/[^"]*)"/g)].map((enlace) => enlace[1]);
+		assert.deepEqual(internos('ca'), ['/', '/agenda/', '/activitats/']);
+		assert.deepEqual(internos('es'), ['/es/', '/es/agenda/', '/es/activitats/']);
+	});
+
 	it('las páginas privadas y la 404 no llevan canónica ni hreflang', () => {
 		for (const ruta of ['/admin/', '/inscripcio/equip/', '/es/inscripcio/gestio/', '/esdeveniments/torneig-nadal-2026/inscripcio/']) {
 			const html = htmlDe(ruta);

@@ -2,13 +2,7 @@
 import { urlWhatsapp } from '../components/contacto';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { IMAGEN_COMPARTIR_POR_DEFECTO } from '../components/imagen-compartir';
-
-const HOME_PATH = '/';
-
-// TODO: Agenda y Activitats todavía no existen; las fija la tarea de i18n (B-07). Si cambian,
-// hay que actualizarlas aquí.
-const AGENDA_PATH = '/agenda/';
-const ACTIVITIES_PATH = '/activitats/';
+import { ruta } from '../components/textos-navegacion';
 
 // TODO: pasar estos textos a los diccionarios de src/i18n cuando existan (B-07).
 // Una 404 no sabe en qué idioma navegaba la persona, por eso muestra los dos.
@@ -31,7 +25,7 @@ const blocks = [
 		activities: 'Actividades',
 		whatsappUrl: urlWhatsapp('es'),
 	},
-];
+] as const;
 ---
 
 <BaseLayout
@@ -43,18 +37,18 @@ const blocks = [
 	<main>
 		{
 			blocks.map((block, index) => (
-				<section lang={block.lang}>
+				<section class="bloque" lang={block.lang}>
 					{index === 0 ? <h1>{block.heading}</h1> : <h2>{block.heading}</h2>}
 					<p>{block.text}</p>
 					<ul>
 						<li>
-							<a href={HOME_PATH}>{block.home}</a>
+							<a href={ruta(block.lang, 'inicio')}>{block.home}</a>
 						</li>
 						<li>
-							<a href={AGENDA_PATH}>{block.agenda}</a>
+							<a href={ruta(block.lang, 'agenda')}>{block.agenda}</a>
 						</li>
 						<li>
-							<a href={ACTIVITIES_PATH}>{block.activities}</a>
+							<a href={ruta(block.lang, 'actividades')}>{block.activities}</a>
 						</li>
 						{block.whatsappUrl && (
 							<li>
@@ -67,3 +61,24 @@ const blocks = [
 		}
 	</main>
 </BaseLayout>
+
+<style>
+	.bloque {
+		max-width: var(--ancho-maximo);
+		margin: 0 auto;
+		padding: var(--espacio-6) var(--margen-lateral);
+	}
+
+	ul {
+		margin: 0;
+		padding: 0;
+		list-style: none;
+	}
+
+	li a {
+		display: inline-flex;
+		align-items: center;
+		min-width: var(--zona-tactil);
+		min-height: var(--zona-tactil);
+	}
+</style>
