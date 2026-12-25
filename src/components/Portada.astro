@@ -180,4 +180,15 @@ const organizacion = jsonLdComoTexto(
 			flex: 1 1 100%;
 		}
 	}
+
+	/* Un móvil con el zoom al 200 %: «esdeveniments» cabe entero con menos relleno. */
+	@media (max-width: 16rem) {
+		.boton-eventos,
+		.boton-whatsapp {
+			box-sizing: border-box;
+			min-width: 0;
+			max-width: 100%;
+			padding-inline: var(--espacio-2);
+		}
+	}
 </style>
