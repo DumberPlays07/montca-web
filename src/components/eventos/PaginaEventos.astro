@@ -88,6 +88,8 @@ const enlaceContacto = enlaceWhatsapp ?? `mailto:${CORREO_CONTACTO}`;
 		margin: 0 0 var(--espacio-6);
 		font-size: clamp(2.25rem, 1.5rem + 3vw, 3.5rem);
 		line-height: 1.05;
+		/* Solo parte una palabra que no cabe entera (móvil con la letra muy grande). */
+		overflow-wrap: anywhere;
 	}
 
 	.llista-eventos {

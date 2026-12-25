@@ -83,6 +83,7 @@ const { precio } = evento;
 <style>
 	.cartell {
 		display: grid;
+		grid-template-columns: minmax(0, 1fr);
 		gap: var(--espacio-4);
 	}
 
@@ -105,11 +106,13 @@ const { precio } = evento;
 		font-size: clamp(2.25rem, 1.5rem + 3vw, 3.5rem);
 		line-height: 1.05;
 		letter-spacing: -0.01em;
+		/* Solo parte una palabra que no cabe entera (móvil con la letra muy grande). */
+		overflow-wrap: anywhere;
 	}
 
 	.jornades {
 		display: grid;
-		grid-template-columns: repeat(auto-fit, minmax(8.5rem, 1fr));
+		grid-template-columns: repeat(auto-fit, minmax(min(8.5rem, 100%), 1fr));
 		gap: var(--espacio-3);
 		margin: var(--espacio-4) 0 0;
 		padding: 0;

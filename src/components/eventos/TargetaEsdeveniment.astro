@@ -75,8 +75,11 @@ const { inscripcion } = evento;
 	.tarjeta {
 		position: relative;
 		display: grid;
+		grid-template-columns: minmax(0, 1fr);
 		gap: var(--espacio-2);
 		height: 100%;
+		/* Solo parte una palabra que no cabe entera (móvil con la letra muy grande). */
+		overflow-wrap: anywhere;
 		box-sizing: border-box;
 		padding: var(--espacio-4);
 		background: var(--color-herba-clara);
