@@ -15,7 +15,7 @@ import Icono from '../Icono.astro';
 import DatosPruebaPlazas from './DatosPruebaPlazas.astro';
 import EstatInscripcio from './EstatInscripcio.astro';
 import type { DatosEvento } from './tipos';
-import { type EstadoInscripcion } from '../../lib/eventos/estado';
+import { type EstadoInscripcion, cierreEfectivo } from '../../lib/eventos/estado';
 import { diaDeLaSemana, numeralJornada } from '../../lib/eventos/fechas';
 import { type Idioma, ruta } from '../textos-navegacion';
 import { t } from '../textos-eventos';
@@ -35,7 +35,7 @@ const { inscripcion } = evento;
 	data-evento
 	data-evento-id={evento.id}
 	data-apertura={inscripcion.apertura}
-	data-cierre={inscripcion.cierre}
+	data-cierre={cierreEfectivo(inscripcion)}
 	data-cerrada-a-mano={String(inscripcion.cerradaAMano)}
 >
 	<p class="marca">{evento.marca}</p>
@@ -63,7 +63,7 @@ const { inscripcion } = evento;
 		<span><span class="solo-lector">{t(lang, 'lloc')}: </span>{evento.lugar.nombre}</span>
 	</p>
 
-	<EstatInscripcio lang={lang} estado={estado} apertura={inscripcion.apertura} cierre={inscripcion.cierre} />
+	<EstatInscripcio lang={lang} estado={estado} apertura={inscripcion.apertura} cierre={cierreEfectivo(inscripcion)} />
 
 	{/* Los máximos, para que el script sepa si las categorías están completas. */}
 	{evento.categorias.map((categoria) => <span hidden data-categoria={categoria.id} data-max-equipos={categoria.maxEquipos} />)}

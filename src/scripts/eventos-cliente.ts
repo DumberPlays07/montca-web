@@ -21,6 +21,7 @@ import { categoriasDeEvento } from '../lib/eventos/categorias';
 import { type ResultadoPlazas, elegirFuente } from '../lib/eventos/fuente-plazas';
 import { type DatosFuente, datosDeFuente } from '../lib/eventos/datos-fuente';
 import { rellenar } from '../components/textos-eventos';
+import { pintarFrasesDeCierre } from './frases-cierre';
 
 /** Cada minuto basta para que el estado cambie a su hora si la página se queda abierta. */
 const INTERVALO_COMPROBACION_MS = 60_000;
@@ -78,9 +79,7 @@ function pintarCierre(raiz: HTMLElement, cierreEfectivo: string): void {
 			linea.setAttribute('data-texto-obertes', rellenar(plantilla, huecos));
 		}
 	});
-	raiz.querySelectorAll<HTMLElement>('[data-plantilla-cierre]').forEach((frase) => {
-		frase.textContent = rellenar(frase.getAttribute('data-plantilla-cierre') ?? '', huecos);
-	});
+	pintarFrasesDeCierre(raiz, cierreEfectivo);
 }
 
 /** La franja de la portada solo se ve con las inscripciones abiertas (FR-029). */
