@@ -149,7 +149,8 @@ const { lang, textos, urlTorneo, urlPortal } = Astro.props;
 
 	/* Reserva el alto del formulario mientras llega la respuesta. */
 	.carga {
-		min-height: 24rem;
+		/* Una pantalla como mínimo: así el pie no está a la vista y no salta al llegar el contenido. */
+		min-height: max(24rem, 100vh);
 	}
 
 	.carga[hidden] {
