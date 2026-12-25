@@ -16,7 +16,7 @@
  *      texto «Carregant l'equip…»). Reserva el alto del formulario (`min-height`), así no hay saltos cuando
  *      llega la respuesta. `h1[data-equipo-nombre]` es el único `h1` de la carga: lleva un esqueleto y el texto
  *      de carga solo para lectores. Con la respuesta basta `textContent` = nombre (nunca HTML): sustituye los dos.
- *      La cabecera reserva dos líneas para el nombre, así que un nombre largo no mueve nada.
+ *      El nombre y el formulario salen a la vez, así que un nombre de dos líneas no mueve nada ya pintado.
  *   2. Formulario: `[data-hueco-formulario]` (`hidden`) con el slot. Al mostrarlo se oculta `[data-estado-carga]`.
  *      Los formularios S4 y S5 no forman parte de este componente: los pone la página (T084).
  *   3. Pantallas de estado (`PantallaEstado`, ocultas; el `h1` de cada una recibe el foco). Con una pantalla a la
@@ -52,12 +52,10 @@ const { lang, textos, urlTorneo, urlPortal } = Astro.props;
 <div class="unirse" id="unirse" data-pagina-unirse data-idioma={lang}>
 	<header class="cabecera" data-cabecera-equipo>
 		<p class="etiqueta">{textos.etiquetaCabecera}</p>
-		<div class="zona-nombre">
-			<h1 class="nombre" data-equipo-nombre tabindex="-1">
-				<span class="esqueleto" aria-hidden="true"></span>
-				<span class="solo-lectores">{textos.cargando}</span>
-			</h1>
-		</div>
+		<h1 class="nombre" data-equipo-nombre tabindex="-1">
+			<span class="esqueleto" aria-hidden="true"></span>
+			<span class="solo-lectores">{textos.cargando}</span>
+		</h1>
 	</header>
 
 	<!-- `role="status"` siempre en la página: así el lector anuncia el texto de carga. -->
@@ -123,21 +121,10 @@ const { lang, textos, urlTorneo, urlPortal } = Astro.props;
 		font-weight: 600;
 	}
 
-	/* Reserva dos líneas del cuerpo del nombre: un nombre largo (unos 40 caracteres) parte en dos y no empuja
-	   lo que hay debajo al llegar. Con un nombre corto sobra una línea de aire; se prefiere eso a un salto. */
-	.zona-nombre {
-		--cuerpo-nombre: clamp(2rem, 1.5rem + 2vw, 3rem);
-		min-height: calc(var(--cuerpo-nombre) * 1.15 * 2);
-	}
-
-	.nombre,
-	.esqueleto {
-		font-size: var(--cuerpo-nombre);
-		line-height: 1.15;
-	}
-
 	.nombre {
 		margin: 0;
+		font-size: clamp(2rem, 1.5rem + 2vw, 3rem);
+		line-height: 1.15;
 		overflow-wrap: anywhere;
 	}
 

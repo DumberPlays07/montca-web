@@ -83,6 +83,7 @@ function contenidoFalso(): Nodo[] {
 		el(
 			'section',
 			{ 'data-estado-inscripciones': '' },
+			oculto(el('span', { 'data-marca-estado': '' })),
 			el('p', { 'data-linea-estado': '' }),
 			el('button', { type: 'button', 'data-alternar': '' }),
 			oculto(el('p', { 'data-aviso-iban': '' }, t('ca', 'panel_error_iban_no_configurado'))),
@@ -1063,6 +1064,17 @@ describe('panel · marcar el pago (FR-066, O5)', () => {
 		assert.equal(anuncio(p), t('ca', 'panel_error_desar'));
 	});
 
+	it('el error de pago describe la casilla solo mientras está a la vista', async () => {
+		const p = await abrirRayos({ pago: [{ ok: false, error: 'no_disponible' }, new Promise<RespuestaApi>(() => {})] });
+		await marcar(p, 'Marta García', false);
+		const error = p.jugador('Marta García').querySelector('[data-error-pago]')!;
+		assert.ok(error.id !== '');
+		assert.equal(casilla(p, 'Marta García').getAttribute('aria-describedby'), error.id);
+		await marcar(p, 'Marta García', false);
+		assert.equal(error.hidden, true);
+		assert.equal(casilla(p, 'Marta García').getAttribute('aria-describedby'), null);
+	});
+
 	it('si la sesión caduca al guardar, fuera y sin datos', async () => {
 		const p = await abrirRayos({ pago: [SIN_SESION] });
 		await marcar(p, 'Marta García', false);
@@ -1397,6 +1409,7 @@ describe('panel · abrir y cerrar las inscripciones (FR-070, FR-060)', () => {
 		assert.equal(alternar(p).textContent, t('ca', 'panel_cerrar_inscripciones'));
 		assert.equal(alternar(p).disabled, false);
 		assert.equal(p.uno('[data-aviso-iban]').hidden, true);
+		assert.equal(p.uno('[data-marca-estado]').hidden, false);
 	});
 
 	it('cerrar pide confirmar; al confirmar repinta con lo que devuelve la API, lo anuncia y refresca la lista', async () => {
@@ -1408,6 +1421,7 @@ describe('panel · abrir y cerrar las inscripciones (FR-070, FR-060)', () => {
 		await confirmar(p);
 		assert.deepEqual(escrituras(p), [{ ruta: 'inscripciones', cuerpo: { accion: 'cerrar' }, metodo: 'POST' }]);
 		assert.equal(linea(p), t('ca', 'panel_inscripciones_cerradas_a_mano'));
+		assert.equal(p.uno('[data-marca-estado]').hidden, true);
 		assert.equal(alternar(p).textContent, t('ca', 'panel_abrir_inscripciones'));
 		assert.equal(Nodo.enfocado, alternar(p));
 		assert.equal(p.llamadas.slice(-2).map((l) => l.ruta).join(), 'panel,sin-imagen');
