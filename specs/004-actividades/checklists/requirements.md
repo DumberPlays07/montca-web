@@ -31,6 +31,6 @@
 
 ## Notes
 
-- La casilla sin marcar es a propósito. No hay marcas `[NEEDS CLARIFICATION]` en el texto, pero la sección «Preguntas abiertas» tiene 17 preguntas sin contestar (9 de Montca, 4 de Saúl y 4 de Pablo), cada una con lo que se hará por defecto.
-- Antes de `/speckit-plan` hay que contestar al menos P-2 (cómo se apunta la gente) y S-1 (una página de rutas o cuatro), en `/speckit-clarify`.
+- La casilla sin marcar es a propósito. No hay marcas `[NEEDS CLARIFICATION]`, pero siguen abiertas P-2 (provisional), las 9 preguntas de Montca y las 4 de Saúl, cada una con lo que se hará por defecto. P-1, P-3 y P-4 se contestaron el 25/12/2026.
+- Antes de `/speckit-plan` hacen falta S-1 (una página de rutas o cuatro) y que Saúl apruebe o rechace la excepción de los cuatro toques. P-2 puede seguir provisional.
 - Se nombran Google Maps, WhatsApp y Google Forms porque son decisiones ya tomadas o preguntas de negocio, no detalles de implementación.

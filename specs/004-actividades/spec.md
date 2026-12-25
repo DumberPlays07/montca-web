@@ -4,7 +4,7 @@
 
 **Created**: 2026-12-25
 
-**Status**: Borrador, con preguntas abiertas para Montca, Saúl y Pablo. Falta `/speckit-clarify`.
+**Status**: Borrador. Pablo contestó sus preguntas el 25/12/2026 (ver «Clarifications»); P-2 sigue abierta, igual que las de Montca y Saúl. Falta la aprobación de Saúl para la excepción de los cuatro toques.
 
 **Input**: Tarea C-01 de [`docs/tareas.md`](../../docs/tareas.md) (issue #45): modelo de datos, ficha y página de cada actividad, sin reels hasta D-01.
 
@@ -24,12 +24,31 @@ Montca ha dado de cada actividad qué es, a quién va y el tamaño del grupo. **
 | Últim Refugi | `ultim-refugi` | `activitats` | Página propia |
 | Dia de Campament | `dia-de-campament` | `activitats` | Página propia |
 | Montca Rutes | `rutes` | `rutes` | Página propia en `/rutes/`, con sus cuatro temas (pregunta S-1) |
-| Montca Sports | `sports` | `sports` | Tarjeta que lleva a Eventos (pregunta P-3) |
+| Montca Sports | `sports` | `sports` | Tarjeta que lleva a Eventos (P-3) |
 | Repte 5 Cims | `repte-5-cims` | `repte` | Tarjeta que lleva a su página, que es la tarea B-16 |
 | Montca Camp | — | `camp` | Tarjeta «Pròximament», sin enlace |
 | Intermediació (barranquismo, vías ferratas, escalada…) | — | `aventura` | No sale: Montca no la ha confirmado (pregunta M-9) |
 
 Los identificadores son los de la spec 003 (G2), para que la ficha pueda abrir el formulario con la actividad ya elegida.
+
+## Clarifications
+
+### Session 2026-12-25
+
+- **P-1** (¿publicar ya o esperar a precios, duraciones y fotos?): se publica con los datos que hay.
+- **P-2** (¿cómo se apunta la gente a una actividad abierta?): **de forma provisional**, WhatsApp. No se usa ni se enlaza ningún Google Forms. Sigue abierta hasta que contesten Montca y Saúl (A-06).
+- **P-3** (¿página propia para Montca Sports?): no; su tarjeta lleva a Eventos.
+- **P-4** (¿ficha encima del mapa?): se descarta. Del mapa se va a Activitats y de ahí a cada página. Por ese camino son cuatro toques hasta el formulario (ver «Excepción a la constitución»).
+
+## Excepción a la constitución
+
+**Estado: pendiente de que la apruebe Saúl.** No está aprobada ni anotada en `docs/decisiones.md`.
+
+- **Principio**: I (móvil primero), «todo recorrido típico hasta llegar al formulario de inscripción o de solicitud MUST completarse en tres toques como máximo».
+- **Excepción**: entrando por el mapa de la portada son cuatro toques hasta el formulario, uno más que por la barra inferior.
+- **Motivo**: se descarta la ficha encima del mapa (P-4); el mapa es un menú de apartados y cada actividad tiene su página.
+- **Lo que sigue cumpliendo**: por la barra inferior o el menú de escritorio son tres toques.
+- **Si Saúl no la aprueba**: hay que volver a P-4 antes de `/speckit-plan`.
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -57,7 +76,7 @@ Una persona que no conoce Montca pulsa «Activitats» en la barra inferior. Ve l
 
 **Why this priority**: «Activitats» está en la barra inferior de todas las páginas y hoy lleva a «Pròximament».
 
-**Independent Test**: abrir `/activitats/` y `/es/activitats/` y comprobar que salen las actividades de la tabla de arriba, en el orden de los datos, y que cada tarjeta lleva a su sitio.
+**Independent Test**: abrir `/activitats/` y `/es/activitats/` y comprobar que salen las actividades de la tabla de arriba, en el orden de los datos, y que cada tarjeta lleva a su sitio (la de Montca Sports, a Eventos).
 
 **Acceptance Scenarios**:
 
@@ -124,7 +143,7 @@ Una familia que va a hacer una actividad abre su página y pulsa «Com arribar»
 **Datos que faltan**
 
 - **FR-008**: La web MUST NOT mostrar precios, fechas, plazas, duraciones ni puntos de encuentro que Montca no haya dado (constitución III).
-- **FR-009**: Un dato opcional que falta MUST NOT dejar una fila vacía. Si faltan el precio, la duración o el punto de encuentro, una sola frase MUST decir que Montca los confirma al preguntar (pregunta P-1).
+- **FR-009**: Un dato opcional que falta MUST NOT dejar una fila vacía. Si faltan el precio, la duración o el punto de encuentro, una sola frase MUST decir que Montca los confirma al preguntar. La página se publica con los datos que haya: no espera a precios, duraciones ni fotos (P-1).
 - **FR-010**: Un precio orientativo MUST decir que lo es y a qué se refiere (por persona o por grupo).
 - **FR-011**: La página MUST NOT afirmar títulos, seguros ni certificados de los monitores mientras Montca no los confirme.
 
@@ -133,7 +152,7 @@ Una familia que va a hacer una actividad abre su página y pulsa «Com arribar»
 - **FR-012**: Cada actividad con página propia MUST tener una dirección en cada idioma. Las de la categoría `activitats` cuelgan de `/activitats/` y `/es/activitats/`; Montca Rutes usa `/rutes/` y `/es/rutes/`, que ya existen.
 - **FR-013**: A 375 × 667 px, la primera pantalla MUST enseñar el nombre, la frase corta, el público y el tamaño del grupo.
 - **FR-014**: La página MUST ofrecer las dos vías de `PRODUCT.md` con el mismo peso: apuntarse a una fecha y pedir la actividad para un grupo.
-- **FR-015**: Mientras no se decida cómo se apunta la gente (A-06, pregunta P-2) o no haya fechas, la vía de apuntarse MUST ser «Pregunta per WhatsApp», con un mensaje que nombre la actividad. El botón «Apunta't» MUST NOT salir sin una fecha a la que apuntarse.
+- **FR-015**: De forma provisional (P-2), y mientras no se decida cómo se apunta la gente (A-06) o no haya fechas, la vía de apuntarse MUST ser «Pregunta per WhatsApp», con un mensaje que nombre la actividad. La web MUST NOT usar ni enlazar Google Forms. El botón «Apunta't» MUST NOT salir sin una fecha a la que apuntarse.
 - **FR-016**: «Demana pressupost» MUST llevar al formulario de Contacte con la actividad elegida (spec 003, D6). Mientras el formulario no esté publicado, MUST llevar a Contacte.
 - **FR-017**: La página MUST enlazar a una o más actividades relacionadas, a la agenda y al contacto, y MUST llevar arriba el enlace «← Tornar» a Activitats.
 - **FR-018**: «Com arribar» MUST ser un enlace a Google Maps, nunca un mapa incrustado, y solo sale si hay punto de encuentro.
@@ -143,7 +162,7 @@ Una familia que va a hacer una actividad abre su página y pulsa «Com arribar»
 
 - **FR-020**: Activitats MUST mostrar las actividades agrupadas por formato, con los nombres de Montca (Activitats Montca, Montca Rutes, Montca Sports, Montca Repte y Montca Camp).
 - **FR-021**: Cada tarjeta MUST llevar nombre, frase corta y público, y MUST enlazar a su página, salvo las que están en «Pròximament», que lo dicen con esa palabra y no se pueden pulsar.
-- **FR-022**: Montca Sports MUST llevar a Eventos y Repte 5 Cims a su página. Esta feature no crea el contenido de esas páginas.
+- **FR-022**: La tarjeta de Montca Sports MUST llevar a Eventos (no tiene página propia) y la de Repte 5 Cims a su página. Esta feature no crea el contenido de esas páginas.
 
 **Comunes**
 
@@ -158,6 +177,7 @@ Una familia que va a hacer una actividad abre su página y pulsa «Com arribar»
 - La **agenda**, sus fechas y sus plazas (C-02 y A-06).
 - El **buscador** de la portada y los cambios del mapa (C-02).
 - **Inscribirse** en una actividad desde la web.
+- La **ficha encima del mapa** con «Veure-ho tot» (P-4, descartada).
 - El **contenido de Repte 5 Cims** (B-16) y de los torneos (specs 001 y 002).
 - Los **reels** (D-01), las reseñas y el aviso «Avisa'm» (C-08).
 
@@ -173,7 +193,7 @@ Una familia que va a hacer una actividad abre su página y pulsa «Com arribar»
 
 ### Measurable Outcomes
 
-- **SC-001**: Desde la portada, por la barra inferior o el menú de escritorio, se llega a cualquier actividad en dos toques y al formulario o a WhatsApp en tres.
+- **SC-001**: Desde la portada, por la barra inferior o el menú de escritorio, se llega a cualquier actividad en dos toques y al formulario o a WhatsApp en tres. Entrando por el mapa son cuatro (excepción pendiente de aprobar).
 - **SC-002**: De cinco personas que no conocen Montca, al menos cuatro dicen qué es la actividad, para quién es y cómo pedirla después de 30 segundos en su página.
 - **SC-003**: El 100 % de los datos publicados aparece en `docs/info-montca.md` o en otro documento entregado por Montca.
 - **SC-004**: El 100 % de las páginas y las fotos tiene sus textos en valenciano y en castellano.
@@ -210,12 +230,14 @@ Cada pregunta lleva lo que se hará si no hay respuesta. Solo P-2 y S-1 pueden c
 
 ### Para Pablo
 
-| ID | Pregunta | Propuesta por defecto |
+Contestadas el 25/12/2026 (ver «Clarifications»).
+
+| ID | Pregunta | Respuesta |
 | --- | --- | --- |
-| P-1 | ¿Publicamos con los datos que hay, o esperamos a precios, duraciones y fotos? | Publicar: Escoles i AMPA ya lo hace con los mismos datos |
-| P-2 | **A-06, con Montca y Saúl:** ¿cómo se apunta la gente a una actividad abierta? El catálogo dice que con un **Google Forms por actividad**, pero para el torneo se descartó el 28/11/2026, y la constitución (IV) no permite un formulario sin textos legales ni inscribir a un menor sin su tutor | WhatsApp. No se enlaza ningún Google Forms hasta decidirlo |
-| P-3 | ¿Montca Sports tiene página propia en `/montca-sports/` o la tarjeta lleva a Eventos, como ya hace el mapa? | Lleva a Eventos |
-| P-4 | El concepto de noviembre pide que la ficha se abra encima del mapa, con «Veure-ho tot». Hoy el mapa es un menú de apartados. ¿Se descarta esa ficha? | Sí: del mapa se va a Activitats y de ahí a cada página. Ojo: por ese camino son **cuatro toques** hasta el formulario, y la constitución (I) pide tres; por la barra inferior son tres |
+| P-1 | ¿Publicamos con los datos que hay, o esperamos a precios, duraciones y fotos? | Se publica con los datos que hay |
+| P-2 | **A-06, con Montca y Saúl:** ¿cómo se apunta la gente a una actividad abierta? El catálogo dice que con un **Google Forms por actividad**, pero para el torneo se descartó el 28/11/2026, y la constitución (IV) no permite un formulario sin textos legales ni inscribir a un menor sin su tutor | **Abierta.** Provisional: WhatsApp, sin Google Forms. Faltan Montca y Saúl |
+| P-3 | ¿Montca Sports tiene página propia en `/montca-sports/` o la tarjeta lleva a Eventos, como ya hace el mapa? | La tarjeta lleva a Eventos |
+| P-4 | El concepto de noviembre pide que la ficha se abra encima del mapa, con «Veure-ho tot». Hoy el mapa es un menú de apartados. ¿Se descarta esa ficha? | Se descarta. Los cuatro toques por el mapa quedan como excepción, pendiente de Saúl |
 
 ## Assumptions
 
