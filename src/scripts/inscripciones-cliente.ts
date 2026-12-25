@@ -30,7 +30,7 @@ import { rellenar, t, textosInscripciones } from '../components/inscripciones/te
 import { FALLOS_DE_UN_CODIGO, MINUTOS_DE_UN_CODIGO } from '../components/inscripciones/textos-verificacion.ts';
 import { equiposPorCategoria, fechaEnMadrid, plazasCategoria } from '../lib/eventos/estado.ts';
 import { diaMes } from '../lib/eventos/fechas.ts';
-import type { EstadoRemoto, FuentePlazas } from '../lib/eventos/fuente-plazas.ts';
+import type { FuentePlazas } from '../lib/eventos/fuente-plazas.ts';
 import { LIMITES_POR_DEFECTO, categoriaPorAnio, categoriaPorFecha } from '../lib/inscripciones/categoria.ts';
 import { LONGITUD_MAXIMA_NOMBRE, limpiarNombre } from '../lib/inscripciones/normalizar.ts';
 import {
@@ -855,7 +855,7 @@ function limpiarErrores(formulario: ParentNode): void {
 }
 
 /** Si ya no se pueden crear equipos: cerradas en la base (a mano o por fecha) o pasado su cierre efectivo. */
-export function inscripcionesCerradas(estado: EstadoRemoto, ahora: Date): boolean {
+export function inscripcionesCerradas(estado: { inscripcionesAbiertas: boolean; cierreEfectivo: string }, ahora: Date): boolean {
 	return !estado.inscripcionesAbiertas || ahora.getTime() > Date.parse(estado.cierreEfectivo);
 }
 
