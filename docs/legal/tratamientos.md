@@ -1,6 +1,6 @@
 # Registro de tratamientos de datos · Web Montca Actiu
 
-Actualizado: 2026-11-29 (nombre y correo en T5, acciones de administración en T8, salud pendiente en T9 y límites de intentos en la sección 5; antes, 2026-11-28: adaptado a las [historias de usuario de las inscripciones](../historias-usuario-inscripciones.md) v3.1, que mandan sobre la versión anterior del 2026-11-19; plazos validados por Montca; garantías de Supabase, Netlify y Google comprobadas en A-17). Las decisiones de las que sale están en [decisiones.md](../decisiones.md), sección 3.
+Actualizado: 2026-12-23 (`privacidad-v2`: respuesta por WhatsApp en T1 y base legal de los límites en la sección 5; antes, 2026-12-22: T1 al día con la spec 003: actividad, ayuntamientos, hash de la IP y la Function de Netlify; Google con una cuenta gratuita de Gmail, en la sección 4; antes, 2026-11-29: nombre y correo en T5, acciones de administración en T8, salud pendiente en T9 y límites de intentos en la sección 5; antes, 2026-11-28: adaptado a las [historias de usuario de las inscripciones](../historias-usuario-inscripciones.md) v3.1, que mandan sobre la versión anterior del 2026-11-19; plazos validados por Montca; garantías de Supabase, Netlify y Google comprobadas en A-17). Las decisiones de las que sale están en [decisiones.md](../decisiones.md), sección 3.
 
 Para qué sirve este documento:
 
@@ -54,12 +54,12 @@ Las fechas de T2 a T9 son las del torneo de Navidad (última jornada: 03/01/2027
 
 | Campo            | Contenido |
 | ---------------- | --------- |
-| Finalidad        | Responder a quien pide información o presupuesto de una actividad (particulares, grupos, escuelas/AMPA, empresas) y hacer el seguimiento de la solicitud. |
+| Finalidad        | Responder a quien pide información o presupuesto de una actividad (particulares, grupos de amigos o familias, escuelas/AMPA, empresas, ayuntamientos y otras entidades), por correo o por WhatsApp si ha dejado el teléfono, y hacer el seguimiento de la solicitud. |
 | Interesados      | Personas que escriben por el formulario, en su nombre o en el de un centro, grupo o empresa. |
-| Datos            | Tipo de solicitante, nombre, correo, teléfono (obligatorio u opcional: lo decide la spec C-03), centro o empresa, número de personas, edades, fecha aproximada, mensaje, idioma, fecha de envío y aceptación de la privacidad. Estado, responsable y notas internas de Montca. |
+| Datos            | Tipo de solicitante (particular, grupo de amigos o familia, escuela o AMPA, empresa, ayuntamiento o entidad), nombre, correo, teléfono (opcional, decidido en la spec 003), centro o entidad, número de personas, edades, fecha aproximada, actividad que le interesa, mensaje, idioma, fecha de envío y aceptación de la privacidad con la versión de la política. Estado, responsable, notas internas y fecha de cierre de Montca, y si el aviso por correo no se pudo enviar. Para el límite de intentos, el *hash* de la IP de la conexión (sección 5). |
 | Base legal       | Art. 6.1.b RGPD: medidas precontractuales a petición del interesado. |
 | Quién lo ve      | Las personas de Montca que gestionan solicitudes (A-04). No se publica nada. |
-| Encargados       | Google (Apps Script, Sheets y correo de la cuenta de Montca) y Netlify (alojamiento de la web). |
+| Encargados       | Google (Apps Script, Sheets y correo de la cuenta de Montca; con una cuenta gratuita de Gmail no actúa como encargado con contrato: ver sección 4) y Netlify (alojamiento de la web y la Function `/api/solicitud`, que valida la solicitud y la reenvía al Apps Script sin guardarla). |
 | Conservación     | 12 meses desde que la solicitud pasa a "tancada". |
 | Cómo se borra    | Montca borra la fila del Sheet y los correos de aviso de esa solicitud. |
 
@@ -175,11 +175,21 @@ Las fechas de T2 a T9 son las del torneo de Navidad (última jornada: 03/01/2027
 | -------- | -------- | --------------------- | ------------------------- | ------ |
 | Supabase | Base de datos de inscripciones y login de la gestión | Región UE (se elige al crear el proyecto, A-14) | Su DPA, con cláusulas contractuales tipo, forma parte de los términos y se acepta al crear la cuenta | ✅ Comprobado (2026-11-19) |
 | Netlify | Alojamiento de la web y Netlify Functions | Web: red de servidores mundial. Functions: EE. UU. (Ohio) por defecto; cambiar a la UE exige plan de pago, así que se queda en EE. UU. | Su DPA forma parte de los términos. Está adherida al Marco de Privacidad de Datos UE-EE. UU., que cubre la transferencia. Aceptado al crear la cuenta de Montca (montcaadventure@gmail.com) el 15/09/2026; el sitio (montcactiu.netlify.app) está en esa cuenta desde el 29/11/2026 (A-32); el DPA está incorporado por referencia en los términos de Netlify | ✅ DPA aceptado por referencia en los términos (15/09/2026). Falta guardar copia del PDF (netlify.com/pdf/netlify-dpa.pdf) en el Drive de Montca |
-| Google | Apps Script, Sheet-CRM y correo de la cuenta de Montca | EE. UU.; no se puede elegir la región en una cuenta gratuita | Google LLC está adherida al Marco de Privacidad de Datos UE-EE. UU. Con una cuenta gratuita no hay contrato de encargo que aceptar; con Google Workspace sí (A-25) | 🟡 Transferencia cubierta; contrato al pasar a Workspace |
+| Google | Apps Script, Sheet-CRM y correo de la cuenta de Montca (T1) | EE. UU.; no se puede elegir la región en una cuenta gratuita | **Sin contrato de encargo mientras la cuenta sea un Gmail gratuito.** Las condiciones de Google como encargado del tratamiento (el anexo de tratamiento de datos de Google Workspace / Cloud Data Processing Addendum) solo se aceptan desde la consola de administración de Google Workspace. Una cuenta de consumo se rige por las Condiciones del servicio y la Política de privacidad de Google, que no son un contrato del art. 28 RGPD con Montca. La transferencia a EE. UU. sí queda cubierta porque Google LLC está adherida al Marco de Privacidad de Datos UE-EE. UU. Detalle y medidas, debajo de la tabla | 🟡 Riesgo aceptado por Montca (23/12/2026) mientras tanto: se resuelve con Google Workspace para entidades sin ánimo de lucro (A-25) |
 | Brevo | Correos de inscripción y avisos (C-07) | Servidores en la UE: OVH (Francia) y Google Cloud (Bélgica). Subencargados de apoyo con datos en EE. UU. y la UE, como Cloudflare (red y seguridad), Zendesk (atención al cliente) y Omni (paneles; empresa de EE. UU., datos en la UE). Los servicios opcionales (IA, SMS) no se usan y están desactivados | Su DPA es el apéndice 3 de sus términos; aceptado el 29/11/2026 al crear la cuenta de Montca (A-33). Cita cláusulas contractuales tipo y, para EE. UU., el Marco de Privacidad de Datos UE-EE. UU. Fuente: [términos de Brevo](https://www.brevo.com/legal/termsofuse/), versión del 01/10/2025, consultada el 29/11/2026 | ✅ Comprobado (29/11/2026): DPA aceptado y lista de subencargados revisada; dominio pendiente (A-33, paso 6) |
 | OVH | Dominio | No trata datos de quien usa la web | No hace falta | — |
 | Aseguradora | Alta de los jugadores en el seguro | — | Es destinataria, no encargada: recibe los datos de la inscripción necesarios para dar de alta el seguro de los participantes, sin DNI de jugadores y sin datos de salud | ✅ Definido (28/11/2026) |
 | Servicios de emergencia y profesionales sanitarios | Atender una emergencia del menor durante el torneo | — | Son destinatarios, no encargados: reciben los datos de salud y de contacto solo si hace falta (casilla A5) | ✅ Definido (28/11/2026) |
+
+### Google con una cuenta gratuita de Gmail (T1)
+
+Lo ha escrito el equipo de la web el 22/12/2026, no un abogado. Montca lo aprobó el 23/12/2026.
+
+- **Qué pasa.** El Sheet-CRM, el Apps Script y los correos de C-03 viven en la cuenta de Montca, que es un Gmail gratuito, no Google Workspace. Las condiciones en las que Google se compromete como encargado del tratamiento (art. 28 RGPD) son las de Google Workspace y se aceptan en su consola de administración. Una cuenta de consumo no tiene esa consola ni ese contrato: Google trata los datos según sus Condiciones del servicio y su Política de privacidad, como hace con cualquier usuario de Gmail.
+- **Qué cubre y qué no.** La transferencia a EE. UU. está cubierta (Google LLC está adherida al Marco de Privacidad de Datos UE-EE. UU.). Lo que falta es el contrato de encargo: Montca no puede acreditar que Google trata estos datos solo siguiendo sus instrucciones.
+- **Medidas mientras tanto.** Se recoge solo lo imprescindible (ningún dato de menores ni de salud; las edades son un texto libre y opcional sobre el grupo), el Sheet solo se comparte con las personas de A-04, la cuenta tiene verificación en dos pasos, las filas se marcan a los 12 meses de cerrarse para borrarlas y la `privacidad-v2` (apartado 5) y el recuadro del formulario explican cómo trata Google estos datos.
+- **Cómo se resuelve.** Con Google Workspace para entidades sin ánimo de lucro (A-25), que es gratuito: al darse de alta se acepta el anexo de tratamiento de datos en la consola de administración y el Sheet y el Apps Script pasan a esa cuenta. No hace falta tocar el código: solo volver a desplegar el Apps Script con la cuenta nueva y cambiar su URL en Netlify (guía de C-03).
+- **Lo que ha decidido Montca (Iker, presidente, 23/12/2026):** se publica el formulario con la cuenta gratuita, aceptando este riesgo y explicándolo en la política de privacidad (`privacidad-v2`, en [privacidad.md](privacidad.md)), y se pide Google Workspace (A-25).
 
 ---
 
@@ -191,7 +201,9 @@ Las fechas de T2 a T9 son las del torneo de Navidad (última jornada: 03/01/2027
 - Los datos de salud (T9) están en una tabla separada con acceso solo para los webmasters.
 - La clave de servicio de Supabase solo está en las variables de entorno de Netlify. Nunca en el repositorio ni en el navegador.
 - Los enlaces de equipo (de invitación y de gestión) no se pueden adivinar y sus páginas llevan `noindex`.
-- Hay límites de intentos por conexión para que no se puedan adivinar códigos ni abusar de los formularios: entrar en un equipo con el código de 6 cifras, crear equipos, enviar el formulario de un menor, introducir o pedir el código de verificación, consultar el estado de una verificación, recuperar el enlace del panel del equipo y entrar en la gestión. Para aplicarlos se guarda la IP de la conexión **cifrada con hash** (nunca en claro), como máximo 24 horas. Base legal: art. 6.1.f RGPD, interés legítimo en la seguridad de las inscripciones.
+- Hay límites de intentos por conexión para que no se puedan adivinar códigos ni abusar de los formularios: entrar en un equipo con el código de 6 cifras, crear equipos, enviar el formulario de un menor, introducir o pedir el código de verificación, consultar el estado de una verificación, recuperar el enlace del panel del equipo, entrar en la gestión y enviar el formulario de solicitudes (T1). Para aplicarlos se guarda la IP de la conexión **cifrada con hash** (nunca en claro), como máximo 24 horas. Base legal: art. 6.1.f RGPD, interés legítimo en la seguridad de las inscripciones y de los formularios.
+- En el formulario de solicitudes, el límite es de 5 solicitudes por conexión cada hora. La Function de Netlify calcula el *hash* de la IP con la misma clave que las inscripciones (`IP_HASH_PEPPER`) y lo envía al Apps Script, que lo cuenta en su caché (`CacheService`) y lo olvida solo a la hora. La IP en claro no sale de Netlify y el *hash* no se escribe en el Sheet.
+- La Function y el Apps Script comparten un secreto (`SECRETO`, en las propiedades del script y en las variables de Netlify): el Apps Script rechaza lo que no lo lleve, así que nadie puede escribir en el Sheet saltándose la Function. La URL del Apps Script solo está en las variables de Netlify.
 - El código de verificación del tutor se guarda cifrado con hash, nunca en texto plano, y caduca a los 30 minutos.
 - Las Functions no escriben datos personales en los logs.
 - Las exportaciones de inscritos se guardan en el Drive de Montca, no en dispositivos personales, y se borran con los mismos plazos que los datos de los que salen.
@@ -211,6 +223,7 @@ Las fechas de T2 a T9 son las del torneo de Navidad (última jornada: 03/01/2027
 
 | Fecha      | Qué se hace                                                                                    | Quién  |
 | ---------- | ---------------------------------------------------------------------------------------------- | ------ |
+| 1 hora     | Límite del formulario de solicitudes (sección 5): el *hash* de la IP se borra solo de la caché del Apps Script | Automático |
 | 24 horas   | Límites de intentos (sección 5): la IP cifrada con hash se borra como máximo a las 24 horas | Automático |
 | 24 y 48 horas desde el envío | Inscripciones de menores sin verificar: recordatorio al tutor a las 24 horas y borrado de la inscripción a las 48 horas | Automático |
 | 03/04/2027 | Borrar equipos (también los que no tienen jugadores), jugadores, tutores, contactos de emergencia, datos de salud (T9), estado de pago y su historial, la lista de quien no puede salir en imágenes (T2, T3, T5, T9) y las exportaciones | Webmaster, con el botón del panel (HU-18) |
@@ -224,5 +237,5 @@ El permiso de imagen (T5) y la lista de información de actividades (T6) no tien
 
 | Qué | Quién | Afecta a |
 | --- | ----- | -------- |
-| Google: aceptar su contrato de encargo cuando la cuenta pase a Google Workspace | Montca + Saúl (A-25) | Sección 4 |
+| Google: mientras Montca use un Gmail gratuito no hay contrato de encargo (sección 4). Pedir Google Workspace para entidades sin ánimo de lucro y, ya dentro, aceptar el anexo de tratamiento de datos en la consola de administración y pasar a esa cuenta el Sheet y el Apps Script de C-03. Hasta entonces, Montca acepta el riesgo (23/12/2026) | Montca + Saúl (A-25) | Sección 4, T1 |
 | Compromiso de confidencialidad de Saúl y Pablo (una página) | Saúl | Sección 5 |

@@ -24,7 +24,12 @@ precio:
   importeCentimos: 1000
 inscripcion:
   apertura: "2026-11-25T00:00:00+01:00"
+  # Cierre automático: lo lleva la semilla a la base (cierre_automatico). No cambia al reabrir.
   cierre: "2026-12-20T23:59:59+01:00"
+  # Cierre efectivo de la vista pública el 22/12/2026: el webmaster reabrió las inscripciones hasta el 23/12
+  # (FR-080). Lo usa lo que se calcula al construir; en el navegador, la página pone el de la vista. La semilla
+  # no lo lee. Si el webmaster vuelve a cambiar el cierre, se actualiza aquí con el valor de la vista.
+  cierreEfectivo: "2026-12-23T23:59:00+01:00"
   # Deja de usarse: el cierre manual se hace desde el panel de webmaster (spec 002). Se queda en false.
   cerradaAMano: false
   # El portal de inscripción de la web (spec 002). En castellano `destinoInscripcion` le antepone `/es`.
@@ -32,20 +37,21 @@ inscripcion:
   url: "/esdeveniments/torneig-nadal-2026/inscripcio/"
 # anioNacimientoDesde/Hasta: años de cada categoría como números (RN-01 a RN-04), para la
 # semilla de la spec 002; sin «Desde», no hay año mínimo. Hasta que el esquema los admita, Astro los ignora.
+# maxEquipos: el 20/12/2026, a petición de Montca, infantil/cadet pasa de 8 a 6 y juvenil/sènior de 6 a 8.
 categorias:
   - id: "infantil-cadet"
     nombre: { ca: "Infantil/Cadet", es: "Infantil/Cadete" }
     nacidos: { ca: "2011, 2012, 2013 i 2014", es: "2011, 2012, 2013 y 2014" }
     anioNacimientoDesde: 2011
     anioNacimientoHasta: 2014
-    maxEquipos: 8
+    maxEquipos: 6
     minJugadores: 5
     maxJugadores: 10
   - id: "juvenil-senior"
     nombre: { ca: "Juvenil/Sènior", es: "Juvenil/Sénior" }
     nacidos: { ca: "2010 o abans", es: "2010 o antes" }
     anioNacimientoHasta: 2010
-    maxEquipos: 6
+    maxEquipos: 8
     minJugadores: 5
     maxJugadores: 12
 # Menús durante el torneo (texto de Montca). Precios en céntimos; el build falla si un total no cuadra.

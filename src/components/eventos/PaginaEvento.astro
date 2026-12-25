@@ -13,7 +13,7 @@ import { IMAGEN_COMPARTIR_POR_DEFECTO, imagenParaCompartir } from '../imagen-com
 import { type Idioma, ruta } from '../textos-navegacion';
 import { t } from '../textos-eventos';
 import { destinoInscripcion } from '../../lib/eventos/enlaces';
-import { calcularEstado } from '../../lib/eventos/estado';
+import { calcularEstado, cierreEfectivo } from '../../lib/eventos/estado';
 import { eventoJsonLd, jsonLdComoTexto } from '../../lib/eventos/json-ld';
 import CartellEvento from './CartellEvento.astro';
 import ComArribar from './ComArribar.astro';
@@ -67,7 +67,7 @@ const jsonLd = jsonLdComoTexto(
 		class="pagina-evento"
 		data-evento
 		data-apertura={inscripcion.apertura}
-		data-cierre={inscripcion.cierre}
+		data-cierre={cierreEfectivo(inscripcion)}
 		data-cerrada-a-mano={String(inscripcion.cerradaAMano)}
 	>
 		<EnlaceVolver lang={lang} href={ruta(lang, 'eventos')} />

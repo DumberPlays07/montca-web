@@ -15,14 +15,16 @@
  * **Las cifras no están escritas aquí**: salen de los datos del evento (`src/content/eventos/`), igual que en
  * la página del torneo: nombre, años (`nacidos`), equipos y jugadores de cada categoría, el precio
  * (`precio.texto`, o «preu final pendent» si Montca aún no lo ha confirmado) y la fecha de cierre
- * (`inscripcion.cierre`). Los textos están en `textos-provisionales.ts`, con huecos para esas cifras.
+ * (el cierre efectivo, `cierreEfectivo`; el script de la página pone el de la vista pública en `data-plantilla-cierre`).
+ * Los textos están en `textos-provisionales.ts`, con huecos para esas cifras.
  *
  * Se lee a 360 px sin desplazamiento horizontal: la tabla es de dos columnas y parte el texto.
  *
  * ── Para quien la use ──
- * `T064` la pone antes del paso de la fecha en las dos páginas `crear-equip.astro`. No lleva script ni
- * atributos `data-*`: es solo lectura.
+ * `T064` la pone antes del paso de la fecha en las dos páginas `crear-equip.astro`. No lleva script propio: la
+ * frase del cierre lleva `data-plantilla-cierre` para que el script de la página ponga el de la vista pública.
  */
+import { cierreEfectivo } from '../../lib/eventos/estado';
 import { diaMes } from '../../lib/eventos/fechas';
 import { rellenar, t as tEvento } from '../textos-eventos';
 import NombreCategoria from '../eventos/NombreCategoria.astro';
@@ -41,7 +43,7 @@ const { lang, evento, id = 'explicacion' } = Astro.props;
 
 // Sin precio confirmado por Montca no se afirma ninguna cifra (constitución III).
 const precio = evento.precio.confirmado ? evento.precio.texto[lang] : tEvento(lang, 'precioPendiente');
-const fechaCierre = diaMes(evento.inscripcion.cierre);
+const fechaCierre = diaMes(cierreEfectivo(evento.inscripcion));
 ---
 
 <section class="explicacion" id={id} aria-labelledby={`${id}-titulo`}>
@@ -78,7 +80,7 @@ const fechaCierre = diaMes(evento.inscripcion.cierre);
 		<li><p>{t(lang, 'punto3')}</p></li>
 		<li><p>{t(lang, 'punto4')}</p></li>
 		<li><p>{rellenar(t(lang, 'punto5'), { precio })}</p></li>
-		<li><p>{rellenar(t(lang, 'punto6'), { fecha: fechaCierre })}</p></li>
+		<li><p data-plantilla-cierre={t(lang, 'punto6')}>{rellenar(t(lang, 'punto6'), { fecha: fechaCierre })}</p></li>
 	</ol>
 </section>
 

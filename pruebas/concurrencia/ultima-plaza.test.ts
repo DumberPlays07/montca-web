@@ -179,7 +179,7 @@ describe('Concurrencia de la última plaza (SC-003)', () => {
 				// Caso 12 de plazas-publica.md (T168): el recuento público tampoco pasa del máximo.
 				assert.equal(ejecutarSql("select equipos_actuales from public.plazas_por_categoria where categoria = 'juvenil-senior'"), '1');
 			} finally {
-				ejecutarSql("update inscripciones.categoria_torneo set max_equipos = 6 where categoria = 'juvenil-senior'");
+				ejecutarSql("update inscripciones.categoria_torneo set max_equipos = 8 where categoria = 'juvenil-senior'");
 			}
 		});
 
@@ -279,7 +279,7 @@ describe('Concurrencia de la última plaza (SC-003)', () => {
 		}
 
 		function restaurarTope(): void {
-			ejecutarSql("update inscripciones.categoria_torneo set max_equipos = 6 where categoria = 'juvenil-senior'");
+			ejecutarSql("update inscripciones.categoria_torneo set max_equipos = 8 where categoria = 'juvenil-senior'");
 		}
 
 		it('20 altas del mismo jugador en equipos distintos: 1 éxito y 19 jugador_duplicado', async () => {

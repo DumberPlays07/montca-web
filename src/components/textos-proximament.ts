@@ -17,9 +17,7 @@ export const SECCIONES_PROXIMAMENT = [
 	'agenda',
 	'rutas',
 	'repte',
-	'escuelas',
 	'galeria',
-	'contacto',
 ] as const;
 
 export type SeccionProximament = (typeof SECCIONES_PROXIMAMENT)[number];
@@ -35,9 +33,7 @@ const textos = {
 		agenda: 'Les pròximes dates de les activitats de Montca, amb les places lliures per a apuntar-te.',
 		rutas: 'Les rutes temàtiques de Montca per la Serra de Mariola, cadascuna amb la seua fitxa i com apuntar-te.',
 		repte: 'El Repte 5 Cims i el seu Passaport de segells.',
-		escuelas: 'Activitats a mida per a escoles, AMPA i grups: ací podràs demanar-nos pressupost.',
 		galeria: 'Aviat hi haurà fotos de les nostres activitats.',
-		contacto: 'Ací tindràs totes les maneres de contactar amb Montca. Mentrestant, escriu-nos per WhatsApp.',
 	},
 	es: {
 		proximament: 'Próximamente',
@@ -49,9 +45,7 @@ const textos = {
 		agenda: 'Las próximas fechas de las actividades de Montca, con las plazas libres para apuntarte.',
 		rutas: 'Las rutas temáticas de Montca por la Serra de Mariola, cada una con su ficha y cómo apuntarte.',
 		repte: 'El Repte 5 Cims y su Pasaporte de sellos.',
-		escuelas: 'Actividades a medida para escuelas, AMPA y grupos: aquí podrás pedirnos presupuesto.',
 		galeria: 'Pronto habrá fotos de nuestras actividades.',
-		contacto: 'Aquí tendrás todas las formas de contactar con Montca. Mientras tanto, escríbenos por WhatsApp.',
 	},
 } as const;
 

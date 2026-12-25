@@ -3,7 +3,7 @@
 -- (misma clave_envio), capitán infantil/cadete sin fila de jugador y correos C1 y C4 encolados.
 -- El reloj no se falsea (data-model §8, principio 4): lo cerrado se prepara moviendo las fechas del torneo.
 begin;
-select plan(51);
+select plan(52);
 
 -- El punto de partida no depende de la semilla: ningún equipo, el torneo abierto y los dos términos
 -- prohibidos de ejemplo (uno por modo).
@@ -12,6 +12,9 @@ delete from inscripciones.consentimiento_imagen;
 delete from inscripciones.lista_futuras_actividades;
 update inscripciones.torneo set cerrada_a_mano = false, cierre_efectivo = now() + interval '30 days';
 delete from inscripciones.termino_prohibido;
+-- O1 (20/12/2026): Montca no quiere lista de términos, así que en producción la tabla está vacía.
+-- Con ella vacía, ningún nombre es ofensivo (ni los de ejemplo de abajo).
+select is(inscripciones.nombre_ofensivo('palabrota insultoejemplo'), false, 'sin términos, el filtro no rechaza ningún nombre (O1)');
 insert into inscripciones.termino_prohibido (termino_norm, modo) values
   ('palabrota', 'palabra'),
   ('insultoejemplo', 'contiene');
@@ -260,7 +263,7 @@ select results_eq(
   $$ values (true, false, false) $$,
   'solo service_role puede ejecutar crear_equipo');
 
--- 36 a 39 · Cupo de equipos: 6 en juvenil/sénior y 8 en infantil/cadete; el siguiente ya no cabe.
+-- 36 a 39 · Cupo de equipos: 8 en juvenil/sénior y 6 en infantil/cadete; el siguiente ya no cabe.
 delete from inscripciones.equipo;
 create function pg_temp.llenar_juvenil(p_cuantos int)
 returns void
@@ -283,20 +286,20 @@ begin
   end loop;
 end;
 $$;
-select pg_temp.llenar_juvenil(6);
-select pg_temp.llenar_infantil(8);
+select pg_temp.llenar_juvenil(8);
+select pg_temp.llenar_infantil(6);
 select is(
-  (select count(*)::int from inscripciones.equipo where categoria = 'juvenil-senior'), 6,
-  'juvenil/sénior admite 6 equipos');
+  (select count(*)::int from inscripciones.equipo where categoria = 'juvenil-senior'), 8,
+  'juvenil/sénior admite 8 equipos');
 select is(
-  pg_temp.crear('juvenil-senior', 'Juvenil 7', pg_temp.capitan('Capitan Juvenil 7', 'juvenil7@example.test')) ->> 'error',
-  'categoria_completa', 'el equipo 7 de juvenil/sénior ya no cabe');
+  pg_temp.crear('juvenil-senior', 'Juvenil 9', pg_temp.capitan('Capitan Juvenil 9', 'juvenil9@example.test')) ->> 'error',
+  'categoria_completa', 'el equipo 9 de juvenil/sénior ya no cabe');
 select is(
-  (select count(*)::int from inscripciones.equipo where categoria = 'infantil-cadet'), 8,
-  'infantil/cadete admite 8 equipos');
+  (select count(*)::int from inscripciones.equipo where categoria = 'infantil-cadet'), 6,
+  'infantil/cadete admite 6 equipos');
 select is(
-  pg_temp.crear('infantil-cadet', 'Infantil 9') ->> 'error',
-  'categoria_completa', 'el equipo 9 de infantil/cadete ya no cabe');
+  pg_temp.crear('infantil-cadet', 'Infantil 7') ->> 'error',
+  'categoria_completa', 'el equipo 7 de infantil/cadete ya no cabe');
 
 -- 40 a 43 · Inscripciones cerradas, a mano y por fecha (la RPC lee su propio reloj).
 delete from inscripciones.equipo;
