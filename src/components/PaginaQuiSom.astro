@@ -148,6 +148,12 @@ const destinos = ['actividades', 'eventos', 'contacto'] as const;
 		transition: background-color var(--transicion);
 	}
 
+	/* Solo parte la palabra si no cabe entera (reflujo a 180 px). */
+	.destino > span {
+		min-width: 0;
+		overflow-wrap: anywhere;
+	}
+
 	.destino:hover,
 	.destino:active {
 		background: var(--color-herba-clara);
