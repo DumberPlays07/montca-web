@@ -76,6 +76,11 @@ const enlaces = [
 		padding-bottom: calc(var(--alto-barra-inferior) + env(safe-area-inset-bottom));
 	}
 
+	/* Al tabular, el elemento con el foco se para encima de la barra y no debajo (WCAG 2.4.11). */
+	:global(html) {
+		scroll-padding-bottom: calc(var(--alto-barra-inferior) + env(safe-area-inset-bottom) + var(--espacio-4));
+	}
+
 	ul {
 		display: grid;
 		grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -132,6 +137,10 @@ const enlaces = [
 
 		:global(body) {
 			padding-bottom: 0;
+		}
+
+		:global(html) {
+			scroll-padding-bottom: var(--espacio-2);
 		}
 	}
 </style>

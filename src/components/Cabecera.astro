@@ -203,6 +203,11 @@ const idiomaDestino: Idioma = lang === 'ca' ? 'es' : 'ca';
 		border-bottom: 1px solid var(--color-linea);
 	}
 
+	/* Lo que recibe el foco o el destino de un ancla no se queda debajo de la cabecera (WCAG 2.4.11). */
+	:global(html) {
+		scroll-padding-top: calc(var(--alto-cabecera) + var(--espacio-2));
+	}
+
 	.cabecera-interior {
 		display: flex;
 		flex-wrap: wrap; /* Con el texto ampliado, las acciones bajan a otra línea en vez de salirse. */
