@@ -106,6 +106,25 @@ function iniciar(raiz: HTMLElement): void {
 		}
 	}
 
+	/**
+	 * En el móvil apaisado la tarjeta puede quedar debajo de la barra inferior y taparle el enlace: sube la
+	 * página lo justo para que se vea entera (sin animación).
+	 */
+	function dejarTarjetaALaVista(panel: HTMLElement): void {
+		if (!escritorio.matches) {
+			return;
+		}
+		// Con `offsetHeight` y no con el rectángulo del panel, que la animación de entrada aún tiene encogido.
+		const arriba = Number.parseFloat(panel.style.getPropertyValue('--vineta-arriba'));
+		const final = caja.getBoundingClientRect().top + arriba + panel.offsetHeight;
+		// La barra mide 0 en escritorio, donde no se enseña.
+		const altoBarra = document.querySelector<HTMLElement>('.barra-inferior')?.offsetHeight ?? 0;
+		const tapado = final - (window.innerHeight - altoBarra);
+		if (tapado > 0) {
+			window.scrollBy({ top: tapado, behavior: 'instant' });
+		}
+	}
+
 	/** El nombre del sitio es el título del panel; si es un pico, lleva la altura detrás ("Montcabrer · 1.390 m"). */
 	function ponerNombre(nombre: HTMLElement, conAltura: HTMLElement, desde: HTMLElement): void {
 		nombre.textContent = desde.dataset.lugar ?? desde.dataset.nombre ?? '';
@@ -165,6 +184,7 @@ function iniciar(raiz: HTMLElement): void {
 		abierto = desde;
 		colocar(desde, panel);
 		dejarPuntoALaVista(desde, panel);
+		dejarTarjetaALaVista(panel);
 		panel.focus({ preventScroll: true });
 	}
 
