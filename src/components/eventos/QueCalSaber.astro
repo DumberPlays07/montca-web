@@ -10,6 +10,7 @@
  */
 import NombreCategoria from './NombreCategoria.astro';
 import type { DatosEvento } from './tipos';
+import { cierreEfectivo } from '../../lib/eventos/estado';
 import { diaMesAnio } from '../../lib/eventos/fechas';
 import type { Idioma } from '../textos-navegacion';
 import { rellenar, t } from '../textos-eventos';
@@ -21,6 +22,11 @@ interface Props {
 
 const { lang, evento } = Astro.props;
 const { categorias, precio, inscripcion, normas, rutaNormas } = evento;
+// El plazo con la apertura ya puesta y el hueco del cierre: el script pone el cierre de la vista pública.
+const plantillaPlazo = rellenar(t(lang, 'plazoInscripcion'), {
+	apertura: diaMesAnio(inscripcion.apertura),
+	cierre: '{fechaCompleta}',
+});
 const hrefNormas = rutaNormas && `${lang === 'es' ? '/es' : ''}${rutaNormas}`;
 const filas = [
 	{ titulo: t(lang, 'nascuts'), valor: (cat: (typeof categorias)[number]) => cat.nacidos[lang] },
@@ -69,11 +75,8 @@ const filas = [
 		</div>
 		<div>
 			<dt>{t(lang, 'terminiInscripcio')}</dt>
-			<dd>
-				{rellenar(t(lang, 'plazoInscripcion'), {
-					apertura: diaMesAnio(inscripcion.apertura),
-					cierre: diaMesAnio(inscripcion.cierre),
-				})}
+			<dd data-plantilla-cierre={plantillaPlazo}>
+				{rellenar(plantillaPlazo, { fechaCompleta: diaMesAnio(cierreEfectivo(inscripcion)) })}
 			</dd>
 		</div>
 		{

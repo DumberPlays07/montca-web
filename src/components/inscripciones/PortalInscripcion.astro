@@ -28,7 +28,7 @@ import { type Idioma } from '../textos-navegacion';
 import EstatInscripcio from '../eventos/EstatInscripcio.astro';
 import PlazasPorCategoria from '../eventos/PlazasPorCategoria.astro';
 import type { DatosEvento } from '../eventos/tipos';
-import { calcularEstado } from '../../lib/eventos/estado';
+import { calcularEstado, cierreEfectivo } from '../../lib/eventos/estado';
 import EntrarConCodigo from './EntrarConCodigo.astro';
 import RecuperarEnlace from './RecuperarEnlace.astro';
 import type { TextosPortalInscripcion } from './tipos-inscripciones';
@@ -58,13 +58,13 @@ const sinCodigo = estado === 'tancades' || estado === 'proximament';
 	class="portal"
 	data-evento
 	data-apertura={inscripcion.apertura}
-	data-cierre={inscripcion.cierre}
+	data-cierre={cierreEfectivo(inscripcion)}
 	data-cerrada-a-mano={String(inscripcion.cerradaAMano)}
 >
 	<EnlaceVolver lang={lang} href={urlTorneo} />
 
 	<h1>{textos.titulo}</h1>
-	<EstatInscripcio lang={lang} estado={estado} apertura={inscripcion.apertura} cierre={inscripcion.cierre} />
+	<EstatInscripcio lang={lang} estado={estado} apertura={inscripcion.apertura} cierre={cierreEfectivo(inscripcion)} />
 
 	<section class="vias" id="portal-crear" aria-labelledby="portal-crear-titulo" data-boto-inscripcio hidden={estado !== 'obertes'}>
 		<h2 id="portal-crear-titulo">{textos.crearTitulo}</h2>

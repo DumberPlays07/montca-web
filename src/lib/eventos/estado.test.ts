@@ -3,6 +3,7 @@ import { describe, it } from 'node:test';
 import {
 	type EventoParaEstado,
 	calcularEstado,
+	cierreEfectivo,
 	equiposPorCategoria,
 	esEventoPasado,
 	plazasCategoria,
@@ -213,5 +214,29 @@ describe('calcularEstado con el estado de la base (US18)', () => {
 
 	it('el cerradaAMano del YAML no cuenta cuando manda la base', () => {
 		assert.equal(calcularEstado(torneo({ cerradaAMano: true }), DENTRO_DEL_PLAZO, undefined, ABIERTAS), 'obertes');
+	});
+});
+
+describe('cierreEfectivo (FR-080)', () => {
+	const REABIERTAS_HASTA = '2026-12-23T23:59:00+01:00';
+
+	it('sin cierre efectivo en el YAML, es el automático', () => {
+		assert.equal(cierreEfectivo(torneo().inscripcion), '2026-12-20T23:59:59+01:00');
+	});
+
+	it('con cierre efectivo en el YAML, es ese', () => {
+		assert.equal(cierreEfectivo(torneo({ cierreEfectivo: REABIERTAS_HASTA }).inscripcion), REABIERTAS_HASTA);
+	});
+
+	it('sin la vista, el estado sale del cierre efectivo del YAML: obertes después del automático', () => {
+		const ahora = new Date('2026-12-22T10:00:00+01:00');
+		assert.equal(calcularEstado(torneo(), ahora), 'tancades');
+		assert.equal(calcularEstado(torneo({ cierreEfectivo: REABIERTAS_HASTA }), ahora), 'obertes');
+	});
+
+	it('con la vista, manda el cierre de la vista aunque el YAML diga otro', () => {
+		const vista = { inscripcionesAbiertas: true, cierreEfectivo: '2026-12-21T23:59:00+01:00' };
+		const ahora = new Date('2026-12-22T10:00:00+01:00');
+		assert.equal(calcularEstado(torneo({ cierreEfectivo: REABIERTAS_HASTA }), ahora, undefined, vista), 'tancades');
 	});
 });

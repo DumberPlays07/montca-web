@@ -23,7 +23,7 @@ Datos de Montca que pueden aparecer en la web y que usan las specs y los textos 
 | -------------- | ----------------------------------------------------------------------------- |
 | Jornadas       | Domingo 27/12/2026 y domingo 3/1/2027                                         |
 | Lugar          | Poliesportiu Municipal de Cocentaina                                          |
-| Inscripciones  | Del 25/11/2026 al 20/12/2026, o antes si se llenan las plazas. Las inscripciones se hacen desde la web |
+| Inscripciones  | Del 25/11/2026 al 20/12/2026 (cierre automático), o antes si se llenan las plazas; el webmaster las reabrió hasta el 23/12/2026 a las 23:59. Las inscripciones se hacen desde la web |
 | Deportes       | Fútbol sala, básquet y pádel. Cada equipo juega las tres modalidades          |
 | Precio         | Máximo 10 € por jugador (cifra final pendiente)                               |
 
