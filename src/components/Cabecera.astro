@@ -167,6 +167,14 @@ const idiomaDestino: Idioma = lang === 'ca' ? 'es' : 'ca';
 			}
 		});
 
+		// Al salir con el tabulador se cierra: si no, el foco seguiría por la página, tapada por el menú.
+		cabecera.addEventListener('focusout', (evento) => {
+			const destino = evento.relatedTarget;
+			if (!panel.hidden && destino instanceof Node && !cabecera.contains(destino)) {
+				cerrar();
+			}
+		});
+
 		// Al pasar a escritorio el menú horizontal sustituye al desplegable.
 		window.matchMedia(ANCHO_ESCRITORIO).addEventListener('change', (consulta) => {
 			if (consulta.matches) {
