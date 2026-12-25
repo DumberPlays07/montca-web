@@ -41,7 +41,9 @@ const botonEnviar = () =>
 	el('button', { 'data-boton-enviar': '', 'data-texto': 'Enviar', 'data-texto-ocupado': 'Enviant…' }, el('span', { 'data-texto-boton': '' }, 'Enviar'));
 const pantalla = (id: string, titulo: string, ...hijos: Nodo[]) => oculto(el('section', { id }, el('h1', { id: `${id}-titulo` }, titulo), ...hijos));
 /** Una frase que nombra el cierre, con el del build (20/12) y la plantilla para poner el de la vista pública. */
-const fraseCierre = (plantilla: string) => el('p', { 'data-plantilla-cierre': plantilla }, plantilla.replace('{fecha}', '20/12'));
+const fraseCierre = (plantilla: string, otros: Record<string, string> = {}) =>
+	el('p', { 'data-plantilla-cierre': plantilla, ...otros }, plantilla.replace('{fecha}', '20/12'));
+const SIN_FECHA = t('ca', 'crear_cerradas_sin_fecha');
 
 function variante(id: string, nombreCategoria: string, prefijo: string, propios: Nodo[]): Nodo {
 	return oculto(
@@ -104,7 +106,7 @@ function construirPagina(): Nodo {
 					...CASILLAS.map((nombre) => casilla(`${juvenil}-${nombre}`, nombre)),
 				]),
 				variante(INFANTIL, 'Infantil/Cadet', infantil, [casilla(`${infantil}-privacidad-leida`, 'privacidadLeida')]),
-				pantalla('crear-pantalla-cerradas', 'Les inscripcions estan tancades', fraseCierre('Es van tancar el {fecha}.')),
+				pantalla('crear-pantalla-cerradas', 'Les inscripcions estan tancades', fraseCierre('Es van tancar el {fecha}.', { 'data-frase-sin-fecha': SIN_FECHA })),
 				pantalla('crear-pantalla-categoria-completa', 'La categoria {categoria} està completa'),
 			),
 		),
@@ -260,6 +262,46 @@ describe('crear equipo · al cargar', () => {
 	it('si la vista no responde, se queda la fecha del build', async () => {
 		const p = await montar({ plazas: { tipo: 'error' } });
 		assert.equal(p.uno('#crear-explicacion p').textContent, 'Les inscripcions tanquen el 20/12.');
+	});
+});
+
+describe('crear equipo · qué fecha dice la pantalla de cerradas', () => {
+	const fraseDe = (p: Pagina) => p.uno('#crear-pantalla-cerradas p').textContent;
+
+	it('cierre a mano antes de la fecha prevista: cerradas, sin ninguna fecha', async () => {
+		const p = await montar({ plazas: conPlazas(0, 0, { ...ABIERTAS, inscripcionesAbiertas: false }) });
+		assert.equal(p.uno('#crear-pantalla-cerradas').hidden, false);
+		assert.equal(fraseDe(p), SIN_FECHA);
+	});
+
+	it('cierre por fecha: dice el día en que se cerraron', async () => {
+		const p = await montar({ plazas: conPlazas(0, 0, { inscripcionesAbiertas: false, cierreEfectivo: '2026-12-01T23:59:00+01:00' }) });
+		assert.equal(p.uno('#crear-pantalla-cerradas').hidden, false);
+		assert.equal(fraseDe(p), 'Es van tancar el 01/12.');
+	});
+
+	it('reapertura: no sale la pantalla de cerradas y la explicación dice la fecha nueva', async () => {
+		const p = await montar({ plazas: conPlazas(0, 0, { inscripcionesAbiertas: true, cierreEfectivo: '2026-12-23T23:59:00+01:00' }) });
+		assert.equal(p.uno('#crear-pantalla-cerradas').hidden, true);
+		assert.equal(p.uno('#crear-fecha-formulario').hidden, false);
+		assert.equal(p.uno('#crear-explicacion p').textContent, 'Les inscripcions tanquen el 23/12.');
+	});
+
+	for (const [caso, plazas] of [
+		['a mano con el formulario abierto', conPlazas()],
+		['sin respuesta de la vista', { tipo: 'error' }],
+	] as const) {
+		it(`rechazo del servidor ${caso}: cerradas, sin fecha`, async () => {
+			const p = await montar({ plazas, respuestas: [{ ok: false, error: 'inscripciones_cerradas' }] });
+			await rellenarJuvenil(p);
+			await p.enviar(JUVENIL);
+			assert.equal(p.uno('#crear-pantalla-cerradas').hidden, false);
+			assert.equal(fraseDe(p), SIN_FECHA);
+		});
+	}
+
+	it('la frase sin fecha existe en castellano, de usted', () => {
+		assert.equal(t('es', 'crear_cerradas_sin_fecha'), 'Ahora mismo no puede crear ningún equipo.');
 	});
 });
 

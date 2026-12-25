@@ -895,6 +895,7 @@ export function iniciarCrearEquipo(pagina: HTMLElement, opciones: OpcionesCrearE
 
 	let categoriaActual: VarianteCrearEquipo | null = null;
 	let fechaActual = '';
+	let cierreEnLaBase: string | null = null;
 
 	function nombreDeCategoria(variante: VarianteCrearEquipo): string {
 		return variantes.get(variante)?.dataset.nombreCategoria ?? variante;
@@ -1038,6 +1039,19 @@ export function iniciarCrearEquipo(pagina: HTMLElement, opciones: OpcionesCrearE
 	});
 
 	/**
+	 * La pantalla de cerradas solo dice «se cerraron el…» si ese día ya ha pasado. Cerradas a mano, la base conserva
+	 * la fecha prevista, que todavía es futura; y sin respuesta de la vista no se sabe cuál es: se dice sin fecha.
+	 */
+	function mostrarCerradas(): void {
+		const pantalla = raiz!.querySelector<HTMLElement>('#crear-pantalla-cerradas');
+		const frase = pantalla?.querySelector('[data-frase-sin-fecha]');
+		if (frase && (cierreEnLaBase === null || ahora().getTime() <= Date.parse(cierreEnLaBase))) {
+			frase.textContent = frase.getAttribute('data-frase-sin-fecha');
+		}
+		mostrarPantalla(pantalla);
+	}
+
+	/**
 	 * Lo que dice la vista pública al cargar. La explicación y la pantalla de cerradas nombran su cierre, no el del
 	 * build (FR-080), y si ya están cerradas se dice antes de rellenar nada (diseno.md S1). Si no responde, la página
 	 * se queda con lo del build y lo dirá el servidor.
@@ -1048,8 +1062,9 @@ export function iniciarCrearEquipo(pagina: HTMLElement, opciones: OpcionesCrearE
 			return;
 		}
 		pintarFrasesDeCierre(pagina, resultado.estado.cierreEfectivo);
+		cierreEnLaBase = resultado.estado.cierreEfectivo;
 		if (inscripcionesCerradas(resultado.estado, ahora())) {
-			mostrarPantalla(raiz!.querySelector<HTMLElement>('#crear-pantalla-cerradas'));
+			mostrarCerradas();
 		}
 	}
 	void aplicarVistaPublica();
@@ -1111,7 +1126,7 @@ export function iniciarCrearEquipo(pagina: HTMLElement, opciones: OpcionesCrearE
 		}
 		switch (respuesta.error) {
 			case 'inscripciones_cerradas':
-				mostrarPantalla(raiz!.querySelector<HTMLElement>('#crear-pantalla-cerradas'));
+				mostrarCerradas();
 				return;
 			case 'categoria_completa':
 				mostrarCategoriaCompleta(variante);

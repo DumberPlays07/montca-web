@@ -361,7 +361,7 @@ const ordenCasillas = ['normas', 'aptitud', 'proteccionDatos', 'imagen', 'infoAc
 
 	<!-- Pantallas de estado: sustituyen al formulario (las muestra el script) -->
 	<PantallaEstado id="crear-pantalla-cerradas" titulo={textos.cerradasTitulo} oculta>
-		<p data-plantilla-cierre={textos.cerradasPlantilla}>{textos.cerradasFrase}</p>
+		<p data-plantilla-cierre={textos.cerradasPlantilla} data-frase-sin-fecha={textos.cerradasSinFecha}>{textos.cerradasFrase}</p>
 		<a slot="accion" href={urlTorneo}>{textos.volverTorneo}</a>
 	</PantallaEstado>
 	<PantallaEstado id="crear-pantalla-categoria-completa" titulo={textos.categoriaCompletaTitulo} oculta>
