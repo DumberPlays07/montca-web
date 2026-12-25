@@ -31,6 +31,7 @@ import { FALLOS_DE_UN_CODIGO, MINUTOS_DE_UN_CODIGO } from '../components/inscrip
 import { equiposPorCategoria, fechaEnMadrid, plazasCategoria } from '../lib/eventos/estado.ts';
 import { diaMes } from '../lib/eventos/fechas.ts';
 import type { FuentePlazas } from '../lib/eventos/fuente-plazas.ts';
+import { pintarFrasesDeCierre } from './frases-cierre.ts';
 import { LIMITES_POR_DEFECTO, categoriaPorAnio, categoriaPorFecha } from '../lib/inscripciones/categoria.ts';
 import { LONGITUD_MAXIMA_NOMBRE, limpiarNombre } from '../lib/inscripciones/normalizar.ts';
 import {
@@ -889,6 +890,13 @@ export function iniciarCrearEquipo(pagina: HTMLElement, opciones: OpcionesCrearE
 
 	let categoriaActual: VarianteCrearEquipo | null = null;
 	let fechaActual = '';
+
+	// La explicación y la pantalla de cerradas nombran el cierre: el de la vista pública, no el del build (FR-080).
+	void opciones.plazas.obtenerPlazas(pagina.dataset.torneo ?? '').then((resultado) => {
+		if (resultado.tipo === 'ok') {
+			pintarFrasesDeCierre(pagina, resultado.estado.cierreEfectivo);
+		}
+	});
 
 	function nombreDeCategoria(variante: VarianteCrearEquipo): string {
 		return variantes.get(variante)?.dataset.nombreCategoria ?? variante;

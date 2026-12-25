@@ -9,7 +9,7 @@ import BotoInscripcio from './BotoInscripcio.astro';
 import ComArribar from './ComArribar.astro';
 import EstatInscripcio from './EstatInscripcio.astro';
 import type { DatosEvento } from './tipos';
-import type { EstadoInscripcion } from '../../lib/eventos/estado';
+import { type EstadoInscripcion, cierreEfectivo } from '../../lib/eventos/estado';
 import { diaDeLaSemana, numeralJornada } from '../../lib/eventos/fechas';
 import type { Idioma } from '../textos-navegacion';
 import { t } from '../textos-eventos';
@@ -68,7 +68,7 @@ const { precio } = evento;
 				lang={lang}
 				estado={estado}
 				apertura={evento.inscripcion.apertura}
-				cierre={evento.inscripcion.cierre}
+				cierre={cierreEfectivo(evento.inscripcion)}
 			/>
 			<BotoInscripcio
 				lang={lang}

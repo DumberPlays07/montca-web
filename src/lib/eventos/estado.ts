@@ -16,8 +16,13 @@ export interface EventoParaEstado {
 	inscripcion: {
 		/** Instante ISO con diferencia horaria. */
 		apertura: string;
-		/** Instante ISO con diferencia horaria. */
+		/** Cierre automático: instante ISO con diferencia horaria. */
 		cierre: string;
+		/**
+		 * Cierre efectivo de la vista pública cuando se publicó la web, si el webmaster lo cambió (FR-080).
+		 * Opcional; sin él, el efectivo es el automático.
+		 */
+		cierreEfectivo?: string;
 		cerradaAMano: boolean;
 	};
 	categorias: CategoriaParaPlazas[];
@@ -54,9 +59,17 @@ export function equiposPorCategoria(
 const ZONA_HORARIA_EVENTOS = 'Europe/Madrid';
 
 /**
+ * El cierre que se enseña y con el que se calcula el estado sin la vista pública: el efectivo del YAML si
+ * lo hay y, si no, el automático. Con la vista, manda el `cierreEfectivo` que llega de la base.
+ */
+export function cierreEfectivo(inscripcion: EventoParaEstado['inscripcion']): string {
+	return inscripcion.cierreEfectivo ?? inscripcion.cierre;
+}
+
+/**
  * Calcula el estado de las inscripciones en el instante `ahora`.
  * Sin `equiposPorCategoria` (sin fuente de plazas) nunca devuelve `completes`.
- * Con `estadoRemoto` (US18), el cierre y el cierre a mano los dice la base y no se miran `cierre` ni
+ * Con `estadoRemoto` (US18), el cierre y el cierre a mano los dice la base y no se miran el cierre ni
  * `cerradaAMano` del YAML; la apertura sigue siendo la del YAML.
  */
 export function calcularEstado(
@@ -74,7 +87,7 @@ export function calcularEstado(
 		return 'proximament';
 	}
 	const cerradasEnLaBase = estadoRemoto !== undefined && !estadoRemoto.inscripcionesAbiertas;
-	if (cerradasEnLaBase || instante > Date.parse(estadoRemoto?.cierreEfectivo ?? inscripcion.cierre)) {
+	if (cerradasEnLaBase || instante > Date.parse(estadoRemoto?.cierreEfectivo ?? cierreEfectivo(inscripcion))) {
 		return 'tancades';
 	}
 	if (equiposPorCategoria !== undefined && todasCompletas(evento.categorias, equiposPorCategoria)) {
