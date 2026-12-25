@@ -138,6 +138,26 @@ describe('títulos y descripciones', () => {
 	});
 });
 
+describe('datos para compartir (Open Graph)', () => {
+	const meta = (html: string, propiedad: string) => html.match(new RegExp(`<meta property="${propiedad}" content="([^"]*)"`))?.[1];
+
+	it('cada página del sitemap lleva su URL canónica, su idioma y una imagen que existe', () => {
+		for (const ruta of rutasSitemap) {
+			const html = htmlDe(ruta);
+			assert.equal(meta(html, 'og:url'), canonica(html), ruta);
+			assert.equal(meta(html, 'og:locale'), ruta.startsWith('/es/') ? 'es_ES' : 'ca_ES', ruta);
+			assert.equal(meta(html, 'og:type'), 'website', ruta);
+			assert.ok(existsSync(join(DIST, new URL(meta(html, 'og:image')!).pathname)), `${ruta}: og:image`);
+		}
+	});
+
+	it('las páginas que no se indexan no llevan og:url', () => {
+		for (const ruta of ['/inscripcio/equip/', '/es/inscripcio/gestio/']) {
+			assert.equal(meta(htmlDe(ruta), 'og:url'), undefined, ruta);
+		}
+	});
+});
+
 describe('robots.txt en dist/', () => {
 	const robots = leerDist('robots.txt');
 
