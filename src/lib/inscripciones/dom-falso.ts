@@ -127,6 +127,9 @@ export class Nodo {
 	removeAttribute(nombre: string): void {
 		this.atributos.delete(nombre);
 	}
+	hasAttribute(nombre: string): boolean {
+		return this.atributos.has(nombre);
+	}
 	getAttribute(nombre: string): string | null {
 		return this.atributos.get(nombre) ?? null;
 	}
