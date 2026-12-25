@@ -39,7 +39,9 @@ const casilla = (id: string, name: string) =>
 const aviso = (atributo: string, texto = '') => oculto(el('div', { [atributo]: '' }, el('p', { 'data-texto-aviso': '' }, texto)));
 const botonEnviar = () =>
 	el('button', { 'data-boton-enviar': '', 'data-texto': 'Enviar', 'data-texto-ocupado': 'Enviant…' }, el('span', { 'data-texto-boton': '' }, 'Enviar'));
-const pantalla = (id: string, titulo: string) => oculto(el('section', { id }, el('h1', { id: `${id}-titulo` }, titulo)));
+const pantalla = (id: string, titulo: string, ...hijos: Nodo[]) => oculto(el('section', { id }, el('h1', { id: `${id}-titulo` }, titulo), ...hijos));
+/** Una frase que nombra el cierre, con el del build (20/12) y la plantilla para poner el de la vista pública. */
+const fraseCierre = (plantilla: string) => el('p', { 'data-plantilla-cierre': plantilla }, plantilla.replace('{fecha}', '20/12'));
 
 function variante(id: string, nombreCategoria: string, prefijo: string, propios: Nodo[]): Nodo {
 	return oculto(
@@ -73,7 +75,7 @@ function construirPagina(): Nodo {
 		el(
 			'div',
 			{ 'data-zona-formulario': '' },
-			el('div', { id: 'crear-explicacion' }),
+			el('div', { id: 'crear-explicacion' }, fraseCierre('Les inscripcions tanquen el {fecha}.')),
 			el(
 				'div',
 				{ 'data-crear-equipo': '' },
@@ -102,7 +104,7 @@ function construirPagina(): Nodo {
 					...CASILLAS.map((nombre) => casilla(`${juvenil}-${nombre}`, nombre)),
 				]),
 				variante(INFANTIL, 'Infantil/Cadet', infantil, [casilla(`${infantil}-privacidad-leida`, 'privacidadLeida')]),
-				pantalla('crear-pantalla-cerradas', 'Les inscripcions estan tancades'),
+				pantalla('crear-pantalla-cerradas', 'Les inscripcions estan tancades', fraseCierre('Es van tancar el {fecha}.')),
 				pantalla('crear-pantalla-categoria-completa', 'La categoria {categoria} està completa'),
 			),
 		),
@@ -149,6 +151,7 @@ async function montar({ plazas = conPlazas(), respuestas = [], busqueda = '' }: 
 	const raiz = construirPagina();
 	Nodo.raiz = raiz;
 	Nodo.enfocado = null;
+	let consultasDePlazas = 0;
 	const llamadas: Array<{ ruta: string; cuerpo: Record<string, any> }> = [];
 	const cliente: ClienteApi = {
 		llamar: async (ruta, cuerpo) => {
@@ -156,7 +159,7 @@ async function montar({ plazas = conPlazas(), respuestas = [], busqueda = '' }: 
 			return respuestas[llamadas.length - 1] ?? { ok: false, error: 'no_disponible' };
 		},
 	};
-	iniciarCrearEquipo(raiz as unknown as HTMLElement, { cliente, plazas: { obtenerPlazas: async () => plazas }, ahora: () => AHORA });
+	iniciarCrearEquipo(raiz as unknown as HTMLElement, { cliente, plazas: { obtenerPlazas: async () => (consultasDePlazas++, plazas) }, ahora: () => AHORA });
 	await tic();
 
 	const uno = (selector: string) => raiz.querySelector(selector)!;
@@ -177,6 +180,7 @@ async function montar({ plazas = conPlazas(), respuestas = [], busqueda = '' }: 
 		enviar,
 		escribir,
 		llamadas,
+		consultasDePlazas: () => consultasDePlazas,
 		marcar: (id: string, ...nombres: string[]) => nombres.forEach((nombre) => (formulario(id).querySelector(`[name="${nombre}"]`)!.checked = true)),
 		fecha: async (dia: string, mes: string, anyo: string) => {
 			escribir('fecha', { 'fecha-dia': dia, 'fecha-mes': mes, 'fecha-anyo': anyo });
@@ -240,6 +244,23 @@ describe('crear equipo · al cargar', () => {
 			assert.equal(p.formulario(JUVENIL).hidden, false);
 		});
 	}
+
+	it('cerradas tras una reapertura: dice la fecha de la vista pública y no la del build (FR-080)', async () => {
+		const p = await montar({ plazas: conPlazas(0, 0, { inscripcionesAbiertas: false, cierreEfectivo: '2026-12-02T23:59:00+01:00' }) });
+		assert.equal(p.uno('#crear-pantalla-cerradas').hidden, false);
+		assert.equal(p.uno('#crear-pantalla-cerradas p').textContent, 'Es van tancar el 02/12.');
+	});
+
+	it('abiertas con otro cierre: la explicación dice la fecha de la vista pública, con una sola consulta', async () => {
+		const p = await montar({ plazas: conPlazas(0, 0, { inscripcionesAbiertas: true, cierreEfectivo: '2026-12-23T23:59:00+01:00' }) });
+		assert.equal(p.uno('#crear-explicacion p').textContent, 'Les inscripcions tanquen el 23/12.');
+		assert.equal(p.consultasDePlazas(), 1);
+	});
+
+	it('si la vista no responde, se queda la fecha del build', async () => {
+		const p = await montar({ plazas: { tipo: 'error' } });
+		assert.equal(p.uno('#crear-explicacion p').textContent, 'Les inscripcions tanquen el 20/12.');
+	});
 });
 
 describe('crear equipo · la fecha del capitán', () => {

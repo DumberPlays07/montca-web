@@ -896,13 +896,6 @@ export function iniciarCrearEquipo(pagina: HTMLElement, opciones: OpcionesCrearE
 	let categoriaActual: VarianteCrearEquipo | null = null;
 	let fechaActual = '';
 
-	// La explicación y la pantalla de cerradas nombran el cierre: el de la vista pública, no el del build (FR-080).
-	void opciones.plazas.obtenerPlazas(pagina.dataset.torneo ?? '').then((resultado) => {
-		if (resultado.tipo === 'ok') {
-			pintarFrasesDeCierre(pagina, resultado.estado.cierreEfectivo);
-		}
-	});
-
 	function nombreDeCategoria(variante: VarianteCrearEquipo): string {
 		return variantes.get(variante)?.dataset.nombreCategoria ?? variante;
 	}
@@ -1044,14 +1037,22 @@ export function iniciarCrearEquipo(pagina: HTMLElement, opciones: OpcionesCrearE
 		raiz.querySelector<HTMLElement>('#crear-fecha-dia')?.focus();
 	});
 
-	/** Cerradas al cargar (diseno.md S1): se dice antes de rellenar nada. Si la fuente no responde, lo dirá el servidor. */
-	async function avisarSiEstanCerradas(): Promise<void> {
+	/**
+	 * Lo que dice la vista pública al cargar. La explicación y la pantalla de cerradas nombran su cierre, no el del
+	 * build (FR-080), y si ya están cerradas se dice antes de rellenar nada (diseno.md S1). Si no responde, la página
+	 * se queda con lo del build y lo dirá el servidor.
+	 */
+	async function aplicarVistaPublica(): Promise<void> {
 		const resultado = await opciones.plazas.obtenerPlazas(pagina.dataset.torneo ?? '');
-		if (resultado.tipo === 'ok' && inscripcionesCerradas(resultado.estado, ahora())) {
+		if (resultado.tipo !== 'ok') {
+			return;
+		}
+		pintarFrasesDeCierre(pagina, resultado.estado.cierreEfectivo);
+		if (inscripcionesCerradas(resultado.estado, ahora())) {
 			mostrarPantalla(raiz!.querySelector<HTMLElement>('#crear-pantalla-cerradas'));
 		}
 	}
-	void avisarSiEstanCerradas();
+	void aplicarVistaPublica();
 
 	function pintarErrores(variante: VarianteCrearEquipo, formulario: HTMLFormElement, campos: Record<string, string>): void {
 		const errores = erroresDeCamposCrearEquipo(lang, variante, campos).filter((error) => error.campo !== 'crear-fecha-dia');
