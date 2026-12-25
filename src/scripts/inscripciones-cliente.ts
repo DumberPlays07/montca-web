@@ -30,7 +30,7 @@ import { rellenar, t, textosInscripciones } from '../components/inscripciones/te
 import { FALLOS_DE_UN_CODIGO, MINUTOS_DE_UN_CODIGO } from '../components/inscripciones/textos-verificacion.ts';
 import { equiposPorCategoria, fechaEnMadrid, plazasCategoria } from '../lib/eventos/estado.ts';
 import { diaMes } from '../lib/eventos/fechas.ts';
-import type { FuentePlazas } from '../lib/eventos/fuente-plazas.ts';
+import type { EstadoRemoto, FuentePlazas } from '../lib/eventos/fuente-plazas.ts';
 import { LIMITES_POR_DEFECTO, categoriaPorAnio, categoriaPorFecha } from '../lib/inscripciones/categoria.ts';
 import { LONGITUD_MAXIMA_NOMBRE, limpiarNombre } from '../lib/inscripciones/normalizar.ts';
 import {
@@ -854,6 +854,11 @@ function limpiarErrores(formulario: ParentNode): void {
 	}
 }
 
+/** Si ya no se pueden crear equipos: cerradas en la base (a mano o por fecha) o pasado su cierre efectivo. */
+export function inscripcionesCerradas(estado: EstadoRemoto, ahora: Date): boolean {
+	return !estado.inscripcionesAbiertas || ahora.getTime() > Date.parse(estado.cierreEfectivo);
+}
+
 /**
  * Conecta la página «crear equipo»: paso de la fecha, las dos variantes, el envío a `POST /api/equipos`,
  * los errores por campo y las pantallas de estado. Todo el texto sale del HTML (lo dejó el build en el
@@ -1030,6 +1035,15 @@ export function iniciarCrearEquipo(pagina: HTMLElement, opciones: OpcionesCrearE
 		mostrar(raiz.querySelector('#crear-fecha-tramo'), true);
 		raiz.querySelector<HTMLElement>('#crear-fecha-dia')?.focus();
 	});
+
+	/** Cerradas al cargar (diseno.md S1): se dice antes de rellenar nada. Si la fuente no responde, lo dirá el servidor. */
+	async function avisarSiEstanCerradas(): Promise<void> {
+		const resultado = await opciones.plazas.obtenerPlazas(pagina.dataset.torneo ?? '');
+		if (resultado.tipo === 'ok' && inscripcionesCerradas(resultado.estado, ahora())) {
+			mostrarPantalla(raiz!.querySelector<HTMLElement>('#crear-pantalla-cerradas'));
+		}
+	}
+	void avisarSiEstanCerradas();
 
 	function pintarErrores(variante: VarianteCrearEquipo, formulario: HTMLFormElement, campos: Record<string, string>): void {
 		const errores = erroresDeCamposCrearEquipo(lang, variante, campos).filter((error) => error.campo !== 'crear-fecha-dia');
