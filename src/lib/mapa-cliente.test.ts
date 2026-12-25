@@ -8,6 +8,7 @@ import { Nodo, el } from './inscripciones/dom-falso.ts';
 
 const ALTO_VENTANA = 375;
 const ALTO_BARRA = 64;
+const ALTO_CABECERA = 56;
 
 type Medidas = { left?: number; top?: number; width?: number; height?: number };
 
@@ -24,8 +25,8 @@ function medir(nodo: Nodo, medidas: Medidas = {}): Nodo {
 	});
 }
 
-const panel = (atributo: string, id: string, ...hijos: Nodo[]) => {
-	const nodo = medir(el('div', { id, [atributo]: '' }, ...hijos, el('button', { 'data-cerrar': '' })), { width: 288, height: 250 });
+const panel = (atributo: string, id: string, alto: number, ...hijos: Nodo[]) => {
+	const nodo = medir(el('div', { id, [atributo]: '' }, ...hijos, el('button', { 'data-cerrar': '' })), { width: 288, height: alto });
 	nodo.hidden = true;
 	return nodo;
 };
@@ -34,9 +35,9 @@ let ejecucion = 0;
 
 /**
  * Pone el mapa en la página y ejecuta el script. Con `tarjeta` la viñeta va junto al punto (escritorio y móvil apaisado);
- * sin ella es el panel fijo del móvil. `topBoton` es la altura del botón en la ventana.
+ * sin ella es el panel fijo del móvil. `topBoton` y `topCaja` son la altura del botón y del mapa en la ventana.
  */
-async function abrirMapa({ tarjeta = true, topBoton = 100, barra = ALTO_BARRA, desliza = false } = {}) {
+async function abrirMapa({ tarjeta = true, topBoton = 100, topCaja = 0, altoPanel = 250, barra = ALTO_BARRA, desliza = false } = {}) {
 	const zona = { left: 300, top: topBoton, width: 44, height: 44 };
 	const datos = { 'data-lugar': 'Montcabrer', 'data-altura': '1.390 m', 'data-titulo': 'Repte 5 Cims', 'data-frase': 'Cinc cims.', 'data-destino': 'repte' };
 	const boton = medir(el('a', { class: 'boton', href: '/repte-5-cims/', ...datos }), zona);
@@ -46,13 +47,14 @@ async function abrirMapa({ tarjeta = true, topBoton = 100, barra = ALTO_BARRA, d
 	const vineta = panel(
 		'data-vineta',
 		'vineta-mapa',
+		altoPanel,
 		el('span', { 'data-vineta-lugar': '' }),
 		el('span', { 'data-vineta-con-altura': '' }, el('span', { 'data-vineta-altura': '' })),
 		el('span', { 'data-vineta-titulo': '' }),
 		el('p', { 'data-vineta-frase': '' }),
 		enlace,
 	);
-	const ficha = panel('data-ficha', 'ficha-mapa', el('span', { 'data-ficha-nombre': '' }), el('span', { class: 'con-altura' }, el('span', { 'data-ficha-altura': '' })));
+	const ficha = panel('data-ficha', 'ficha-mapa', altoPanel, el('span', { 'data-ficha-nombre': '' }), el('span', { class: 'con-altura' }, el('span', { 'data-ficha-altura': '' })));
 	const pista = el('p', { 'data-pista': '' });
 	pista.hidden = true;
 	const marco = Object.assign(el('div', { 'data-marco': '', 'data-centro-x': '76' }, boton, otro, pico), {
@@ -60,7 +62,7 @@ async function abrirMapa({ tarjeta = true, topBoton = 100, barra = ALTO_BARRA, d
 		clientWidth: 375,
 		scrollWidth: desliza ? 1000 : 375,
 	});
-	const caja = medir(el('div', { 'data-caja': '' }, marco, pista, vineta, ficha), { width: 896, height: 500 });
+	const caja = medir(el('div', { 'data-caja': '' }, marco, pista, vineta, ficha), { top: topCaja, width: 896, height: 500 });
 	const barraInferior = medir(el('nav', { class: 'barra-inferior' }), { height: barra });
 	const pagina = el('body', {}, el('div', { 'data-mapa-mariola': '', class: 'mapa' }, caja), barraInferior);
 	const subidas: number[] = [];
@@ -177,11 +179,16 @@ describe('mapa de Mariola · un solo panel', () => {
 
 describe('mapa de Mariola · que nada tape lo elegido', () => {
 	it('móvil apaisado: si la barra inferior tapa la tarjeta, sube la página justo hasta que se ve entera', async () => {
-		const p = await abrirMapa({ topBoton: 250 });
+		// El botón está cerca del borde de arriba del mapa: la tarjeta empieza en ese borde, a 200 px.
+		const p = await abrirMapa({ topCaja: 200, topBoton: 250 });
 		pulsar(p.boton);
-		const final = Number.parseFloat((p.vineta as Nodo & { style: CSSStyleDeclaration }).style.getPropertyValue('--vineta-arriba')) + 250;
-		assert.ok(final > ALTO_VENTANA - ALTO_BARRA, 'el caso parte de una tarjeta tapada');
-		assert.deepEqual(p.subidas, [final - (ALTO_VENTANA - ALTO_BARRA)]);
+		assert.deepEqual(p.subidas, [200 + 250 - (ALTO_VENTANA - ALTO_BARRA)]);
+	});
+
+	it('si la tarjeta no cabe entera, sube solo hasta la cabecera: la X no queda tapada', async () => {
+		const p = await abrirMapa({ topCaja: 100, topBoton: 150, altoPanel: 300 });
+		pulsar(p.boton);
+		assert.deepEqual(p.subidas, [100 - ALTO_CABECERA]);
 	});
 
 	it('si la tarjeta cabe, la página no se mueve', async () => {

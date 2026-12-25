@@ -108,7 +108,7 @@ function iniciar(raiz: HTMLElement): void {
 
 	/**
 	 * En el móvil apaisado la tarjeta puede quedar debajo de la barra inferior y taparle el enlace: sube la
-	 * página lo justo para que se vea entera (sin animación).
+	 * página lo justo para que se vea entera, sin meter la X debajo de la cabecera (sin animación).
 	 */
 	function dejarTarjetaALaVista(panel: HTMLElement): void {
 		if (!escritorio.matches) {
@@ -116,12 +116,13 @@ function iniciar(raiz: HTMLElement): void {
 		}
 		// Con `offsetHeight` y no con el rectángulo del panel, que la animación de entrada aún tiene encogido.
 		const arriba = Number.parseFloat(panel.style.getPropertyValue('--vineta-arriba'));
-		const final = caja.getBoundingClientRect().top + arriba + panel.offsetHeight;
+		const inicio = caja.getBoundingClientRect().top + arriba;
 		// La barra mide 0 en escritorio, donde no se enseña.
 		const altoBarra = document.querySelector<HTMLElement>('.barra-inferior')?.offsetHeight ?? 0;
-		const tapado = final - (window.innerHeight - altoBarra);
+		const tapado = inicio + panel.offsetHeight - (window.innerHeight - altoBarra);
+		const hastaLaCabecera = Math.max(0, inicio - ALTO_CABECERA_PX);
 		if (tapado > 0) {
-			window.scrollBy({ top: tapado, behavior: 'instant' });
+			window.scrollBy({ top: Math.min(tapado, hastaLaCabecera), behavior: 'instant' });
 		}
 	}
 
