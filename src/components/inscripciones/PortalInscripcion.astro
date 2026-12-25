@@ -100,6 +100,13 @@ const sinCodigo = estado === 'tancades' || estado === 'proximament';
 	.portal h1 {
 		margin: 0;
 		font-size: clamp(2rem, 1.5rem + 2vw, 3rem);
+		overflow-wrap: anywhere;
+	}
+
+	/* Ninguna pieza es más ancha que la página, aunque su palabra más larga no quepa (reflujo a 180 px). */
+	.portal > :global(*) {
+		min-width: 0;
+		max-width: 100%;
 	}
 
 	.vias {
@@ -117,6 +124,11 @@ const sinCodigo = estado === 'tancades' || estado === 'proximament';
 	.vias h2,
 	.vias p {
 		margin: 0;
+	}
+
+	.vias,
+	.recuperar {
+		overflow-wrap: anywhere;
 	}
 
 	.vias p {
