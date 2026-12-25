@@ -22,7 +22,7 @@ const BOTON_SOBRE_PANEL_PX = 16;
 const ALTO_CABECERA_PX = 56;
 
 /** Aire entre la tarjeta y la cabecera o la barra inferior. */
-const AIRE_TARJETA_PX = 8;
+const AIRE_TARJETA_PX = 4;
 
 /** Lo que hay que deslizar para dar el aviso por visto y quitarlo. */
 const UMBRAL_DESLIZAMIENTO_PX = 8;
