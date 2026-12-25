@@ -34,6 +34,8 @@ export interface EnlaceCorreo {
 export interface DatoConRotulo {
 	etiqueta: string;
 	valor: string;
+	/** El valor es una dirección absoluta: en el HTML se puede pulsar. */
+	esEnlace?: boolean;
 }
 
 export interface ContenidoCorreo {
@@ -123,6 +125,11 @@ function validar(contenido: ContenidoCorreo): void {
 	for (const enlace of enlaces) {
 		if (enlace !== undefined) {
 			comprobarEnlace(enlace.url);
+		}
+	}
+	for (const dato of [...(contenido.bloqueClave ?? []), ...(contenido.detalles ?? [])]) {
+		if (typeof dato !== 'string' && dato.esEnlace) {
+			comprobarEnlace(dato.valor);
 		}
 	}
 }
@@ -215,8 +222,12 @@ function fila(estilo: string, interior: string): string {
 }
 
 /** Una línea por dato. `user-select:all` (donde el programa lo respete) selecciona el valor entero sin el rótulo. */
-function datoEnHtml({ etiqueta, valor }: DatoConRotulo): string {
-	return `<div><strong>${escapar(etiqueta)}:</strong> <span style="user-select:all;">${escapar(valor)}</span></div>`;
+function datoEnHtml({ etiqueta, valor, esEnlace }: DatoConRotulo): string {
+	const texto = escapar(valor);
+	const interior = esEnlace
+		? `<a href="${texto}" style="color:${VERD_BOSC};text-decoration:underline;word-break:break-all;">${texto}</a>`
+		: texto;
+	return `<div><strong>${escapar(etiqueta)}:</strong> <span style="user-select:all;">${interior}</span></div>`;
 }
 
 function enlaceDeTexto(enlace: EnlaceCorreo): string {
@@ -387,13 +398,13 @@ export function construirC1(datos: DatosC1): CorreoConstruido {
 		titulo: rellenar(textos.titulo_c1, { equipo: datos.equipo.nombre }),
 		vistaPrevia: rellenar(textos.c1_vista_previa, { equipo: datos.equipo.nombre }),
 		introduccion: textos.c1_intro,
-		bloqueClave: [{ etiqueta: textos.c1_codigo, valor: codigoEnGrupos }],
+		bloqueClave: [
+			{ etiqueta: textos.c1_codigo, valor: codigoEnGrupos },
+			{ etiqueta: textos.c1_enlace_invitacion, valor: datos.enlaceInvitacion, esEnlace: true },
+		],
 		codigoSecreto: datos.codigo,
 		accionPrincipal: esInfantil ? { texto: textos.boton_inscribir_capitan, url: datos.enlaceInvitacion } : undefined,
-		enlaces: [
-			{ texto: textos.c1_enlace_invitacion, url: datos.enlaceInvitacion },
-			{ texto: textos.boton_abrir_panel, url: datos.enlaceGestion },
-		],
+		enlaces: [{ texto: textos.boton_abrir_panel, url: datos.enlaceGestion }],
 		detalles: [
 			{ etiqueta: textos.detalle_equipo, valor: datos.equipo.nombre },
 			{ etiqueta: textos.detalle_categoria, valor: categoria },
