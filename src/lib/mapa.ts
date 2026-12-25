@@ -277,19 +277,25 @@ const MARGEN_COLA_PX = 16;
  * por arriba ni por abajo. Devuelve también de qué lado queda respecto al pico y a qué altura de la
  * tarjeta está el pico (`colaY`), para que el piquito de la viñeta siga apuntando a él aunque la
  * tarjeta se haya subido o bajado.
+ *
+ * `visible` es la franja del mapa que se ve entre la cabecera y la barra inferior, en píxeles de la caja: la
+ * tarjeta no sale de ella. Si no cabe entera manda el borde de arriba, donde está el botón de cerrar.
  */
 export function colocarFicha(entrada: {
 	pico: { x: number; y: number };
 	caja: { ancho: number; alto: number };
 	ficha: { ancho: number; alto: number };
 	margen: number;
+	visible?: { desde: number; hasta: number };
 }): { izquierda: number; arriba: number; lado: 'derecha' | 'izquierda'; colaY: number } {
-	const { pico, caja, ficha, margen } = entrada;
+	const { pico, caja, ficha, margen, visible = { desde: 0, hasta: caja.alto } } = entrada;
 	const aLaDerecha = pico.x + margen + ficha.ancho <= caja.ancho;
 	const izquierdaDeseada = aLaDerecha ? pico.x + margen : pico.x - margen - ficha.ancho;
 	const izquierda = Math.max(0, Math.min(izquierdaDeseada, caja.ancho - ficha.ancho));
 	const arribaDeseada = pico.y - ficha.alto / 2;
-	const arriba = Math.max(0, Math.min(arribaDeseada, caja.alto - ficha.alto));
+	const arribaMinima = Math.max(0, visible.desde);
+	const arribaMaxima = Math.min(caja.alto, visible.hasta) - ficha.alto;
+	const arriba = Math.max(arribaMinima, Math.min(arribaDeseada, arribaMaxima));
 	const colaY = Math.max(MARGEN_COLA_PX, Math.min(pico.y - arriba, ficha.alto - MARGEN_COLA_PX));
 	return { izquierda, arriba, lado: aLaDerecha ? 'derecha' : 'izquierda', colaY };
 }

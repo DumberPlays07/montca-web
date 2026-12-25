@@ -18,8 +18,11 @@ const HUECO_VINETA_PX = 30;
 /** Aire entre el botón elegido y el panel de la viñeta en el móvil. */
 const BOTON_SOBRE_PANEL_PX = 16;
 
-/** Alto de la cabecera fija (3,5rem): el botón no debe subir por debajo de ella. */
+/** Alto de la cabecera fija (3,5rem): ni el botón ni la tarjeta deben quedar debajo de ella. */
 const ALTO_CABECERA_PX = 56;
+
+/** Aire entre la tarjeta y la cabecera o la barra inferior. */
+const AIRE_TARJETA_PX = 8;
 
 /** Lo que hay que deslizar para dar el aviso por visto y quitarlo. */
 const UMBRAL_DESLIZAMIENTO_PX = 8;
@@ -72,6 +75,8 @@ function iniciar(raiz: HTMLElement): void {
 		}
 		const cajaRect = caja.getBoundingClientRect();
 		const controlRect = control.getBoundingClientRect();
+		// En escritorio la barra inferior no se enseña y mide 0.
+		const altoBarra = document.querySelector<HTMLElement>('.barra-inferior')?.offsetHeight ?? 0;
 		const sitio = colocarFicha({
 			pico: {
 				x: controlRect.left + controlRect.width / 2 - cajaRect.left,
@@ -80,6 +85,10 @@ function iniciar(raiz: HTMLElement): void {
 			caja: { ancho: cajaRect.width, alto: cajaRect.height },
 			ficha: { ancho: panel.offsetWidth, alto: panel.offsetHeight },
 			margen: HUECO_VINETA_PX,
+			visible: {
+				desde: ALTO_CABECERA_PX + AIRE_TARJETA_PX - cajaRect.top,
+				hasta: window.innerHeight - altoBarra - AIRE_TARJETA_PX - cajaRect.top,
+			},
 		});
 		panel.style.setProperty('--vineta-izquierda', `${sitio.izquierda}px`);
 		panel.style.setProperty('--vineta-arriba', `${sitio.arriba}px`);

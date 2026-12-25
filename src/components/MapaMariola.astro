@@ -1028,6 +1028,20 @@ const visible = 1 - RECORTE_SUPERIOR - RECORTE_INFERIOR;
 		}
 	}
 
+	/* Móvil apaisado: entre la cabecera y la barra inferior quedan unos 240 px. Más ancha y con menos aire, la
+	   tarjeta más larga (Morro del Porc) cabe entera, con la X y «Entra» a la vista. */
+	@media (max-height: 30rem) and (max-width: 63.99rem) and (orientation: landscape) {
+		.vineta {
+			width: 20rem;
+			padding: var(--espacio-3) var(--espacio-4);
+		}
+
+		.vineta-frase {
+			margin: var(--espacio-1) 0 var(--espacio-2);
+			font-size: 0.875rem;
+		}
+	}
+
 	@media (min-width: 64rem) {
 		/* 22rem: cabe el título más largo ('Alt de la Codolla · 1.167 m') en una línea. */
 		.vineta {
