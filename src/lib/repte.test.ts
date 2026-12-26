@@ -47,6 +47,16 @@ describe('Repte 5 Cims', () => {
 		}
 	});
 
+	it('no da por hecho que haya empezado: ni puntos de sellado puestos ni Passaport a la venta', () => {
+		assert.match(textosRepte.ca.avisoPendiente, /^El Repte encara no ha començat/);
+		assert.match(textosRepte.es.avisoPendiente, /^El Repte todavía no ha empezado/);
+		for (const lang of IDIOMAS) {
+			for (const frase of frases(textosRepte[lang])) {
+				assert.doesNotMatch(frase, /(^|[\s.,:])(hi ha|hay|es compra|se compra|compres|compras|segelles|sellas|puges|subes|es puja|se sube)([\s.,:]|$)/i, frase);
+			}
+		}
+	});
+
 	it('dice qué falta por anunciar: cims, fechas y precio', () => {
 		assert.match(textosRepte.ca.avisoPendiente, /cims.*dates.*preu/);
 		assert.match(textosRepte.es.avisoPendiente, /cimas.*fechas.*precio/);

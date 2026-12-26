@@ -41,6 +41,7 @@ const destinos = ['actividades', 'eventos', 'contacto'] as const;
 				<h1>{titulo}</h1>
 				<p class="lema">{textos.lema}</p>
 				<p class="intro">{textos.intro}</p>
+				<p class="aviso">{textos.avisoPendiente}</p>
 				<a
 					class="boton-contacto"
 					href={whatsapp ?? `mailto:${CORREO_CONTACTO}`}
@@ -67,8 +68,6 @@ const destinos = ['actividades', 'eventos', 'contacto'] as const;
 				<p class="passaport-peu">{textos.passaportPie}</p>
 			</div>
 		</div>
-
-		<p class="aviso">{textos.avisoPendiente}</p>
 
 		<section aria-labelledby="repte-pasos">
 			<h2 id="repte-pasos">{textos.tituloPasos}</h2>
@@ -172,7 +171,7 @@ const destinos = ['actividades', 'eventos', 'contacto'] as const;
 		gap: var(--espacio-2);
 		max-width: 100%;
 		min-height: 3rem;
-		margin-top: var(--espacio-6);
+		margin-top: var(--espacio-4);
 		/* Menos relleno por debajo de 480 px: a 180 px «Pregunta» no se parte. */
 		padding: var(--espacio-2) clamp(var(--espacio-2), 5vw, var(--espacio-6));
 		background: var(--color-verd-bosc);
@@ -265,7 +264,8 @@ const destinos = ['actividades', 'eventos', 'contacto'] as const;
 
 	/* Pedra: el plano de los avisos de lo que falta por anunciar (DESIGN.md, Tertiary). */
 	.aviso {
-		margin-top: var(--espacio-8);
+		max-width: 40rem;
+		margin-top: var(--espacio-4);
 		padding: var(--espacio-4);
 		background: var(--color-pedra);
 		border-radius: var(--radio-boton);
