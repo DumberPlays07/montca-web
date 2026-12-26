@@ -1,0 +1,169 @@
+---
+/**
+ * Una actividad en una lista (spec 004, FR-021). Las publicadas llevan dos enlaces separados: su página y «Demana
+ * pressupost», para llegar al formulario en tres toques desde el mapa. En «Pròximament», texto sin enlaces.
+ */
+import type { CollectionEntry } from 'astro:content';
+import { rutaActividad } from '../../lib/actividades/rutas';
+import { enlaceSolicitud, formularioDisponible } from '../../lib/solicitudes/disponible';
+import Icono from '../Icono.astro';
+import { type Idioma, ruta } from '../textos-navegacion';
+import { t } from './textos-actividades';
+
+interface Props {
+	lang: Idioma;
+	actividad: CollectionEntry<'actividades'>;
+	/** Solo el nombre y el público, sin «Demana pressupost»: para las relacionadas. */
+	breve?: boolean;
+	/** El título del grupo ya dice el nombre: aquí queda solo para lector de pantalla y manda la frase. */
+	nombreEnTitulo?: boolean;
+}
+
+const { lang, actividad, breve = false, nombreEnTitulo = false } = Astro.props;
+const { nombre, frase, publico, grupo } = actividad.data;
+const href = rutaActividad(lang, actividad);
+const Etiqueta = href === null ? 'div' : 'a';
+const presupuesto = enlaceSolicitud(ruta(lang, 'contacto'), { activitat: actividad.id }, formularioDisponible(process.env));
+---
+
+<div class="actividad">
+	<Etiqueta class="fila" href={href ?? undefined}>
+		<span class="texto">
+			{nombreEnTitulo ? <span class="solo-lector">{nombre[lang]}: </span> : <span class="nombre">{nombre[lang]}</span>}
+			{href === null && <span class="proximament">{t(lang, 'proximament')}</span>}
+			{!breve && <span class:list={[nombreEnTitulo ? 'nombre' : 'frase']}>{frase[lang]}</span>}
+			<span class="datos">
+				<span>{publico[lang]}</span>
+				{!breve && grupo && <span class="punt" aria-hidden="true"></span>}
+				{!breve && grupo && <><span class="solo-lector">, </span><span>{grupo[lang]}</span></>}
+			</span>
+		</span>
+		{href !== null && <Icono nombre="seguir" />}
+	</Etiqueta>
+	{
+		href !== null && !breve && (
+			<a class="pressupost" href={presupuesto}>
+				{t(lang, 'demanaPressupost')}
+				<span class="solo-lector">: {nombre[lang]}</span>
+			</a>
+		)
+	}
+</div>
+
+<style>
+	/* La fila tiene 8 px de relleno para el hover; se compensan para que el texto quede alineado con el título. */
+	.actividad {
+		margin-inline: calc(-1 * var(--espacio-2));
+	}
+
+	.fila {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: var(--espacio-3);
+		min-height: var(--zona-tactil);
+		padding: var(--espacio-4) var(--espacio-2);
+		color: var(--color-tinta);
+		text-decoration: none;
+		border-radius: var(--radio-senal);
+		transition: background-color var(--transicion);
+	}
+
+	a.fila:hover,
+	a.fila:active {
+		background: var(--color-herba-clara);
+	}
+
+	.texto {
+		display: grid;
+		gap: var(--espacio-1);
+		min-width: 0;
+		overflow-wrap: anywhere;
+	}
+
+	.nombre {
+		color: var(--color-verd-bosc);
+		font-size: clamp(1rem, 8vw, 1.25rem);
+		font-weight: 800;
+		line-height: 1.25;
+		text-wrap: balance;
+	}
+
+	a.fila:hover .nombre {
+		text-decoration: underline;
+		text-decoration-thickness: 2px;
+		text-underline-offset: 0.15em;
+	}
+
+	.frase {
+		max-width: 42rem;
+		line-height: 1.5;
+		text-wrap: pretty;
+	}
+
+	.datos {
+		color: var(--color-verd-bosc);
+		font-size: 1rem;
+		font-weight: 600;
+		line-height: 1.4;
+	}
+
+	/* Punto dibujado con CSS (DESIGN.md, Floating Dot Rule). */
+	.punt {
+		display: inline-block;
+		width: 0.14em;
+		height: 0.14em;
+		margin: 0 0.5em;
+		background: currentColor;
+		vertical-align: middle;
+	}
+
+	/* Pedra: el plano de lo que aún no está (DESIGN.md, Tertiary). */
+	.proximament {
+		justify-self: start;
+		padding: 2px var(--espacio-2);
+		background: var(--color-pedra);
+		color: var(--color-verd-bosc);
+		font-size: 0.875rem;
+		font-weight: 600;
+		border-radius: var(--radio-senal);
+	}
+
+	.fila :global(.icono) {
+		flex-shrink: 0;
+		color: var(--color-verd-bosc);
+	}
+
+	/* Botón «Señal» (DESIGN.md): la acción principal de la fila es abrir la actividad. */
+	.pressupost {
+		display: inline-flex;
+		align-items: center;
+		min-height: var(--zona-tactil);
+		margin: 0 var(--espacio-2) var(--espacio-4);
+		padding: var(--espacio-1) var(--espacio-4);
+		border: 1px solid var(--color-verd-fulla);
+		border-radius: var(--radio-boton);
+		color: var(--color-verd-bosc);
+		font-weight: 600;
+		text-decoration: none;
+		transition: background-color var(--transicion);
+	}
+
+	.pressupost:hover,
+	.pressupost:active {
+		background: var(--color-herba-clara);
+	}
+
+	@media (min-width: 64rem) {
+		.actividad:has(.pressupost) {
+			display: grid;
+			grid-template-columns: minmax(0, 1fr) auto;
+			align-items: center;
+			gap: var(--espacio-4);
+		}
+
+		.pressupost {
+			margin: 0 var(--espacio-2) 0 0;
+		}
+	}
+</style>

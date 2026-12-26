@@ -1,24 +1,10 @@
 /**
  * Textos de la página Escoles i AMPA (B-11), con tuteo.
  *
- * Las actividades son las del catálogo 2026-27 de `docs/info-montca.md` (formatos F1 a F3, las que
- * Montca hace para un grupo), con sus edades y aforos tal cual. Sin precios ni fechas: Montca no los
- * ha cerrado. Montca Repte (por libre) y los formatos marcados como «Pròximament» en el catálogo
- * (Montca Camp e intermediación) no salen.
+ * Las actividades no viven aquí: salen de `src/content/actividades/` (spec 004, FR-005).
  * Las preguntas frecuentes no viven aquí: van en `src/data/preguntas-escoles-ampa.json`.
  */
 import type { Idioma } from './textos-navegacion';
-
-export interface ActividadGrupo {
-	nombre: string;
-	/** Formato del catálogo al que pertenece. */
-	formato: string;
-	descripcion: string;
-	/** A quién va, tal como lo dice el catálogo. */
-	publico: string;
-	/** Tamaño del grupo. */
-	grupo: string;
-}
 
 export const textosEscoles = {
 	ca: {
@@ -45,45 +31,6 @@ export const textosEscoles = {
 			eventos: 'Torneigs i dates obertes a tothom.',
 			contacto: 'WhatsApp i correu.',
 		},
-		actividades: [
-			{
-				nombre: 'Scape Room Castell',
-				formato: 'Activitats Montca',
-				descripcion:
-					'Proves pel recorregut que donen recompenses. Al castell, cal resoldre un misteri amb tot el que heu aconseguit.',
-				publico: 'Famílies i xiquets',
-				grupo: 'De 10 a 30 persones',
-			},
-			{
-				nombre: 'Últim Refugi',
-				formato: 'Activitats Montca',
-				descripcion: "Gimcana de proves de supervivència en muntanya: te'n portes les tècniques apreses.",
-				publico: 'Famílies i xiquets',
-				grupo: 'De 10 a 30 persones',
-			},
-			{
-				nombre: 'Dia de Campament',
-				formato: 'Activitats Montca',
-				descripcion: 'Un dia de campament condensat, amb una història que fila tota la jornada. Ho adaptem a cada grup.',
-				publico: 'Xiquets de 8 a 16 anys',
-				grupo: 'De 10 a 40 persones',
-			},
-			{
-				nombre: 'Rutes temàtiques',
-				formato: 'Montca Rutes',
-				descripcion:
-					'Nocturna amb estrelles, geocaching, històrica o de plantes per a licors casolans. Animació durant tota la ruta i menjar o beguda per a tothom.',
-				publico: "Xiquets, joves o adults (cada ruta, per a una franja d'edat)",
-				grupo: 'De 5 a 20 persones',
-			},
-			{
-				nombre: 'Torneigs i jornades esportives',
-				formato: 'Montca Sports',
-				descripcion: 'Es competeix per equips.',
-				publico: 'Xiquets, o joves i adults (en versions separades)',
-				grupo: 'Equips de 5 a 12 persones, mínim 4 equips',
-			},
-		] satisfies ActividadGrupo[],
 	},
 	es: {
 		descripcion:
@@ -109,44 +56,5 @@ export const textosEscoles = {
 			eventos: 'Torneos y fechas abiertas a todo el mundo.',
 			contacto: 'WhatsApp y correo.',
 		},
-		actividades: [
-			{
-				nombre: 'Scape Room Castell',
-				formato: 'Activitats Montca',
-				descripcion:
-					'Pruebas por el recorrido que dan recompensas. En el castillo hay que resolver un misterio con todo lo conseguido.',
-				publico: 'Familias y niños',
-				grupo: 'De 10 a 30 personas',
-			},
-			{
-				nombre: 'Últim Refugi',
-				formato: 'Activitats Montca',
-				descripcion: 'Gymkana de pruebas de supervivencia en montaña: te llevas las técnicas aprendidas.',
-				publico: 'Familias y niños',
-				grupo: 'De 10 a 30 personas',
-			},
-			{
-				nombre: 'Dia de Campament',
-				formato: 'Activitats Montca',
-				descripcion: 'Un día de campamento condensado, con una historia que hila toda la jornada. Lo adaptamos a cada grupo.',
-				publico: 'Niños de 8 a 16 años',
-				grupo: 'De 10 a 40 personas',
-			},
-			{
-				nombre: 'Rutas temáticas',
-				formato: 'Montca Rutes',
-				descripcion:
-					'Nocturna con estrellas, geocaching, histórica o de plantas para licores caseros. Animación durante toda la ruta y comida o bebida para todos.',
-				publico: 'Niños, jóvenes o adultos (cada ruta, para una franja de edad)',
-				grupo: 'De 5 a 20 personas',
-			},
-			{
-				nombre: 'Torneos y jornadas deportivas',
-				formato: 'Montca Sports',
-				descripcion: 'Se compite por equipos.',
-				publico: 'Niños, o jóvenes y adultos (en versiones separadas)',
-				grupo: 'Equipos de 5 a 12 personas, mínimo 4 equipos',
-			},
-		] satisfies ActividadGrupo[],
 	},
 } as const satisfies Record<Idioma, unknown>;

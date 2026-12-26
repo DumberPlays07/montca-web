@@ -1,0 +1,454 @@
+---
+/**
+ * Página de una actividad y de Montca Rutes (spec 004). La primera pantalla lleva nombre, qué es, público, grupo y las
+ * dos vías con el mismo tamaño (FR-013, FR-014). Lo propio de cada una va debajo: el recorrido de la Scape Room como
+ * una senda con marcas, y los temas de las rutas como las tablas de un poste.
+ *
+ * Los datos que Montca aún no ha dado (precio, duración, fotos…) salen al añadirlos al YAML, sin tocar este archivo.
+ */
+import { type CollectionEntry, getCollection } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { fraseFaltan } from '../../lib/actividades/faltan';
+import { textoPrecio } from '../../lib/actividades/precio';
+import { enlaceSolicitud, formularioDisponible } from '../../lib/solicitudes/disponible';
+import { WHATSAPP_NUMERO, urlWhatsapp } from '../contacto';
+import EnlaceVolver from '../EnlaceVolver.astro';
+import ComArribar from '../eventos/ComArribar.astro';
+import Foto from '../Foto.astro';
+import Icono from '../Icono.astro';
+import { IMAGEN_COMPARTIR_POR_DEFECTO } from '../imagen-compartir';
+import { rellenar } from '../textos-eventos';
+import { type Idioma, ruta, t as tNavegacion } from '../textos-navegacion';
+import FilaActividad from './FilaActividad.astro';
+import { t } from './textos-actividades';
+
+interface Props {
+	lang: Idioma;
+	actividad: CollectionEntry<'actividades'>;
+}
+
+const { lang, actividad } = Astro.props;
+const { data, id } = actividad;
+const titulo = data.nombre[lang];
+const whatsapp = urlWhatsapp(lang, WHATSAPP_NUMERO, rellenar(t(lang, 'mensajeWhatsapp'), { actividad: titulo }));
+const presupuesto = enlaceSolicitud(ruta(lang, 'contacto'), { activitat: id }, formularioDisponible(process.env));
+const actividades = await getCollection('actividades');
+// Que existan lo comprueba `npm run generar:actividades` antes del build.
+const relacionadas = data.relacionadas.flatMap((otra) => actividades.filter((candidata) => candidata.id === otra));
+// Con recorrido o temas, la descripción repetiría lo que cuentan ellos: basta la frase.
+const queEs = data.recorrido || data.temas ? data.frase[lang] : data.descripcion[lang];
+const faltan = fraseFaltan(lang, data);
+const imagen = data.fotos ? { src: data.fotos[0].archivo, alt: data.fotos[0].alt } : IMAGEN_COMPARTIR_POR_DEFECTO;
+const datos = [
+	{ nombre: t(lang, 'perA'), valor: data.publico[lang] },
+	{ nombre: t(lang, 'grup'), valor: data.grupo?.[lang] },
+	{ nombre: t(lang, 'duracio'), valor: data.duracion?.[lang] },
+	{ nombre: t(lang, 'preu'), valor: data.precio && textoPrecio(lang, data.precio) },
+	{ nombre: t(lang, 'lloc'), valor: data.lugar?.[lang] },
+].filter(({ valor }) => valor !== undefined);
+const listas = [
+	{ id: 'inclou', titulo: t(lang, 'inclou'), elementos: data.incluye },
+	{ id: 'portar', titulo: t(lang, 'quePortar'), elementos: data.llevar },
+];
+---
+
+<BaseLayout
+	title={`${titulo} · Montca Actiu`}
+	description={data.descripcion[lang]}
+	image={imagen.src}
+	imageAlt={imagen.alt}
+	lang={lang}
+>
+	<main class="pagina-actividad">
+		<EnlaceVolver lang={lang} href={ruta(lang, 'actividades')} />
+		<h1>{titulo}</h1>
+		<p class="frase">{queEs}</p>
+
+		<dl class="datos">
+			{
+				datos.map(({ nombre, valor }) => (
+					<div>
+						<dt>{nombre}</dt>
+						<dd>{valor}</dd>
+					</div>
+				))
+			}
+		</dl>
+
+		<div class="acciones">
+			{
+				whatsapp !== null && (
+					<a class="boton" href={whatsapp} target="_blank" rel="noopener">
+						<Icono nombre="whatsapp" />
+						<span>{t(lang, 'preguntaWhatsapp')}</span>
+						<span class="solo-lector"> ({t(lang, 'nuevaPestana')})</span>
+					</a>
+				)
+			}
+			<a class="boton" href={presupuesto}>
+				<span>{t(lang, 'demanaPressupost')}</span>
+				<Icono nombre="seguir" />
+			</a>
+		</div>
+
+		{faltan !== null && <p class="aviso">{faltan}</p>}
+
+		{
+			data.recorrido && (
+				<section aria-labelledby="recorregut">
+					<h2 id="recorregut">{t(lang, 'recorregut')}</h2>
+					<ol class="senda">
+						{data.recorrido.map((hito) => (
+							<li>
+								<h3>{hito.nombre[lang]}</h3>
+								<p>{hito.texto[lang]}</p>
+							</li>
+						))}
+					</ol>
+				</section>
+			)
+		}
+
+		{
+			data.temas && (
+				<section aria-labelledby="temes">
+					<h2 id="temes">{t(lang, 'temes')}</h2>
+					<ul class="poste">
+						{data.temas.map((tema) => (
+							<li>
+								<span>
+									{tema.nombre[lang]}
+									{tema.frase && <span class="tema-detalle">{tema.frase[lang]}</span>}
+									{tema.publico && <span class="tema-detalle">{tema.publico[lang]}</span>}
+								</span>
+							</li>
+						))}
+					</ul>
+					<p>{t(lang, 'edatRutes')}</p>
+				</section>
+			)
+		}
+
+		{
+			listas.map(
+				({ id: idLista, titulo: tituloLista, elementos }) =>
+					elementos && (
+						<section aria-labelledby={idLista}>
+							<h2 id={idLista}>{tituloLista}</h2>
+							<ul class="detalles">
+								{elementos.map((elemento) => (
+									<li>{elemento[lang]}</li>
+								))}
+							</ul>
+						</section>
+					),
+			)
+		}
+
+		{
+			data.puntoEncuentro && (
+				<section aria-labelledby="punt">
+					<h2 id="punt">{t(lang, 'puntTrobada')}</h2>
+					<ComArribar lang={lang} lugar={data.puntoEncuentro} />
+				</section>
+			)
+		}
+
+		{
+			data.fotos && (
+				<section aria-labelledby="fotos">
+					<h2 id="fotos">{t(lang, 'fotos')}</h2>
+					<ul class="fotos">
+						{data.fotos.map((foto) => (
+							<li>
+								<Foto src={foto.archivo} alt={foto.alt} lang={lang} ancho={640} />
+							</li>
+						))}
+					</ul>
+				</section>
+			)
+		}
+
+		<section aria-labelledby="relacionades">
+			<h2 id="relacionades">{t(lang, 'relacionades')}</h2>
+			<ul class="lista">
+				{
+					relacionadas.map((otra) => (
+						<li>
+							<FilaActividad lang={lang} actividad={otra} breve />
+						</li>
+					))
+				}
+				{
+					(['agenda', 'contacto'] as const).map((clave) => (
+						<li>
+							<a class="enlace" href={ruta(lang, clave)}>
+								{tNavegacion(lang, clave)}
+								<Icono nombre="seguir" />
+							</a>
+						</li>
+					))
+				}
+			</ul>
+		</section>
+	</main>
+</BaseLayout>
+
+<style>
+	.pagina-actividad {
+		max-width: var(--ancho-maximo);
+		margin: 0 auto;
+		padding: var(--espacio-3) var(--margen-lateral) var(--espacio-12);
+	}
+
+	.pagina-actividad > :not(h1) {
+		max-width: 40rem;
+	}
+
+	h1 {
+		margin: var(--espacio-1) 0 0;
+		/* 15vw: a 180 px el título cabe entera; desde 240 px manda el tamaño Display. */
+		font-size: min(15vw, clamp(2.25rem, 1.5rem + 3vw, 3.5rem));
+		line-height: 1.05;
+		letter-spacing: -0.01em;
+	}
+
+	p {
+		margin: 0;
+		font-size: 1.125rem;
+		line-height: 1.5;
+		text-wrap: pretty;
+	}
+
+	.frase {
+		margin-top: var(--espacio-3);
+	}
+
+	/* ---- Para quién y cuántos: lo que se busca primero. ---- */
+	.datos {
+		margin: var(--espacio-4) 0 0;
+		padding: var(--espacio-1) var(--espacio-4);
+		background: var(--color-herba-clara);
+		border-radius: var(--radio-boton);
+	}
+
+	.datos > div {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0 var(--espacio-3);
+		padding: var(--espacio-2) 0;
+	}
+
+	.datos > div + div {
+		border-top: 1px solid var(--color-linea);
+	}
+
+	.datos dt {
+		min-width: 3.5rem;
+		color: var(--color-verd-bosc);
+	}
+
+	.datos dd {
+		margin: 0;
+		font-weight: 600;
+	}
+
+	/* ---- Las dos vías, del mismo tamaño y color (PRODUCT.md: pesan lo mismo). ---- */
+	.acciones {
+		display: grid;
+		grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
+		gap: var(--espacio-3);
+		margin-top: var(--espacio-4);
+	}
+
+	.boton {
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		gap: var(--espacio-2);
+		min-height: 3rem;
+		padding: var(--espacio-2);
+		font-size: 1.125rem;
+		font-weight: 600;
+		text-align: center;
+		background: var(--color-verd-bosc);
+		color: var(--color-boira);
+		text-decoration: none;
+		border-radius: var(--radio-boton);
+		transition:
+			background-color var(--transicion),
+			transform var(--duracion-rapida) var(--curva-salida);
+	}
+
+	.boton:hover,
+	.boton:active {
+		background: var(--color-tinta);
+		text-decoration: underline;
+		text-decoration-thickness: 2px;
+	}
+
+	.boton:active {
+		transform: scale(var(--escala-pulsado));
+	}
+
+	.aviso {
+		margin-top: var(--espacio-6);
+		padding: var(--espacio-4);
+		background: var(--color-pedra);
+		border-radius: var(--radio-boton);
+		font-size: 1rem;
+	}
+
+	section {
+		margin-top: var(--espacio-12);
+	}
+
+	h2 {
+		margin: 0 0 var(--espacio-4);
+		font-size: clamp(1.5rem, 1.25rem + 1vw, 2rem);
+		line-height: 1.15;
+	}
+
+	h3 {
+		margin: 0;
+		font-size: clamp(1rem, 9vw, 1.25rem);
+		line-height: 1.25;
+	}
+
+	/* ---- El recorrido: una senda a trazos con una marca de pintura en cada hito. ---- */
+	.senda {
+		margin: 0;
+		padding: 0;
+		list-style: none;
+	}
+
+	.senda li {
+		position: relative;
+		padding: 0 0 var(--espacio-6) clamp(2.25rem, 13vw, var(--espacio-12));
+	}
+
+	.senda li:last-child {
+		padding-bottom: 0;
+	}
+
+	.senda li::before {
+		content: '';
+		position: absolute;
+		top: 0.5rem;
+		left: 0;
+		width: 1.75rem;
+		height: 0.5rem;
+		background: var(--color-verd-bosc);
+	}
+
+	.senda li:not(:last-child)::after {
+		content: '';
+		position: absolute;
+		top: 1.5rem;
+		bottom: 0;
+		left: calc(0.875rem - 1px);
+		border-left: 2px dashed var(--color-verd-fulla);
+	}
+
+	/* ---- Los temas: las tablas de un poste, que apuntan a un lado y a otro. ---- */
+	.poste {
+		position: relative;
+		display: grid;
+		gap: var(--espacio-3);
+		margin: 0 0 var(--espacio-6);
+		padding: var(--espacio-2) 0 var(--espacio-6);
+		list-style: none;
+	}
+
+	.poste::before {
+		content: '';
+		position: absolute;
+		top: 0;
+		bottom: 0;
+		left: 50%;
+		width: 0.75rem;
+		margin-left: -0.375rem;
+		background: var(--color-verd-fulla);
+		border-radius: 2px 2px 0 0;
+	}
+
+	.poste li {
+		position: relative;
+		display: flex;
+		align-items: center;
+		width: 88%;
+		min-height: 3.5rem;
+		padding: var(--espacio-2) 1.5rem var(--espacio-2) clamp(var(--espacio-2), 4vw, var(--espacio-4));
+		background: var(--color-verd-bosc);
+		clip-path: polygon(0 0, calc(100% - 1.25rem) 0, 100% 50%, calc(100% - 1.25rem) 100%, 0 100%);
+		color: var(--color-boira);
+		font-size: clamp(0.9375rem, 7vw, 1.25rem);
+		font-weight: 800;
+		line-height: 1.2;
+		text-wrap: balance;
+	}
+
+	.poste li:nth-child(even) {
+		justify-self: end;
+		padding: var(--espacio-2) clamp(var(--espacio-2), 4vw, var(--espacio-4)) var(--espacio-2) 1.75rem;
+		clip-path: polygon(1.25rem 0, 100% 0, 100% 100%, 1.25rem 100%, 0 50%);
+	}
+
+	.poste span {
+		min-width: 0;
+		overflow-wrap: anywhere;
+	}
+
+	.tema-detalle {
+		display: block;
+		font-size: 1rem;
+		font-weight: 400;
+	}
+
+	.detalles {
+		margin: 0;
+		padding-left: 1.25rem;
+		font-size: 1.125rem;
+		line-height: 1.5;
+	}
+
+	.fotos {
+		display: grid;
+		gap: var(--espacio-4);
+		margin: 0;
+		padding: 0;
+		list-style: none;
+	}
+
+	.lista {
+		margin: 0;
+		padding: 0;
+		list-style: none;
+		border-top: 1px solid var(--color-linea);
+	}
+
+	.lista li {
+		border-bottom: 1px solid var(--color-linea);
+	}
+
+	.enlace {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		min-height: 3.5rem;
+		/* Como las filas de arriba: el texto, alineado con el título. */
+		margin-inline: calc(-1 * var(--espacio-2));
+		padding: var(--espacio-2);
+		color: var(--color-verd-bosc);
+		font-size: 1.125rem;
+		font-weight: 600;
+		text-decoration: none;
+		border-radius: var(--radio-senal);
+		transition: background-color var(--transicion);
+	}
+
+	.enlace:hover,
+	.enlace:active {
+		background: var(--color-herba-clara);
+	}
+</style>

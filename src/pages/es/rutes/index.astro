@@ -1,7 +1,11 @@
 ---
-// Página provisional "Próximamente" en castellano hasta que exista la sección de verdad.
-// La forma definitiva de las URL en castellano la decide la B-07.
-import Proximament from '../../../components/Proximament.astro';
+import { getEntry } from 'astro:content';
+import PaginaActividad from '../../../components/actividades/PaginaActividad.astro';
+
+const rutes = await getEntry('actividades', 'rutes');
+if (rutes === undefined) {
+	throw new Error('Falta src/content/actividades/rutes.yaml.');
+}
 ---
 
-<Proximament lang="es" seccion="rutas" />
+<PaginaActividad lang="es" actividad={rutes} />

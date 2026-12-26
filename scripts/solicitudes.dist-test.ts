@@ -12,6 +12,7 @@ import { mkdtempSync, readdirSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { after, before, describe, it } from 'node:test';
+import { ACTIVIDADES, ACTIVIDAD_POR_DEFECTO } from '../src/lib/solicitudes/catalogo.ts';
 import { VARIABLES_FORMULARIO, formularioDisponible } from '../src/lib/solicitudes/disponible.ts';
 
 const RAIZ = join(import.meta.dirname, '..');
@@ -56,6 +57,16 @@ function comprobarWeb(carpeta: () => string, conFormulario: boolean, valores: ()
 			it(`${ruta}: Escoles y la página de error llevan al formulario`, () => {
 				assert.ok(leer(escoles).includes(`href="${ruta}?tipus=escola#formulari"`));
 				assert.ok(leer(error).includes(`href="${ruta}#formulari"`));
+			});
+
+			it(`${ruta}: la lista de Activitats pide presupuesto con cada actividad del formulario ya elegida`, () => {
+				const lista = leer(archivo.replace('contacte', 'activitats'));
+				const opciones = ACTIVIDADES.filter(({ id }) => id !== ACTIVIDAD_POR_DEFECTO);
+				assert.ok(opciones.length > 0);
+				for (const { id } of opciones) {
+					assert.ok(lista.includes(`href="${ruta}?activitat=${id}#formulari"`), id);
+					assert.ok(leer(archivo).includes(`<option value="${id}"`), id);
+				}
 			});
 		} else {
 			it(`${archivo} no lleva el formulario y sí WhatsApp y el correo`, () => {

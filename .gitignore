@@ -38,3 +38,6 @@ __pycache__/
 
 # textos legales generados desde docs/legal/ (se regeneran en cada build)
 src/content/legal/*.generated.json
+
+# actividades del formulario, generadas desde src/content/actividades/ (se regeneran en cada build)
+src/lib/solicitudes/actividades.generated.json

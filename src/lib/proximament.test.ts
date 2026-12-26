@@ -29,8 +29,10 @@ describe('páginas Pròximament', () => {
 		}
 	});
 
-	it('Montca Rutes tiene su propia página en /rutes/ y /es/rutes/', () => {
-		assert.ok(SECCIONES_PROXIMAMENT.includes('rutas'));
+	it('Activitats y Montca Rutes ya no son provisionales (C-01)', () => {
+		for (const seccion of ['actividades', 'rutas']) {
+			assert.ok(!(SECCIONES_PROXIMAMENT as readonly string[]).includes(seccion), seccion);
+		}
 		assert.equal(ruta('ca', 'rutas'), '/rutes/');
 		assert.equal(ruta('es', 'rutas'), '/es/rutes/');
 		assert.equal(tNavegacion('ca', 'rutas'), 'Montca Rutes');

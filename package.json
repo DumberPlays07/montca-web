@@ -7,17 +7,18 @@
   },
   "scripts": {
     "dev": "astro dev",
-    "prebuild": "npm run generar:legal && npm run comprobar:textos",
+    "prebuild": "npm run generar:legal && npm run generar:actividades && npm run comprobar:textos",
     "build": "astro build",
-    "postbuild": "node --test scripts/enlaces-equipo.dist-test.ts scripts/datos-prueba.dist-test.ts scripts/seo.dist-test.ts scripts/solicitudes.dist-test.ts",
+    "postbuild": "node --test scripts/enlaces-equipo.dist-test.ts scripts/datos-prueba.dist-test.ts scripts/seo.dist-test.ts scripts/solicitudes.dist-test.ts scripts/actividades.dist-test.ts",
     "preview": "astro preview",
     "astro": "astro",
-    "test": "npm run generar:legal && node --test \"src/lib/**/*.test.ts\" \"scripts/**/*.test.ts\" \"apps-script/**/*.test.ts\"",
+    "test": "npm run generar:legal && npm run generar:actividades && node --test \"src/lib/**/*.test.ts\" \"scripts/**/*.test.ts\" \"apps-script/**/*.test.ts\"",
     "generar:legal": "node scripts/legal/generar-textos.ts",
+    "generar:actividades": "node scripts/actividades/generar-catalogo.ts",
     "comprobar:textos": "node scripts/comprobar-textos-pendientes.ts",
     "comprobar:privacidad": "node scripts/legal/comprobar-privacidad.ts",
     "test:db": "supabase test db",
-    "test:e2e": "npm run generar:legal && node --test --test-concurrency=1 \"pruebas/**/*.test.ts\""
+    "test:e2e": "npm run generar:legal && npm run generar:actividades && node --test --test-concurrency=1 \"pruebas/**/*.test.ts\""
   },
   "dependencies": {
     "astro": "^7.4.11"

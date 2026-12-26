@@ -5,7 +5,7 @@
  * textos a medias.
  *
  * Uso: `npm run comprobar:textos` (lo ejecuta `prebuild`). Mira los archivos `textos-*.ts` de
- * `src/components/inscripciones/` y de `src/lib/inscripciones/` (correos incluidos), y los de las solicitudes (spec 003); una carpeta nueva con
+ * `src/components/inscripciones/` y de `src/lib/inscripciones/` (correos incluidos), los de las solicitudes (spec 003) y los de las actividades (spec 004); una carpeta nueva con
  * diccionarios se añade a `ARCHIVOS_DE_TEXTOS`. Nunca modifica nada.
  */
 import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
@@ -13,7 +13,7 @@ import { join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 /** Dónde viven los diccionarios `textos-*.ts` (carpetas, con sus subcarpetas). */
-export const ARCHIVOS_DE_TEXTOS = ['src/components/inscripciones', 'src/lib/inscripciones', 'src/components/solicitudes', 'src/lib/solicitudes'];
+export const ARCHIVOS_DE_TEXTOS = ['src/components/inscripciones', 'src/lib/inscripciones', 'src/components/solicitudes', 'src/lib/solicitudes', 'src/components/actividades'];
 
 const MARCA = '[PENDIENTE]';
 const FORMATO_DICCIONARIO = /^textos-.+\.ts$/;

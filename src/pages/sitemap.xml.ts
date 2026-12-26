@@ -1,17 +1,21 @@
 /**
  * `sitemap.xml` (B-14): todas las páginas públicas de `src/pages`, en los dos idiomas, más una por
- * evento de la colección. Lo que no se indexa (gestión, inscripción, páginas con enlace de equipo,
+ * evento y por actividad de sus colecciones. Lo que no se indexa (gestión, inscripción, páginas con enlace de equipo,
  * 404) lo quita `xmlSitemap` con `esIndexable`. `scripts/seo.dist-test.ts` comprueba, tras el build,
  * que cada URL existe, no lleva `noindex` y que no falta ninguna página pública.
  */
 import type { APIRoute } from 'astro';
 import { getCollection } from 'astro:content';
+import { tienePaginaEnActivitats } from '../lib/actividades/rutas';
 import { rutaDeArchivo, xmlSitemap } from '../lib/seo/seo';
 
 // Rutas con parámetros: de dónde salen sus valores. Si se añade otra, el build falla hasta ponerla aquí.
 const RUTAS_CON_PARAMETROS: Record<string, () => Promise<string[]>> = {
 	'./esdeveniments/[evento].astro': async () => (await getCollection('eventos')).map((evento) => `/esdeveniments/${evento.id}/`),
 	'./es/esdeveniments/[evento].astro': async () => (await getCollection('eventos')).map((evento) => `/es/esdeveniments/${evento.id}/`),
+	'./activitats/[actividad].astro': async () => (await getCollection('actividades', tienePaginaEnActivitats)).map(({ id }) => `/activitats/${id}/`),
+	'./es/activitats/[actividad].astro': async () =>
+		(await getCollection('actividades', tienePaginaEnActivitats)).map(({ id }) => `/es/activitats/${id}/`),
 };
 
 export const GET: APIRoute = async () => {

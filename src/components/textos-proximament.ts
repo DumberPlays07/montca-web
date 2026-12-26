@@ -13,9 +13,7 @@ import type { Idioma } from './textos-navegacion';
 
 /** Las secciones del menú y del pie que todavía no tienen página propia (claves de `ClaveRuta`). */
 export const SECCIONES_PROXIMAMENT = [
-	'actividades',
 	'agenda',
-	'rutas',
 	'galeria',
 ] as const;
 
@@ -27,10 +25,7 @@ const textos = {
 		escribenosWhatsapp: 'Escriu-nos per WhatsApp',
 		nuevaPestana: "s'obri en una pestanya nova",
 		verEventos: 'Mira els esdeveniments',
-		actividades:
-			'Ací trobaràs les activitats de Montca a la Serra de Mariola, cadascuna amb la seua fitxa i com apuntar-te.',
 		agenda: 'Les pròximes dates de les activitats de Montca, amb les places lliures per a apuntar-te.',
-		rutas: 'Les rutes temàtiques de Montca per la Serra de Mariola, cadascuna amb la seua fitxa i com apuntar-te.',
 		galeria: 'Aviat hi haurà fotos de les nostres activitats.',
 	},
 	es: {
@@ -38,10 +33,7 @@ const textos = {
 		escribenosWhatsapp: 'Escríbenos por WhatsApp',
 		nuevaPestana: 'se abre en una pestaña nueva',
 		verEventos: 'Mira los eventos',
-		actividades:
-			'Aquí encontrarás las actividades de Montca en la Serra de Mariola, cada una con su ficha y cómo apuntarte.',
 		agenda: 'Las próximas fechas de las actividades de Montca, con las plazas libres para apuntarte.',
-		rutas: 'Las rutas temáticas de Montca por la Serra de Mariola, cada una con su ficha y cómo apuntarte.',
 		galeria: 'Pronto habrá fotos de nuestras actividades.',
 	},
 } as const;

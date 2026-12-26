@@ -38,7 +38,7 @@ describe('tipos de solicitante (D2)', () => {
 	});
 });
 
-describe('actividades (G2)', () => {
+describe('actividades (G2), leídas de src/content/actividades/', () => {
 	it('son las siete decididas, con «No ho sé / altra» al final', () => {
 		assert.deepEqual(
 			ACTIVIDADES.map((actividad) => actividad.id),
