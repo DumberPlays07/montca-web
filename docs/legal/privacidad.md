@@ -17,7 +17,7 @@ Notas para quien mantenga estos textos (no forman parte del texto publicado):
 
 Versión: privacidad-v2 · Fecha: 23/12/2026
 
-Última actualización: 23/12/2026
+Última actualización: 26/12/2026
 
 En la Associació Juvenil i Esportiva Montca Actiu tratamos sus datos personales con cuidado y solo para lo que le explicamos aquí. Esta política se aplica a los datos que usted nos facilita a través de esta web: el formulario de solicitudes y las inscripciones en nuestros eventos.
 
@@ -167,7 +167,7 @@ Si cambiamos esta política, publicaremos aquí la nueva versión con su fecha. 
 
 Versió: privacidad-v2 · Data: 23/12/2026
 
-Última actualització: 23/12/2026
+Última actualització: 26/12/2026
 
 A l'Associació Juvenil i Esportiva Montca Actiu tractem les seues dades personals amb cura i només per al que li expliquem ací. Aquesta política s'aplica a les dades que vosté ens facilita a través d'aquesta web: el formulari de sol·licituds i les inscripcions en els nostres esdeveniments.
 

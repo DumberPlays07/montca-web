@@ -94,7 +94,7 @@ describe('privacidad.md publicada', () => {
 
 		it(`${lang}: lleva la versión, la fecha y lo que exige comprobar:privacidad`, () => {
 			assert.match(html, /privacidad-v2/);
-			assert.match(html, /(?:Última actualización|Última actualització): 23\/12\/2026/);
+			assert.match(html, /(?:Última actualización|Última actualització): 26\/12\/2026/);
 			assert.ok(visible(html).includes(textoDeApartado(PRIVACIDAD, lang)));
 		});
 
