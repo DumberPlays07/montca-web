@@ -90,6 +90,6 @@ La cuenta atrás cambia sola: «Hui» el 27/12, «En marxa» del 28/12 al 3/1 y 
 
 ## Incidencias
 
-- Mi medidor de desborde no detectaba páginas más anchas que la pantalla en el móvil simulado. Lo corregí y repetí Repte 5 Cims, la portada de #214 y el prototipo, además de nueve páginas de `develop` con #213 y #214.
+- Mi medidor de desborde no detectaba páginas más anchas que la pantalla en el móvil simulado. Lo corregí y repetí Repte 5 Cims, la portada de #214 y el prototipo, además de once páginas de `develop` con #213 y #214.
 - Los avisos al móvil no salieron: el sistema los descarta mientras el terminal consta como activo.
 - El `stash@{0}` es anterior a estas sesiones y sigue intacto.
