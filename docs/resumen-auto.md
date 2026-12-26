@@ -1,95 +1,84 @@
-# Resumen de la sesión automática · 26/12/2026
+# Resumen de la sesión automática · 26/12/2026 (tarde)
 
-**En una frase:** en el torneo no hay ningún fallo de fechas que corregir en `main`; #213, #214 y #216 esperan a Saúl y el prototipo de Actividades está listo para verlo. No se ha fusionado nada ni ha ido nada a producción.
+**En una frase:** las seis tareas están hechas y hay cinco PR esperando a Saúl, que unidos funcionan sin conflictos. No se ha fusionado nada ni ha ido nada a producción.
 
 ## La cola
 
 | Tarea | Resultado |
 | --- | --- |
-| 1. Torneo con la hora simulada | **Hecha**, sin hotfix. Mirado de hoy al 4/1 en VAL y CAST, en `main` y en `develop` con #213 y #214 |
-| 2. «Entra» cortado (#214) | **Hecha**: entero en los ocho destinos a 568×320, 667×375 y 844×390, sin tapar la X. A 375 y 1280 px, la tarjeta mide lo mismo que antes |
-| 3. B-16, Repte 5 Cims | **Hecha**: PR #216. El issue #43 sigue abierto hasta que Montca dé los datos |
-| 4. Prototipo de Actividades (C-01) | **Hecho**: rama `prototipo/c-01-actividades`, sin PR. Qué mirar, en `docs/prototipos/c-01-actividades.md` de esa rama |
-| 5. Revisión de #213, #214 y #216 | **Hecha**: dos arreglos en #213 (abajo) |
+| 1. Repte 5 Cims en futuro (#216) | **Hecha** en VAL y CAST, con el aviso de que todavía no ha empezado. También la frase del mapa. Las preguntas para Montca están en A-09 |
+| 2. Torneo terminado | **Hecha**: issue #217 y PR #218 |
+| 3. Cabecera a 1024 px | **Hecha**: PR #219. De 1024 a 1151 px sale el símbolo del logo en vez del logo largo |
+| 4. Prototipo de Actividades | **Hecho** en su rama, sin PR |
+| 5. Unir los cinco PR en local | **Hecha**: sin conflictos y nada que arreglar |
+| 6. Documento del lote | **Hecho**: [lote-2027-01-04.md](informes/lote-2027-01-04.md) |
 
 ## Estado de los PR
 
-| PR | Estado | Qué falta |
-| --- | --- | --- |
-| **#213** · esta rama, `auto/2026-12-25` | Abierto | Revisión de Saúl, con el texto nuevo de cerradas |
-| **#214** · flecos y tarjeta del mapa | Abierto | Revisión de Saúl |
-| **#216** · Repte 5 Cims | Abierto | Revisión de Saúl, sobre todo los textos |
-| **#215** · spec de Actividades | Borrador | S-1 a S-4 y la excepción de los cuatro toques |
-| **#207** · formulario de solicitudes | Abierto, de Saúl | El Apps Script y sus variables en Netlify |
+| PR | Qué falta |
+| --- | --- |
+| **#213** · inscripciones, accesibilidad y móvil (esta rama) | Revisión de Saúl |
+| **#214** · flecos y tarjeta del mapa | Revisión de Saúl |
+| **#216** · Repte 5 Cims | Revisión de Saúl, sobre todo los textos. El issue #43 sigue abierto |
+| **#218** · torneo terminado | Revisión de Saúl |
+| **#219** · cabecera en una fila | Revisión de Saúl |
+| **#215** · spec de Actividades, en borrador | Que Saúl conteste S-1 a S-4 y la excepción de los cuatro toques |
+| **#207** · formulario de solicitudes, de Saúl | El Apps Script y sus variables en Netlify |
 
-#213, #214 y #216 se pueden fusionar en cualquier orden: unidos en local no dan conflictos y pasan las 2098 pruebas.
+## Decisiones de Pablo (26/12/2026)
 
-## El torneo
+1. **Publicar tras el torneo (1A):** un lote de `develop` a `main` hacia el 4/1.
+2. **Torneo terminado (2A):** la ficha dice «Finalitzat» y esconde los menús. Hecho en #218.
+3. **Hora de inicio (3B):** no se pide; la cuenta atrás acaba a las 00:00 del 27/12.
+4. **Segunda jornada (4A):** el 3/1 sigue diciendo «En marxa».
+5. **Cabecera a 1024 px (5A):** se arregla en su propio PR. Hecho en #219.
+6. **Repte 5 Cims (6A):** se queda el dibujo del Passaport con cinco sellos vacíos.
+7. **Lista de Activitats (7A):** filas por formato.
+8. **Botones de cada actividad (8B):** los dos en verde.
+9. **Montca Rutes (9A):** una página con los cuatro temas.
+10. **Montca Camp (10A):** sale como «Pròximament».
 
-La cuenta atrás cambia sola: «Hui» el 27/12, «En marxa» del 28/12 al 3/1 y «Properament» desde el 4/1. Las inscripciones salen cerradas en todos los momentos.
+## Lo que he decidido yo, por si lo quieres cambiar
 
-**No cambia hasta que se vuelva a publicar la web:**
+- **Cabecera:** he cambiado el logo largo por el símbolo en ese tramo, en vez de esconder el menú. Así se siguen viendo las seis secciones.
+- **Repte 5 Cims en el prototipo:** su frase también dice que todavía no ha empezado, para que coincida con #216.
+- **Ficha terminada:** sigue enseñando las plazas, el plazo y las preguntas frecuentes, como «Els premis s'anunciaran pròximament». Son datos de Montca y no invitan a apuntarse.
 
-- Desde el 4/1 el torneo seguirá en la lista de Esdeveniments. Al publicar, sale y queda «no hi ha cap esdeveniment».
-- Desde el 1/1 el pie seguirá diciendo © 2026.
+## Pendiente
 
-**Otras cosas vistas en `main`:**
-
-- `/crear-equip/` enseña el formulario aunque las inscripciones estén cerradas; el servidor rechaza el envío. No se enlaza desde el portal cerrado. Lo arregla #213.
-- La ficha del torneo no dice nunca que ha terminado, y después del 3/1 sigue ofreciendo los menús.
-- Por debajo de unos 316 px de ancho, la portada se desplaza hacia los lados. Lo arregla #213.
-
-## Decisiones para Pablo
-
-1. **Publicar tras el torneo.** A) un lote de `develop` a `main` hacia el 4/1, que quita el torneo de la lista y cambia el año del pie; B) dejarlo hasta el siguiente lote. Recomiendo A.
-2. **Ficha del torneo terminado.** A) que diga «Finalitzat» y oculte los menús; B) dejarla como está. Recomiendo A, en su propia tarea.
-3. **Hora de inicio.** La cuenta atrás termina a las 00:00 del 27/12 porque no hay hora. A) pedírsela a Montca; B) dejarlo. Como empieza mañana, ya solo sirve para el próximo evento.
-4. **El 3/1, segunda jornada.** A) dejar «En marxa»; B) que diga que hoy hay jornada. He dejado A.
-5. **Cabecera a unos 1024 px de ancho.** El menú ocupa dos filas. A) arreglarlo en un PR aparte; B) dejarlo. Recomiendo A.
-6. **Repte 5 Cims (#216).** A) el dibujo del Passaport con cinco sellos vacíos, como está; B) la página solo con texto.
-7. **Lista de Activitats (prototipo).** A) filas por formato, como está; B) tarjetas de color, como Eventos.
-8. **Botones de cada actividad (prototipo).** A) presupuesto en teja y WhatsApp en verde; B) los dos en verde.
-9. **Montca Rutes (prototipo).** A) una página con los cuatro temas; B) una por ruta cuando tengan fecha y precio.
-10. **Montca Camp (prototipo).** A) sale como «Pròximament»; B) no sale hasta que haya fechas.
-
-## Pendiente de Montca
-
-- Repte 5 Cims: nombres de las cimas, fechas de las salidas, precio del Passaport, si hay premio y revisar el castellano.
-- La foto del equipo, las preguntas frecuentes de Escoles i AMPA y el castellano de Qui som.
-- P-2 (A-06), con Saúl: cómo se apunta la gente a una actividad. De momento, WhatsApp.
-- Las preguntas M-1 a M-9 de la spec de Actividades: precios, duraciones, fechas, puntos de encuentro, edades y fotos.
-- Instagram y TikTok: faltan las direcciones. La política de cookies dice que la web los enlaza y todavía no es así.
+- **Escoles i AMPA** sigue diciendo «Rutes temàtiques». Pediste el cambio en la lista, en «També et pot agradar» y en su página, y esta tiene su propia copia de los datos; se arregla con C-01.
+- **Portada a 1280 × 800:** al cargar, el botón flotante de WhatsApp tapa el final de la frase «Comença el…» de la cuenta atrás. Se ve al bajar un poco. No sale de estos PR y no lo he tocado.
+- **Fecha de la política de privacidad:** hay que poner la del día de publicación. Los pasos están en el documento del lote.
 
 ## Qué le toca a Saúl
 
-1. **Revisar #213, #214 y #216.** #213 y #214 tocan su zona: `admin-cliente.ts`, `inscripciones-cliente.ts`, `correo/plantillas.ts` y `netlify.toml`.
-2. **Textos nuevos:** los de #216 y, en #213, «Ara mateix no pot crear cap equip.» / «Ahora mismo no puede crear ningún equipo.»
+1. **Revisar #213, #214, #216, #218 y #219**, en ese orden. Qué mirar en cada uno, en el documento del lote.
+2. **Confirmar la fecha de la política de privacidad** antes del lote.
 3. **#215:** contestar S-1 a S-4 y aprobar o rechazar la excepción de los cuatro toques.
 4. **#207:** desplegar el Apps Script con la cuenta de Montca, poner las variables y unir `develop`.
-5. **Antes de pasar `develop` a producción:** la fecha de «Última actualización» de la política de privacidad, en los dos idiomas y en `documento.test.ts`.
-6. **Textos que ya estaban:** en castellano se mezclan «Poliesportiu» y «Polideportivo», y «Ja forma part de Equip B» suena mal; propongo «de l'equip Equip B».
+5. **Textos que ya estaban:** en castellano se mezclan «Poliesportiu» y «Polideportivo», y «Ja forma part de Equip B» suena mal; propongo «de l'equip Equip B».
 
-## Qué ha encontrado la revisión
+## Qué le toca a Montca
 
-- **#213:** a 180 px, la flecha y «Properament» se salían de la tarjeta de la cuenta atrás. Arreglado.
-- **#213 con #214:** por separado pasaban las pruebas, pero unidos fallaban dos del mapa. La tarjeta se veía bien: las pruebas exigían que la página subiera, y #214 ya coloca la tarjeta a la vista sin subirla. Ahora comprueban dónde queda, y siguen fallando si se quita el arreglo.
-- **#214:** la descripción no se había actualizado y decía menos de lo que pasa: a 568×320 la tarjeta tapa el punto elegido en todas las posiciones medidas. Corregida.
-- **#216:** nada que cambiar.
+- **Repte 5 Cims:** ¿ha empezado?, ¿están puestos los puntos de sellado?, ¿se vende ya el Passaport, dónde y a qué precio? También los nombres de las cimas, las fechas de las salidas y si hay premio.
+- **Textos:** el castellano de Repte 5 Cims y de Qui som, y las preguntas frecuentes de Escoles i AMPA.
+- **La foto del equipo.**
+- **Actividades:** cómo se apunta la gente (P-2, con Saúl) y las preguntas M-1 a M-9 de la spec: precios, duraciones, fechas, puntos de encuentro, edades y fotos.
+- **Instagram y TikTok:** faltan las direcciones. La política de cookies dice que la web los enlaza y todavía no es así.
 
 ## Qué se ha comprobado
 
-| Rama | `npm test` | Sobre `dist` | En Chrome |
+| Rama | `npm test` | Sobre `dist` | En Chrome, VAL y CAST |
 | --- | --- | --- | --- |
-| #213 | 2083 | 23 | La cuenta atrás en sus cuatro estados, de 180 a 375 px, en VAL y CAST |
-| #214 | 2017 | 20 | Los ocho destinos en tres posiciones, en los tres tamaños apaisados, en VAL y CAST |
-| #216 | 2012 | 20 | La página a 180, 375 y 1280 px en VAL y CAST, y el camino desde el mapa |
-| Prototipo | 2007 | 20 | Lista, actividades y Rutes a 180, 375 y 1280 px, en VAL y CAST |
-| #213 + #214 + #216, en una copia | 2098 | 23 | La tarjeta del mapa en los tres tamaños apaisados |
+| #216 | 2013 | 20 | La página a 180, 375 y 1280 px |
+| #218 | 2017 | 20 | Ficha, lista y portal con la hora simulada: 26/12, 27/12, 30/12, 3/1 a las 23:59 y 4/1 a las 00:01. VAL a 375 px y CAST a 1280 px |
+| #219 | 2007 | 20 | A 768, 1023, 1024, 1100, 1151, 1152, 1280 y 1440 px, y lo mismo con la letra al 200 % |
+| Prototipo | 2007 | 20 | Lista, Scape Room Castell y Rutes a 180, 375 y 1280 px |
+| Los cinco PR unidos | 2109 | 23 | Portada, eventos, torneo, Repte y Contacte a 375 y 1280 px, con fecha del 26/12 y del 4/1. La tarjeta del mapa en tres móviles en horizontal (CAST solo a 568 × 320) |
 
 **Sin comprobar:** Safari, un móvil real, un lector de pantalla, los correos en Outlook o Gmail, las pruebas de base de datos y e2e (aquí no hay Docker ni CLI de Supabase) y las cabeceras de `/admin/` en una respuesta real.
 
 ## Incidencias
 
-- Mi medidor de desborde no detectaba páginas más anchas que la pantalla en el móvil simulado. Lo corregí y repetí Repte 5 Cims, la portada de #214 y el prototipo, además de once páginas de `develop` con #213 y #214.
-- Los avisos al móvil no salieron: el sistema los descarta mientras el terminal consta como activo.
+- Los avisos al móvil no salen: el sistema los descarta mientras el terminal consta como activo.
 - El `stash@{0}` es anterior a estas sesiones y sigue intacto.
