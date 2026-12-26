@@ -209,6 +209,16 @@ const Etiqueta = hayEvento ? 'a' : 'div';
 		.grupo-marca {
 			white-space: normal;
 		}
+
+		/* «Properament» cabe entero y la flecha no se sale del plano. */
+		.datos {
+			min-width: 0;
+			overflow-wrap: anywhere;
+		}
+
+		.valor {
+			font-size: clamp(1rem, 9vw, 1.5rem);
+		}
 	}
 
 	/* Numeral (DESIGN.md), un peldaño más pequeño: cuatro números tienen que caber a 320 px. */
