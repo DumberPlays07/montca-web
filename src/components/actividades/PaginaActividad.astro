@@ -22,8 +22,7 @@ interface Props {
 
 const { lang, actividad } = Astro.props;
 const { data, id } = actividad;
-// La página de las rutas se llama como la sección del menú; en la lista, «Rutes temàtiques» va debajo de ese nombre.
-const titulo = data.categoria === 'rutes' ? tNavegacion(lang, 'rutas') : data.nombre[lang];
+const titulo = data.nombre[lang];
 const whatsapp = urlWhatsapp(lang, WHATSAPP_NUMERO, rellenar(t(lang, 'mensajeWhatsapp'), { actividad: titulo }));
 const relacionadas = await getEntries(data.relacionadas);
 ---
@@ -56,12 +55,12 @@ const relacionadas = await getEntries(data.relacionadas);
 		</dl>
 
 		<div class="acciones">
-			<a class="boton whatsapp" href={whatsapp ?? `mailto:${CORREO_CONTACTO}`} target="_blank" rel="noopener">
+			<a class="boton" href={whatsapp ?? `mailto:${CORREO_CONTACTO}`} target="_blank" rel="noopener">
 				<Icono nombre="whatsapp" />
 				<span>{t(lang, 'preguntaWhatsapp')}</span>
 				<span class="solo-lector"> ({t(lang, 'nuevaPestana')})</span>
 			</a>
-			<a class="boton presupuesto" href={`${ruta(lang, 'contacto')}?activitat=${id}#formulari`}>
+			<a class="boton" href={`${ruta(lang, 'contacto')}?activitat=${id}#formulari`}>
 				<span>{t(lang, 'demanaPressupost')}</span>
 				<Icono nombre="seguir" />
 			</a>
@@ -185,7 +184,7 @@ const relacionadas = await getEntries(data.relacionadas);
 		font-weight: 600;
 	}
 
-	/* ---- Las dos vías, del mismo tamaño (PRODUCT.md: pesan lo mismo). ---- */
+	/* ---- Las dos vías, del mismo tamaño y color (PRODUCT.md: pesan lo mismo). ---- */
 	.acciones {
 		display: grid;
 		grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
@@ -203,6 +202,8 @@ const relacionadas = await getEntries(data.relacionadas);
 		font-size: 1.125rem;
 		font-weight: 600;
 		text-align: center;
+		background: var(--color-verd-bosc);
+		color: var(--color-boira);
 		text-decoration: none;
 		border-radius: var(--radio-boton);
 		transition:
@@ -212,32 +213,13 @@ const relacionadas = await getEntries(data.relacionadas);
 
 	.boton:hover,
 	.boton:active {
+		background: var(--color-tinta);
 		text-decoration: underline;
 		text-decoration-thickness: 2px;
 	}
 
 	.boton:active {
 		transform: scale(var(--escala-pulsado));
-	}
-
-	.whatsapp {
-		background: var(--color-verd-bosc);
-		color: var(--color-boira);
-	}
-
-	.whatsapp:hover,
-	.whatsapp:active {
-		background: var(--color-tinta);
-	}
-
-	.presupuesto {
-		background: var(--color-teula);
-		color: var(--color-blanco);
-	}
-
-	.presupuesto:hover,
-	.presupuesto:active {
-		background: var(--color-teula-fosca);
 	}
 
 	.aviso {
