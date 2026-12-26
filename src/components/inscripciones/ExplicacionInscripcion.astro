@@ -18,7 +18,8 @@
  * (el cierre efectivo, `cierreEfectivo`; el script de la página pone el de la vista pública en `data-plantilla-cierre`).
  * Los textos están en `textos-provisionales.ts`, con huecos para esas cifras.
  *
- * Se lee a 360 px sin desplazamiento horizontal: la tabla es de dos columnas y parte el texto.
+ * Se lee a 360 px sin desplazamiento horizontal: la tabla es de dos columnas y parte el texto. Por debajo de unos
+ * 260 px (un móvil con el zoom al 200 %) cada categoría va encima de sus cifras.
  *
  * ── Para quien la use ──
  * `T064` la pone antes del paso de la fecha en las dos páginas `crear-equip.astro`. No lleva script propio: la
@@ -149,5 +150,24 @@ const fechaCierre = diaMes(cierreEfectivo(evento.inscripcion));
 
 	td span {
 		display: block;
+	}
+
+	@media (max-width: 16rem) {
+		tr,
+		th,
+		td {
+			display: block;
+			width: auto;
+			overflow-wrap: anywhere;
+		}
+
+		th {
+			padding: var(--espacio-2) 0 0;
+		}
+
+		td {
+			padding-top: 0;
+			border-top: 0;
+		}
 	}
 </style>

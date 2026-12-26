@@ -437,6 +437,7 @@ Señales del camino: pocas, claras y siempre en el mismo sitio. Las de navegaci�
 - **Cabecera:** fija arriba, fondo Boira y línea inferior de 1 px. En escritorio, los enlaces van en horizontal (600, 0.9375rem, Tinta) y la página actual lleva la marca de pintura debajo del texto: una franja Teula de 20 × 5 px.
 - **Logo (cabecera):** el logo es la **imagen original de Montca** (PNG con fondo transparente, sin redibujar ni cambiar colores), no un SVG, hasta que Montca pase el vectorial; entonces se sustituye. En el móvil se ve el símbolo (hexágono, 52 px de ancho) y desde 30rem (480 px), la línea de texto "Montca Actiu" (232 px de ancho), porque a menos ancho no cabe junto al selector de idioma y el botón Menú. Es un enlace a la portada con el nombre accesible "Montca Actiu" (el `alt` de la imagen visible; la otra va con `display: none`) y una zona táctil de al menos 44 px. Va con `Foto`, como el resto de imágenes. Las piezas salen de `scripts/logo/generar_piezas.py` y están en `src/assets/logo/`.
 - **Menú móvil:** botón Menú con `aria-expanded` y `aria-controls` (patrón disclosure). Al abrirlo, el panel ocupa desde la cabecera hasta la barra inferior, tapa la página y bloquea su desplazamiento. Cada enlace mide 52 px de alto, va separado por líneas de 1 px y la página actual lleva la marca de pintura a la izquierda (14 × 6 px). Al final está el botón Reserva a todo el ancho. Escape lo cierra y devuelve el foco al botón.
+- **Foco y barras fijas:** `scroll-padding` reserva el alto de la cabecera y el de la barra inferior, para que ni el foco del teclado ni el destino de un ancla queden tapados (WCAG 2.4.11).
 - **Barra inferior (móvil y tableta):** fondo Verd bosc, tres huecos iguales con icono de 24 px y etiqueta (600, 0.8125rem, Boira). La página actual lleva la marca de pintura en Teula clara arriba del hueco (24 × 5 px). Sin número de WhatsApp, el tercer hueco es Contacte.
 - **Selector de idioma:** enlace a la misma página en el otro idioma, con `lang`, `hreflang` y `aria-label` con el nombre del idioma (Castellano / Valencià).
 - **Saltar al contenido:** primer elemento de la página, visible solo con el foco.
@@ -457,7 +458,7 @@ Señales del camino: pocas, claras y siempre en el mismo sitio. Las de navegaci�
 
 ### Iconos
 
-Trazo de 2 px, 24 × 24, extremos y uniones redondeados, en `currentColor` y decorativos (`aria-hidden`): siempre van con texto. Están en `Icono.astro`: menú, cerrar, agenda, actividades (dos picos de Mariola), WhatsApp, correo, volver, seguir (la flecha → de la franja), lugar (chincheta) y externo (enlace que se abre fuera). Las inscripciones añaden copiar, compartir, información, error, correcto y candado (enlace privado).
+Trazo de 2 px, 24 × 24, extremos y uniones redondeados, en `currentColor` y decorativos (`aria-hidden`): siempre van con texto. Están en `Icono.astro`: menú, cerrar, agenda, actividades (dos picos de Mariola), WhatsApp, correo, volver, seguir (la flecha → de la franja), desplegar (la punta de las filas que se abren), lugar (chincheta) y externo (enlace que se abre fuera). Las inscripciones añaden copiar, compartir, información, error, correcto y candado (enlace privado).
 
 ### Eventos
 
@@ -519,6 +520,7 @@ Los campos y avisos de las inscripciones (spec 002) viven en `src/components/ins
 - **Resumen de errores:** arriba del formulario, fondo Blanco, borde Tinta de 2 px, radio de 6 px y 16 px de relleno. Título con icono (1.125rem, 800) y un enlace por error, en Tinta, peso 600, subrayado y de 44 px de alto. Es el único `role="alert"`, recibe el foco al fallar el envío y los datos escritos no se borran.
 - **Casillas y radios:** marca de 24 px (borde Tinta de 2 px; la casilla con radio de 4 px, el radio redondo) dentro de una zona de 44 px. Marcada, relleno Verd bosc y además una marca o un punto Blanco: no depende del color. Con `forced-colors` usan `Highlight`.
 - **Casilla legal:** título corto en Label y Verd bosc, error debajo, y la marca junto al texto literal completo (1rem, 1.55), que es su etiqueta. Las obligatorias llevan un asterisco Roig motxilla en el margen de la zona pulsable, con un texto para lectores de pantalla y una línea que lo explica encima de las casillas. Nunca premarcada.
+- **Pantalla de estado** (`PantallaEstado.astro`): sustituye al formulario cuando no se puede seguir o ya está hecho: icono en un cuadro Herba clara de 44 px, `h1` en Headline, una frase y una acción en verde.
 - **Tramo:** `fieldset` con marca de pintura Verd bosc de 20 × 6 px y título de 1.25rem, 800, Verd bosc; con número y punto CSS cuando el formulario los numera. Los bloques opcionales se abren con un botón señal (`aria-expanded`), sin animación.
 - **Aviso:** plano Pedra, radio de 6 px, 16 px de relleno, icono a la izquierda (información, error, correcto o candado) y título en 600. Sin franja lateral.
 - **Recuadro informativo** (protección de datos): plano Herba clara, radio de 6 px, 16 px de relleno, título de 1.125rem y 800 en Verd bosc, entero y abierto, con unos 65–70 caracteres por línea.
@@ -549,7 +551,8 @@ Dos paneles: el del capitán (solo lectura, dentro de la web) y el de webmasters
 
 - **Barra (webmasters):** título de 1.25rem y «Eixir» (señal), con línea inferior `linea`.
 - **Fila del capitán:** nombre en peso 600 y su etiqueta, repartidos a los lados (la etiqueta baja si no cabe), 44 px de alto como mínimo y línea inferior `linea`. No hay nada que parezca editable.
-- **Fila de equipo:** toda la cabecera es el botón que despliega (`aria-expanded`, `hover` en Herba clara): flecha Verd bosc que gira 90° al abrir, nombre de 1.125rem y 800, etiqueta y recuento en dos datos separados por punto CSS. Un equipo destacado va en plano Pedra **y lo dice con una frase**.
+- **Línea de estado (webmasters):** como la de un evento: peso 600 y marca de pintura Verd bosc de 20 × 6 px solo con las inscripciones abiertas.
+- **Fila de equipo:** toda la cabecera es el botón que despliega (`aria-expanded`, `hover` en Herba clara): punta Verd bosc (icono desplegar, nunca la flecha →, que lleva a otra página) que gira 90° al abrir, nombre de 1.125rem y 800, etiqueta y recuento en dos datos separados por punto CSS. Un equipo destacado va en plano Pedra **y lo dice con una frase**.
 - **Despliegue:** sin animar la altura. Debajo van las filas de jugador, los botones señal («Canviar el nom», «Esborrar l'equip» con icono) y el hueco de la confirmación. El buscado se resalta con el nombre en 800 y 1.125rem, no solo con color.
 - **Fila de jugador:** nombre (600) y «capitán» en Label; debajo, la etiqueta de estado y, a la derecha, la casilla de pago de 44 px con su texto (no sale si está pendiente de verificación, y una frase lo explica); el contacto con enlaces de 44 px cuando se filtra por pago pendiente, y «Veure dades» (señal). Las filas se separan con una línea `linea`.
 - **Error de fila:** el mismo error de campo (icono, 600, Pedra), junto a la casilla y alineado a la derecha.
@@ -562,9 +565,9 @@ Dos paneles: el del capitán (solo lectura, dentro de la web) y el de webmasters
 `src/lib/inscripciones/correo/plantillas.ts`, común a C1–C8 y al aviso de borrado. HTML con tablas y estilos en línea, más una versión en texto plano con el mismo orden. **Sin imágenes, sin `<style>` y sin fuente web.** Los colores van escritos como hex en el archivo (un correo no lee las variables CSS): si cambia un token de los que usa, se cambia también ahí.
 
 - **Estructura:** una columna de 600 px como máximo sobre Boira, con 24 px a los lados. De arriba abajo: vista previa oculta, marca en texto, título, introducción, bloque clave, botón principal, enlaces de texto, detalles («**Rótulo:** valor»), autorizaciones, siguientes pasos (lista numerada), aviso y pie tras una línea de 1 px Verd bosc.
-- **Tipografía:** `Overpass, Arial, Helvetica, sans-serif` (Overpass solo si el equipo la tiene). Cuerpo de 16 px e interlineado 1.5 en Tinta; título de 24 px, 700, Verd bosc; marca de 14 px, 700, Verd bosc; enlaces completos y pie de 14 px; un dato sin rótulo (el código de C2), 20 px y 700.
-- **Colores:** fondo Boira; bloque clave en Herba clara y aviso en Pedra (16 px de relleno); títulos, enlaces y línea del pie en Verd bosc; botón principal en Teula con texto Blanco.
-- **Botón:** uno como mucho, de 44 px de alto y 24 px de relleno lateral, en peso 700 y sin radio, con la dirección completa debajo. Los demás enlaces son de texto subrayado, también con su dirección.
+- **Tipografía:** `Overpass, Arial, Helvetica, sans-serif` (Overpass solo si el equipo la tiene). Cuerpo de 16 px e interlineado 1.5 en Tinta; título de 24 px, 700, Verd bosc; marca de 14 px, 700, Verd bosc; enlaces completos y pie de 14 px; un dato sin rótulo (el código de C2), 20 px y 700. La negrita es 700, y no 800 o 600 como en la web, porque Arial y Helvetica solo tienen normal y negrita.
+- **Colores:** fondo Boira; bloque clave en Herba clara y aviso en Pedra (16 px de relleno, radio de 6 px); títulos, enlaces y línea del pie en Verd bosc; botón principal en Teula con texto Blanco.
+- **Botón:** uno como mucho, de 44 px de alto y 24 px de relleno lateral, en peso 700 y con radio de 6 px, con la dirección completa debajo. Los demás enlaces son de texto subrayado, también con su dirección.
 - **Reglas:** el código nunca va en el asunto ni en la vista previa; todo texto libre se escapa; `color-scheme: light dark` para los programas que invierten colores.
 
 ## Do's and Don'ts

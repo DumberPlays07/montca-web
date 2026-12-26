@@ -280,9 +280,11 @@ const { id, textos } = Astro.props;
 		line-height: 1.1;
 	}
 
+	/* Si las seis cifras no caben en una línea (180 px), el segundo grupo baja entero. */
 	.grupos {
 		display: inline-flex;
-		gap: 0.6em;
+		flex-wrap: wrap;
+		column-gap: 0.6em;
 	}
 
 	/* Botón señal de DESIGN.md: boira con texto Verd bosc, 44 px de alto. */
@@ -334,6 +336,14 @@ const { id, textos } = Astro.props;
 	/* Dentro del plano, el botón de copiar enlace no se estira más allá de su fila. */
 	.plano .boton.teja {
 		width: auto;
+	}
+
+	/* Un móvil con el zoom al 200 %: menos relleno para que el texto quepa dentro del plano. */
+	@media (max-width: 16rem) {
+		.plano .boton {
+			max-width: 100%;
+			padding-inline: var(--espacio-2);
+		}
 	}
 
 	.anuncio {

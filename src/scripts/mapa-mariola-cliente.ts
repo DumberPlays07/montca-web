@@ -10,7 +10,7 @@
  * Los botones del mapa llevan en `data-*` lo que la viñeta enseña (lugar, título, frase y enlace) y los
  * picos, lo de su ficha (nombre y altura). Cada panel es uno solo: al pulsar otro punto se rellena con el suyo.
  */
-import { colocarFicha } from '../lib/mapa';
+import { colocarFicha } from '../lib/mapa.ts';
 
 /** Hueco entre el punto y la viñeta en escritorio: la mitad de la zona pulsable más un margen. */
 const HUECO_VINETA_PX = 30;
@@ -106,6 +106,26 @@ function iniciar(raiz: HTMLElement): void {
 		}
 	}
 
+	/**
+	 * En el móvil apaisado la tarjeta puede quedar debajo de la barra inferior y taparle el enlace: sube la
+	 * página lo justo para que se vea entera, sin meter la X debajo de la cabecera (sin animación).
+	 */
+	function dejarTarjetaALaVista(panel: HTMLElement): void {
+		if (!escritorio.matches) {
+			return;
+		}
+		// Con `offsetHeight` y no con el rectángulo del panel, que la animación de entrada aún tiene encogido.
+		const arriba = Number.parseFloat(panel.style.getPropertyValue('--vineta-arriba'));
+		const inicio = caja.getBoundingClientRect().top + arriba;
+		// La barra mide 0 en escritorio, donde no se enseña.
+		const altoBarra = document.querySelector<HTMLElement>('.barra-inferior')?.offsetHeight ?? 0;
+		const tapado = inicio + panel.offsetHeight - (window.innerHeight - altoBarra);
+		const hastaLaCabecera = Math.max(0, inicio - ALTO_CABECERA_PX);
+		if (tapado > 0) {
+			window.scrollBy({ top: Math.min(tapado, hastaLaCabecera), behavior: 'instant' });
+		}
+	}
+
 	/** El nombre del sitio es el título del panel; si es un pico, lleva la altura detrás ("Montcabrer · 1.390 m"). */
 	function ponerNombre(nombre: HTMLElement, conAltura: HTMLElement, desde: HTMLElement): void {
 		nombre.textContent = desde.dataset.lugar ?? desde.dataset.nombre ?? '';
@@ -165,6 +185,7 @@ function iniciar(raiz: HTMLElement): void {
 		abierto = desde;
 		colocar(desde, panel);
 		dejarPuntoALaVista(desde, panel);
+		dejarTarjetaALaVista(panel);
 		panel.focus({ preventScroll: true });
 	}
 

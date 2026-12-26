@@ -158,6 +158,7 @@ const fechaCierre = diaMes(cierreEfectivo(evento.inscripcion));
 <style>
 	.plazas-evento {
 		display: grid;
+		grid-template-columns: minmax(0, 1fr);
 		gap: var(--espacio-6);
 		margin-top: var(--espacio-12);
 	}
@@ -209,6 +210,7 @@ const fechaCierre = diaMes(cierreEfectivo(evento.inscripcion));
 	h3 {
 		margin: 0;
 		font-size: 1.25rem;
+		overflow-wrap: anywhere;
 	}
 
 	.nacidos {

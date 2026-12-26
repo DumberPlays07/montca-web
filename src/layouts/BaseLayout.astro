@@ -77,6 +77,10 @@ const scriptVuelo = `(${activarVuelo})(window, ${JSON.stringify(configuracionVue
 		<link rel="icon" type="image/png" sizes="192x192" href="/favicon.png" />
 		<link rel="icon" href="/favicon.ico" sizes="any" />
 		<meta name="description" content={description} />
+		<meta property="og:type" content="website" />
+		<meta property="og:site_name" content="Montca Actiu" />
+		<meta property="og:locale" content={lang === 'es' ? 'es_ES' : 'ca_ES'} />
+		{indexable && <meta property="og:url" content={canonica} />}
 		<meta property="og:title" content={title} />
 		<meta property="og:description" content={description} />
 		<meta property="og:image" content={imageUrl} />
@@ -84,6 +88,8 @@ const scriptVuelo = `(${activarVuelo})(window, ${JSON.stringify(configuracionVue
 		<meta property="og:image:width" content={String(anchoCompartir)} />
 		<meta property="og:image:height" content={String(altoCompartir)} />
 		<meta property="og:image:alt" content={imageAlt[lang]} />
+		<!-- Sin esta etiqueta, X enseña la imagen en pequeño; el resto lo toma de og:. -->
+		<meta name="twitter:card" content="summary_large_image" />
 		<title>{title}</title>
 		{indexable && <link rel="canonical" href={canonica} />}
 		{indexable && enlacesIdioma.map((alt) => <link rel="alternate" hreflang={alt.hreflang} href={alt.href} />)}

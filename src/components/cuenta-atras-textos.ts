@@ -5,9 +5,9 @@
  * es el mismo en los dos sitios. Los textos del diccionario son provisionales (`textos-portada.ts`).
  */
 import type { CuentaAtras } from '../lib/eventos/cuenta-atras';
-import { rellenar } from './textos-eventos';
+import { rellenar } from './textos-eventos.ts';
 import type { Idioma } from './textos-navegacion';
-import { t } from './textos-portada';
+import { t } from './textos-portada.ts';
 
 export interface TextosCuentaAtras {
 	/**

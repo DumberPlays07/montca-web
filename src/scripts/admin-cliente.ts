@@ -603,13 +603,21 @@ export function iniciarPanel(raiz: HTMLElement, opciones: OpcionesPanel): void {
 		}
 	}
 
-	/** El error al guardar un pago va junto a la casilla, con su icono; sin mensaje, se oculta. */
+	/** El error al guardar un pago va junto a la casilla, con su icono, y la describe; sin mensaje, se oculta. */
 	function errorDePago(jugadorId: string, mensaje: string): void {
 		const fila = filaPintada('jugador', jugadorId);
 		if (fila !== null) {
 			const linea = uno('[data-error-pago]', fila);
 			uno('[data-texto-error-pago]', linea).textContent = mensaje;
 			linea.hidden = mensaje === '';
+			linea.id = `panel-pago-error-${jugadorId}`;
+			// Un texto oculto también se lee como descripción: solo se enlaza mientras hay error.
+			const casilla = fila.querySelector('[data-casilla-pago]');
+			if (mensaje === '') {
+				casilla?.removeAttribute('aria-describedby');
+			} else {
+				casilla?.setAttribute('aria-describedby', linea.id);
+			}
 		}
 	}
 
@@ -1138,6 +1146,7 @@ export function iniciarPanel(raiz: HTMLElement, opciones: OpcionesPanel): void {
 	function pintarEstado(nuevo: Torneo): void {
 		torneo = nuevo;
 		const lineaEstado = uno('[data-linea-estado]');
+		uno('[data-marca-estado]').hidden = !nuevo.inscripcionesAbiertas;
 		if (nuevo.inscripcionesAbiertas && nuevo.cierreEfectivo !== null) {
 			const cierre = new Date(nuevo.cierreEfectivo);
 			const formato = (opcionesFecha: Intl.DateTimeFormatOptions) =>

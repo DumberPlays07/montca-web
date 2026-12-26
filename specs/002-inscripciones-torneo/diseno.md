@@ -637,7 +637,7 @@ Frases neutras. Móvil primero también: se usa con la app del banco al lado. Si
 │ [ Tancar les inscripcions ]         │  señal
 │                                     │
 │ [ Cerca jugador o equip       ]     │  type=search
-│ Mostrar:                            │  radios como señal, se parten
+│ Mostrar:                            │  radios de formulario, se parten
 │ (•)Tots ( )Creats ( )Inscrits       │
 │ ( )Complets ( )Pendents de pagament │
 │                                     │
@@ -666,7 +666,7 @@ Frases neutras. Móvil primero también: se usa con la app del banco al lado. Si
 │   ┌───────────────────────────────┐ │
 │   │ Marta García  capitana        │ │
 │   │ [pagat]          [✓] Pagat    │ │  casilla de 44 px
-│   │ Veure dades                   │ │  enlace-botón
+│   │ [ Veure dades ]               │ │  señal, 44 px
 │   ├───────────────────────────────┤ │
 │   │ Pau Llinares                  │ │
 │   │ [pendent de pagament] [ ]Pagat│ │

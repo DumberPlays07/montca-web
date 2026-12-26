@@ -245,6 +245,8 @@ const visible = 1 - RECORTE_SUPERIOR - RECORTE_INFERIOR;
 <style>
 	.mapa-mariola {
 		display: grid;
+		/* Nunca más ancha que la página: con `1fr` a secas, la pieza más ancha la estiraría entera. */
+		grid-template-columns: minmax(0, 1fr);
 		gap: var(--espacio-8);
 		/* Lo que mide el punto de cada botón y lo que la placa se mete en su zona (src/lib/mapa.ts). */
 		--solape-placa: 6px;
@@ -739,7 +741,7 @@ const visible = 1 - RECORTE_SUPERIOR - RECORTE_INFERIOR;
 		background: var(--color-boira);
 		border-top: 1px solid var(--color-linea);
 		border-radius: var(--radio-boton) var(--radio-boton) 0 0;
-		/* La única sombra de la web (`--sombra-panel`): separa este panel del mapa (DESIGN.md, Elevation). */
+		/* La sombra de lo que flota (`--sombra-panel`): separa este panel del mapa (DESIGN.md, Elevation). */
 		box-shadow: var(--sombra-panel);
 	}
 
@@ -919,6 +921,27 @@ const visible = 1 - RECORTE_SUPERIOR - RECORTE_INFERIOR;
 		color: var(--color-tinta);
 		font-size: 1rem;
 		font-weight: 400;
+	}
+
+	/* Un móvil con el zoom al 200 %: la pista parte en dos líneas y el lugar va debajo de su apartado. */
+	@media (max-width: 16rem) {
+		.pista {
+			width: max-content;
+			max-width: calc(100% - 2 * var(--espacio-3));
+			box-sizing: border-box;
+			white-space: normal;
+			text-align: center;
+		}
+
+		.destino {
+			flex-wrap: wrap;
+			gap: 0 var(--espacio-4);
+			overflow-wrap: anywhere;
+		}
+
+		.lugar-destino {
+			flex-shrink: 1;
+		}
 	}
 
 	/* Movimiento reducido: sin escalas, sin subida y sin escalonado (`--escala-entrada`, `--elevacion-hover`,

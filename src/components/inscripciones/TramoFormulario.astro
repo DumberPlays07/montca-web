@@ -67,6 +67,8 @@ const { id, numero, titulo, enfocable = false } = Astro.props;
 		font-size: 1.25rem;
 		font-weight: 800;
 		line-height: 1.2;
+		/* Solo parte una palabra larga («Consentiments») si no cabe entera (reflujo a 180 px). */
+		overflow-wrap: anywhere;
 	}
 
 	/* Marca de pintura (DESIGN.md, Shapes): franja corta y gruesa. */

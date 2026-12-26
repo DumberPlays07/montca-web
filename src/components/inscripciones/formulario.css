@@ -164,3 +164,11 @@
 	height: 0.14em;
 	background: currentColor;
 }
+
+/* Sin JavaScript no se carga nada: sobra «Carregant…» debajo del aviso del `<noscript>`. */
+@media (scripting: none) {
+	main.pagina-inscripcion .carga,
+	main.pagina-inscripcion [data-equipo-nombre] {
+		display: none;
+	}
+}
