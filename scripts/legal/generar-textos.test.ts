@@ -52,6 +52,7 @@ const ESPERADAS: [id: string, codigo: string, formulario: 'tutor' | 'adulto'][] 
 ];
 
 const CAPAS_ESPERADAS = [
+	'capa-solicitudes',
 	'capa-crear-equipo-juvenil-senior',
 	'capa-crear-equipo-infantil-cadet',
 	'capa-inscripcion-juvenil-senior',
@@ -243,7 +244,7 @@ describe('las notas de debajo de las casillas', () => {
 	});
 });
 
-describe('los recuadros informativos (capas-formularios.md, apartados 2 a 5)', () => {
+describe('los recuadros informativos (capas-formularios.md, apartados 1 a 5)', () => {
 	const json = generarTextosLegales(entrada());
 
 	it('están los cuatro, en los dos idiomas', () => {
@@ -272,12 +273,16 @@ describe('los recuadros informativos (capas-formularios.md, apartados 2 a 5)', (
 		}
 	});
 
-	it('solo «crear equipo infantil/cadete» lleva casilla propia, «He leído la política de privacidad»', () => {
+	it('solo «crear equipo infantil/cadete» y el formulario de solicitudes llevan casilla propia, «He leído la política de privacidad»', () => {
 		assert.deepEqual(json.capas['capa-crear-equipo-infantil-cadet'].casilla, {
 			es: 'He leído la [política de privacidad](/es/privacitat).',
 			ca: 'He llegit la [política de privacitat](/privacitat).',
 		});
-		for (const id of CAPAS_ESPERADAS.filter((id) => id !== 'capa-crear-equipo-infantil-cadet')) {
+		assert.deepEqual(json.capas['capa-solicitudes'].casilla, {
+			es: 'He leído la [política de privacidad](/es/privacitat).',
+			ca: 'He llegit la [política de privacitat](/privacitat).',
+		});
+		for (const id of CAPAS_ESPERADAS.filter((id) => id !== 'capa-crear-equipo-infantil-cadet' && id !== 'capa-solicitudes')) {
 			assert.equal(json.capas[id].casilla, undefined, id);
 		}
 	});
@@ -290,6 +295,15 @@ describe('los recuadros informativos (capas-formularios.md, apartados 2 a 5)', (
 		for (const id of CAPAS_ESPERADAS.filter((id) => id !== 'capa-crear-equipo-infantil-cadet')) {
 			assert.equal(json.capas[id].notaCasilla, undefined, id);
 		}
+	});
+
+	it('el recuadro de solicitudes (apartado 1) es el aprobado, con su plazo de doce meses', () => {
+		const capa = json.capas['capa-solicitudes'];
+		assert.ok(capa.es.plantilla.startsWith('**Información básica sobre protección de datos**\n\n**Responsable:** Associació Juvenil i Esportiva Montca Actiu.\n\n**Finalidad:** responder a su solicitud'));
+		assert.match(capa.es.plantilla, /\*\*Conservación:\*\* doce meses desde que cerramos su solicitud\./);
+		assert.match(capa.ca.plantilla, /\*\*Conservació:\*\* dotze mesos des que tanquem la seua sol·licitud\./);
+		assert.equal(capa.es.borrador, false);
+		assert.equal(capa.ca.borrador, false);
 	});
 
 	it('falla si a la casilla propia le falta su nota', () => {

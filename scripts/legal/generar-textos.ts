@@ -55,8 +55,9 @@ const CASILLAS_ESPERADAS: readonly { id: string; codigo: string; formulario: 'tu
 	{ id: 'info-actividades-tutor-v2', codigo: 'A7', formulario: 'tutor' },
 ];
 
-/** Los recuadros de `capas-formularios.md` (apartados 2 a 5) y el apartado en que están. */
+/** Los recuadros de `capas-formularios.md` (apartados 1 a 5) y el apartado en que están. El 1 es el formulario de solicitudes (spec 003). */
 const CAPAS_ESPERADAS: readonly { apartado: number; id: string }[] = [
+	{ apartado: 1, id: 'capa-solicitudes' },
 	{ apartado: 2, id: 'capa-crear-equipo-juvenil-senior' },
 	{ apartado: 3, id: 'capa-crear-equipo-infantil-cadet' },
 	{ apartado: 4, id: 'capa-inscripcion-juvenil-senior' },
@@ -64,8 +65,12 @@ const CAPAS_ESPERADAS: readonly { apartado: number; id: string }[] = [
 ];
 /** Idiomas en el orden de `casillas` (valenciano, castellano). */
 const IDIOMAS_NOTA: Idioma[] = ['ca', 'es'];
-/** Solo el recuadro de crear equipo infantil/cadete conserva su casilla «He leído la política». */
-const CAPA_CON_CASILLA = 'capa-crear-equipo-infantil-cadet';
+/**
+ * Los recuadros que conservan su casilla «He leído la política»: crear equipo infantil/cadete y el formulario de
+ * solicitudes (apartados 3 y 1). Solo la del apartado 3 lleva una nota («> Obligatoria. …») debajo.
+ */
+const CAPAS_CON_CASILLA: ReadonlySet<string> = new Set(['capa-crear-equipo-infantil-cadet', 'capa-solicitudes']);
+const CAPA_CON_NOTA = 'capa-crear-equipo-infantil-cadet';
 
 /** Las casillas que tienen que enlazar a la política de privacidad (FR-042). */
 const CODIGOS_CON_ENLACE = new Set(['A3', 'proteccion_datos']);
@@ -296,7 +301,7 @@ function generarCapas(documento: string): Record<string, Capa> {
 		}
 
 		const casillas = IDIOMAS.map((idioma) => trozos[idioma].find((linea) => linea.startsWith(LINEA_CASILLA)));
-		if (id === CAPA_CON_CASILLA) {
+		if (CAPAS_CON_CASILLA.has(id)) {
 			if (!casillas[0] || !casillas[1]) {
 				throw new Error(`capas-formularios.md: el recuadro «${id}» tiene que llevar su casilla «- [ ] He leído la política de privacidad» en los dos idiomas.`);
 			}
@@ -305,6 +310,10 @@ function generarCapas(documento: string): Record<string, Capa> {
 				es: conRutaReal(casillas[1].slice(LINEA_CASILLA.length).trim(), 'es'),
 			};
 			// La nota visible bajo la casilla es la cita («> Obligatoria. …») que sigue a la línea de la casilla.
+			if (id !== CAPA_CON_NOTA) {
+				capas[id] = capa;
+				continue;
+			}
 			const [notaCa, notaEs] = IDIOMAS_NOTA.map((idioma, i) => {
 				const lineas = trozos[idioma];
 				const nota = lineas.slice(lineas.indexOf(casillas[i] as string) + 1).find((linea) => linea.trim() !== '');
@@ -316,7 +325,7 @@ function generarCapas(documento: string): Record<string, Capa> {
 			capa.notaCasilla = { ca: notaCa, es: notaEs };
 		} else if (casillas[0] || casillas[1]) {
 			throw new Error(
-				`capas-formularios.md: el recuadro «${id}» lleva una casilla propia, y el contrato solo la prevé en «${CAPA_CON_CASILLA}». Actualiza contracts/textos-legales.md antes de añadirla.`,
+				`capas-formularios.md: el recuadro «${id}» lleva una casilla propia, y el contrato solo la prevé en «${[...CAPAS_CON_CASILLA].join('» y «')}». Actualiza contracts/textos-legales.md antes de añadirla.`,
 			);
 		}
 		capas[id] = capa;

@@ -135,12 +135,22 @@ export function ruta(lang: Idioma, clave: ClaveRuta): string {
 const RUTA_404 = /^\/404(\.html|\/)?$/;
 
 /**
+ * Las pocas páginas que no se llaman igual en los dos idiomas (valenciano → castellano). El resto solo
+ * cambia el prefijo `/es`. El agradecimiento del formulario de solicitudes es una (spec 003, D14).
+ */
+const RUTAS_TRADUCIDAS: ReadonlyArray<readonly [string, string]> = [['/contacte/gracies/', '/es/contacte/gracias/']];
+
+/**
  * Devuelve la misma página en el otro idioma (para el selector VAL / CAST). La 404 no tiene
  * traducción: su selector lleva a la portada del otro idioma, en vez de a otro 404.
  */
 export function rutaEnOtroIdioma(lang: Idioma, rutaActual: string): string {
 	if (RUTA_404.test(rutaActual)) {
 		return lang === 'ca' ? `${PREFIJO_CASTELLANO}/` : '/';
+	}
+	const traducida = RUTAS_TRADUCIDAS.find(([ca, es]) => rutaActual === (lang === 'ca' ? ca : es));
+	if (traducida !== undefined) {
+		return lang === 'ca' ? traducida[1] : traducida[0];
 	}
 	if (lang === 'es') {
 		const sinPrefijo = rutaActual.slice(PREFIJO_CASTELLANO.length);

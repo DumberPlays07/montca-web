@@ -24,4 +24,11 @@ describe('rutaEnOtroIdioma', () => {
 	it('una página cuyo nombre solo empieza por 404 no es la 404', () => {
 		assert.equal(rutaEnOtroIdioma('ca', '/404-mapa/'), '/es/404-mapa/');
 	});
+
+	// Spec 003, D14: el agradecimiento del formulario se llama distinto en cada idioma.
+	it('el agradecimiento de las solicitudes lleva a su traducción, que tiene otro nombre', () => {
+		assert.equal(rutaEnOtroIdioma('ca', '/contacte/gracies/'), '/es/contacte/gracias/');
+		assert.equal(rutaEnOtroIdioma('es', '/es/contacte/gracias/'), '/contacte/gracies/');
+		assert.equal(rutaEnOtroIdioma('ca', '/contacte/error/'), '/es/contacte/error/');
+	});
 });
