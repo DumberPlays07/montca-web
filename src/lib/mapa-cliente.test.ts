@@ -177,18 +177,33 @@ describe('mapa de Mariola · un solo panel', () => {
 	});
 });
 
+/** Aire que puede quedar entre la tarjeta y la cabecera o la barra inferior. */
+const AIRE_MAXIMO = 4;
+
+/** Dónde se ve la tarjeta en la ventana al acabar, tanto si se ha colocado ahí como si ha subido la página. */
+function tarjetaEnPantalla(p: Awaited<ReturnType<typeof abrirMapa>>): { arriba: number; abajo: number } {
+	const estilo = (p.vineta as unknown as HTMLElement).style.getPropertyValue('--vineta-arriba');
+	const subido = p.subidas.reduce((total, subida) => total + subida, 0);
+	const arriba = (p.caja as unknown as HTMLElement).getBoundingClientRect().top + Number.parseFloat(estilo) - subido;
+	return { arriba, abajo: arriba + (p.vineta as unknown as HTMLElement).offsetHeight };
+}
+
 describe('mapa de Mariola · que nada tape lo elegido', () => {
-	it('móvil apaisado: si la barra inferior tapa la tarjeta, sube la página justo hasta que se ve entera', async () => {
+	it('móvil apaisado: si la barra inferior tapa la tarjeta, la deja entera justo encima de la barra', async () => {
 		// El botón está cerca del borde de arriba del mapa: la tarjeta empieza en ese borde, a 200 px.
 		const p = await abrirMapa({ topCaja: 200, topBoton: 250 });
 		pulsar(p.boton);
-		assert.deepEqual(p.subidas, [200 + 250 - (ALTO_VENTANA - ALTO_BARRA)]);
+		const { arriba, abajo } = tarjetaEnPantalla(p);
+		const barra = ALTO_VENTANA - ALTO_BARRA;
+		assert.ok(abajo <= barra && abajo >= barra - AIRE_MAXIMO, `abajo: ${abajo}`);
+		assert.ok(arriba >= ALTO_CABECERA, `arriba: ${arriba}`);
 	});
 
-	it('si la tarjeta no cabe entera, sube solo hasta la cabecera: la X no queda tapada', async () => {
+	it('si la tarjeta no cabe entera, llega solo hasta la cabecera: la X no queda tapada', async () => {
 		const p = await abrirMapa({ topCaja: 100, topBoton: 150, altoPanel: 300 });
 		pulsar(p.boton);
-		assert.deepEqual(p.subidas, [100 - ALTO_CABECERA]);
+		const { arriba } = tarjetaEnPantalla(p);
+		assert.ok(arriba >= ALTO_CABECERA && arriba <= ALTO_CABECERA + AIRE_MAXIMO, `arriba: ${arriba}`);
 	});
 
 	it('si la tarjeta cabe, la página no se mueve', async () => {
