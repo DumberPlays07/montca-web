@@ -244,6 +244,7 @@ Saúl, o Claude in Chrome en su nombre, sigue una guía paso a paso para crear e
 - **FR-013**: Si la dirección de la página trae `?activitat=` con un identificador de G2, la actividad MUST salir elegida; si trae `?tipus=` con un tipo de D2, el tipo MUST salir elegido y mostrar sus campos. Los valores desconocidos se ignoran (D6, G3).
 - **FR-014**: El formulario MUST enviar el idioma de la página.
 - **FR-015**: Los campos y botones MUST medir al menos 44 px de alto y el formulario MUST usarse entero con el teclado (constitución V).
+- **FR-016**: El formulario MUST publicarse solo si al construir la web existen `SOLICITUDES_APPS_SCRIPT_URL` y `SOLICITUDES_SECRETO`. Si falta alguna, Contacte MUST quedarse con WhatsApp y el correo, y el botón de presupuesto de Escoles MUST llevar a Contacte sin `#formulari`. Solo se mira si existen: su valor MUST NOT llegar a la web publicada ni a los registros del build (decisión de Pablo, 26/12/2026).
 
 **Servidor de la web (`/api/solicitud`)**
 

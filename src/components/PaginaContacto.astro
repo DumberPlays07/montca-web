@@ -3,9 +3,10 @@
  * Página de contacto (B-11). WhatsApp es el canal principal, con el botón secundario (verde) de DESIGN.md;
  * debajo, el segundo número, el correo, el formulario de solicitudes (`#formulari`, C-03, spec 003), los dos
  * enlaces y los datos de registro. Sin mapa incrustado y sin nada de terceros. El formulario trata de usted
- * (D7) aunque el resto de la página tutee.
+ * (D7) aunque el resto de la página tutee, y solo sale si al construir están sus variables (`disponible.ts`).
  */
 import BaseLayout from '../layouts/BaseLayout.astro';
+import { formularioDisponible } from '../lib/solicitudes/disponible';
 import Icono from './Icono.astro';
 import { CORREO_CONTACTO, WHATSAPP_NUMERO, WHATSAPP_NUMERO_SECUNDARIO, numeroLegible, urlWhatsapp } from './contacto';
 import { IMAGEN_COMPARTIR_POR_DEFECTO } from './imagen-compartir';
@@ -22,6 +23,7 @@ const { lang } = Astro.props;
 const textos = textosContacto[lang];
 const textosFormulario = textosSolicitudes[lang];
 const titulo = tNavegacion(lang, 'contacto');
+const hayFormulario = formularioDisponible(process.env);
 
 const principal = urlWhatsapp(lang);
 const secundario = urlWhatsapp(lang, WHATSAPP_NUMERO_SECUNDARIO);
@@ -75,11 +77,15 @@ const enlaces = [
 			</a>
 		</section>
 
-		<section class="solicitud" id="formulari" aria-labelledby="contacto-formulario">
-			<h2 id="contacto-formulario">{textosFormulario.titulo}</h2>
-			<p class="solicitud-intro">{textosFormulario.intro}</p>
-			<FormularioSolicitud lang={lang} />
-		</section>
+		{
+			hayFormulario && (
+				<section class="solicitud" id="formulari" aria-labelledby="contacto-formulario">
+					<h2 id="contacto-formulario">{textosFormulario.titulo}</h2>
+					<p class="solicitud-intro">{textosFormulario.intro}</p>
+					<FormularioSolicitud lang={lang} />
+				</section>
+			)
+		}
 
 		<section aria-labelledby="contacto-enlaces">
 			<h2 id="contacto-enlaces">{textos.tituloEnlaces}</h2>

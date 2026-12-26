@@ -4,8 +4,15 @@
 
 ```powershell
 npm test          # catálogo, validación, API con fetch falso, lógica del Apps Script, generador legal
-npm run build     # además, la prueba sobre dist/ (formulario, noindex, campo trampa)
+npm run build     # además, la prueba sobre dist/, con el formulario y sin él
 npm run preview
+```
+
+El formulario solo se construye si existen `SOLICITUDES_APPS_SCRIPT_URL` y `SOLICITUDES_SECRETO` (FR-016). Para verlo en local basta con valores falsos, nunca los reales:
+
+```powershell
+$env:SOLICITUDES_APPS_SCRIPT_URL = 'https://ejemplo.invalid/exec'; $env:SOLICITUDES_SECRETO = 'falso'
+npm run build; npm run preview
 ```
 
 - Abrir `http://localhost:4321/contacte/#formulari` a 375 px: el formulario está debajo del correo, en una columna.
