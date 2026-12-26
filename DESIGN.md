@@ -475,6 +475,10 @@ Las piezas de la sección Eventos y de la página de cada evento (C-04). Todo te
 - **Cuenta atrás (portada):** plano Pedra con radio de 6 px, entre el mapa y los accesos, sin sombra. Lleva "Montca Sports · nombre del evento" en Label (Verd bosc) y **cuatro casillas** de ancho igual (días, horas, minutos y segundos) separadas por una línea de 1 px: cada número en 2–3rem, peso 800 y cifras tabulares con dos cifras mínimas, y debajo la unidad (`d`, `h`, `min`, `s`) en Label. Así nada se mueve al cambiar. Debajo, "Comença el 27/12" (con "a les 10:30" si la jornada trae hora). Cuando no es una cuenta ("Hui", "En marxa", "Properament") la palabra va en Headline y no hay casillas. La franja habla de las inscripciones; esta pieza, de cuándo empieza, así que no lleva botón ni plazo. Toda la pieza es un enlace de al menos 44 px a la página del evento, con flecha y `hover` en Herba clara; sin evento con fecha sale "Properament", sin enlace ni flecha. Cuenta el tiempo real hasta las 00:00 de Madrid de la primera jornada (o su hora) y el script la recalcula cada segundo. Con `prefers-reduced-motion` no hay segundos y se actualiza cada minuto. Las casillas llevan `aria-hidden`; el lector oye una frase fija ("Falten 32 dies") que solo cambia con el día, y no hay `aria-live`.
 - **Contenido de un evento:** "Què cal saber" (tabla de categorías que se desplaza dentro de su caja si no cabe), "Preguntes freqüents" (desplegables de 44 px) y "Com arribar".
 
+### Repte 5 Cims
+
+- **Passaport:** plano Verd bosc con cinco sellos por poner (círculos de 2 px a trazos en Boira, con el icono de los dos picos dentro) que suben de izquierda a derecha como un sendero. Es decorativo (`aria-hidden`) y no lleva nombres de cimas. En escritorio va a la derecha del título; en el móvil, debajo del botón de WhatsApp.
+
 ### Imágenes y fotos
 
 Toda imagen de contenido (fotos, el mapa, ilustraciones) se pone con **`Foto.astro`**; nunca con `<img>` a mano ni con una foto incrustada en el HTML (B-12).

@@ -16,7 +16,6 @@ export const SECCIONES_PROXIMAMENT = [
 	'actividades',
 	'agenda',
 	'rutas',
-	'repte',
 	'galeria',
 ] as const;
 
@@ -32,7 +31,6 @@ const textos = {
 			'Ací trobaràs les activitats de Montca a la Serra de Mariola, cadascuna amb la seua fitxa i com apuntar-te.',
 		agenda: 'Les pròximes dates de les activitats de Montca, amb les places lliures per a apuntar-te.',
 		rutas: 'Les rutes temàtiques de Montca per la Serra de Mariola, cadascuna amb la seua fitxa i com apuntar-te.',
-		repte: 'El Repte 5 Cims i el seu Passaport de segells.',
 		galeria: 'Aviat hi haurà fotos de les nostres activitats.',
 	},
 	es: {
@@ -44,7 +42,6 @@ const textos = {
 			'Aquí encontrarás las actividades de Montca en la Serra de Mariola, cada una con su ficha y cómo apuntarte.',
 		agenda: 'Las próximas fechas de las actividades de Montca, con las plazas libres para apuntarte.',
 		rutas: 'Las rutas temáticas de Montca por la Serra de Mariola, cada una con su ficha y cómo apuntarte.',
-		repte: 'El Repte 5 Cims y su Pasaporte de sellos.',
 		galeria: 'Pronto habrá fotos de nuestras actividades.',
 	},
 } as const;
