@@ -276,6 +276,10 @@ function probarCorreo() {
 
 // ---------------------------------------------------------------------------------------------
 // Preparar el Sheet (contracts/sheet-crm.md). Se puede lanzar otra vez: no borra filas ni duplica nada.
+//
+// Fórmulas: siempre con «;» entre argumentos, nunca con comas. Google las lee como si alguien las escribiera en
+// la hoja, según su configuración regional (celdas, colores y vistas de filtro por igual). Con España, la coma es
+// el decimal y la fórmula falla; el «;» vale en todas. Tampoco se usan decimales ni matrices {…}, que sí cambian.
 // ---------------------------------------------------------------------------------------------
 
 function prepararHoja() {
@@ -320,9 +324,8 @@ function validarColumnas(hoja) {
 }
 
 /**
- * Colores por estado (por orden de prioridad: la primera regla que se cumple gana). Apps Script escribe las
- * fórmulas con comas y nombres en inglés sea cual sea el idioma de la hoja. Se sustituyen todas las reglas
- * de la pestaña: lanzar esto otra vez no las duplica.
+ * Colores por estado (por orden de prioridad: la primera regla que se cumple gana). Se sustituyen todas las
+ * reglas de la pestaña: lanzar esto otra vez no las duplica.
  */
 function colorearFilas(hoja) {
 	var filas = hoja.getRange('A2:R');
@@ -335,7 +338,7 @@ function colorearFilas(hoja) {
 		return constructor.build();
 	};
 	hoja.setConditionalFormatRules([
-		regla('=AND($N2="tancada",$Q2<>"",$Q2<=EDATE(TODAY(),-12))', '#f4c7c3', '#7a1d12', filas),
+		regla('=AND($N2="tancada";$Q2<>"";$Q2<=EDATE(TODAY();-12))', '#f4c7c3', '#7a1d12', filas),
 		regla('=$R2<>""', '#f4c7c3', null, avisos),
 		regla('=$N2="nova"', '#fde9c9', null, filas),
 		regla('=$N2="contestada"', '#d9ead3', null, filas),
@@ -372,8 +375,8 @@ function crearVistasDeFiltro(libro, hoja) {
 		{ titulo: 'Per estat: nova', filtros: porEstado('nova') },
 		{ titulo: 'Per estat: en curs', filtros: porEstado('en curs') },
 		{ titulo: 'Per tipus: escoles', filtros: porFormula('=$B2="' + nombres.escola + '"') },
-		{ titulo: 'Per tipus: empreses i entitats', filtros: porFormula('=OR($B2="' + nombres.empresa + '",$B2="' + nombres.entitat + '")') },
-		{ titulo: 'Per tipus: particulars i grups', filtros: porFormula('=OR($B2="' + nombres.particular + '",$B2="' + nombres.grup + '")') },
+		{ titulo: 'Per tipus: empreses i entitats', filtros: porFormula('=OR($B2="' + nombres.empresa + '";$B2="' + nombres.entitat + '")') },
+		{ titulo: 'Per tipus: particulars i grups', filtros: porFormula('=OR($B2="' + nombres.particular + '";$B2="' + nombres.grup + '")') },
 	];
 	var peticiones = vistas
 		.filter(function (vista) {
@@ -402,18 +405,18 @@ function prepararResumen(libro) {
 	var origen = "'" + HOJA_SOLICITUDES + "'!";
 	var filas = [['Per estat', '']];
 	Logica.ESTADOS.forEach(function (estado) {
-		filas.push([estado, '=COUNTIF(' + origen + 'N:N,"' + estado + '")']);
+		filas.push([estado, '=COUNTIF(' + origen + 'N:N;"' + estado + '")']);
 	});
 	filas.push(['Total', '=SUM(B2:B' + (Logica.ESTADOS.length + 1) + ')']);
 	filas.push(['', '']);
 	var inicioTipos = filas.length + 1;
 	filas.push(['Per tipus', '']);
 	Object.keys(Logica.NOMBRES_TIPOS).forEach(function (tipo) {
-		filas.push([Logica.NOMBRES_TIPOS[tipo], '=COUNTIF(' + origen + 'B:B,"' + Logica.NOMBRES_TIPOS[tipo] + '")']);
+		filas.push([Logica.NOMBRES_TIPOS[tipo], '=COUNTIF(' + origen + 'B:B;"' + Logica.NOMBRES_TIPOS[tipo] + '")']);
 	});
 	filas.push(['Total', '=SUM(B' + (inicioTipos + 1) + ':B' + filas.length + ')']);
 	filas.push(['', '']);
-	filas.push(['Caducades (tancades fa més de 12 mesos)', '=COUNTIFS(' + origen + 'N:N,"tancada",' + origen + 'Q:Q,"<="&EDATE(TODAY(),-12))']);
+	filas.push(['Caducades (tancades fa més de 12 mesos)', '=COUNTIFS(' + origen + 'N:N;"tancada";' + origen + 'Q:Q;"<="&EDATE(TODAY();-12))']);
 
 	hoja.getRange(1, 1, filas.length, 2).setValues(filas);
 	hoja.getRange('A1').setFontWeight('bold');
