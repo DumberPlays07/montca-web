@@ -1,0 +1,9 @@
+# PROTOTIPO C-01. Todo sale del catálogo 2026-27 de docs/info-montca.md.
+categoria: activitats
+estado: publicada
+orden: 2
+nombre: { ca: "Últim Refugi", es: "Últim Refugi" }
+frase: { ca: "Gimcana de proves de supervivència en muntanya: te'n portes les tècniques apreses.", es: "Gymkana de pruebas de supervivencia en montaña: te llevas las técnicas aprendidas." }
+publico: { ca: "Famílies i xiquets", es: "Familias y niños" }
+grupo: { ca: "De 10 a 30 persones", es: "De 10 a 30 personas" }
+relacionadas: [scape-room-castell, dia-de-campament]

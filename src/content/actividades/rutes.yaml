@@ -1,0 +1,14 @@
+# PROTOTIPO C-01. Todo sale del catálogo 2026-27 de docs/info-montca.md.
+categoria: rutes
+estado: publicada
+orden: 4
+nombre: { ca: "Rutes temàtiques", es: "Rutas temáticas" }
+frase: { ca: "Rutes amb un tema especial, animació durant tot el camí i menjar o beguda per a tothom.", es: "Rutas con un tema especial, animación durante todo el camino y comida o bebida para todos." }
+publico: { ca: "Xiquets, joves o adults", es: "Niños, jóvenes o adultos" }
+grupo: { ca: "De 5 a 20 persones", es: "De 5 a 20 personas" }
+temas:
+  - { ca: "Nocturna amb estrelles", es: "Nocturna con estrellas" }
+  - { ca: "Geocaching", es: "Geocaching" }
+  - { ca: "Històrica", es: "Histórica" }
+  - { ca: "Plantes per a licors casolans", es: "Plantas para licores caseros" }
+relacionadas: [scape-room-castell, dia-de-campament]

@@ -1,0 +1,113 @@
+---
+/** PROTOTIPO C-01: una actividad en una lista. Toda la fila es un enlace; en «Pròximament», texto sin enlace. */
+import type { CollectionEntry } from 'astro:content';
+import Icono from '../Icono.astro';
+import type { Idioma } from '../textos-navegacion';
+import { rutaActividad } from './rutas-actividades';
+import { t } from './textos-actividades';
+
+interface Props {
+	lang: Idioma;
+	actividad: CollectionEntry<'actividades'>;
+	/** Sin la frase, para las relacionadas. */
+	breve?: boolean;
+}
+
+const { lang, actividad, breve = false } = Astro.props;
+const { nombre, frase, publico, grupo } = actividad.data;
+const href = rutaActividad(lang, actividad);
+const Etiqueta = href === null ? 'div' : 'a';
+---
+
+<Etiqueta class:list={['fila', { pendiente: href === null }]} href={href ?? undefined}>
+	<span class="texto">
+		<span class="nombre">{nombre[lang]}</span>
+		{href === null && <span class="proximament">{t(lang, 'proximament')}</span>}
+		{!breve && <span class="frase">{frase[lang]}</span>}
+		<span class="datos">
+			<span>{publico[lang]}</span>
+			{!breve && grupo && <span class="punt" aria-hidden="true"></span>}
+			{!breve && grupo && <><span class="solo-lector">, </span><span>{grupo[lang]}</span></>}
+		</span>
+	</span>
+	{href !== null && <Icono nombre="seguir" />}
+</Etiqueta>
+
+<style>
+	.fila {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: var(--espacio-3);
+		min-height: var(--zona-tactil);
+		padding: var(--espacio-4) var(--espacio-2);
+		color: var(--color-tinta);
+		text-decoration: none;
+		border-radius: var(--radio-senal);
+		transition: background-color var(--transicion);
+	}
+
+	a.fila:hover,
+	a.fila:active {
+		background: var(--color-herba-clara);
+	}
+
+	.texto {
+		display: grid;
+		gap: var(--espacio-1);
+		min-width: 0;
+		overflow-wrap: anywhere;
+	}
+
+	.nombre {
+		color: var(--color-verd-bosc);
+		font-size: clamp(1rem, 8vw, 1.25rem);
+		font-weight: 800;
+		line-height: 1.25;
+		text-wrap: balance;
+	}
+
+	a.fila:hover .nombre {
+		text-decoration: underline;
+		text-decoration-thickness: 2px;
+		text-underline-offset: 0.15em;
+	}
+
+	.frase {
+		max-width: 42rem;
+		line-height: 1.5;
+		text-wrap: pretty;
+	}
+
+	.datos {
+		color: var(--color-verd-bosc);
+		font-size: 1rem;
+		font-weight: 600;
+		line-height: 1.4;
+	}
+
+	/* Punto dibujado con CSS (DESIGN.md, Floating Dot Rule). */
+	.punt {
+		display: inline-block;
+		width: 0.14em;
+		height: 0.14em;
+		margin: 0 0.5em;
+		background: currentColor;
+		vertical-align: middle;
+	}
+
+	/* Pedra: el plano de lo que aún no está (DESIGN.md, Tertiary). */
+	.proximament {
+		justify-self: start;
+		padding: 2px var(--espacio-2);
+		background: var(--color-pedra);
+		color: var(--color-verd-bosc);
+		font-size: 0.875rem;
+		font-weight: 600;
+		border-radius: var(--radio-senal);
+	}
+
+	.fila :global(.icono) {
+		color: var(--color-verd-bosc);
+	}
+</style>

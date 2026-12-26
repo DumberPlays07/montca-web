@@ -1,0 +1,16 @@
+# PROTOTIPO C-01. Todo sale del catálogo 2026-27 de docs/info-montca.md.
+categoria: activitats
+estado: publicada
+orden: 1
+nombre: { ca: "Scape Room Castell", es: "Scape Room Castell" }
+frase: { ca: "Proves pel recorregut i un misteri per a resoldre al castell.", es: "Pruebas por el recorrido y un misterio que resolver en el castillo." }
+publico: { ca: "Famílies i xiquets", es: "Familias y niños" }
+grupo: { ca: "De 10 a 30 persones", es: "De 10 a 30 personas" }
+recorrido:
+  - nombre: { ca: "Les proves", es: "Las pruebas" }
+    texto: { ca: "Estan repartides pel recorregut i donen recompenses.", es: "Están repartidas por el recorrido y dan recompensas." }
+  - nombre: { ca: "Les recompenses", es: "Las recompensas" }
+    texto: { ca: "Guarda-les totes: et faran falta al final.", es: "Guárdalas todas: te harán falta al final." }
+  - nombre: { ca: "El castell", es: "El castillo" }
+    texto: { ca: "Al castell cal resoldre un misteri amb tot el que has aconseguit.", es: "En el castillo hay que resolver un misterio con todo lo que has conseguido." }
+relacionadas: [ultim-refugi, rutes]

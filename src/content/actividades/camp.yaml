@@ -1,0 +1,9 @@
+# PROTOTIPO C-01. Todo sale del catálogo 2026-27 de docs/info-montca.md.
+categoria: camp
+estado: proximament
+orden: 7
+nombre: { ca: "Acampada de Setmana Santa", es: "Acampada de Semana Santa" }
+frase: { ca: "Encara no té dates, lloc ni preu.", es: "Todavía no tiene fechas, lugar ni precio." }
+publico: { ca: "Xiquets de 8 a 16 anys", es: "Niños de 8 a 16 años" }
+grupo: { ca: "De 10 a 50 persones", es: "De 10 a 50 personas" }
+relacionadas: []

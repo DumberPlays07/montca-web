@@ -1,0 +1,14 @@
+---
+import type { GetStaticPaths } from 'astro';
+import { getCollection } from 'astro:content';
+import PaginaActividad from '../../../components/actividades/PaginaActividad.astro';
+
+export const getStaticPaths = (async () => {
+	const actividades = await getCollection('actividades', ({ data }) => data.categoria === 'activitats');
+	return actividades.map((actividad) => ({ params: { actividad: actividad.id }, props: { actividad } }));
+}) satisfies GetStaticPaths;
+
+const { actividad } = Astro.props;
+---
+
+<PaginaActividad lang="es" actividad={actividad} />

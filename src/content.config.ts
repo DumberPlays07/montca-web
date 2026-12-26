@@ -6,7 +6,7 @@
  * están en `specs/001-eventos-torneo/data-model.md` §1. Si un evento no cumple el esquema
  * (falta un idioma, una fecha sin diferencia horaria…), el build falla.
  */
-import { defineCollection } from 'astro:content';
+import { defineCollection, reference } from 'astro:content';
 import { glob } from 'astro/loaders';
 import { z } from 'astro/zod';
 import { ejemplosQueNoCuadran } from './lib/eventos/menus';
@@ -171,4 +171,24 @@ const eventos = defineCollection({
 			}),
 });
 
-export const collections = { eventos };
+/**
+ * PROTOTIPO C-01: una actividad del catálogo por archivo, como los eventos. Solo lo que hace falta para verlo: el
+ * esquema definitivo sale de la spec 004 (fotos con texto alternativo, precio, duración, punto de encuentro…).
+ */
+const actividades = defineCollection({
+	loader: glob({ pattern: '*.{yaml,yml}', base: './src/content/actividades' }),
+	schema: z.object({
+		categoria: z.enum(['activitats', 'rutes', 'sports', 'repte', 'camp', 'aventura']),
+		estado: z.enum(['publicada', 'proximament']),
+		orden: z.int().positive(),
+		nombre: texto,
+		frase: texto,
+		publico: texto,
+		grupo: texto.optional(),
+		recorrido: z.array(z.object({ nombre: texto, texto: texto })).optional(),
+		temas: z.array(texto).optional(),
+		relacionadas: z.array(reference('actividades')).default([]),
+	}),
+});
+
+export const collections = { eventos, actividades };

@@ -1,0 +1,9 @@
+# PROTOTIPO C-01. Todo sale del catálogo 2026-27 de docs/info-montca.md.
+categoria: activitats
+estado: publicada
+orden: 3
+nombre: { ca: "Dia de Campament", es: "Dia de Campament" }
+frase: { ca: "Un dia de campament condensat, amb una història que fila la jornada. S'adapta a cada grup.", es: "Un día de campamento condensado, con una historia que hila la jornada. Se adapta a cada grupo." }
+publico: { ca: "Xiquets de 8 a 16 anys", es: "Niños de 8 a 16 años" }
+grupo: { ca: "De 10 a 40 persones", es: "De 10 a 40 personas" }
+relacionadas: [ultim-refugi, rutes]

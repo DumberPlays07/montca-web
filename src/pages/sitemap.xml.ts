@@ -12,7 +12,14 @@ import { rutaDeArchivo, xmlSitemap } from '../lib/seo/seo';
 const RUTAS_CON_PARAMETROS: Record<string, () => Promise<string[]>> = {
 	'./esdeveniments/[evento].astro': async () => (await getCollection('eventos')).map((evento) => `/esdeveniments/${evento.id}/`),
 	'./es/esdeveniments/[evento].astro': async () => (await getCollection('eventos')).map((evento) => `/es/esdeveniments/${evento.id}/`),
+	'./activitats/[actividad].astro': async () => (await actividadesConPagina()).map(({ id }) => `/activitats/${id}/`),
+	'./es/activitats/[actividad].astro': async () => (await actividadesConPagina()).map(({ id }) => `/es/activitats/${id}/`),
 };
+
+/** PROTOTIPO C-01: las mismas que `getStaticPaths` de `activitats/[actividad].astro`. */
+function actividadesConPagina() {
+	return getCollection('actividades', ({ data }) => data.categoria === 'activitats');
+}
 
 export const GET: APIRoute = async () => {
 	const archivos = Object.keys(import.meta.glob('./**/*.astro'));

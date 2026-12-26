@@ -1,0 +1,9 @@
+# PROTOTIPO C-01. Todo sale del catálogo 2026-27 de docs/info-montca.md.
+categoria: sports
+estado: publicada
+orden: 5
+nombre: { ca: "Torneigs i jornades esportives", es: "Torneos y jornadas deportivas" }
+frase: { ca: "Es competeix per equips.", es: "Se compite por equipos." }
+publico: { ca: "Xiquets, o joves i adults", es: "Niños, o jóvenes y adultos" }
+grupo: { ca: "Equips de 5 a 12, mínim 4 equips", es: "Equipos de 5 a 12, mínimo 4 equipos" }
+relacionadas: []
