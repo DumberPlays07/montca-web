@@ -10,11 +10,12 @@
  * - `error`: aviso de que no ha llegado, WhatsApp y correo, y la vuelta al formulario.
  */
 import BaseLayout from '../../layouts/BaseLayout.astro';
+import { enlaceSolicitud, formularioDisponible } from '../../lib/solicitudes/disponible';
 import Icono from '../Icono.astro';
 import { CORREO_CONTACTO, urlWhatsapp } from '../contacto';
 import { IMAGEN_COMPARTIR_POR_DEFECTO } from '../imagen-compartir';
 import AvisoFormulario from '../inscripciones/AvisoFormulario.astro';
-import { type Idioma, ruta } from '../textos-navegacion';
+import { type Idioma, ruta, t as tNavegacion } from '../textos-navegacion';
 import { textosSolicitudes } from './textos-solicitudes';
 
 interface Props {
@@ -26,6 +27,9 @@ const { lang, variante } = Astro.props;
 const textos = textosSolicitudes[lang];
 const esGracias = variante === 'gracies';
 const whatsapp = urlWhatsapp(lang);
+// Sin formulario publicado no hay a qué volver: el enlace es a Contacte.
+const hayFormulario = formularioDisponible(process.env);
+const volver = enlaceSolicitud(ruta(lang, 'contacto'), {}, hayFormulario);
 const tituloPagina = esGracias ? textos.graciasTituloPagina : textos.errorTituloPagina;
 ---
 
@@ -88,7 +92,7 @@ const tituloPagina = esGracias ? textos.graciasTituloPagina : textos.errorTitulo
 						</div>
 					</section>
 					<p class="volver">
-						<a class="enlace" href={`${ruta(lang, 'contacto')}#formulari`}>{textos.volverFormulario}</a>
+						<a class="enlace" href={volver}>{hayFormulario ? textos.volverFormulario : tNavegacion(lang, 'contacto')}</a>
 					</p>
 				</>
 			)

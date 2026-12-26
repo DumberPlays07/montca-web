@@ -111,12 +111,19 @@ En Netlify: el sitio → **Site configuration → Environment variables → Add 
 En cada una:
 
 - Marca **Contains secret values**.
-- Scopes: **Functions** (como mínimo).
+- Scopes: **Builds** y **Functions**, si Netlify deja elegirlos. *Builds* es lo que hace que el formulario salga en la web; *Functions*, lo que permite enviarlo.
 - Deploy contexts: **Production**. Si queréis probarlo antes en la vista previa de un PR, también **Deploy Previews**.
 
 `IP_HASH_PEPPER` ya existe (la usan las inscripciones). El formulario la reutiliza: no hay que tocarla.
 
-**Las variables se aplican en el siguiente despliegue.** Cada despliegue de producción gasta créditos (`docs/decisiones.md`), así que lo normal es no lanzar uno a propósito: se aplican solas en el próximo release de `develop` a `main`. Para probar antes, usad la vista previa de un PR (con «Deploy Previews» marcado).
+**El formulario no sale hasta que se vuelve a publicar la web.** La web mira al construirse si las dos variables existen (solo si existen, nunca su valor):
+
+- **Si falta alguna o está vacía**, Contacte se queda con WhatsApp y el correo, sin formulario, y el botón de presupuesto de Escoles lleva a Contacte sin más.
+- **Con las dos puestas**, el siguiente despliegue publica el formulario, y Escoles lleva a él.
+
+Lo mismo al revés: para retirar el formulario, borrad una de las dos y volved a publicar. Hasta entonces seguiría a la vista y enviarlo daría error.
+
+Cada despliegue de producción gasta créditos (`docs/decisiones.md`), así que lo normal es no lanzar uno a propósito: el formulario sale solo en el próximo release de `develop` a `main`. Para probar antes, usad la vista previa de un PR (con «Deploy Previews» marcado).
 
 ## 9. Prueba completa
 
@@ -136,6 +143,7 @@ Borra después las filas de prueba.
 
 Si algo falla, mira:
 
+- Si en Contacte no sale el formulario: falta una de las dos variables en ese contexto (Production o Deploy Previews), no tiene el alcance *Builds* o no se ha vuelto a publicar después de ponerlas.
 - Netlify → **Logs → Functions → solicitud**: una línea por envío con el resultado (`ok`, `no_disponible`, `limite_intentos`…). Sin datos personales.
 - Apps Script → **Ejecuciones** (a la izquierda): cada `doPost` con su resultado. Sin datos personales.
 - Si todo da `no_disponible`: casi siempre el secreto no coincide entre Netlify y el script, o la URL no es la `/exec` de la implementación.
@@ -156,4 +164,4 @@ La URL no cambia, así que no hay que tocar Netlify. (Si haces «Nueva implement
 
 ## Si Montca pasa a Google Workspace
 
-Ver A-25 en `docs/tareas.md` y el apartado de Google en `docs/legal/tratamientos.md`. Hay que repetir esta guía con la cuenta nueva (Sheet, script, propiedades, implementación y las dos variables de Netlify) y pasar las filas abiertas del Sheet viejo al nuevo.
+Ver A-25 en `docs/tareas.md` y el apartado de Google en `docs/legal/tratamientos.md`. Hay que repetir esta guía con la cuenta nueva (Sheet, script, propiedades, implementación, las dos variables de Netlify y volver a publicar) y pasar las filas abiertas del Sheet viejo al nuevo.
