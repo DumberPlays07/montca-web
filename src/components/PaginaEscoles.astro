@@ -5,11 +5,12 @@
  * WhatsApp), para llegar en pocos toques sin leer toda la página (PRODUCT.md).
  *
  * Sin fotos: no hay ninguna aprobada para esta sección (las de los colegios no tienen permiso de imagen).
- * El botón de presupuesto lleva al formulario de solicitudes de Contacte (C-03, ancla `#formulari`) con el tipo «Escola o AMPA» ya elegido (`?tipus=escola`). Mientras C-03 no esté publicado, el ancla no existe y se queda arriba de Contacte.
+ * El botón de presupuesto lleva al formulario de solicitudes de Contacte (C-03, ancla `#formulari`) con el tipo «Escola o AMPA» ya elegido (`?tipus=escola`). Sin las variables del formulario lleva a Contacte sin más (`enlaceSolicitud`).
  */
 import preguntasJson from '../data/preguntas-escoles-ampa.json';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { leerPreguntas } from '../lib/escoles/preguntas';
+import { enlaceSolicitud, formularioDisponible } from '../lib/solicitudes/disponible';
 import Icono from './Icono.astro';
 import PreguntesFrequents from './eventos/PreguntesFrequents.astro';
 import { WHATSAPP_NUMERO, urlWhatsapp } from './contacto';
@@ -24,6 +25,7 @@ interface Props {
 const { lang } = Astro.props;
 const textos = textosEscoles[lang];
 const titulo = tNavegacion(lang, 'escuelas');
+const presupuesto = enlaceSolicitud(ruta(lang, 'contacto'), { tipus: 'escola' }, formularioDisponible(process.env));
 const whatsapp = urlWhatsapp(lang, WHATSAPP_NUMERO, textos.mensajeWhatsapp);
 // Con la lista vacía, PreguntesFrequents no pinta nada: ni título ni hueco.
 const preguntas = leerPreguntas(preguntasJson);
@@ -42,7 +44,7 @@ const destinos = ['actividades', 'eventos', 'contacto'] as const;
 		<p class="intro">{textos.intro}</p>
 
 		<div class="acciones">
-			<a class="boton-presupuesto" href={`${ruta(lang, 'contacto')}?tipus=escola#formulari`}>
+			<a class="boton-presupuesto" href={presupuesto}>
 				{textos.pedirPresupuesto}
 				<Icono nombre="seguir" />
 			</a>
