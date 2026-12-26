@@ -1,0 +1,402 @@
+---
+/**
+ * Página Repte 5 Cims (B-16): qué es, cómo funciona el Passaport, las dos maneras de hacerlo y para quién es.
+ * Informativa: no se compra ni se inscribe nadie aquí, y para preguntar está WhatsApp.
+ *
+ * El dibujo del Passaport son cinco espacios sin sellar, uno por cim, que suben como un sendero. Es
+ * decorativo (`aria-hidden`): lo que dice ya está en el texto. No lleva nombres de cims, que Montca no ha
+ * anunciado, ni fotos, porque no hay ninguna aprobada.
+ */
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Icono from './Icono.astro';
+import { CORREO_CONTACTO, WHATSAPP_NUMERO, urlWhatsapp } from './contacto';
+import { IMAGEN_COMPARTIR_POR_DEFECTO } from './imagen-compartir';
+import { type Idioma, ruta, t as tNavegacion } from './textos-navegacion';
+import { textosRepte } from './textos-repte';
+
+interface Props {
+	lang: Idioma;
+}
+
+const { lang } = Astro.props;
+const textos = textosRepte[lang];
+const titulo = tNavegacion(lang, 'repte');
+// Sin número de WhatsApp, el contacto cae al correo, como en el resto de la web.
+const whatsapp = urlWhatsapp(lang, WHATSAPP_NUMERO, textos.mensajeWhatsapp);
+const NUMERO_CIMS = 5;
+const cims = Array.from({ length: NUMERO_CIMS }, (_, orden) => orden);
+const destinos = ['actividades', 'eventos', 'contacto'] as const;
+---
+
+<BaseLayout
+	title={`${titulo} · Montca Actiu`}
+	description={textos.descripcion}
+	image={IMAGEN_COMPARTIR_POR_DEFECTO.src}
+	imageAlt={IMAGEN_COMPARTIR_POR_DEFECTO.alt}
+	lang={lang}
+>
+	<main class="pagina-repte">
+		<div class="entrada">
+			<div class="presentacion">
+				<h1>{titulo}</h1>
+				<p class="lema">{textos.lema}</p>
+				<p class="intro">{textos.intro}</p>
+				<a
+					class="boton-contacto"
+					href={whatsapp ?? `mailto:${CORREO_CONTACTO}`}
+					target={whatsapp !== null ? '_blank' : undefined}
+					rel={whatsapp !== null ? 'noopener' : undefined}
+				>
+					<Icono nombre={whatsapp !== null ? 'whatsapp' : 'correo'} />
+					<span>{whatsapp !== null ? textos.escribirWhatsapp : CORREO_CONTACTO}</span>
+					{whatsapp !== null && <span class="solo-lector"> ({textos.nuevaPestana})</span>}
+				</a>
+			</div>
+
+			<div class="passaport" aria-hidden="true">
+				<p class="passaport-titol">{textos.passaport}</p>
+				<div class="segells">
+					{
+						cims.map((orden) => (
+							<span class="segell" style={`--orden: ${orden}`}>
+								<Icono nombre="actividades" />
+							</span>
+						))
+					}
+				</div>
+				<p class="passaport-peu">{textos.passaportPie}</p>
+			</div>
+		</div>
+
+		<p class="aviso">{textos.avisoPendiente}</p>
+
+		<section aria-labelledby="repte-pasos">
+			<h2 id="repte-pasos">{textos.tituloPasos}</h2>
+			<ol class="pasos">
+				{textos.pasos.map((paso) => <li>{paso}</li>)}
+			</ol>
+		</section>
+
+		<section aria-labelledby="repte-formas">
+			<h2 id="repte-formas">{textos.tituloFormas}</h2>
+			<div class="formas">
+				{
+					textos.formas.map((forma) => (
+						<div>
+							<h3>{forma.nombre}</h3>
+							<p>{forma.descripcion}</p>
+						</div>
+					))
+				}
+			</div>
+		</section>
+
+		<section aria-labelledby="repte-publico">
+			<h2 id="repte-publico">{textos.tituloPublico}</h2>
+			<p>{textos.publico}</p>
+		</section>
+
+		<section aria-labelledby="repte-enlaces">
+			<h2 id="repte-enlaces">{textos.tituloEnlaces}</h2>
+			<ul class="destinos">
+				{
+					destinos.map((clave) => (
+						<li>
+							<a class="destino" href={ruta(lang, clave)}>
+								<span class="destino-texto">
+									<span class="destino-nombre">{tNavegacion(lang, clave)}</span>
+									<span>{textos.frasesEnlaces[clave]}</span>
+								</span>
+								<Icono nombre="seguir" />
+							</a>
+						</li>
+					))
+				}
+			</ul>
+		</section>
+	</main>
+</BaseLayout>
+
+<style>
+	.pagina-repte {
+		max-width: var(--ancho-maximo);
+		margin: 0 auto;
+		padding: var(--espacio-6) var(--margen-lateral) var(--espacio-8);
+	}
+
+	/* Una sola columna de lectura, alineada a la izquierda como Escoles i AMPA y Qui som. */
+	.pagina-repte > :not(.entrada) {
+		max-width: 40rem;
+	}
+
+	p {
+		margin: 0;
+		font-size: 1.125rem;
+		line-height: 1.5;
+		text-wrap: pretty;
+	}
+
+	/* ---- Entrada: texto y Passaport. En escritorio, uno al lado del otro. ---- */
+	.entrada {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr);
+		gap: var(--espacio-8);
+	}
+
+	/* Display (DESIGN.md). */
+	h1 {
+		margin: 0;
+		font-size: clamp(2.25rem, 1.5rem + 3vw, 3.5rem);
+		line-height: 1.05;
+		letter-spacing: -0.01em;
+	}
+
+	.lema {
+		margin-top: var(--espacio-2);
+		color: var(--color-verd-bosc);
+		font-size: clamp(1.25rem, 1.1rem + 0.6vw, 1.5rem);
+		font-weight: 600;
+		line-height: 1.25;
+	}
+
+	.intro {
+		margin-top: var(--espacio-4);
+		max-width: 40rem;
+	}
+
+	/* Botón secundario (verde): preguntar no es apuntarse, así que no va en teja (Paint Mark Rule). */
+	.boton-contacto {
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+		gap: var(--espacio-2);
+		max-width: 100%;
+		min-height: 3rem;
+		margin-top: var(--espacio-6);
+		/* Menos relleno por debajo de 480 px: a 180 px «Pregunta» no se parte. */
+		padding: var(--espacio-2) clamp(var(--espacio-2), 5vw, var(--espacio-6));
+		background: var(--color-verd-bosc);
+		color: var(--color-boira);
+		font-size: 1.125rem;
+		font-weight: 600;
+		text-decoration: none;
+		border-radius: var(--radio-boton);
+		transition:
+			background-color var(--transicion),
+			transform var(--duracion-rapida) var(--curva-salida);
+	}
+
+	.boton-contacto > span {
+		min-width: 0;
+		overflow-wrap: anywhere;
+	}
+
+	.boton-contacto:hover,
+	.boton-contacto:active {
+		background: var(--color-tinta);
+		text-decoration: underline;
+		text-decoration-thickness: 2px;
+	}
+
+	.boton-contacto:active {
+		transform: scale(var(--escala-pulsado));
+	}
+
+	/* ---- Passaport: plano Verd bosc con cinco sellos por poner, en cuesta. ---- */
+	.passaport {
+		align-self: center;
+		max-width: 30rem;
+		padding: var(--espacio-4);
+		background: var(--color-verd-bosc);
+		border-radius: var(--radio-boton);
+		color: var(--color-boira);
+	}
+
+	.passaport p {
+		color: inherit;
+		line-height: 1.25;
+	}
+
+	.passaport-titol {
+		font-size: 1.25rem;
+		font-weight: 800;
+	}
+
+	.passaport-peu {
+		font-size: 1rem;
+	}
+
+	/* Cada sello sube un poco más que el anterior; el hueco de arriba y de abajo es lo que sube el último. */
+	.segells {
+		--subida: clamp(0.25rem, 1.6vw, 0.75rem);
+		display: grid;
+		grid-template-columns: repeat(5, minmax(0, 1fr));
+		gap: var(--espacio-2);
+		margin: var(--espacio-4) 0;
+		padding-top: calc(4 * var(--subida));
+	}
+
+	.segell {
+		display: grid;
+		place-items: center;
+		aspect-ratio: 1;
+		border: 2px dashed currentColor;
+		border-radius: 50%;
+		transform: translateY(calc(var(--orden) * -1 * var(--subida)));
+	}
+
+	.segell :global(.icono) {
+		width: 50%;
+		height: 50%;
+	}
+
+	@media (min-width: 64rem) {
+		.entrada {
+			grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+			gap: var(--espacio-12);
+		}
+
+		.passaport {
+			justify-self: end;
+			width: 100%;
+			padding: var(--espacio-6);
+		}
+	}
+
+	/* Pedra: el plano de los avisos de lo que falta por anunciar (DESIGN.md, Tertiary). */
+	.aviso {
+		margin-top: var(--espacio-8);
+		padding: var(--espacio-4);
+		background: var(--color-pedra);
+		border-radius: var(--radio-boton);
+	}
+
+	section {
+		margin-top: var(--espacio-12);
+	}
+
+	h2 {
+		margin: 0 0 var(--espacio-4);
+		font-size: clamp(1.5rem, 1.25rem + 1vw, 2rem);
+		line-height: 1.15;
+		text-wrap: balance;
+	}
+
+	/* Pasos: van en orden de verdad, por eso llevan número. */
+	.pasos {
+		margin: 0;
+		padding: 0;
+		list-style: none;
+		counter-reset: paso;
+	}
+
+	.pasos li {
+		position: relative;
+		padding-left: clamp(1.75rem, 11.5vw, 2.75rem);
+		font-size: 1.125rem;
+		line-height: 1.5;
+		text-wrap: pretty;
+		counter-increment: paso;
+	}
+
+	.pasos li + li {
+		margin-top: var(--espacio-4);
+	}
+
+	.pasos li::before {
+		content: counter(paso);
+		position: absolute;
+		top: -0.15em;
+		left: 0;
+		color: var(--color-verd-bosc);
+		font-size: clamp(1.5rem, 1.25rem + 1vw, 2rem);
+		font-weight: 800;
+		line-height: 1;
+		font-variant-numeric: tabular-nums;
+	}
+
+	/* Las dos maneras pesan lo mismo: un solo plano Herba clara partido por una línea. */
+	.formas {
+		padding: 0 var(--espacio-4);
+		background: var(--color-herba-clara);
+		border-radius: var(--radio-boton);
+	}
+
+	.formas > div {
+		padding: var(--espacio-4) 0;
+	}
+
+	.formas > div + div {
+		border-top: 1px solid var(--color-linea);
+	}
+
+	h3 {
+		margin: 0 0 var(--espacio-1);
+		font-size: 1.25rem;
+		line-height: 1.25;
+	}
+
+	@media (min-width: 48rem) {
+		.formas {
+			display: grid;
+			grid-template-columns: repeat(2, minmax(0, 1fr));
+			padding: var(--espacio-4) 0;
+		}
+
+		.formas > div {
+			padding: var(--espacio-2) var(--espacio-6);
+		}
+
+		.formas > div + div {
+			border-top: 0;
+			border-left: 1px solid var(--color-linea);
+		}
+	}
+
+	.destinos {
+		margin: 0;
+		padding: 0;
+		list-style: none;
+		border-top: 1px solid var(--color-linea);
+	}
+
+	.destinos li {
+		border-bottom: 1px solid var(--color-linea);
+	}
+
+	.destino {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: var(--espacio-3);
+		min-height: var(--zona-tactil);
+		padding: var(--espacio-3) var(--espacio-2);
+		color: var(--color-tinta);
+		text-decoration: none;
+		border-radius: var(--radio-senal);
+		transition: background-color var(--transicion);
+	}
+
+	.destino:hover,
+	.destino:active {
+		background: var(--color-herba-clara);
+	}
+
+	/* Solo parte la palabra si no cabe entera (reflujo a 180 px). */
+	.destino-texto {
+		display: flex;
+		flex-direction: column;
+		min-width: 0;
+		overflow-wrap: anywhere;
+	}
+
+	.destino-nombre {
+		color: var(--color-verd-bosc);
+		font-size: 1.125rem;
+		font-weight: 600;
+	}
+
+	.destino :global(.icono) {
+		color: var(--color-verd-bosc);
+	}
+</style>
