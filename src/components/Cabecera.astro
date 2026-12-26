@@ -256,6 +256,18 @@ const idiomaDestino: Idioma = lang === 'ca' ? 'es' : 'ca';
 		}
 	}
 
+	/* La línea del logo y el menú horizontal solo caben juntos desde unos 1.120 px (en valenciano). Hasta 72rem vuelve
+	   el símbolo, y todo queda en una fila. */
+	@media (min-width: 64rem) and (max-width: 71.99rem) {
+		.marca-simbolo {
+			display: block;
+		}
+
+		.marca-linea {
+			display: none;
+		}
+	}
+
 	ul {
 		margin: 0;
 		padding: 0;
