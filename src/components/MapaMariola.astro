@@ -245,6 +245,8 @@ const visible = 1 - RECORTE_SUPERIOR - RECORTE_INFERIOR;
 <style>
 	.mapa-mariola {
 		display: grid;
+		/* Nunca más ancha que la página: con `1fr` a secas, la pieza más ancha la estiraría entera. */
+		grid-template-columns: minmax(0, 1fr);
 		gap: var(--espacio-8);
 		/* Lo que mide el punto de cada botón y lo que la placa se mete en su zona (src/lib/mapa.ts). */
 		--solape-placa: 6px;
@@ -739,7 +741,7 @@ const visible = 1 - RECORTE_SUPERIOR - RECORTE_INFERIOR;
 		background: var(--color-boira);
 		border-top: 1px solid var(--color-linea);
 		border-radius: var(--radio-boton) var(--radio-boton) 0 0;
-		/* La única sombra de la web (`--sombra-panel`): separa este panel del mapa (DESIGN.md, Elevation). */
+		/* La sombra de lo que flota (`--sombra-panel`): separa este panel del mapa (DESIGN.md, Elevation). */
 		box-shadow: var(--sombra-panel);
 	}
 
@@ -921,6 +923,27 @@ const visible = 1 - RECORTE_SUPERIOR - RECORTE_INFERIOR;
 		font-weight: 400;
 	}
 
+	/* Un móvil con el zoom al 200 %: la pista parte en dos líneas y el lugar va debajo de su apartado. */
+	@media (max-width: 16rem) {
+		.pista {
+			width: max-content;
+			max-width: calc(100% - 2 * var(--espacio-3));
+			box-sizing: border-box;
+			white-space: normal;
+			text-align: center;
+		}
+
+		.destino {
+			flex-wrap: wrap;
+			gap: 0 var(--espacio-4);
+			overflow-wrap: anywhere;
+		}
+
+		.lugar-destino {
+			flex-shrink: 1;
+		}
+	}
+
 	/* Movimiento reducido: sin escalas, sin subida y sin escalonado (`--escala-entrada`, `--elevacion-hover`,
 	   `--escala-pico-activo` y `--escalon` ya valen 1, 0 y 0 en global.css); solo queda el fundido. */
 	@media (prefers-reduced-motion: reduce) {
@@ -1025,6 +1048,34 @@ const visible = 1 - RECORTE_SUPERIOR - RECORTE_INFERIOR;
 		.vineta .entra {
 			display: inline-flex;
 			padding: 0 var(--espacio-4);
+		}
+	}
+
+	/* Móvil apaisado: entre la cabecera y la barra inferior quedan unos 240 px. Más ancha y con menos aire, la
+	   tarjeta más larga (Morro del Porc) cabe entera, con la X y «Entra» a la vista. */
+	@media (max-height: 30rem) and (max-width: 63.99rem) and (orientation: landscape) {
+		.vineta {
+			width: 20rem;
+			padding: var(--espacio-3) var(--espacio-4);
+		}
+
+		.vineta-frase {
+			margin: var(--espacio-1) 0 var(--espacio-2);
+			font-size: 0.875rem;
+		}
+	}
+
+	/* Móvil pequeño apaisado (320 px de alto): quedan unos 190 px. Más ancha, el título va en una línea y la
+	   frase en tres, y «Entra» se ve entero. */
+	@media (max-height: 22.5rem) and (max-width: 63.99rem) and (orientation: landscape) {
+		.vineta:not(.ficha) {
+			width: 26rem;
+			max-width: 100%;
+			padding-block: var(--espacio-2);
+		}
+
+		.vineta-frase {
+			line-height: 1.4;
 		}
 	}
 

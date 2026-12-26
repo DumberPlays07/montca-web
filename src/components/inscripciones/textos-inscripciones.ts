@@ -123,6 +123,7 @@ export const textosInscripciones = {
 		// Pantallas de estado de S1. El título y la acción salen de diseno.md; la frase no.
 		crear_cerradas_titulo: 'Les inscripcions estan tancades',
 		crear_cerradas_frase: 'Es van tancar el {fecha} i ja no es poden crear equips.',
+		crear_cerradas_sin_fecha: 'Ara mateix no pot crear cap equip.',
 		crear_volver_torneo: 'Tornar al torneig',
 		crear_completa_titulo: "Ja no queden places d'equip en {categoria}",
 		crear_completa_frase: "Si un equip ja creat li ha passat el codi o l'enllaç, encara pot unir-s'hi.",
@@ -573,6 +574,7 @@ export const textosInscripciones = {
 		casilla_obligatoria_lectores: '(obligatoria)',
 		crear_cerradas_titulo: 'Las inscripciones están cerradas',
 		crear_cerradas_frase: 'Se cerraron el {fecha} y ya no se pueden crear equipos.',
+		crear_cerradas_sin_fecha: 'Ahora mismo no puede crear ningún equipo.',
 		crear_volver_torneo: 'Volver al torneo',
 		crear_completa_titulo: 'Ya no quedan plazas de equipo en {categoria}',
 		crear_completa_frase: 'Si un equipo ya creado le ha pasado el código o el enlace, todavía puede unirse a él.',

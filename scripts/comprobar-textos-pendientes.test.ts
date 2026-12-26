@@ -61,7 +61,7 @@ describe('los diccionarios reales de inscripciones', () => {
 
 	it('laBusquedaVeLosDiccionariosConocidos_asiLaPuertaNoSeQuedaSinNadaQueMirar', () => {
 		const archivos = listarArchivosDeTextos(RAIZ_REAL).map((archivo) => archivo.split('/').pop());
-		for (const esperado of ['textos-inscripciones.ts', 'textos-correos.ts', 'textos-crear-equipo.ts', 'textos-provisionales.ts']) {
+		for (const esperado of ['textos-inscripciones.ts', 'textos-correos.ts', 'textos-crear-equipo.ts', 'textos-provisionales.ts', 'textos-solicitudes.ts']) {
 			assert.ok(archivos.includes(esperado), esperado);
 		}
 		assert.ok(ARCHIVOS_DE_TEXTOS.length > 0);

@@ -115,7 +115,11 @@ const eventos = defineCollection({
 				}),
 				inscripcion: z.object({
 					apertura: instante,
+					// Cierre automático: el que lleva la semilla a la base.
 					cierre: instante,
+					// Cierre efectivo de la vista pública cuando se publicó, si el webmaster lo cambió (FR-080). Lo usa
+					// lo que se calcula al construir; en el navegador manda el de la vista. La semilla no lo lee.
+					cierreEfectivo: instante.optional(),
 					cerradaAMano: z.boolean().default(false),
 					// Vacía, una dirección completa o una ruta de la propia web (`/…`): el portal de inscripción es una ruta.
 					url: z.union([z.literal(''), z.url(), z.string().regex(/^\/(?!\/)\S*$/)]).default(''),
@@ -135,6 +139,13 @@ const eventos = defineCollection({
 						code: 'custom',
 						path: ['inscripcion', 'cierre'],
 						message: 'el cierre tiene que ser posterior a la apertura',
+					});
+				}
+				if (inscripcion.cierreEfectivo !== undefined && Date.parse(inscripcion.cierreEfectivo) <= Date.parse(inscripcion.apertura)) {
+					ctx.addIssue({
+						code: 'custom',
+						path: ['inscripcion', 'cierreEfectivo'],
+						message: 'el cierre efectivo tiene que ser posterior a la apertura',
 					});
 				}
 				if (precio.importeCentimos !== undefined && !precio.confirmado) {

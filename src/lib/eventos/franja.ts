@@ -4,7 +4,7 @@
  * Lógica pura: la usa la portada al construirse. La franja solo sale con las inscripciones
  * "obertes" (FR-029) y, si hay más de un evento abierto, muestra el que cierra antes (FR-030).
  */
-import { type EventoParaEstado, calcularEstado } from './estado.ts';
+import { type EventoParaEstado, calcularEstado, cierreEfectivo } from './estado.ts';
 
 /**
  * Devuelve el evento abierto en `ahora` cuyo cierre de inscripciones llega antes,
@@ -16,6 +16,6 @@ export function eventoParaFranja<T extends EventoParaEstado>(eventos: T[], ahora
 		return null;
 	}
 	return abiertos.reduce((elegido, evento) =>
-		Date.parse(evento.inscripcion.cierre) < Date.parse(elegido.inscripcion.cierre) ? evento : elegido,
+		Date.parse(cierreEfectivo(evento.inscripcion)) < Date.parse(cierreEfectivo(elegido.inscripcion)) ? evento : elegido,
 	);
 }

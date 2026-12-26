@@ -117,6 +117,16 @@ const Etiqueta = hayEvento ? 'a' : 'div';
 		transition: background-color var(--transicion);
 	}
 
+	/* El botón flotante de WhatsApp (`BotonWhatsApp.astro`) sale desde 64rem en la esquina derecha. La pieza acaba
+	   1rem antes de donde flota, para que no tape la fecha ni el enlace; al ensancharse la ventana el botón se
+	   aparta del contenido y, desde unos 1.500 px, la pieza llega hasta el final.
+	   10.75rem = ancho del botón (unos 9.75rem) + 1rem; 46.75rem = eso más la mitad de `--ancho-maximo`. */
+	@media (min-width: 64rem) {
+		.cuenta {
+			margin-inline-end: clamp(0rem, 46.75rem - 50vw, 10.75rem);
+		}
+	}
+
 	.cuenta[href]:hover {
 		background: var(--color-herba-clara);
 	}
@@ -191,6 +201,34 @@ const Etiqueta = hayEvento ? 'a' : 'div';
 	.casilla:first-child {
 		padding-inline-start: 0;
 		border-inline-start: 0;
+	}
+
+	/* Un móvil con el zoom al 200 %: las cuatro casillas no caben en una fila y van de dos en dos. */
+	@media (max-width: 16rem) {
+		.casillas {
+			grid-auto-flow: row;
+			grid-template-columns: repeat(2, minmax(0, 1fr));
+			row-gap: var(--espacio-3);
+		}
+
+		.casilla:nth-child(odd) {
+			padding-inline-start: 0;
+			border-inline-start: 0;
+		}
+
+		.grupo-marca {
+			white-space: normal;
+		}
+
+		/* «Properament» cabe entero y la flecha no se sale del plano. */
+		.datos {
+			min-width: 0;
+			overflow-wrap: anywhere;
+		}
+
+		.valor {
+			font-size: clamp(1rem, 9vw, 1.5rem);
+		}
 	}
 
 	/* Numeral (DESIGN.md), un peldaño más pequeño: cuatro números tienen que caber a 320 px. */

@@ -77,7 +77,7 @@ const idiomaDestino: Idioma = lang === 'ca' ? 'es' : 'ca';
 				href={rutaEnOtroIdioma(lang, rutaActual)}
 				hreflang={idiomaDestino}
 				lang={idiomaDestino}
-				aria-label={t(lang, 'nombreOtroIdioma')}
+				aria-label={`${t(lang, 'otroIdioma')}, ${t(lang, 'nombreOtroIdioma')}`}
 			>
 				{t(lang, 'otroIdioma')}
 			</a>
@@ -167,6 +167,14 @@ const idiomaDestino: Idioma = lang === 'ca' ? 'es' : 'ca';
 			}
 		});
 
+		// Al salir con el tabulador se cierra: si no, el foco seguiría por la página, tapada por el menú.
+		cabecera.addEventListener('focusout', (evento) => {
+			const destino = evento.relatedTarget;
+			if (!panel.hidden && destino instanceof Node && !cabecera.contains(destino)) {
+				cerrar();
+			}
+		});
+
 		// Al pasar a escritorio el menú horizontal sustituye al desplegable.
 		window.matchMedia(ANCHO_ESCRITORIO).addEventListener('change', (consulta) => {
 			if (consulta.matches) {
@@ -201,6 +209,11 @@ const idiomaDestino: Idioma = lang === 'ca' ? 'es' : 'ca';
 		z-index: 20;
 		background: var(--color-boira);
 		border-bottom: 1px solid var(--color-linea);
+	}
+
+	/* Lo que recibe el foco o el destino de un ancla no se queda debajo de la cabecera (WCAG 2.4.11). */
+	:global(html) {
+		scroll-padding-top: calc(var(--alto-cabecera) + var(--espacio-2));
 	}
 
 	.cabecera-interior {
@@ -240,6 +253,18 @@ const idiomaDestino: Idioma = lang === 'ca' ? 'es' : 'ca';
 
 		.marca-linea {
 			display: block;
+		}
+	}
+
+	/* La línea del logo y el menú horizontal solo caben juntos desde unos 1.120 px (en valenciano). Hasta 72rem vuelve
+	   el símbolo, y todo queda en una fila. */
+	@media (min-width: 64rem) and (max-width: 71.99rem) {
+		.marca-simbolo {
+			display: block;
+		}
+
+		.marca-linea {
+			display: none;
 		}
 	}
 

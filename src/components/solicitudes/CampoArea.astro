@@ -1,0 +1,59 @@
+---
+/**
+ * Área de texto de un formulario (spec 003, diseno.md §2): el mensaje de las solicitudes.
+ *
+ * Mismas piezas que `CampoTexto` de inscripciones: etiqueta encima, ayuda, hueco de error (`{id}-error`)
+ * y `aria-describedby`; con error, `aria-invalid="true"`. Seis líneas de alto y se puede alargar en
+ * vertical. Los textos llegan ya traducidos.
+ */
+import ErrorCampo from '../inscripciones/ErrorCampo.astro';
+import '../inscripciones/formulario.css';
+
+interface Props {
+	id: string;
+	name: string;
+	etiqueta: string;
+	ayuda?: string;
+	error?: string;
+	valor?: string;
+	maxlength?: number;
+	requerido?: boolean;
+	filas?: number;
+}
+
+const { id, name, etiqueta, ayuda, error, valor, maxlength, requerido = false, filas = 6 } = Astro.props;
+
+const idAyuda = `${id}-ayuda`;
+const idError = `${id}-error`;
+const descritoPor = [ayuda ? idAyuda : null, idError].filter(Boolean).join(' ');
+---
+
+<div class="campo" data-campo>
+	<label class="campo-etiqueta" for={id}>{etiqueta}</label>
+	{
+		ayuda && (
+			<p class="campo-ayuda" id={idAyuda}>
+				{ayuda}
+			</p>
+		)
+	}
+	<ErrorCampo id={idError} texto={error} />
+	<textarea
+		class="campo-entrada campo-area"
+		id={id}
+		name={name}
+		rows={filas}
+		maxlength={maxlength}
+		required={requerido}
+		aria-required={requerido ? 'true' : undefined}
+		aria-invalid={error ? 'true' : undefined}
+		aria-describedby={descritoPor}>{valor}</textarea
+	>
+</div>
+
+<style>
+	/* Solo en vertical: a lo ancho rompería la columna de 40rem. */
+	.campo-area {
+		resize: vertical;
+	}
+</style>

@@ -10,7 +10,7 @@
  * Los botones del mapa llevan en `data-*` lo que la viñeta enseña (lugar, título, frase y enlace) y los
  * picos, lo de su ficha (nombre y altura). Cada panel es uno solo: al pulsar otro punto se rellena con el suyo.
  */
-import { colocarFicha } from '../lib/mapa';
+import { colocarFicha } from '../lib/mapa.ts';
 
 /** Hueco entre el punto y la viñeta en escritorio: la mitad de la zona pulsable más un margen. */
 const HUECO_VINETA_PX = 30;
@@ -18,8 +18,11 @@ const HUECO_VINETA_PX = 30;
 /** Aire entre el botón elegido y el panel de la viñeta en el móvil. */
 const BOTON_SOBRE_PANEL_PX = 16;
 
-/** Alto de la cabecera fija (3,5rem): el botón no debe subir por debajo de ella. */
+/** Alto de la cabecera fija (3,5rem): ni el botón ni la tarjeta deben quedar debajo de ella. */
 const ALTO_CABECERA_PX = 56;
+
+/** Aire entre la tarjeta y la cabecera o la barra inferior. */
+const AIRE_TARJETA_PX = 4;
 
 /** Lo que hay que deslizar para dar el aviso por visto y quitarlo. */
 const UMBRAL_DESLIZAMIENTO_PX = 8;
@@ -72,6 +75,10 @@ function iniciar(raiz: HTMLElement): void {
 		}
 		const cajaRect = caja.getBoundingClientRect();
 		const controlRect = control.getBoundingClientRect();
+		// En escritorio la barra inferior no se enseña y mide 0.
+		const altoBarra = document.querySelector<HTMLElement>('.barra-inferior')?.offsetHeight ?? 0;
+		// Medida y no fija: con la ventana a unos 1024 px la cabecera ocupa dos filas.
+		const altoCabecera = document.querySelector<HTMLElement>('.cabecera')?.offsetHeight ?? ALTO_CABECERA_PX;
 		const sitio = colocarFicha({
 			pico: {
 				x: controlRect.left + controlRect.width / 2 - cajaRect.left,
@@ -80,6 +87,10 @@ function iniciar(raiz: HTMLElement): void {
 			caja: { ancho: cajaRect.width, alto: cajaRect.height },
 			ficha: { ancho: panel.offsetWidth, alto: panel.offsetHeight },
 			margen: HUECO_VINETA_PX,
+			visible: {
+				desde: altoCabecera + AIRE_TARJETA_PX - cajaRect.top,
+				hasta: window.innerHeight - altoBarra - AIRE_TARJETA_PX - cajaRect.top,
+			},
 		});
 		panel.style.setProperty('--vineta-izquierda', `${sitio.izquierda}px`);
 		panel.style.setProperty('--vineta-arriba', `${sitio.arriba}px`);
@@ -103,6 +114,26 @@ function iniciar(raiz: HTMLElement): void {
 		const margenCabecera = controlRect.top - ALTO_CABECERA_PX - BOTON_SOBRE_PANEL_PX;
 		if (hueco < 0) {
 			window.scrollBy({ top: Math.min(-hueco, Math.max(0, margenCabecera)), behavior: 'instant' });
+		}
+	}
+
+	/**
+	 * En el móvil apaisado la tarjeta puede quedar debajo de la barra inferior y taparle el enlace: sube la
+	 * página lo justo para que se vea entera, sin meter la X debajo de la cabecera (sin animación).
+	 */
+	function dejarTarjetaALaVista(panel: HTMLElement): void {
+		if (!escritorio.matches) {
+			return;
+		}
+		// Con `offsetHeight` y no con el rectángulo del panel, que la animación de entrada aún tiene encogido.
+		const arriba = Number.parseFloat(panel.style.getPropertyValue('--vineta-arriba'));
+		const inicio = caja.getBoundingClientRect().top + arriba;
+		// La barra mide 0 en escritorio, donde no se enseña.
+		const altoBarra = document.querySelector<HTMLElement>('.barra-inferior')?.offsetHeight ?? 0;
+		const tapado = inicio + panel.offsetHeight - (window.innerHeight - altoBarra);
+		const hastaLaCabecera = Math.max(0, inicio - ALTO_CABECERA_PX);
+		if (tapado > 0) {
+			window.scrollBy({ top: Math.min(tapado, hastaLaCabecera), behavior: 'instant' });
 		}
 	}
 
@@ -165,6 +196,7 @@ function iniciar(raiz: HTMLElement): void {
 		abierto = desde;
 		colocar(desde, panel);
 		dejarPuntoALaVista(desde, panel);
+		dejarTarjetaALaVista(panel);
 		panel.focus({ preventScroll: true });
 	}
 

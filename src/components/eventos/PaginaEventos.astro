@@ -2,7 +2,8 @@
 /**
  * Sección Eventos (C-04, historia 4, diseno.md §3): una tarjeta por evento próximo, por orden de
  * su primera jornada, con nombre, jornadas, lugar y estado de las inscripciones. Un evento cuya
- * última jornada ya ha pasado deja de salir aquí (FR-004); su página sigue accesible.
+ * última jornada ya ha pasado deja de salir aquí (FR-004); su página sigue accesible. Lo decide el build y, con la
+ * página ya publicada, `eventos-cliente.ts`: por eso el mensaje de «sin eventos» está siempre, oculto si hay alguno.
  *
  * Sin eventos próximos, un mensaje y cómo escribir a Montca (FR-003): WhatsApp o, sin número,
  * el correo. El siguiente evento aparece aquí con solo añadir su archivo en `src/content/eventos/`.
@@ -45,31 +46,30 @@ const enlaceContacto = enlaceWhatsapp ?? `mailto:${CORREO_CONTACTO}`;
 		<h1>{t(lang, 'esdeveniments')}</h1>
 
 		{
-			proximos.length > 0 ? (
-				<ul class="llista-eventos">
+			proximos.length > 0 && (
+				<ul class="llista-eventos" data-lista-eventos>
 					{proximos.map((evento) => (
-						<li>
+						<li data-tarjeta-evento>
 							<TargetaEsdeveniment lang={lang} evento={evento} estado={calcularEstado(evento, ahora)} />
 						</li>
 					))}
 				</ul>
-			) : (
-				<div class="sin-eventos">
-					<p>{t(lang, 'sinEventos')}</p>
-					<p>{t(lang, 'preguntanos')}</p>
-					<a
-						class="boton-contacto"
-						href={enlaceContacto}
-						target={enlaceWhatsapp !== null ? '_blank' : undefined}
-						rel={enlaceWhatsapp !== null ? 'noopener' : undefined}
-					>
-						<Icono nombre={enlaceWhatsapp !== null ? 'whatsapp' : 'correo'} />
-						{t(lang, 'escribenos')}
-						{enlaceWhatsapp !== null && <span class="solo-lector"> ({t(lang, 'nuevaPestana')})</span>}
-					</a>
-				</div>
 			)
 		}
+		<div class="sin-eventos" data-sin-eventos hidden={proximos.length > 0}>
+			<p>{t(lang, 'sinEventos')}</p>
+			<p>{t(lang, 'preguntanos')}</p>
+			<a
+				class="boton-contacto"
+				href={enlaceContacto}
+				target={enlaceWhatsapp !== null ? '_blank' : undefined}
+				rel={enlaceWhatsapp !== null ? 'noopener' : undefined}
+			>
+				<Icono nombre={enlaceWhatsapp !== null ? 'whatsapp' : 'correo'} />
+				{t(lang, 'escribenos')}
+				{enlaceWhatsapp !== null && <span class="solo-lector"> ({t(lang, 'nuevaPestana')})</span>}
+			</a>
+		</div>
 	</main>
 </BaseLayout>
 
@@ -88,6 +88,8 @@ const enlaceContacto = enlaceWhatsapp ?? `mailto:${CORREO_CONTACTO}`;
 		margin: 0 0 var(--espacio-6);
 		font-size: clamp(2.25rem, 1.5rem + 3vw, 3.5rem);
 		line-height: 1.05;
+		/* Solo parte una palabra que no cabe entera (móvil con la letra muy grande). */
+		overflow-wrap: anywhere;
 	}
 
 	.llista-eventos {
@@ -97,6 +99,10 @@ const enlaceContacto = enlaceWhatsapp ?? `mailto:${CORREO_CONTACTO}`;
 		margin: 0;
 		padding: 0;
 		list-style: none;
+	}
+
+	.llista-eventos[hidden] {
+		display: none;
 	}
 
 	.sin-eventos {

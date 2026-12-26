@@ -13,6 +13,7 @@
  */
 import { getEntry } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
+import { cierreEfectivo } from '../../lib/eventos/estado';
 import { diaMes } from '../../lib/eventos/fechas';
 import { validarEntornoFuente } from '../../lib/eventos/fuente-plazas';
 import { leerTextosLegales } from '../../lib/inscripciones/textos-legales';
@@ -64,7 +65,7 @@ const urlPortal = `${urlTorneo}inscripcio/`;
 
 // Sin precio confirmado por Montca no se afirma ninguna cifra (constitución III).
 const importe = evento.precio.confirmado ? evento.precio.texto[lang] : tEvento(lang, 'precioPendiente');
-const textos = textosFormularioCrearEquipo(lang, diaMes(evento.inscripcion.cierre));
+const textos = textosFormularioCrearEquipo(lang, diaMes(cierreEfectivo(evento.inscripcion)));
 const legales = textosLegalesCrearEquipo(leerTextosLegales(textosLegalesGenerados), TORNEO, lang);
 const categorias = evento.categorias.map((categoria) => ({ id: categoria.id, maxEquipos: categoria.maxEquipos }));
 

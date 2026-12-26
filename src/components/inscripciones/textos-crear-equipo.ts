@@ -65,6 +65,8 @@ export function textosFormularioCrearEquipo(lang: Idioma, fechaCierre: string): 
 		nuevaPestana: t(lang, 'crear_nueva_pestana'),
 		cerradasTitulo: t(lang, 'crear_cerradas_titulo'),
 		cerradasFrase: rellenar(t(lang, 'crear_cerradas_frase'), { fecha: fechaCierre }),
+		cerradasPlantilla: t(lang, 'crear_cerradas_frase'),
+		cerradasSinFecha: t(lang, 'crear_cerradas_sin_fecha'),
 		volverTorneo: t(lang, 'crear_volver_torneo'),
 		categoriaCompletaTitulo: t(lang, 'crear_completa_titulo'),
 		categoriaCompletaFrase: t(lang, 'crear_completa_frase'),

@@ -21,6 +21,7 @@ import { categoriasDeEvento } from '../lib/eventos/categorias';
 import { type ResultadoPlazas, elegirFuente } from '../lib/eventos/fuente-plazas';
 import { type DatosFuente, datosDeFuente } from '../lib/eventos/datos-fuente';
 import { rellenar } from '../components/textos-eventos';
+import { pintarFrasesDeCierre } from './frases-cierre';
 
 /** Cada minuto basta para que el estado cambie a su hora si la página se queda abierta. */
 const INTERVALO_COMPROBACION_MS = 60_000;
@@ -36,13 +37,14 @@ const ENTORNO_FUENTE = {
 };
 
 function leerEvento(raiz: HTMLElement): EventoParaCalcularEstado | null {
-	const { apertura, cierre, cerradaAMano } = raiz.dataset;
+	const { apertura, cierre, cerradaAMano, fin } = raiz.dataset;
 	if (apertura === undefined || cierre === undefined) {
 		return null;
 	}
 	return {
 		categorias: categoriasDeEvento(raiz),
 		inscripcion: { apertura, cierre, cerradaAMano: cerradaAMano === 'true' },
+		jornadas: fin === undefined ? undefined : [{ fecha: fin }],
 	};
 }
 
@@ -63,10 +65,31 @@ function pintarEstado(raiz: HTMLElement, estado: EstadoInscripcion): void {
 	raiz.querySelectorAll<HTMLElement>('[data-boto-categoria]').forEach((boton) => {
 		boton.hidden = !ESTADOS_CON_BOTON.includes(estado);
 	});
-	// En el portal, entrar con código sigue con las categorías completas; solo se quita cerrado o antes de abrir.
+	// En el portal, entrar con código sigue con las categorías completas; se quita cerrado, antes de abrir o terminado.
 	raiz.querySelectorAll<HTMLElement>('[data-seccion-codigo]').forEach((seccion) => {
-		seccion.hidden = estado === 'tancades' || estado === 'proximament';
+		seccion.hidden = estado !== 'obertes' && estado !== 'completes';
 	});
+	// Los menús: terminado el evento ya no se pueden reservar.
+	raiz.querySelectorAll<HTMLElement>('[data-oculto-al-finalizar]').forEach((seccion) => {
+		seccion.hidden = estado === 'finalitzat';
+	});
+	const tarjeta = raiz.closest<HTMLElement>('[data-tarjeta-evento]');
+	if (tarjeta !== null) {
+		tarjeta.hidden = estado === 'finalitzat';
+		pintarLista();
+	}
+}
+
+/** Sección Eventos: sin ninguna tarjeta a la vista, el mensaje de que no hay eventos (FR-003 y FR-004). */
+function pintarLista(): void {
+	const lista = document.querySelector<HTMLElement>('[data-lista-eventos]');
+	const sinEventos = document.querySelector<HTMLElement>('[data-sin-eventos]');
+	if (lista === null || sinEventos === null) {
+		return;
+	}
+	const quedan = Array.from(lista.querySelectorAll<HTMLElement>('[data-tarjeta-evento]')).some((tarjeta) => !tarjeta.hidden);
+	lista.hidden = !quedan;
+	sinEventos.hidden = quedan;
 }
 
 /** Pone el cierre que dice la base en las frases que lo nombran; las plantillas las deja la página. */
@@ -78,9 +101,7 @@ function pintarCierre(raiz: HTMLElement, cierreEfectivo: string): void {
 			linea.setAttribute('data-texto-obertes', rellenar(plantilla, huecos));
 		}
 	});
-	raiz.querySelectorAll<HTMLElement>('[data-plantilla-cierre]').forEach((frase) => {
-		frase.textContent = rellenar(frase.getAttribute('data-plantilla-cierre') ?? '', huecos);
-	});
+	pintarFrasesDeCierre(raiz, cierreEfectivo);
 }
 
 /** La franja de la portada solo se ve con las inscripciones abiertas (FR-029). */

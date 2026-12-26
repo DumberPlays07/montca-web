@@ -12,6 +12,7 @@ import { describe, it } from 'node:test';
 import { parse } from 'yaml';
 import { t as tProvisional, type ClaveTextoProvisional } from '../../components/inscripciones/textos-provisionales.ts';
 import { rellenar, t, type ClaveTextoInscripcion } from '../../components/inscripciones/textos-inscripciones.ts';
+import { cierreEfectivo } from '../eventos/estado.ts';
 import { diaMes } from '../eventos/fechas.ts';
 
 const IDIOMAS = ['ca', 'es'] as const;
@@ -88,12 +89,12 @@ describe('explicación de crear equipo · las cifras salen de los datos del even
 		}
 	});
 
-	it('con el YAML real salen 10 € y el cierre el 20/12', () => {
+	it('con el YAML real salen 10 € y el cierre efectivo, el 23/12 (reabiertas, FR-080)', () => {
 		for (const idioma of IDIOMAS) {
 			const precio = rellenar(t(idioma, 'expl_punto5'), { precio: evento.precio.texto[idioma] });
 			assert.ok(precio.startsWith(idioma === 'ca' ? '10 € per jugador. ' : '10 € por jugador. '), precio);
-			const cierre = rellenar(t(idioma, 'expl_punto6'), { fecha: diaMes(evento.inscripcion.cierre) });
-			assert.equal(cierre, idioma === 'ca' ? 'Les inscripcions tanquen el 20/12.' : 'Las inscripciones cierran el 20/12.');
+			const cierre = rellenar(t(idioma, 'expl_punto6'), { fecha: diaMes(cierreEfectivo(evento.inscripcion)) });
+			assert.equal(cierre, idioma === 'ca' ? 'Les inscripcions tanquen el 23/12.' : 'Las inscripciones cierran el 23/12.');
 		}
 	});
 

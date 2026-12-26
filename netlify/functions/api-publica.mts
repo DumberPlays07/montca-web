@@ -3,7 +3,8 @@
  *
  * El reparto y las respuestas comunes viven en `src/lib/inscripciones/api-publica.ts`, donde se prueban
  * sin Netlify. Cada caso de uso se enchufa en `casos`.
- * La ruta de administración (`/api/admin/*`) es de `api-admin.mts` y se excluye aquí.
+ * La ruta de administración (`/api/admin/*`) es de `api-admin.mts` y la del formulario de solicitudes
+ * (`/api/solicitud`, spec 003) es de `solicitud.mts`: las dos se excluyen aquí.
  */
 import textosLegalesGenerados from '../../src/content/legal/textos-legales.generated.json' with { type: 'json' };
 import { manejarApiPublica, type CasoDeUso } from '../../src/lib/inscripciones/api-publica.ts';
@@ -104,5 +105,5 @@ export default async (peticion: Request, contexto: Context): Promise<Response> =
 
 export const config: Config = {
 	path: '/api/*',
-	excludedPath: '/api/admin/*',
+	excludedPath: ['/api/admin/*', '/api/solicitud'],
 };

@@ -115,6 +115,14 @@ describe('hreflang en dist/', () => {
 		}
 	});
 
+	it('la 404 enlaza en cada idioma a las páginas de ese idioma', () => {
+		const html = leerDist('404.html');
+		const bloque = (lang: string) => html.match(new RegExp(`<section[^>]*lang="${lang}"[\\s\\S]*?</section>`))?.[0] ?? '';
+		const internos = (lang: string) => [...bloque(lang).matchAll(/href="(\/[^"]*)"/g)].map((enlace) => enlace[1]);
+		assert.deepEqual(internos('ca'), ['/', '/agenda/', '/activitats/']);
+		assert.deepEqual(internos('es'), ['/es/', '/es/agenda/', '/es/activitats/']);
+	});
+
 	it('las páginas privadas y la 404 no llevan canónica ni hreflang', () => {
 		for (const ruta of ['/admin/', '/inscripcio/equip/', '/es/inscripcio/gestio/', '/esdeveniments/torneig-nadal-2026/inscripcio/']) {
 			const html = htmlDe(ruta);
@@ -134,6 +142,26 @@ describe('títulos y descripciones', () => {
 			const repetidos = (lista: (string | undefined)[]) => lista.filter((valor, i) => valor === undefined || lista.indexOf(valor) !== i);
 			assert.deepEqual(repetidos(titulos), [], `${idioma}: títulos repetidos o vacíos`);
 			assert.deepEqual(repetidos(descripciones), [], `${idioma}: descripciones repetidas o vacías`);
+		}
+	});
+});
+
+describe('datos para compartir (Open Graph)', () => {
+	const meta = (html: string, propiedad: string) => html.match(new RegExp(`<meta property="${propiedad}" content="([^"]*)"`))?.[1];
+
+	it('cada página del sitemap lleva su URL canónica, su idioma y una imagen que existe', () => {
+		for (const ruta of rutasSitemap) {
+			const html = htmlDe(ruta);
+			assert.equal(meta(html, 'og:url'), canonica(html), ruta);
+			assert.equal(meta(html, 'og:locale'), ruta.startsWith('/es/') ? 'es_ES' : 'ca_ES', ruta);
+			assert.equal(meta(html, 'og:type'), 'website', ruta);
+			assert.ok(existsSync(join(DIST, new URL(meta(html, 'og:image')!).pathname)), `${ruta}: og:image`);
+		}
+	});
+
+	it('las páginas que no se indexan no llevan og:url', () => {
+		for (const ruta of ['/inscripcio/equip/', '/es/inscripcio/gestio/']) {
+			assert.equal(meta(htmlDe(ruta), 'og:url'), undefined, ruta);
 		}
 	});
 });

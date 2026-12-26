@@ -20,7 +20,7 @@ const TEXTO_ES = textoDeApartado(PRIVACIDAD, 'es');
 const TEXTO_CA = textoDeApartado(PRIVACIDAD, 'ca');
 
 /** Una página con la política publicada: el identificador y el apartado, con marcas HTML y entidades. */
-function paginaPublicada(texto: string, version = 'privacidad-v1'): string {
+function paginaPublicada(texto: string, version = 'privacidad-v2'): string {
 	const escapado = texto.replace(/&/g, '&amp;').replace(/'/g, '&#39;');
 	return `<!doctype html><html><head><title>Política</title><style>p{color:red}</style></head>
 <body><main><h1>Política</h1><p>Versió: <strong>${version}</strong> · Data: 28/11/2026</p>
@@ -151,7 +151,7 @@ describe('comprobarPrivacidad: con páginas de inscripción', () => {
 
 	it('se comprueba el contenido, no el título: un título correcto con la página vacía falla', () => {
 		conPaginasDeInscripcion();
-		const soloTitulo = '<!doctype html><title>Política de privacitat · privacidad-v1</title><h1>Política de privacitat</h1>';
+		const soloTitulo = '<!doctype html><title>Política de privacitat · privacidad-v2</title><h1>Política de privacitat</h1>';
 		escribir(RUTA_CA, soloTitulo);
 		escribir(RUTA_ES, soloTitulo);
 		assert.equal(comprobar().errores.length, 2);
@@ -163,12 +163,12 @@ describe('comprobarPrivacidad: con páginas de inscripción', () => {
 		escribir(RUTA_ES, paginaPublicada(TEXTO_ES));
 		const { errores } = comprobar();
 		assert.equal(errores.length, 1);
-		assert.match(errores[0], /privacitat.*privacidad-v1/s);
+		assert.match(errores[0], /privacitat.*privacidad-v2/s);
 	});
 
-	it('con una versión anterior publicada (privacidad-v0), falla', () => {
+	it('con una versión anterior publicada (privacidad-v1), falla', () => {
 		conPaginasDeInscripcion();
-		escribir(RUTA_CA, paginaPublicada(TEXTO_CA, 'privacidad-v0'));
+		escribir(RUTA_CA, paginaPublicada(TEXTO_CA, 'privacidad-v1'));
 		escribir(RUTA_ES, paginaPublicada(TEXTO_ES));
 		assert.equal(comprobar().errores.length, 1);
 	});
@@ -194,22 +194,22 @@ describe('comprobarPrivacidad: con páginas de inscripción', () => {
 	it('el identificador que se exige sale del documento: si sube de versión, la página tiene que subir', () => {
 		conPaginasDeInscripcion();
 		conPoliticaPublicada();
-		const v2 = PRIVACIDAD.replaceAll('privacidad-v1', 'privacidad-v2');
-		const { errores } = comprobarPrivacidad({ carpetaDist: dist, privacidad: v2, contexto: 'production' });
+		const v3 = PRIVACIDAD.replaceAll('privacidad-v2', 'privacidad-v3');
+		const { errores } = comprobarPrivacidad({ carpetaDist: dist, privacidad: v3, contexto: 'production' });
 		assert.equal(errores.length, 2);
-		assert.match(errores[0], /privacidad-v2/);
+		assert.match(errores[0], /privacidad-v3/);
 	});
 
-	it('el identificador no vale dentro de otro: privacidad-v10 no cumple privacidad-v1', () => {
+	it('el identificador no vale dentro de otro: privacidad-v20 no cumple privacidad-v2', () => {
 		conPaginasDeInscripcion();
-		escribir(RUTA_CA, paginaPublicada(TEXTO_CA, 'privacidad-v10'));
-		escribir(RUTA_ES, paginaPublicada(TEXTO_ES, 'privacidad-v10'));
+		escribir(RUTA_CA, paginaPublicada(TEXTO_CA, 'privacidad-v20'));
+		escribir(RUTA_ES, paginaPublicada(TEXTO_ES, 'privacidad-v20'));
 		assert.equal(comprobar().errores.length, 2);
 	});
 
 	it('el texto del <script> o del <style> no cuenta como contenido de la página', () => {
 		conPaginasDeInscripcion();
-		const soloEnScript = `<!doctype html><title>x</title><script>var a = "privacidad-v1 ${TEXTO_CA}";</script>`;
+		const soloEnScript = `<!doctype html><title>x</title><script>var a = "privacidad-v2 ${TEXTO_CA}";</script>`;
 		escribir(RUTA_CA, soloEnScript);
 		escribir(RUTA_ES, paginaPublicada(TEXTO_ES));
 		assert.equal(comprobar().errores.length, 1);

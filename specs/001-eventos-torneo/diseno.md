@@ -61,13 +61,14 @@ Resumen del `/impeccable shape` del 2026-11-24, confirmado por Pablo. Sistema vi
 | obertes | marca de pintura + "Inscripcions obertes fins al 20/12" | Inscriure's |
 | completes | "Places completes" | no sale |
 | tancades | "Inscripcions tancades" | no sale |
+| finalitzat | "Finalitzat" / "Finalizado", y sin menús | no sale |
 | sin dirección de inscripción | estado normal | en su lugar, "Escriu-nos per a apuntar-te" (WhatsApp o correo) |
 
 ## 3. Sección Eventos (`/esdeveniments/`)
 
 - Título "Esdeveniments" y una tarjeta por evento próximo: nombre, fechas, lugar y línea de estado (la misma que en la página). Toda la tarjeta es un enlace (mínimo 44 px), plano Pedra solo si el evento tiene las inscripciones abiertas; si no, Herba clara.
 - Sin eventos próximos: mensaje y contacto (WhatsApp o correo).
-- Los eventos que ya han pasado no salen en la lista; su página sigue accesible.
+- Los eventos que ya han pasado no salen en la lista; su página sigue accesible. Cambia solo en el navegador a las 00:00 de Madrid del día siguiente a la última jornada.
 
 ## 4. Franja de la portada
 

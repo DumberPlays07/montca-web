@@ -9,7 +9,7 @@
  */
 import { getEntry } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
-import { calcularEstado } from '../../lib/eventos/estado';
+import { calcularEstado, cierreEfectivo } from '../../lib/eventos/estado';
 import { CORREO_CONTACTO, urlWhatsapp } from '../contacto';
 import { IMAGEN_COMPARTIR_POR_DEFECTO } from '../imagen-compartir';
 import { t as tEvento } from '../textos-eventos';
@@ -65,7 +65,7 @@ const whatsapp = urlWhatsapp(lang);
 			inscripcion={{
 				estado: calcularEstado(evento, new Date()),
 				apertura: evento.inscripcion.apertura,
-				cierre: evento.inscripcion.cierre,
+				cierre: cierreEfectivo(evento.inscripcion),
 			}}
 			enlaceWhatsapp={whatsapp}
 		/>

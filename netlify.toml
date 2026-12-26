@@ -7,6 +7,8 @@
   publish = "dist"
 
 # Rutas de inscripción y de administración (research R10, FR-021): no se indexan en buscadores.
+# El panel de webmasters, además, no se puede incrustar en otra web: evita que una página ajena lo
+# ponga invisible encima de la suya y robe los clics. X-Frame-Options es para navegadores antiguos.
 [[headers]]
   for = "/inscripcio/*"
   [headers.values]
@@ -39,6 +41,8 @@
   for = "/admin/*"
   [headers.values]
     X-Robots-Tag = "noindex"
+    Content-Security-Policy = "frame-ancestors 'none'"
+    X-Frame-Options = "DENY"
     Referrer-Policy = "no-referrer"
     Cache-Control = "no-store"
 
@@ -46,5 +50,7 @@
   for = "/es/admin/*"
   [headers.values]
     X-Robots-Tag = "noindex"
+    Content-Security-Policy = "frame-ancestors 'none'"
+    X-Frame-Options = "DENY"
     Referrer-Policy = "no-referrer"
     Cache-Control = "no-store"

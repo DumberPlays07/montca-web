@@ -4,7 +4,8 @@
  * están cerradas, y el botón de cerrar o abrir. Cerrar se confirma en línea. Si el cierre ya pasó, abrir pide fecha
  * y hora nuevas, en hora de Madrid. Sin IBAN, «Obrir» sale desactivado y se explica por qué.
  *
- * Los textos con datos y la visibilidad los pone el script.
+ * Los textos con datos y la visibilidad los pone el script. La marca de pintura solo sale con las inscripciones
+ * abiertas y va en Verd bosc, como en la línea de estado de la web (`EstatInscripcio`).
  */
 import type { Idioma } from '../../textos-navegacion';
 import CampoFecha from '../CampoFecha.astro';
@@ -20,7 +21,10 @@ const { lang } = Astro.props;
 ---
 
 <section class="estado" data-estado-inscripciones>
-	<p class="linea" data-linea-estado></p>
+	<div class="linea">
+		<span class="pintura" aria-hidden="true" data-marca-estado hidden></span>
+		<p data-linea-estado></p>
+	</div>
 	<button class="panel-senal" type="button" data-alternar></button>
 	<p class="aviso" id="panel-aviso-iban" data-aviso-iban hidden>{t(lang, 'panel_error_iban_no_configurado')}</p>
 	<div role="status">
@@ -61,7 +65,18 @@ const { lang } = Astro.props;
 	}
 
 	.linea {
+		display: flex;
+		align-items: center;
+		gap: var(--espacio-2);
+		min-width: 0;
 		font-weight: 600;
+	}
+
+	.pintura {
+		flex-shrink: 0;
+		width: 1.25rem;
+		height: 0.375rem;
+		background: var(--color-verd-bosc);
 	}
 
 	.aviso {
@@ -70,6 +85,7 @@ const { lang } = Astro.props;
 		border-radius: var(--radio-boton);
 	}
 
+	.pintura[hidden],
 	.aviso[hidden],
 	.abrir[hidden],
 	.hueco:empty {

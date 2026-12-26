@@ -61,12 +61,12 @@ export interface Capa {
 	ca: TextoCapa;
 	es: TextoCapa;
 	/**
-	 * Casilla propia del recuadro, con su enlace ya a la ruta real (`[texto](/ruta)`). Solo la lleva
-	 * «crear equipo infantil/cadete» («He leído la política de privacidad»). No es un consentimiento
-	 * y no se guarda en el registro.
+	 * Casilla propia del recuadro, con su enlace ya a la ruta real (`[texto](/ruta)`). La llevan
+	 * «crear equipo infantil/cadete» y el formulario de solicitudes («He leído la política de privacidad»).
+	 * No es un consentimiento y no se guarda en el registro.
 	 */
 	casilla?: Record<Idioma, string>;
-	/** Nota de esa casilla en el documento. Va con `casilla`; no se pinta. */
+	/** Nota de esa casilla en el documento, si la tiene (solo crear equipo infantil/cadete); no se pinta. */
 	notaCasilla?: Record<Idioma, string>;
 }
 
@@ -243,14 +243,17 @@ function leerCapa(clave: string, valor: unknown): Capa {
 			ca: textoNoVacio(casilla.ca, `${ruta}.casilla.ca`),
 			es: textoNoVacio(casilla.es, `${ruta}.casilla.es`),
 		};
+		// La nota es opcional: la lleva la casilla de crear equipo infantil/cadete, no la de solicitudes (spec 003).
 		const nota = valor.notaCasilla;
-		if (!esObjeto(nota)) {
-			fallo(`${ruta}.notaCasilla`, 'la casilla propia necesita su nota en los dos idiomas');
+		if (nota !== undefined) {
+			if (!esObjeto(nota)) {
+				fallo(`${ruta}.notaCasilla`, 'la nota de la casilla tiene que llevar el texto en los dos idiomas');
+			}
+			idiomas.notaCasilla = {
+				ca: textoNoVacio(nota.ca, `${ruta}.notaCasilla.ca`),
+				es: textoNoVacio(nota.es, `${ruta}.notaCasilla.es`),
+			};
 		}
-		idiomas.notaCasilla = {
-			ca: textoNoVacio(nota.ca, `${ruta}.notaCasilla.ca`),
-			es: textoNoVacio(nota.es, `${ruta}.notaCasilla.es`),
-		};
 	}
 	return idiomas;
 }

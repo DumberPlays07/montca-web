@@ -34,6 +34,8 @@ export interface EnlaceCorreo {
 export interface DatoConRotulo {
 	etiqueta: string;
 	valor: string;
+	/** El valor es una dirección absoluta: en el HTML se puede pulsar. */
+	esEnlace?: boolean;
 }
 
 export interface ContenidoCorreo {
@@ -92,10 +94,15 @@ const VERD_BOSC = '#375639';
 const TEULA = '#9c5530';
 const BLANCO = '#ffffff';
 
-/** Los programas de correo no cargan la web font: Overpass solo si el equipo la tiene (pieza 10). */
+/**
+ * Los programas de correo no cargan la web font: Overpass solo si el equipo la tiene (pieza 10). Por eso la negrita
+ * es 700 y no 800 o 600 como en la web: Arial y Helvetica solo tienen normal y negrita.
+ */
 const TIPOGRAFIA = 'Overpass, Arial, Helvetica, sans-serif';
 const ANCHO_MAXIMO_PX = 600;
 const ALTO_BOTON_PX = 44;
+/** Como `--radio-boton`. Outlook de escritorio no lo pinta y deja la esquina recta: no pierde nada. */
+const RADIO_PX = 6;
 const REPETICIONES_DE_RELLENO = 60;
 
 export function construirCorreo(contenido: ContenidoCorreo): CorreoConstruido {
@@ -123,6 +130,11 @@ function validar(contenido: ContenidoCorreo): void {
 	for (const enlace of enlaces) {
 		if (enlace !== undefined) {
 			comprobarEnlace(enlace.url);
+		}
+	}
+	for (const dato of [...(contenido.bloqueClave ?? []), ...(contenido.detalles ?? [])]) {
+		if (typeof dato !== 'string' && dato.esEnlace) {
+			comprobarEnlace(dato.valor);
 		}
 	}
 }
@@ -215,8 +227,12 @@ function fila(estilo: string, interior: string): string {
 }
 
 /** Una línea por dato. `user-select:all` (donde el programa lo respete) selecciona el valor entero sin el rótulo. */
-function datoEnHtml({ etiqueta, valor }: DatoConRotulo): string {
-	return `<div><strong>${escapar(etiqueta)}:</strong> <span style="user-select:all;">${escapar(valor)}</span></div>`;
+function datoEnHtml({ etiqueta, valor, esEnlace }: DatoConRotulo): string {
+	const texto = escapar(valor);
+	const interior = esEnlace
+		? `<a href="${texto}" style="color:${VERD_BOSC};text-decoration:underline;word-break:break-all;">${texto}</a>`
+		: texto;
+	return `<div><strong>${escapar(etiqueta)}:</strong> <span style="user-select:all;">${interior}</span></div>`;
 }
 
 function enlaceDeTexto(enlace: EnlaceCorreo): string {
@@ -243,14 +259,14 @@ function construirHtml(contenido: ContenidoCorreo): string {
 		filas.push(
 			fila(
 				'padding:16px 24px 0;',
-				`<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"><tr><td style="${ESTILO_CELDA_BASE}background-color:${HERBA_CLARA};padding:16px;word-break:break-word;">${lineas}</td></tr></table>`,
+				`<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"><tr><td style="${ESTILO_CELDA_BASE}background-color:${HERBA_CLARA};padding:16px;border-radius:${RADIO_PX}px;word-break:break-word;">${lineas}</td></tr></table>`,
 			),
 		);
 	}
 	if (contenido.accionPrincipal) {
 		const url = escapar(contenido.accionPrincipal.url);
 		const boton =
-			`<a href="${url}" data-boton="principal" style="display:inline-block;min-height:${ALTO_BOTON_PX}px;line-height:${ALTO_BOTON_PX}px;padding:0 24px;background-color:${TEULA};color:${BLANCO};font-family:${TIPOGRAFIA};font-weight:700;text-decoration:none;">${escapar(contenido.accionPrincipal.texto)}</a>` +
+			`<a href="${url}" data-boton="principal" style="display:inline-block;min-height:${ALTO_BOTON_PX}px;line-height:${ALTO_BOTON_PX}px;padding:0 24px;background-color:${TEULA};color:${BLANCO};font-family:${TIPOGRAFIA};font-weight:700;text-decoration:none;border-radius:${RADIO_PX}px;">${escapar(contenido.accionPrincipal.texto)}</a>` +
 			`<br><span style="font-size:14px;word-break:break-all;">${url}</span>`;
 		filas.push(fila('padding:16px 24px 0;', boton));
 	}
@@ -279,7 +295,7 @@ function construirHtml(contenido: ContenidoCorreo): string {
 		filas.push(
 			fila(
 				'padding:16px 24px 0;',
-				`<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"><tr><td style="${ESTILO_CELDA_BASE}background-color:${PEDRA};padding:16px;"><strong>${escapar(textos.titulo_aviso)}</strong><br>${escapar(contenido.aviso)}</td></tr></table>`,
+				`<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"><tr><td style="${ESTILO_CELDA_BASE}background-color:${PEDRA};padding:16px;border-radius:${RADIO_PX}px;"><strong>${escapar(textos.titulo_aviso)}</strong><br>${escapar(contenido.aviso)}</td></tr></table>`,
 			),
 		);
 	}
@@ -387,13 +403,13 @@ export function construirC1(datos: DatosC1): CorreoConstruido {
 		titulo: rellenar(textos.titulo_c1, { equipo: datos.equipo.nombre }),
 		vistaPrevia: rellenar(textos.c1_vista_previa, { equipo: datos.equipo.nombre }),
 		introduccion: textos.c1_intro,
-		bloqueClave: [{ etiqueta: textos.c1_codigo, valor: codigoEnGrupos }],
+		bloqueClave: [
+			{ etiqueta: textos.c1_codigo, valor: codigoEnGrupos },
+			{ etiqueta: textos.c1_enlace_invitacion, valor: datos.enlaceInvitacion, esEnlace: true },
+		],
 		codigoSecreto: datos.codigo,
 		accionPrincipal: esInfantil ? { texto: textos.boton_inscribir_capitan, url: datos.enlaceInvitacion } : undefined,
-		enlaces: [
-			{ texto: textos.c1_enlace_invitacion, url: datos.enlaceInvitacion },
-			{ texto: textos.boton_abrir_panel, url: datos.enlaceGestion },
-		],
+		enlaces: [{ texto: textos.boton_abrir_panel, url: datos.enlaceGestion }],
 		detalles: [
 			{ etiqueta: textos.detalle_equipo, valor: datos.equipo.nombre },
 			{ etiqueta: textos.detalle_categoria, valor: categoria },

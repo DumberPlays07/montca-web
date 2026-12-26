@@ -294,6 +294,25 @@ describe('construirC1 · juvenil/sénior (al capitán)', () => {
 		assert.ok(texto.includes(`${textosCorreos.ca.c1_codigo}: 048 213`));
 	});
 
+	it('elEnlaceDeInvitacionVaEnElBloqueClaveYElDelPanelFuera', () => {
+		for (const datos of [C1_JUVENIL, C1_INFANTIL]) {
+			for (const idioma of ['ca', 'es'] as const) {
+				const { html, texto } = construirC1({ ...datos, idioma });
+				const rotulo = textosCorreos[idioma].c1_enlace_invitacion;
+
+				// El bloque clave es la única celda con fondo Herba clara.
+				const bloque = /background-color:#dff3d7[^>]*>(.*?)<\/td>/.exec(html)?.[1] ?? '';
+				assert.ok(bloque.includes('048 213'));
+				assert.ok(bloque.includes(`<strong>${rotulo.replaceAll("'", '&#39;')}:</strong>`));
+				assert.match(bloque, new RegExp(`<a href="${ENLACE_INVITACION}"[^>]*>${ENLACE_INVITACION}</a>`));
+				assert.ok(!bloque.includes(ENLACE_GESTION), 'el panel es privado: no va con lo que se comparte');
+
+				// En texto plano, código y enlace seguidos, una línea por dato.
+				assert.ok(texto.includes(`${textosCorreos[idioma].c1_codigo}: 048 213\n${rotulo}: ${ENLACE_INVITACION}\n\n`));
+			}
+		}
+	});
+
 	it('elCodigoYLosDetallesVanConElRotuloEnNegritaYElValorSin', () => {
 		const correo = construirC1(C1_JUVENIL);
 		compruebaDato(correo, textosCorreos.ca.c1_codigo, '048 213');
@@ -304,7 +323,7 @@ describe('construirC1 · juvenil/sénior (al capitán)', () => {
 
 	it('noTieneBotonPrincipalYNiAvisaDeQueElCapitanNoEstaInscrito', () => {
 		const { html, texto } = construirC1(C1_JUVENIL);
-		assert.ok(!html.includes('data-boton'), 'dos enlaces de texto, ningún botón (pieza 10)');
+		assert.ok(!html.includes('data-boton'), 'solo enlaces de texto, ningún botón (pieza 10)');
 		assert.ok(!texto.includes(textosCorreos.ca.c1_aviso_capitan_no_inscrito));
 		assert.ok(!texto.includes(textosCorreos.ca.boton_inscribir_capitan));
 	});

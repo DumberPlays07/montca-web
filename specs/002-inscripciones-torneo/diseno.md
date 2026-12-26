@@ -637,7 +637,7 @@ Frases neutras. Móvil primero también: se usa con la app del banco al lado. Si
 │ [ Tancar les inscripcions ]         │  señal
 │                                     │
 │ [ Cerca jugador o equip       ]     │  type=search
-│ Mostrar:                            │  radios como señal, se parten
+│ Mostrar:                            │  radios de formulario, se parten
 │ (•)Tots ( )Creats ( )Inscrits       │
 │ ( )Complets ( )Pendents de pagament │
 │                                     │
@@ -666,7 +666,7 @@ Frases neutras. Móvil primero también: se usa con la app del banco al lado. Si
 │   ┌───────────────────────────────┐ │
 │   │ Marta García  capitana        │ │
 │   │ [pagat]          [✓] Pagat    │ │  casilla de 44 px
-│   │ Veure dades                   │ │  enlace-botón
+│   │ [ Veure dades ]               │ │  señal, 44 px
 │   ├───────────────────────────────┤ │
 │   │ Pau Llinares                  │ │
 │   │ [pendent de pagament] [ ]Pagat│ │
@@ -811,6 +811,7 @@ Read. Estructura y jerarquía; el texto va en `textos-correos.ts`. Vosté.
 
 - Cada dato en **una línea**: el rótulo en negrita seguido de «:» y, a continuación, el valor **sin negrita**. Ejemplo: «**Mètode:** Transferència bancària».
 - Rótulo y valor con el **mismo tamaño**, el del texto normal (16 px). Sin colores ni tamaños nuevos.
+- Si el valor es una dirección (el enlace de invitación de C1), se puede pulsar y va en Verd bosc subrayado.
 - El valor se puede seleccionar entero sin arrastrar el rótulo (`user-select: all`, donde el programa de correo lo respete). Los valores largos se parten en el móvil.
 - En texto plano, «Rótulo: valor», una línea por dato.
 - Solo va en grande (20 px, negrita) un dato **sin rótulo**: el código de C2.
@@ -828,6 +829,7 @@ Read. Estructura y jerarquía; el texto va en `textos-correos.ts`. Vosté.
 │ Una frase de contexto.        │
 │ ┌───────────────────────────┐ │  4 · bloque clave (Herba clara):
 │ │ Codi de l’equip: 048 213  │ │      lo único que hay que buscar
+│ │ Enllaç d’invitació: https…│ │      (en C1, código y enlace)
 │ └───────────────────────────┘ │
 │ [   Acció principal   ]       │  5 · botón teja (uno)
 │ Equip: Los Rayos              │  6 · detalles («Rótulo: valor»)
@@ -845,7 +847,7 @@ Read. Estructura y jerarquía; el texto va en `textos-correos.ts`. Vosté.
 
 | Correo | Título | Bloque clave | Acción principal | Aviso |
 |---|---|---|---|---|
-| C1 juvenil/sénior | Equip creat: [nom] | Código y enlace de invitación | — (dos enlaces de texto: invitación y panel) | Panel privado: no pasarlo al grupo. Recordatorio de que el pago llega en otro correo (C4) |
+| C1 juvenil/sénior | Equip creat: [nom] | Código y enlace de invitación | — (enlace de texto al panel; el de invitación va en el bloque clave) | Panel privado: no pasarlo al grupo. Recordatorio de que el pago llega en otro correo (C4) |
 | C1 infantil/cadete | Equip creat: [nom] | Código y enlace de invitación | **Inscriure el capità** (formulario del tutor) | El capitán aún no está inscrito. Panel privado |
 | C2 | Codi de verificació | Código en grande | — (enlace «Tornar a la verificació») | Caduca en 30 min; si no lo ha pedido, ignorar |
 | C3 | Falta verificar la inscripció | «Esborrat previst» / «Borrado previsto»: fecha y hora del borrado | **Verificar ara** | Se borra a las 48 h |

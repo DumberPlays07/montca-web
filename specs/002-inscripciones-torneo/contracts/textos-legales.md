@@ -7,7 +7,7 @@ Resuelve el punto 7 del plan ([research R8](../research.md)). **Fuente única**:
 | Archivo | Aporta |
 |---|---|
 | `docs/legal/consentimientos.md` | Las 5 casillas de adultos (apartado 1) y A1 a A7 de menores (apartado 2): identificador de versión, obligatoriedad, texto castellano y texto valenciano (`**Versió en valencià · \`id-ca\`**`) |
-| `docs/legal/capas-formularios.md` | El recuadro de información básica de cada formulario (apartados 2 a 5), en los dos idiomas, que se muestra «sin cambiar ni una palabra» (FR-043). Los recuadros no llevan casilla propia, salvo el del apartado 3 (crear equipo infantil/cadete), que conserva «He leído la política de privacidad»: es la única que se lee de este archivo |
+| `docs/legal/capas-formularios.md` | El recuadro de información básica de cada formulario (apartados 1 a 5; el 1 es el formulario de solicitudes de la spec 003, `capa-solicitudes`), en los dos idiomas, que se muestra «sin cambiar ni una palabra» (FR-043). Los recuadros no llevan casilla propia, salvo el del apartado 3 (crear equipo infantil/cadete) y el del apartado 1, que conservan «He leído la política de privacidad»: son las únicas que se leen de este archivo |
 | `docs/legal/privacidad.md` | La **versión de la política**: el identificador de la línea `Versión: privacidad-v1 · Fecha: 28/11/2026` (research R8) |
 | `src/content/eventos/torneig-nadal-2026.yaml` | Los valores de `{evento}`, `{fechas}` y `{lugar}` por idioma |
 
@@ -39,6 +39,7 @@ Salida: `src/content/legal/textos-legales.generated.json`
     }
   },
   "capas": {
+    "capa-solicitudes": { "ca": { … }, "es": { … }, "casilla": { "ca": "He llegit la [política de privacitat](/privacitat).", "es": "…" } },   // sin notaCasilla (spec 003)
     "capa-crear-equipo-juvenil-senior": { "ca": { "plantilla": "…", "borrador": false }, "es": { … } },
     "capa-crear-equipo-infantil-cadet": {
       "ca": { … }, "es": { … },
@@ -59,7 +60,7 @@ Salida: `src/content/legal/textos-legales.generated.json`
 **Campos que añade el generador respecto a los documentos** (decididos el 01/12/2026):
 - **`nota`**: la nota que `consentimientos.md` pone bajo cada casilla («Obligatoria. Sin marcarla no puede inscribirse.»). Todas son notas **para quien se inscribe** y empiezan por «Obligatoria», «Obligatòria» u «Opcional». Si una nota lleva un enlace o una instrucción para quien programa («Debe enlazar…»), no es visible: el generador pone `nota: null` y `CasillaLegal` no pinta nada. Hoy ninguna nota está en ese caso (la de A3 se cambió el 01/12/2026 a «Obligatoria. Sin marcarla el menor no queda inscrito.»).
 - **`enlace`** (A3 y `proteccion-datos-adulto-v1`): el texto de la casilla queda **literal**, sin Markdown, y es lo que se guarda y se firma con SHA-256. El enlace va aparte, con **palabras fijas por idioma**, «política de privacidad» (castellano) y «política de privacitat» (valenciano), que tienen que estar en el texto de la casilla: el generador **falla si no las encuentra**. Se guarda como `{ texto, href }` con la **ruta real** de cada idioma (`/es/privacitat`, `/privacitat`). En la casilla adulta, el documento trae el enlace en Markdown dentro del texto (`[política de privacidad](/privacidad)`); el generador lo reduce a su texto. `renderizarCasilla` devuelve `texto` (el literal que se guarda) y `textoMostrado` (el mismo texto con `[texto](href)`, que `CasillaLegal` ya sabe pintar como enlace en pestaña nueva).
-- **`casilla`** de «crear equipo infantil/cadete»: único recuadro con casilla propia («He leído la política de privacidad»). No es un consentimiento y no se guarda en el registro. Con enlace Markdown ya a la ruta real. Su nota (`notaCasilla`) es la cita «> Obligatoria. …» que sigue a la casilla en `capas-formularios.md`; sin ella el generador falla.
+- **`casilla`** de «crear equipo infantil/cadete» y del formulario de solicitudes (spec 003): los únicos recuadros con casilla propia («He leído la política de privacidad»). No es un consentimiento y no se guarda en el registro. Con enlace Markdown ya a la ruta real. La de crear equipo lleva su nota (`notaCasilla`), la cita «> Obligatoria. …» que sigue a la casilla en `capas-formularios.md`, y sin ella el generador falla; la de solicitudes no lleva nota.
 - **`datosEvento`**: los valores de `{evento}`, `{fechas}` y `{lugar}` por idioma, calculados desde el YAML (`nombre` + «de» + `marca`; las fechas de las jornadas; «el» + `lugar.nombre`). Van en el JSON porque las Functions no tienen `yaml` (es una `devDependency`).
 
 ### Reglas del generador (fallan con un mensaje que dice qué arreglar)

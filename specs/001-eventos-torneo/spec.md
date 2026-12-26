@@ -145,7 +145,7 @@ Cualquier visitante encuentra en la web una sección **Eventos**, separada del f
 - **FR-001**: La web MUST tener una sección Eventos, independiente del formulario de contacto, que lista los eventos próximos de Montca con nombre, fechas, lugar, estado de las inscripciones y enlace a su página.
 - **FR-002**: La sección Eventos ("Esdeveniments") MUST estar en el menú móvil y en el pie y, en el menú de escritorio, en el lugar de "Montca Sports". La barra inferior del móvil no cambia (decisión del `shape`, 2026-11-24). No existe ninguna tarea para una página de Montca Sports: si se crea, hay que decidir si vuelve al menú.
 - **FR-003**: Cuando no haya eventos próximos, la sección MUST mostrar un mensaje y una forma de contactar con Montca.
-- **FR-004**: Un evento cuya última jornada ya ha pasado MUST dejar de salir entre los próximos; su página MUST seguir accesible.
+- **FR-004**: Un evento cuya última jornada ya ha pasado MUST dejar de salir entre los próximos; su página MUST seguir accesible. Desde las 00:00 de Madrid del día siguiente a esa jornada, su página MUST decir "Finalitzat", sin menús ni botones de inscripción, y las dos cosas MUST cambiar en el navegador sin volver a publicar la web (decisión de Pablo, 26/12/2026).
 
 **Página del evento (torneo de Navidad)**
 
@@ -158,7 +158,7 @@ Cualquier visitante encuentra en la web una sección **Eventos**, separada del f
 
 **Estado de las inscripciones y plazas**
 
-- **FR-011**: Cada evento MUST mostrar uno de estos estados de inscripción: **pròximament** (antes de la fecha de apertura), **obertes** (entre la apertura y el cierre y con plazas en al menos una categoría), **completes** (todas las categorías llenas antes del cierre) o **tancades** (después del cierre o cerradas a mano por Montca).
+- **FR-011**: Cada evento MUST mostrar uno de estos estados de inscripción: **pròximament** (antes de la fecha de apertura), **obertes** (entre la apertura y el cierre y con plazas en al menos una categoría), **completes** (todas las categorías llenas antes del cierre) o **tancades** (después del cierre o cerradas a mano por Montca). Terminado el evento, el estado es **finalitzat** (FR-004).
 - **FR-012**: El estado MUST calcularse a partir de las fechas de apertura y cierre del evento (hora de Madrid; el cierre incluye todo el día 20/12/2026) y de las plazas, y MUST cambiar en su fecha sin volver a publicar la web.
 - **FR-013**: Montca MUST poder forzar el estado "tancades" de un evento antes de la fecha de cierre (hasta que exista C-06, cambiando un dato del evento, no el código).
 - **FR-014**: Para cada categoría, la página MUST mostrar cuántos equipos ocupan plaza sobre el máximo de la categoría («5 de 8 equipos»), contando todos los equipos desde que se crean (estado `creado` o superior, RN-19). Una categoría que ha llegado a su máximo MUST marcarse como «Completa». La sección MUST mostrar también el estado de las inscripciones y la fecha de cierre (HU-19). No hay lista de espera.

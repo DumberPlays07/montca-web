@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { afterEach, beforeEach, describe, it } from 'node:test';
 import apiAdmin, { casos as casosAdmin, config as configAdmin } from '../../../netlify/functions/api-admin.mts';
 import apiPublica, { casos as casosPublicos, config as configPublica } from '../../../netlify/functions/api-publica.mts';
+import solicitud, { config as configSolicitud } from '../../../netlify/functions/solicitud.mts';
 import tareasProgramadas, { config as configTareas } from '../../../netlify/functions/tareas-programadas.mts';
 import { RUTAS_ADMIN } from './api-admin.ts';
 import { RUTAS_PUBLICAS } from './api-publica.ts';
@@ -22,6 +23,8 @@ const VARIABLES = [
 	'CORREO_RESPONDER_A',
 	'CONTEXT',
 	'PUBLIC_SUPABASE_ANON_KEY',
+	'SOLICITUDES_APPS_SCRIPT_URL',
+	'SOLICITUDES_SECRETO',
 ];
 let guardadas: Record<string, string | undefined> = {};
 let consolaOriginal: typeof console.log;
@@ -55,9 +58,10 @@ function post(ruta: string, cabeceras: Record<string, string> = {}): Request {
 }
 
 describe('api-publica.mts', () => {
-	it('declaraSuRutaBajoApiYDejaLaDeAdministracionALaOtra', () => {
+	// La de solicitudes (spec 003) también se excluye: si no, `/api/*` la recibiría con un 404.
+	it('declaraSuRutaBajoApiYDejaLasDeAdministracionYSolicitudesALasOtras', () => {
 		assert.equal(configPublica.path, '/api/*');
-		assert.equal(configPublica.excludedPath, '/api/admin/*');
+		assert.deepEqual(configPublica.excludedPath, ['/api/admin/*', '/api/solicitud']);
 	});
 
 	it('conUnaRutaDesconocida_da404EnJson', async () => {
@@ -124,5 +128,35 @@ describe('cada ruta tiene su caso de uso', () => {
 	it('en la API pública y en la del panel, sin rutas de más ni de menos', () => {
 		assert.deepEqual(Object.keys(casosPublicos).sort(), Object.keys(RUTAS_PUBLICAS).sort());
 		assert.deepEqual(Object.keys(casosAdmin).sort(), Object.keys(RUTAS_ADMIN).sort());
+	});
+});
+
+describe('solicitud.mts', () => {
+	it('declaraSuRuta_laQueExcluyeApiPublica', () => {
+		assert.equal(configSolicitud.path, '/api/solicitud');
+		assert.ok((configPublica.excludedPath as string[]).includes(configSolicitud.path as string));
+	});
+
+	it('sinVariables_daNoDisponibleSinLlamarANadie', async () => {
+		const peticion = new Request('https://montca.example/api/solicitud', {
+			method: 'POST',
+			headers: { 'content-type': 'application/json' },
+			body: JSON.stringify({
+				tipo: 'particular',
+				nombre: 'Maria',
+				correo: 'maria@example.test',
+				mensaje: 'Hola',
+				privacidad: 'si',
+				idioma: 'ca',
+			}),
+		});
+		const respuesta = await solicitud(peticion, CONTEXTO);
+		assert.equal(respuesta.status, 503);
+		assert.deepEqual(await respuesta.json(), { ok: false, error: 'no_disponible' });
+	});
+
+	it('conOtroMetodo_da405', async () => {
+		const respuesta = await solicitud(new Request('https://montca.example/api/solicitud'), CONTEXTO);
+		assert.equal(respuesta.status, 405);
 	});
 });

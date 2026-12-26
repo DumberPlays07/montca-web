@@ -18,7 +18,7 @@ const enlaceWhatsapp = urlWhatsapp(lang);
 
 {
 	enlaceWhatsapp !== null && (
-		<div class="ancla-whatsapp">
+		<aside class="ancla-whatsapp" aria-label={t(lang, 'whatsapp')}>
 			<a
 				class="boton-whatsapp"
 				href={enlaceWhatsapp}
@@ -29,7 +29,7 @@ const enlaceWhatsapp = urlWhatsapp(lang);
 				<Icono nombre="whatsapp" />
 				<span>{t(lang, 'whatsapp')}</span>
 			</a>
-		</div>
+		</aside>
 	)
 }
 

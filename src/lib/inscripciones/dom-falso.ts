@@ -3,7 +3,7 @@
  * `inscripciones-cliente.test.ts` y además `<template>` y `cloneNode` en profundidad. Solo para las pruebas.
  *
  * Entiende los selectores simples que usa el script: `etiqueta`, `#id`, `.clase`, `[atributo]`,
- * `[atributo="valor"]` y listas separadas por comas. No hay `innerHTML`: si el código lo usara, no habría dónde escribir.
+ * `[atributo="valor"]`, descendientes (`A B`) y listas separadas por comas. No hay `innerHTML`: si el código lo usara, no habría dónde escribir.
  */
 export class Nodo {
 	hidden = false;
@@ -47,6 +47,9 @@ export class Nodo {
 		const clases = () => (this.atributos.get('class') ?? '').split(' ').filter(Boolean);
 		return {
 			contains: (clase: string) => clases().includes(clase),
+			add: (clase: string) => {
+				this.atributos.set('class', [...clases().filter((otra) => otra !== clase), clase].join(' '));
+			},
 			toggle: (clase: string, poner: boolean) => {
 				const otras = clases().filter((otra) => otra !== clase);
 				this.atributos.set('class', (poner ? [...otras, clase] : otras).join(' '));
@@ -124,6 +127,9 @@ export class Nodo {
 	removeAttribute(nombre: string): void {
 		this.atributos.delete(nombre);
 	}
+	hasAttribute(nombre: string): boolean {
+		return this.atributos.has(nombre);
+	}
 	getAttribute(nombre: string): string | null {
 		return this.atributos.get(nombre) ?? null;
 	}
@@ -131,7 +137,22 @@ export class Nodo {
 		return this.coincide(selector) ? this : (this.padre?.closest(selector) ?? null);
 	}
 	private coincide(lista: string): boolean {
-		return lista.split(', ').some((selector) => this.coincideUno(selector));
+		return lista.split(', ').some((selector) => {
+			// Los espacios de dentro de `[…]` no separan.
+			const partes = selector.split(/ (?![^[]*\])/);
+			return this.coincideUno(partes.pop()!) && this.tieneAntepasados(partes);
+		});
+	}
+	/** Si los antepasados cumplen `partes`, de dentro afuera y con otros elementos entre medias. */
+	private tieneAntepasados(partes: string[]): boolean {
+		if (partes.length === 0) {
+			return true;
+		}
+		const padre = this.padre;
+		if (padre === null) {
+			return false;
+		}
+		return padre.tieneAntepasados(padre.coincideUno(partes.at(-1)!) ? partes.slice(0, -1) : partes);
 	}
 	private coincideUno(selector: string): boolean {
 		const sinAtributos = selector.replace(/\[[^\]]*\]/g, '');

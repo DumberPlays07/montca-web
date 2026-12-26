@@ -52,6 +52,7 @@ const ESPERADAS: [id: string, codigo: string, formulario: 'tutor' | 'adulto'][] 
 ];
 
 const CAPAS_ESPERADAS = [
+	'capa-solicitudes',
 	'capa-crear-equipo-juvenil-senior',
 	'capa-crear-equipo-infantil-cadet',
 	'capa-inscripcion-juvenil-senior',
@@ -131,7 +132,7 @@ describe('las casillas (prueba 1 y 2 del contrato)', () => {
 	});
 
 	it('la versión de la política es la de la cabecera de privacidad.md', () => {
-		assert.equal(json.versionPrivacidad, 'privacidad-v1');
+		assert.equal(json.versionPrivacidad, 'privacidad-v2');
 	});
 
 	it('ningún texto está marcado como borrador mientras los documentos no lleven BORRADOR', () => {
@@ -243,7 +244,7 @@ describe('las notas de debajo de las casillas', () => {
 	});
 });
 
-describe('los recuadros informativos (capas-formularios.md, apartados 2 a 5)', () => {
+describe('los recuadros informativos (capas-formularios.md, apartados 1 a 5)', () => {
 	const json = generarTextosLegales(entrada());
 
 	it('están los cuatro, en los dos idiomas', () => {
@@ -272,12 +273,16 @@ describe('los recuadros informativos (capas-formularios.md, apartados 2 a 5)', (
 		}
 	});
 
-	it('solo «crear equipo infantil/cadete» lleva casilla propia, «He leído la política de privacidad»', () => {
+	it('solo «crear equipo infantil/cadete» y el formulario de solicitudes llevan casilla propia, «He leído la política de privacidad»', () => {
 		assert.deepEqual(json.capas['capa-crear-equipo-infantil-cadet'].casilla, {
 			es: 'He leído la [política de privacidad](/es/privacitat).',
 			ca: 'He llegit la [política de privacitat](/privacitat).',
 		});
-		for (const id of CAPAS_ESPERADAS.filter((id) => id !== 'capa-crear-equipo-infantil-cadet')) {
+		assert.deepEqual(json.capas['capa-solicitudes'].casilla, {
+			es: 'He leído la [política de privacidad](/es/privacitat).',
+			ca: 'He llegit la [política de privacitat](/privacitat).',
+		});
+		for (const id of CAPAS_ESPERADAS.filter((id) => id !== 'capa-crear-equipo-infantil-cadet' && id !== 'capa-solicitudes')) {
 			assert.equal(json.capas[id].casilla, undefined, id);
 		}
 	});
@@ -290,6 +295,15 @@ describe('los recuadros informativos (capas-formularios.md, apartados 2 a 5)', (
 		for (const id of CAPAS_ESPERADAS.filter((id) => id !== 'capa-crear-equipo-infantil-cadet')) {
 			assert.equal(json.capas[id].notaCasilla, undefined, id);
 		}
+	});
+
+	it('el recuadro de solicitudes (apartado 1) es el aprobado, con su plazo de doce meses', () => {
+		const capa = json.capas['capa-solicitudes'];
+		assert.ok(capa.es.plantilla.startsWith('**Información básica sobre protección de datos**\n\n**Responsable:** Associació Juvenil i Esportiva Montca Actiu.\n\n**Finalidad:** responder a su solicitud'));
+		assert.match(capa.es.plantilla, /\*\*Conservación:\*\* doce meses desde que cerramos su solicitud\./);
+		assert.match(capa.ca.plantilla, /\*\*Conservació:\*\* dotze mesos des que tanquem la seua sol·licitud\./);
+		assert.equal(capa.es.borrador, false);
+		assert.equal(capa.ca.borrador, false);
 	});
 
 	it('falla si a la casilla propia le falta su nota', () => {
@@ -307,24 +321,24 @@ describe('los recuadros informativos (capas-formularios.md, apartados 2 a 5)', (
 
 describe('versión de la política (research R8)', () => {
 	it('falla si falta la línea «Versión:» de privacidad.md', () => {
-		const documento = cambiar(PRIVACIDAD, 'Versión: privacidad-v1 · Fecha: 28/11/2026', '');
+		const documento = cambiar(PRIVACIDAD, 'Versión: privacidad-v2 · Fecha: 23/12/2026', '');
 		assert.throws(() => generarTextosLegales(entrada({ privacidad: documento })), /Versión: privacidad-v1/);
 	});
 
 	it('falla si la línea cambia de forma', () => {
-		const documento = cambiar(PRIVACIDAD, 'Versión: privacidad-v1 · Fecha: 28/11/2026', 'Versión 1 (28/11/2026)');
+		const documento = cambiar(PRIVACIDAD, 'Versión: privacidad-v2 · Fecha: 23/12/2026', 'Versión 1 (28/11/2026)');
 		assert.throws(() => generarTextosLegales(entrada({ privacidad: documento })), /Versión: privacidad-v1/);
 	});
 
 	it('falla si el valenciano lleva otra versión que el castellano', () => {
-		const documento = cambiar(PRIVACIDAD, 'Versió: privacidad-v1 · Data: 28/11/2026', 'Versió: privacidad-v2 · Data: 28/11/2026');
-		assert.throws(() => generarTextosLegales(entrada({ privacidad: documento })), /privacidad-v2/);
+		const documento = cambiar(PRIVACIDAD, 'Versió: privacidad-v2 · Data: 23/12/2026', 'Versió: privacidad-v3 · Data: 23/12/2026');
+		assert.throws(() => generarTextosLegales(entrada({ privacidad: documento })), /privacidad-v3/);
 	});
 
-	it('una versión nueva (privacidad-v2) en las dos líneas se acepta y se guarda', () => {
-		let documento = cambiar(PRIVACIDAD, 'Versión: privacidad-v1 · Fecha: 28/11/2026', 'Versión: privacidad-v2 · Fecha: 05/12/2026');
-		documento = cambiar(documento, 'Versió: privacidad-v1 · Data: 28/11/2026', 'Versió: privacidad-v2 · Data: 05/12/2026');
-		assert.equal(generarTextosLegales(entrada({ privacidad: documento })).versionPrivacidad, 'privacidad-v2');
+	it('una versión nueva (privacidad-v3) en las dos líneas se acepta y se guarda', () => {
+		let documento = cambiar(PRIVACIDAD, 'Versión: privacidad-v2 · Fecha: 23/12/2026', 'Versión: privacidad-v3 · Fecha: 05/01/2027');
+		documento = cambiar(documento, 'Versió: privacidad-v2 · Data: 23/12/2026', 'Versió: privacidad-v3 · Data: 05/01/2027');
+		assert.equal(generarTextosLegales(entrada({ privacidad: documento })).versionPrivacidad, 'privacidad-v3');
 	});
 });
 

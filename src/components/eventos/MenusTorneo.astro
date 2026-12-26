@@ -2,11 +2,12 @@
 /**
  * Menús que se pueden reservar durante el evento. Informa y nada más: la reserva se hace por WhatsApp,
  * fuera de la web. Los precios, lo que incluye la comida y los ejemplos salen del YAML (`menus`);
- * sin ese campo no sale nada. Misma tipografía y plano que `QueCalSaber`.
+ * sin ese campo no sale nada. Terminado el evento se ocultan: al construir y, en el navegador, con el script. Misma tipografía y plano que `QueCalSaber`.
  */
 import Icono from '../Icono.astro';
 import { urlWhatsapp } from '../contacto';
 import type { DatosEvento } from './tipos';
+import type { EstadoInscripcion } from '../../lib/eventos/estado';
 import { precioEnEuros } from '../../lib/eventos/menus';
 import type { Idioma } from '../textos-navegacion';
 import { rellenar, t } from '../textos-eventos';
@@ -14,16 +15,17 @@ import { rellenar, t } from '../textos-eventos';
 interface Props {
 	lang: Idioma;
 	menus: DatosEvento['menus'];
+	estado: EstadoInscripcion;
 }
 
-const { lang, menus } = Astro.props;
+const { lang, menus, estado } = Astro.props;
 const enlaceWhatsapp = urlWhatsapp(lang, undefined, t(lang, 'menusMensajeWhatsapp'));
 const [antes, despues] = t(lang, 'menusContacto').split('{whatsapp}');
 ---
 
 {
 	menus && (
-		<section class="menus" aria-labelledby="titol-menus">
+		<section class="menus" aria-labelledby="titol-menus" data-oculto-al-finalizar hidden={estado === 'finalitzat'}>
 			<h2 id="titol-menus">{t(lang, 'menusTitulo')}</h2>
 			<p>
 				{antes}
