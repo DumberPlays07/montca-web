@@ -134,7 +134,10 @@ const presupuesto = enlaceSolicitud(ruta(lang, 'contacto'), { activitat: activid
 		color: var(--color-verd-bosc);
 	}
 
-	/* Botón «Señal» (DESIGN.md): la acción principal de la fila es abrir la actividad. */
+	/*
+	 * Botón «Señal» (DESIGN.md): la acción principal de la fila es abrir la actividad. También en escritorio va debajo:
+	 * a la derecha lo taparía el botón flotante de WhatsApp.
+	 */
 	.pressupost {
 		display: inline-flex;
 		align-items: center;
@@ -152,18 +155,5 @@ const presupuesto = enlaceSolicitud(ruta(lang, 'contacto'), { activitat: activid
 	.pressupost:hover,
 	.pressupost:active {
 		background: var(--color-herba-clara);
-	}
-
-	@media (min-width: 64rem) {
-		.actividad:has(.pressupost) {
-			display: grid;
-			grid-template-columns: minmax(0, 1fr) auto;
-			align-items: center;
-			gap: var(--espacio-4);
-		}
-
-		.pressupost {
-			margin: 0 var(--espacio-2) 0 0;
-		}
 	}
 </style>

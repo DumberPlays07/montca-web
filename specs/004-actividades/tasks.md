@@ -96,7 +96,7 @@ description: "Tareas de la spec 004: actividades de Montca"
 ## Phase 7: Polish
 
 - [X] T027 Comprobar US3 y US4 con datos de prueba en una copia temporal, que no se sube. Mirar que la foto que sale en `dist/` no lleva datos de ubicación (FR-025)
-- [ ] T028 `/impeccable audit` de las 10 páginas y repaso de [quickstart.md](quickstart.md) en Chrome a 180, 375, 1024 y 1280 px, con teclado y sin JavaScript. Cotejar cada dato con `docs/info-montca.md` (SC-003)
+- [X] T028 `/impeccable audit` de las 10 páginas y repaso de [quickstart.md](quickstart.md) en Chrome a 180, 375, 1024 y 1280 px, con teclado y sin JavaScript. Cotejar cada dato con `docs/info-montca.md` (SC-003)
 - [X] T029 Poner al día `docs/tareas.md` (C-01) y `docs/decisiones.md` (dónde viven los datos de las actividades)
 
 ---

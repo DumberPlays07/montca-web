@@ -23,8 +23,8 @@ Cada apartado: **Decisión**, **Por qué** y **Alternativas**. Lo que ya decide 
 
 ## R4. Dos enlaces por actividad en la lista
 
-- **Decisión**: una fila con el enlace a la página (nombre, frase y datos) y, al lado o debajo, «Demana pressupost», con el nombre de la actividad para lector de pantalla. Un enlace nunca va dentro del otro.
-- **Por qué**: SC-001. HTML no permite enlaces anidados.
+- **Decisión**: una fila con el enlace a la página (nombre, frase y datos) y, debajo, «Demana pressupost», con el nombre de la actividad para lector de pantalla. Un enlace nunca va dentro del otro.
+- **Por qué**: SC-001. HTML no permite enlaces anidados. A la derecha, en escritorio, lo tapaba el botón flotante de WhatsApp.
 - **Alternativas**: la ficha sobre el mapa (P-4, descartada).
 
 ## R5. Edad y grupo, con palabras
