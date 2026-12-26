@@ -77,6 +77,8 @@ function iniciar(raiz: HTMLElement): void {
 		const controlRect = control.getBoundingClientRect();
 		// En escritorio la barra inferior no se enseña y mide 0.
 		const altoBarra = document.querySelector<HTMLElement>('.barra-inferior')?.offsetHeight ?? 0;
+		// Medida y no fija: con la ventana a unos 1024 px la cabecera ocupa dos filas.
+		const altoCabecera = document.querySelector<HTMLElement>('.cabecera')?.offsetHeight ?? ALTO_CABECERA_PX;
 		const sitio = colocarFicha({
 			pico: {
 				x: controlRect.left + controlRect.width / 2 - cajaRect.left,
@@ -86,7 +88,7 @@ function iniciar(raiz: HTMLElement): void {
 			ficha: { ancho: panel.offsetWidth, alto: panel.offsetHeight },
 			margen: HUECO_VINETA_PX,
 			visible: {
-				desde: ALTO_CABECERA_PX + AIRE_TARJETA_PX - cajaRect.top,
+				desde: altoCabecera + AIRE_TARJETA_PX - cajaRect.top,
 				hasta: window.innerHeight - altoBarra - AIRE_TARJETA_PX - cajaRect.top,
 			},
 		});

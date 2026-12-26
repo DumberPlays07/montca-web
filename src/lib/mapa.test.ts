@@ -182,6 +182,18 @@ describe('colocarFicha', () => {
 		assert.equal(abajo.arriba, 350 - 150);
 	});
 
+	it('con el mapa asomando por abajo de la pantalla, sube por encima de la caja para no salir cortada', () => {
+		// Se ven los 100 px de arriba del mapa y, encima de él, 120 px de página.
+		const sitio = colocarFicha({ pico: { x: 300, y: 60 }, caja, ficha, margen: 12, visible: { desde: -120, hasta: 100 } });
+		assert.equal(sitio.arriba, 100 - 150);
+		assert.equal(sitio.colaY, 110);
+	});
+
+	it('ni así se mete debajo de la cabecera', () => {
+		const sitio = colocarFicha({ pico: { x: 300, y: 20 }, caja, ficha, margen: 12, visible: { desde: -20, hasta: 100 } });
+		assert.equal(sitio.arriba, -20);
+	});
+
 	it('si no cabe entera, se queda a la vista el borde de arriba, con el botón de cerrar', () => {
 		const sitio = colocarFicha({ pico: { x: 300, y: 200 }, caja, ficha, margen: 12, visible: { desde: 180, hasta: 300 } });
 		assert.equal(sitio.arriba, 180);

@@ -279,7 +279,7 @@ const MARGEN_COLA_PX = 16;
  * tarjeta se haya subido o bajado.
  *
  * `visible` es la franja del mapa que se ve entre la cabecera y la barra inferior, en píxeles de la caja: la
- * tarjeta no sale de ella. Si no cabe entera manda el borde de arriba, donde está el botón de cerrar.
+ * tarjeta no sale de ella, aunque tenga que asomar por encima de la caja. Si no cabe entera manda el borde de arriba, donde está el botón de cerrar.
  */
 export function colocarFicha(entrada: {
 	pico: { x: number; y: number };
@@ -293,8 +293,9 @@ export function colocarFicha(entrada: {
 	const izquierdaDeseada = aLaDerecha ? pico.x + margen : pico.x - margen - ficha.ancho;
 	const izquierda = Math.max(0, Math.min(izquierdaDeseada, caja.ancho - ficha.ancho));
 	const arribaDeseada = pico.y - ficha.alto / 2;
-	const arribaMinima = Math.max(0, visible.desde);
 	const arribaMaxima = Math.min(caja.alto, visible.hasta) - ficha.alto;
+	// Con el mapa asomando por abajo de la pantalla, la tarjeta sube por encima de la caja antes que salir cortada.
+	const arribaMinima = Math.max(visible.desde, Math.min(0, arribaMaxima));
 	const arriba = Math.max(arribaMinima, Math.min(arribaDeseada, arribaMaxima));
 	const colaY = Math.max(MARGEN_COLA_PX, Math.min(pico.y - arriba, ficha.alto - MARGEN_COLA_PX));
 	return { izquierda, arriba, lado: aLaDerecha ? 'derecha' : 'izquierda', colaY };
