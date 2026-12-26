@@ -117,6 +117,16 @@ const Etiqueta = hayEvento ? 'a' : 'div';
 		transition: background-color var(--transicion);
 	}
 
+	/* El botón flotante de WhatsApp (`BotonWhatsApp.astro`) sale desde 64rem en la esquina derecha. La pieza acaba
+	   1rem antes de donde flota, para que no tape la fecha ni el enlace; al ensancharse la ventana el botón se
+	   aparta del contenido y, desde unos 1.500 px, la pieza llega hasta el final.
+	   10.75rem = ancho del botón (unos 9.75rem) + 1rem; 46.75rem = eso más la mitad de `--ancho-maximo`. */
+	@media (min-width: 64rem) {
+		.cuenta {
+			margin-inline-end: clamp(0rem, 46.75rem - 50vw, 10.75rem);
+		}
+	}
+
 	.cuenta[href]:hover {
 		background: var(--color-herba-clara);
 	}
