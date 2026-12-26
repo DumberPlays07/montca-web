@@ -1,6 +1,11 @@
 ---
-// Página provisional "Pròximament" (solo en valenciano) hasta que exista la sección de verdad.
-import Proximament from '../../components/Proximament.astro';
+import { getEntry } from 'astro:content';
+import PaginaActividad from '../../components/actividades/PaginaActividad.astro';
+
+const rutes = await getEntry('actividades', 'rutes');
+if (rutes === undefined) {
+	throw new Error('Falta src/content/actividades/rutes.yaml.');
+}
 ---
 
-<Proximament lang="ca" seccion="rutas" />
+<PaginaActividad lang="ca" actividad={rutes} />

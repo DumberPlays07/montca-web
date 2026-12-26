@@ -5,10 +5,15 @@
  * archivo es su `id` y forma la ruta (`/esdeveniments/<id>/`). Los campos y sus reglas
  * están en `specs/001-eventos-torneo/data-model.md` §1. Si un evento no cumple el esquema
  * (falta un idioma, una fecha sin diferencia horaria…), el build falla.
+ *
+ * `actividades` (C-01): un archivo YAML por actividad en `src/content/actividades/`. El esquema está en
+ * `src/lib/actividades/esquema.ts`, donde se prueba; las reglas entre actividades (repetidas, relacionadas), en
+ * `src/lib/actividades/catalogo.ts`, y las comprueba `npm run generar:actividades` antes del build.
  */
 import { defineCollection } from 'astro:content';
 import { glob } from 'astro/loaders';
 import { z } from 'astro/zod';
+import { esquemaActividad } from './lib/actividades/esquema';
 import { ejemplosQueNoCuadran } from './lib/eventos/menus';
 
 /** Texto visible: obligatorio en valenciano y en castellano (constitución II). */
@@ -171,4 +176,9 @@ const eventos = defineCollection({
 			}),
 });
 
-export const collections = { eventos };
+const actividades = defineCollection({
+	loader: glob({ pattern: '*.{yaml,yml}', base: './src/content/actividades' }),
+	schema: ({ image }) => esquemaActividad(image()),
+});
+
+export const collections = { eventos, actividades };

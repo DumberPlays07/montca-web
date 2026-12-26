@@ -1,18 +1,20 @@
 /**
  * Catálogo del formulario de solicitudes (spec 003, data-model §1 y §2).
  *
- * Una sola lista de tipos y actividades para el formulario, el script del navegador y la Function. Los
- * nombres de las actividades son nombres propios de Montca (G2): salen del catálogo 2026-27 de
- * `docs/info-montca.md`. Montca Camp y la intermediación no están: van en «Pròximament» y tendrán su
- * «Avisa'm» (D5). No se menciona el pasaporte del Repte (decisión de Saúl, 22/12/2026).
+ * Una sola lista de tipos y actividades para el formulario, el script del navegador y la Function. Las
+ * actividades son las publicadas de `src/content/actividades/` (spec 004, FR-005): `npm run generar:actividades`
+ * las deja en un JSON porque aquí no se pueden leer las colecciones de Astro. Montca Camp y la intermediación no
+ * están: van en «Pròximament» y tendrán su «Avisa'm» (D5). No se menciona el pasaporte del Repte (decisión de Saúl, 22/12/2026).
  *
  * Lógica pura: lo puede importar el navegador.
  */
 import type { Idioma } from '../../components/textos-navegacion.ts';
+import actividadesGeneradas from './actividades.generated.json' with { type: 'json' };
 
 export type IdTipo = 'particular' | 'grup' | 'escola' | 'empresa' | 'entitat';
 export type CampoExtra = 'entidad' | 'personas' | 'edades' | 'fecha';
-export type IdActividad = 'scape-room-castell' | 'ultim-refugi' | 'dia-de-campament' | 'rutes' | 'sports' | 'repte-5-cims' | 'no-ho-se';
+/** El nombre del archivo de la actividad, o `no-ho-se`. Lo que llega de fuera se comprueba con `esActividad`. */
+export type IdActividad = string;
 
 export interface Tipo {
 	id: IdTipo;
@@ -37,19 +39,14 @@ export const TIPOS: readonly Tipo[] = [
 	{ id: 'entitat', nombre: { ca: 'Ajuntament o entitat', es: 'Ayuntamiento o entidad' }, campos: CAMPOS_ENTIDAD },
 ];
 
-/** Las actividades de G2. «No ho sé / altra» va la última. */
-export const ACTIVIDADES: readonly Actividad[] = [
-	{ id: 'scape-room-castell', nombre: { ca: 'Scape Room Castell', es: 'Scape Room Castell' } },
-	{ id: 'ultim-refugi', nombre: { ca: 'Últim Refugi', es: 'Últim Refugi' } },
-	{ id: 'dia-de-campament', nombre: { ca: 'Dia de Campament', es: 'Dia de Campament' } },
-	{ id: 'rutes', nombre: { ca: 'Montca Rutes', es: 'Montca Rutes' } },
-	{ id: 'sports', nombre: { ca: 'Montca Sports', es: 'Montca Sports' } },
-	{ id: 'repte-5-cims', nombre: { ca: 'Repte 5 Cims', es: 'Repte 5 Cims' } },
-	{ id: 'no-ho-se', nombre: { ca: 'No ho sé / altra', es: 'No lo sé / otra' } },
-];
-
 /** La actividad que se guarda si no se elige ninguna. */
 export const ACTIVIDAD_POR_DEFECTO: IdActividad = 'no-ho-se';
+
+/** Las actividades publicadas, en el orden de la web. «No ho sé / altra» va la última (G2). */
+export const ACTIVIDADES: readonly Actividad[] = [
+	...actividadesGeneradas,
+	{ id: ACTIVIDAD_POR_DEFECTO, nombre: { ca: 'No ho sé / altra', es: 'No lo sé / otra' } },
+];
 
 /** Límites de los campos (data-model §3) y el tiempo mínimo del antispam (D8). */
 export const LIMITES = {

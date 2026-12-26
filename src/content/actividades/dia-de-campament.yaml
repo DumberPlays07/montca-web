@@ -1,0 +1,12 @@
+# Todo sale del catálogo 2026-27 de docs/info-montca.md. Campos: specs/004-actividades/data-model.md §1.
+categoria: activitats
+estado: publicada
+orden: 3
+nombre: { ca: "Dia de Campament", es: "Dia de Campament" }
+frase: { ca: "Un dia de campament condensat, amb una història que fila tota la jornada.", es: "Un día de campamento condensado, con una historia que hila toda la jornada." }
+descripcion:
+  ca: "Un dia de campament condensat, amb una història que fila tota la jornada. Ho adaptem a cada grup."
+  es: "Un día de campamento condensado, con una historia que hila toda la jornada. Lo adaptamos a cada grupo."
+publico: { ca: "Xiquets de 8 a 16 anys", es: "Niños de 8 a 16 años" }
+grupo: { ca: "De 10 a 40 persones", es: "De 10 a 40 personas" }
+relacionadas: [ultim-refugi, rutes]
