@@ -35,10 +35,10 @@ const enlaces = [
 		? {
 				texto: t(lang, 'contacto'),
 				href: ruta(lang, 'contacto'),
-				icono: 'correo',
+				icono: 'correo' as const,
 				esActual: esSeccionActual(lang, 'contacto', rutaActual),
 			}
-		: { texto: t(lang, 'whatsapp'), href: enlaceWhatsapp, icono: 'whatsapp', esActual: false },
+		: { texto: t(lang, 'whatsapp'), href: enlaceWhatsapp, icono: 'whatsapp' as const, esActual: false },
 ] as const;
 ---
 

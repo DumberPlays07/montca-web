@@ -173,6 +173,37 @@ describe('colocarFicha', () => {
 		assert.equal(abajo.colaY, 134);
 	});
 
+	it('no se mete debajo de la cabecera ni de la barra inferior', () => {
+		const visible = { desde: 100, hasta: 350 };
+		const arriba = colocarFicha({ pico: { x: 300, y: 120 }, caja, ficha, margen: 12, visible });
+		assert.equal(arriba.arriba, 100);
+		assert.equal(arriba.colaY, 20);
+		const abajo = colocarFicha({ pico: { x: 300, y: 340 }, caja, ficha, margen: 12, visible });
+		assert.equal(abajo.arriba, 350 - 150);
+	});
+
+	it('con el mapa asomando por abajo de la pantalla, sube por encima de la caja para no salir cortada', () => {
+		// Se ven los 100 px de arriba del mapa y, encima de él, 120 px de página.
+		const sitio = colocarFicha({ pico: { x: 300, y: 60 }, caja, ficha, margen: 12, visible: { desde: -120, hasta: 100 } });
+		assert.equal(sitio.arriba, 100 - 150);
+		assert.equal(sitio.colaY, 110);
+	});
+
+	it('ni así se mete debajo de la cabecera', () => {
+		const sitio = colocarFicha({ pico: { x: 300, y: 20 }, caja, ficha, margen: 12, visible: { desde: -20, hasta: 100 } });
+		assert.equal(sitio.arriba, -20);
+	});
+
+	it('si no cabe entera, se queda a la vista el borde de arriba, con el botón de cerrar', () => {
+		const sitio = colocarFicha({ pico: { x: 300, y: 200 }, caja, ficha, margen: 12, visible: { desde: 180, hasta: 300 } });
+		assert.equal(sitio.arriba, 180);
+	});
+
+	it('con todo el mapa a la vista, la franja no cambia nada', () => {
+		const entrada = { pico: { x: 300, y: 200 }, caja, ficha, margen: 12 };
+		assert.deepEqual(colocarFicha({ ...entrada, visible: { desde: -80, hasta: 700 } }), colocarFicha(entrada));
+	});
+
 	it('si la ficha es más ancha que la caja, se pega a la izquierda', () => {
 		const sitio = colocarFicha({ pico: { x: 50, y: 50 }, caja: { ancho: 200, alto: 400 }, ficha, margen: 12 });
 		assert.equal(sitio.izquierda, 0);
