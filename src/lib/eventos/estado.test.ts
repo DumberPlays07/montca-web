@@ -49,6 +49,21 @@ describe('calcularEstado', () => {
 		assert.equal(calcularEstado(torneo(), ahora), 'tancades');
 	});
 
+	it('a las 23:59:59 de la última jornada aún no ha terminado', () => {
+		assert.equal(calcularEstado(torneo(), new Date('2027-01-03T23:59:59+01:00')), 'tancades');
+	});
+
+	it('a las 00:00 de Madrid del día siguiente da finalitzat', () => {
+		assert.equal(calcularEstado(torneo(), new Date('2027-01-04T00:00:00+01:00')), 'finalitzat');
+	});
+
+	it('finalitzat gana al cierre a mano y a una base que siga diciendo abiertas', () => {
+		const ahora = new Date('2027-01-04T00:00:00+01:00');
+		const base = { inscripcionesAbiertas: true, cierreEfectivo: '2027-01-31T23:59:59+01:00' };
+		assert.equal(calcularEstado(torneo({ cerradaAMano: true }), ahora), 'finalitzat');
+		assert.equal(calcularEstado(torneo(), ahora, undefined, base), 'finalitzat');
+	});
+
 	it('cerradaAMano da tancades aunque esté dentro del plazo', () => {
 		assert.equal(calcularEstado(torneo({ cerradaAMano: true }), DENTRO_DEL_PLAZO), 'tancades');
 	});

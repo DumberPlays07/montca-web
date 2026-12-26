@@ -8,7 +8,7 @@
 
 import type { EstadoRemoto } from './fuente-plazas.ts';
 
-export type EstadoInscripcion = 'proximament' | 'obertes' | 'completes' | 'tancades';
+export type EstadoInscripcion = 'proximament' | 'obertes' | 'completes' | 'tancades' | 'finalitzat';
 
 /** Lo mínimo de un evento que hace falta para calcular su estado y sus fechas. */
 export interface EventoParaEstado {
@@ -28,8 +28,11 @@ export interface EventoParaEstado {
 	categorias: CategoriaParaPlazas[];
 }
 
-/** Lo que usa `calcularEstado`: las jornadas solo importan para saber si el evento ya pasó. */
-export type EventoParaCalcularEstado = Pick<EventoParaEstado, 'inscripcion' | 'categorias'>;
+/**
+ * Lo que usa `calcularEstado`: de las jornadas solo importa la última, para saber si el evento ya terminó. Sin
+ * jornadas no se da nunca por terminado.
+ */
+export type EventoParaCalcularEstado = Pick<EventoParaEstado, 'inscripcion' | 'categorias'> & Partial<Pick<EventoParaEstado, 'jornadas'>>;
 
 export interface CategoriaParaPlazas {
 	id: string;
@@ -68,6 +71,7 @@ export function cierreEfectivo(inscripcion: EventoParaEstado['inscripcion']): st
 
 /**
  * Calcula el estado de las inscripciones en el instante `ahora`.
+ * Terminado el evento es siempre `finalitzat`, digan lo que digan las fechas de inscripción y la base.
  * Sin `equiposPorCategoria` (sin fuente de plazas) nunca devuelve `completes`.
  * Con `estadoRemoto` (US18), el cierre y el cierre a mano los dice la base y no se miran el cierre ni
  * `cerradaAMano` del YAML; la apertura sigue siendo la del YAML.
@@ -78,7 +82,10 @@ export function calcularEstado(
 	equiposPorCategoria?: EquiposPorCategoria,
 	estadoRemoto?: EstadoRemoto,
 ): EstadoInscripcion {
-	const { inscripcion } = evento;
+	const { inscripcion, jornadas = [] } = evento;
+	if (jornadas.length > 0 && esEventoPasado({ jornadas }, ahora)) {
+		return 'finalitzat';
+	}
 	if (estadoRemoto === undefined && inscripcion.cerradaAMano) {
 		return 'tancades';
 	}
@@ -114,12 +121,12 @@ export function plazasCategoria(
 }
 
 /** Verdadero cuando en Madrid ya ha terminado el día de la última jornada (FR-004). */
-export function esEventoPasado(evento: EventoParaEstado, ahora: Date): boolean {
+export function esEventoPasado(evento: Pick<EventoParaEstado, 'jornadas'>, ahora: Date): boolean {
 	return fechaEnMadrid(ahora) > ultimaJornada(evento);
 }
 
 /** Fecha de la última jornada (`AAAA-MM-DD`). El esquema garantiza que hay al menos una. */
-export function ultimaJornada(evento: EventoParaEstado): string {
+export function ultimaJornada(evento: Pick<EventoParaEstado, 'jornadas'>): string {
 	return evento.jornadas[evento.jornadas.length - 1].fecha;
 }
 
