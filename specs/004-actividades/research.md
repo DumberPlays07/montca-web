@@ -47,3 +47,9 @@ Cada apartado: **Decisión**, **Por qué** y **Alternativas**. Lo que ya decide 
 
 - **Decisión**: se borra el archivo y se añade una redirección a Activitats. Hoy no hay ninguna, así que no se construye nada; está en [quickstart.md](quickstart.md).
 - **Por qué**: es un caso raro y las redirecciones ya tienen su sitio.
+
+## R9. Fotos sin metadatos
+
+- **Decisión**: el generador rechaza una foto que lleve EXIF o XMP.
+- **Por qué**: Astro limpia las versiones que genera, pero también copia la original a `dist/`, con su ubicación si la lleva. Se vio al probar con una foto falsa (FR-025).
+- **Alternativas**: limpiarla al construir (haría falta otra librería o tocar el proceso de Astro).

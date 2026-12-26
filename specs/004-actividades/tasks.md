@@ -15,9 +15,9 @@ description: "Tareas de la spec 004: actividades de Montca"
 
 ## Phase 1: Setup
 
-- [ ] T001 Crear `feat/c-01-actividades` desde la rama de la spec y unir la del PR #222 (`src/lib/solicitudes/disponible.ts`)
-- [ ] T002 Añadir `generar:actividades` a `package.json` y a `prebuild`, `test` y `test:e2e`; `scripts/actividades.dist-test.ts` a `postbuild`; `src/lib/solicitudes/actividades.generated.json` a `.gitignore`
-- [ ] T003 [P] Añadir `src/components/actividades` a `ARCHIVOS_DE_TEXTOS` en `scripts/comprobar-textos-pendientes.ts`
+- [X] T001 Crear `feat/c-01-actividades` desde la rama de la spec y unir la del PR #222 (`src/lib/solicitudes/disponible.ts`)
+- [X] T002 Añadir `generar:actividades` a `package.json` y a `prebuild`, `test` y `test:e2e`; `scripts/actividades.dist-test.ts` a `postbuild`; `src/lib/solicitudes/actividades.generated.json` a `.gitignore`
+- [X] T003 [P] Añadir `src/components/actividades` a `ARCHIVOS_DE_TEXTOS` en `scripts/comprobar-textos-pendientes.ts`
 
 ---
 
@@ -25,15 +25,15 @@ description: "Tareas de la spec 004: actividades de Montca"
 
 **⚠️ Bloquea todas las historias.**
 
-- [ ] T004 [P] Prueba `src/lib/actividades/esquema.test.ts`: los campos y reglas de data-model §1, uno a uno; textos en un solo idioma o vacíos; campo desconocido; `grupo` obligatorio salvo en `repte`; `temas` obligatorio en `rutes`; `importeCentimos` entero positivo; foto sin `alt` en un idioma, con un error que dice qué foto
-- [ ] T005 Esquema `esquemaActividad(imagen)` en `src/lib/actividades/esquema.ts`, con `astro/zod`
-- [ ] T006 [P] Prueba `src/lib/actividades/catalogo.test.ts`: identificador u orden repetido; relacionada que no existe o que es ella misma; `activitats` o `rutes` sin relacionadas; categoría publicada sin destino; carpeta vacía; los archivos reales cumplen y salen en el orden de la spec
-- [ ] T007 `comprobarActividades` y `catalogoFormulario` en `src/lib/actividades/catalogo.ts`
-- [ ] T008 Los 7 archivos de `src/content/actividades/`, solo con datos de `docs/info-montca.md`: `scape-room-castell`, `ultim-refugi`, `dia-de-campament`, `rutes`, `sports`, `repte-5-cims` y `camp`
-- [ ] T009 Generador `scripts/actividades/generar-catalogo.ts`: valida y escribe `actividades.generated.json`; si algo falla, no escribe y dice el archivo y el campo
-- [ ] T010 Colección `actividades` en `src/content.config.ts`
-- [ ] T011 [P] Prueba y código de `rutaActividad` en `src/lib/actividades/rutas.ts` (data-model §2)
-- [ ] T012 [P] Textos de interfaz en `src/components/actividades/textos-actividades.ts`, en los dos idiomas y de tú
+- [X] T004 [P] Prueba `src/lib/actividades/esquema.test.ts`: los campos y reglas de data-model §1, uno a uno; textos en un solo idioma o vacíos; campo desconocido; `grupo` obligatorio salvo en `repte`; `temas` obligatorio en `rutes`; `importeCentimos` entero positivo; foto sin `alt` en un idioma, con un error que dice qué foto
+- [X] T005 Esquema `esquemaActividad(imagen)` en `src/lib/actividades/esquema.ts`, con `astro/zod`
+- [X] T006 [P] Prueba `src/lib/actividades/catalogo.test.ts`: identificador u orden repetido; relacionada que no existe o que es ella misma; `activitats` o `rutes` sin relacionadas; categoría publicada sin destino; carpeta vacía; los archivos reales cumplen y salen en el orden de la spec
+- [X] T007 `comprobarActividades` y `catalogoFormulario` en `src/lib/actividades/catalogo.ts`
+- [X] T008 Los 7 archivos de `src/content/actividades/`, solo con datos de `docs/info-montca.md`: `scape-room-castell`, `ultim-refugi`, `dia-de-campament`, `rutes`, `sports`, `repte-5-cims` y `camp`
+- [X] T009 Generador `scripts/actividades/generar-catalogo.ts`: valida y escribe `actividades.generated.json`; si algo falla, no escribe y dice el archivo y el campo
+- [X] T010 Colección `actividades` en `src/content.config.ts`
+- [X] T011 [P] Prueba y código de `rutaActividad` en `src/lib/actividades/rutas.ts` (data-model §2)
+- [X] T012 [P] Textos de interfaz en `src/components/actividades/textos-actividades.ts`, en los dos idiomas y de tú
 
 **Checkpoint**: datos validados y catálogo generado.
 
@@ -45,11 +45,11 @@ description: "Tareas de la spec 004: actividades de Montca"
 
 **Independent Test**: abrir las cuatro a 375 px en los dos idiomas: están los datos del catálogo y las dos acciones, y ningún dato que Montca no haya dado.
 
-- [ ] T013 [P] [US1] Prueba y código de la frase de lo que falta (`src/lib/actividades/faltan.ts`): nombra solo lo que falta entre precio, duración y punto de encuentro; con todo, no sale (FR-009)
-- [ ] T014 [US1] `src/components/actividades/FilaActividad.astro` (solo el enlace a la página) y `src/components/actividades/PaginaActividad.astro`: volver, nombre, descripción, público y grupo, las dos vías del mismo tamaño (FR-013 a FR-016), lo que falta, `recorrido`, `temas` (FR-019), relacionadas, agenda y contacto (FR-017)
-- [ ] T015 [US1] Páginas `src/pages/activitats/[actividad].astro`, `src/pages/rutes/index.astro` y sus versiones en `src/pages/es/`; `rutas` sale de `src/components/textos-proximament.ts` y de `src/lib/proximament.test.ts`
-- [ ] T016 [US1] Rutas con parámetros en `src/pages/sitemap.xml.ts` (FR-026)
-- [ ] T017 [US1] `scripts/actividades.dist-test.ts`: las 8 páginas con su título, descripción y datos; WhatsApp nombra la actividad; presupuesto con y sin formulario; sin precios, títulos ni seguros, sin Google Forms y sin recursos de otros dominios (FR-008, FR-011, FR-015, FR-027)
+- [X] T013 [P] [US1] Prueba y código de la frase de lo que falta (`src/lib/actividades/faltan.ts`): nombra solo lo que falta entre precio, duración y punto de encuentro; con todo, no sale (FR-009)
+- [X] T014 [US1] `src/components/actividades/FilaActividad.astro` (solo el enlace a la página) y `src/components/actividades/PaginaActividad.astro`: volver, nombre, descripción, público y grupo, las dos vías del mismo tamaño (FR-013 a FR-016), lo que falta, `recorrido`, `temas` (FR-019), relacionadas, agenda y contacto (FR-017)
+- [X] T015 [US1] Páginas `src/pages/activitats/[actividad].astro`, `src/pages/rutes/index.astro` y sus versiones en `src/pages/es/`; `rutas` sale de `src/components/textos-proximament.ts` y de `src/lib/proximament.test.ts`
+- [X] T016 [US1] Rutas con parámetros en `src/pages/sitemap.xml.ts` (FR-026)
+- [X] T017 [US1] `scripts/actividades.dist-test.ts`: las 8 páginas con su título, descripción y datos; WhatsApp nombra la actividad; presupuesto con y sin formulario; sin precios, títulos ni seguros, sin Google Forms y sin recursos de otros dominios (FR-008, FR-011, FR-015, FR-027)
 
 **Checkpoint**: MVP.
 
@@ -61,9 +61,9 @@ description: "Tareas de la spec 004: actividades de Montca"
 
 **Independent Test**: en `/activitats/` y `/es/activitats/` salen las siete en orden, cada una lleva a su sitio y todas menos Montca Camp llevan «Demana pressupost».
 
-- [ ] T018 [US2] En `src/components/actividades/FilaActividad.astro`, «Demana pressupost» aparte del enlace a la página, con el nombre de la actividad para lector de pantalla; sin enlaces en «Pròximament» (FR-021)
-- [ ] T019 [US2] `src/components/actividades/PaginaActividades.astro` por formatos (FR-020) y páginas `src/pages/activitats/index.astro` y `src/pages/es/activitats/index.astro`; `actividades` sale de `src/components/textos-proximament.ts`
-- [ ] T020 [US2] Ampliar `scripts/actividades.dist-test.ts`: orden, destinos de FR-022, dos enlaces por actividad publicada, ninguno en Montca Camp, nombres accesibles distintos y los tres toques desde la barra y el mapa (SC-001)
+- [X] T018 [US2] En `src/components/actividades/FilaActividad.astro`, «Demana pressupost» aparte del enlace a la página, con el nombre de la actividad para lector de pantalla; sin enlaces en «Pròximament» (FR-021)
+- [X] T019 [US2] `src/components/actividades/PaginaActividades.astro` por formatos (FR-020) y páginas `src/pages/activitats/index.astro` y `src/pages/es/activitats/index.astro`; `actividades` sale de `src/components/textos-proximament.ts`
+- [X] T020 [US2] Ampliar `scripts/actividades.dist-test.ts`: orden, destinos de FR-022, dos enlaces por actividad publicada, ninguno en Montca Camp, nombres accesibles distintos y los tres toques desde la barra y el mapa (SC-001)
 
 **Checkpoint**: la barra inferior y el mapa llegan al formulario en tres toques.
 
@@ -75,11 +75,11 @@ description: "Tareas de la spec 004: actividades de Montca"
 
 **Independent Test**: con una actividad de prueba, añadir precio, duración y foto y verlos en su página; quitar un `alt` y ver que no se construye.
 
-- [ ] T021 [US3] `src/lib/solicitudes/catalogo.ts` lee `actividades.generated.json` y añade «No ho sé / altra»; actualizar `src/lib/solicitudes/catalogo.test.ts` sin cambiar las siete opciones
-- [ ] T022 [US3] `src/components/PaginaEscoles.astro` lee la colección (`activitats`, `rutes` y `sports` publicadas); quitar la copia de `src/components/textos-escoles.ts`
-- [ ] T023 [P] [US3] Prueba y código de `src/lib/actividades/precio.ts`: «orientatiu» y por persona o por grupo, en los dos idiomas (FR-010)
-- [ ] T024 [US3] En `src/components/actividades/PaginaActividad.astro`: precio, duración, lugar, qué incluye, qué llevar y fotos con `Foto.astro`; la primera foto es la imagen para compartir (FR-026)
-- [ ] T025 [US3] En `scripts/actividades.dist-test.ts`: Escoles y el formulario muestran los mismos nombres y grupos que los YAML
+- [X] T021 [US3] `src/lib/solicitudes/catalogo.ts` lee `actividades.generated.json` y añade «No ho sé / altra»; actualizar `src/lib/solicitudes/catalogo.test.ts` sin cambiar las siete opciones
+- [X] T022 [US3] `src/components/PaginaEscoles.astro` lee la colección (`activitats`, `rutes` y `sports` publicadas); quitar la copia de `src/components/textos-escoles.ts`
+- [X] T023 [P] [US3] Prueba y código de `src/lib/actividades/precio.ts`: «orientatiu» y por persona o por grupo, en los dos idiomas (FR-010)
+- [X] T024 [US3] En `src/components/actividades/PaginaActividad.astro`: precio, duración, lugar, qué incluye, qué llevar y fotos con `Foto.astro`; la primera foto es la imagen para compartir (FR-026)
+- [X] T025 [US3] En `scripts/actividades.dist-test.ts`: Escoles y el formulario muestran los mismos nombres y grupos que los YAML
 
 ---
 
@@ -89,15 +89,15 @@ description: "Tareas de la spec 004: actividades de Montca"
 
 **Independent Test**: con una actividad de prueba que lo tenga, el enlace abre Google Maps en ese punto y la página no carga nada de Google.
 
-- [ ] T026 [US4] En `src/components/actividades/PaginaActividad.astro`: `ComArribar.astro` con `puntoEncuentro`; sin él, nada (FR-018)
+- [X] T026 [US4] En `src/components/actividades/PaginaActividad.astro`: `ComArribar.astro` con `puntoEncuentro`; sin él, nada (FR-018)
 
 ---
 
 ## Phase 7: Polish
 
-- [ ] T027 Comprobar US3 y US4 con datos de prueba en una copia temporal, que no se sube. Mirar que la foto que sale en `dist/` no lleva datos de ubicación (FR-025)
+- [X] T027 Comprobar US3 y US4 con datos de prueba en una copia temporal, que no se sube. Mirar que la foto que sale en `dist/` no lleva datos de ubicación (FR-025)
 - [ ] T028 `/impeccable audit` de las 10 páginas y repaso de [quickstart.md](quickstart.md) en Chrome a 180, 375, 1024 y 1280 px, con teclado y sin JavaScript. Cotejar cada dato con `docs/info-montca.md` (SC-003)
-- [ ] T029 Poner al día `docs/tareas.md` (C-01) y `docs/decisiones.md` (dónde viven los datos de las actividades)
+- [X] T029 Poner al día `docs/tareas.md` (C-01) y `docs/decisiones.md` (dónde viven los datos de las actividades)
 
 ---
 

@@ -79,6 +79,7 @@ src/
 │   ├── rutas.ts                          # a dónde lleva cada actividad
 │   ├── precio.ts                         # frase del precio orientativo
 │   ├── faltan.ts                         # frase de los datos que faltan
+│   ├── metadatos-foto.ts                 # rechaza fotos que puedan llevar la ubicación
 │   └── *.test.ts
 ├── lib/solicitudes/
 │   ├── actividades.generated.json        # generado, no se sube

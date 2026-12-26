@@ -21,7 +21,7 @@ El nombre del archivo es el `id`: minúsculas, cifras y guiones. «Texto» es `{
 | `incluye`, `llevar` | lista de textos | No | |
 | `lugar` | texto | No | Dónde se hace |
 | `puntoEncuentro` | `{ nombre, direccion, localidad }` | No | Los mismos campos que el lugar de un evento |
-| `fotos` | lista de `{ archivo, alt }` | No | `alt` es un texto. Solo fotos aprobadas (A-31) |
+| `fotos` | lista de `{ archivo, alt }` | No | `alt` es un texto. Solo fotos aprobadas (A-31) y guardadas sin metadatos |
 | `relacionadas` | lista de `id` | Al menos una en `activitats` y `rutes` | Existen y no son ella misma |
 
 Estados: `proximament` → `publicada`, cambiando el archivo. Una actividad en `proximament` no tiene página, ni enlaces, ni sale en Escoles ni en el formulario.

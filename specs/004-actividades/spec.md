@@ -154,7 +154,7 @@ Una familia que va a hacer una actividad abre su página y pulsa «Com arribar»
 **Página de la actividad**
 
 - **FR-012**: Cada actividad con página propia MUST tener una dirección en cada idioma. Las de la categoría `activitats` cuelgan de `/activitats/` y `/es/activitats/`; Montca Rutes usa `/rutes/` y `/es/rutes/`, que ya existen.
-- **FR-013**: A 375 × 667 px, la primera pantalla MUST enseñar el nombre, la descripción, el público y el tamaño del grupo.
+- **FR-013**: A 375 × 667 px, la primera pantalla MUST enseñar el nombre, qué es, el público y el tamaño del grupo.
 - **FR-014**: La página MUST ofrecer las dos vías de `PRODUCT.md` con el mismo peso: apuntarse a una fecha y pedir la actividad para un grupo.
 - **FR-015**: De forma provisional (P-2), y mientras no se decida cómo se apunta la gente (A-06) o no haya fechas, la vía de apuntarse MUST ser «Pregunta per WhatsApp», con un mensaje que nombre la actividad. La web MUST NOT usar ni enlazar Google Forms. El botón «Apunta't» MUST NOT salir sin una fecha a la que apuntarse.
 - **FR-016**: «Demana pressupost» MUST llevar al formulario de Contacte con la actividad elegida (spec 003, D6). Mientras el formulario no esté publicado (spec 003, FR-016), MUST llevar a Contacte sin `#formulari`.
