@@ -57,6 +57,14 @@ describe('Repte 5 Cims', () => {
 		}
 	});
 
+	it('el aviso habla en primera persona, porque la web es de Montca', () => {
+		for (const lang of IDIOMAS) {
+			assert.doesNotMatch(textosRepte[lang].avisoPendiente, /Montca/);
+		}
+		assert.match(textosRepte.ca.avisoPendiente, /anunciarem/);
+		assert.match(textosRepte.es.avisoPendiente, /anunciaremos/);
+	});
+
 	it('dice qué falta por anunciar: cims, fechas y precio', () => {
 		assert.match(textosRepte.ca.avisoPendiente, /cims.*dates.*preu/);
 		assert.match(textosRepte.es.avisoPendiente, /cimas.*fechas.*precio/);

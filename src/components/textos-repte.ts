@@ -42,7 +42,7 @@ export const textosRepte: Record<Idioma, TextosRepte> = {
 		escribirWhatsapp: 'Pregunta per WhatsApp',
 		nuevaPestana: "s'obri en una pestanya nova",
 		mensajeWhatsapp: 'Hola! Vull informació del Repte 5 Cims.',
-		avisoPendiente: 'El Repte encara no ha començat, a falta que Montca ho confirme. Montca anunciarà els noms dels cinc cims, les dates de les eixides guiades i el preu del Passaport.',
+		avisoPendiente: 'El Repte encara no ha començat. Quan ho tinguem tot a punt, anunciarem ací els noms dels cinc cims, les dates de les eixides guiades i el preu del Passaport.',
 		tituloPasos: 'Com funcionarà',
 		pasos: [
 			"Aconseguiràs el Passaport. El podràs comprar sense haver d'apuntar-te a cap eixida guiada.",
@@ -82,7 +82,7 @@ export const textosRepte: Record<Idioma, TextosRepte> = {
 		escribirWhatsapp: 'Pregunta por WhatsApp',
 		nuevaPestana: 'se abre en una pestaña nueva',
 		mensajeWhatsapp: '¡Hola! Quiero información del Repte 5 Cims.',
-		avisoPendiente: 'El Repte todavía no ha empezado, a falta de que Montca lo confirme. Montca anunciará los nombres de las cinco cimas, las fechas de las salidas guiadas y el precio del Passaport.',
+		avisoPendiente: 'El Repte todavía no ha empezado. Cuando lo tengamos todo listo, anunciaremos aquí los nombres de las cinco cimas, las fechas de las salidas guiadas y el precio del Passaport.',
 		tituloPasos: 'Cómo funcionará',
 		pasos: [
 			'Conseguirás el Passaport. Lo podrás comprar sin tener que apuntarte a ninguna salida guiada.',
