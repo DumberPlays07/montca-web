@@ -13,7 +13,7 @@
 
 ## Requirement Completeness
 
-- [ ] No [NEEDS CLARIFICATION] markers remain
+- [x] No [NEEDS CLARIFICATION] markers remain
 - [x] Requirements are testable and unambiguous
 - [x] Success criteria are measurable
 - [x] Success criteria are technology-agnostic (no implementation details)
@@ -31,6 +31,5 @@
 
 ## Notes
 
-- La casilla sin marcar es a propósito. No hay marcas `[NEEDS CLARIFICATION]`, pero siguen abiertas P-2 (provisional), las 9 preguntas de Montca y las 4 de Saúl, cada una con lo que se hará por defecto. P-1, P-3 y P-4 se contestaron el 25/12/2026.
-- Antes de `/speckit-plan` hacen falta S-1 (una página de rutas o cuatro) y que Saúl apruebe o rechace la excepción de los cuatro toques. P-2 puede seguir provisional.
+- Clarificada el 25/12/2026 (P-1 a P-4) y el 26/12/2026 (S-1 a S-4 y los tres toques). Siguen abiertas P-2 (provisional) y las 9 preguntas de Montca, cada una con lo que se hace mientras tanto. Ninguna bloquea `/speckit-plan`.
 - Se nombran Google Maps, WhatsApp y Google Forms porque son decisiones ya tomadas o preguntas de negocio, no detalles de implementación.
