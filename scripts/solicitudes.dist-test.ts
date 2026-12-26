@@ -8,14 +8,16 @@
  */
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
-import { mkdtempSync, readdirSync, readFileSync, rmSync } from 'node:fs';
-import { tmpdir } from 'node:os';
+import { mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync } from 'node:fs';
 import { join } from 'node:path';
 import { after, before, describe, it } from 'node:test';
 import { VARIABLES_FORMULARIO, formularioDisponible } from '../src/lib/solicitudes/disponible.ts';
 
 const RAIZ = join(import.meta.dirname, '..');
 const ASTRO = join(RAIZ, 'node_modules/astro/bin/astro.mjs');
+// Dentro del proyecto y no en la carpeta temporal del sistema: Astro mueve las imágenes con `rename`, que falla (EXDEV)
+// si el destino está en otro disco, como `/tmp` en Netlify. `.astro/` ya está en `.gitignore`.
+const CARPETA_TEMPORAL = join(RAIZ, '.astro');
 const VALORES_FALSOS = {
 	SOLICITUDES_APPS_SCRIPT_URL: 'https://ejemplo.invalid/macros/s/url-falsa-de-prueba/exec',
 	SOLICITUDES_SECRETO: 'secreto-falso-de-prueba-0123456789',
@@ -112,7 +114,8 @@ describe(`el otro caso, ${nombreDelCaso(!enDist)}`, () => {
 	let carpeta = '';
 	let registro = '';
 	before(() => {
-		carpeta = mkdtempSync(join(tmpdir(), 'montca-solicitudes-'));
+		mkdirSync(CARPETA_TEMPORAL, { recursive: true });
+		carpeta = mkdtempSync(join(CARPETA_TEMPORAL, 'montca-solicitudes-'));
 		registro = construir(carpeta, enDist ? SIN_VARIABLES : VALORES_FALSOS);
 	});
 	after(() => rmSync(carpeta, { recursive: true, force: true }));
