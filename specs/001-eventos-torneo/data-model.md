@@ -47,6 +47,7 @@ El `id` es el nombre del archivo (`torneig-nadal-2026`) y forma la ruta. Todo te
 Función pura `calcularEstado(evento, ahora, equiposPorCategoria?)` en `src/lib/eventos/estado.ts`:
 
 ```
+ha terminado el día de la última jornada      → finalitzat
 cerradaAMano                                  → tancades
 ahora < apertura                              → proximament
 ahora > cierre                                → tancades
@@ -56,7 +57,7 @@ en otro caso                                  → obertes
 
 - Sin recuento (fuente `ninguna`): solo cuentan las fechas y el cierre a mano. Nunca da `completes`.
 - Por categoría: `plazasLibres = maxEquipos − equiposActuales` (nunca negativo); `completa = plazasLibres === 0`. Cuentan todos los equipos que ocupan plaza (RN-19).
-- Evento pasado (para la lista de Eventos): `ahora` posterior al final del día de la última jornada.
+- Evento terminado (`finalitzat`, y fuera de la lista de Eventos): `ahora` posterior al final del día de la última jornada, en hora de Madrid. Gana a todo lo demás, también a lo que diga la base.
 
 ## 3. Supabase (Saúl, con la spec de inscripciones)
 

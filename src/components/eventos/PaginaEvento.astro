@@ -13,7 +13,7 @@ import { IMAGEN_COMPARTIR_POR_DEFECTO, imagenParaCompartir } from '../imagen-com
 import { type Idioma, ruta } from '../textos-navegacion';
 import { t } from '../textos-eventos';
 import { destinoInscripcion } from '../../lib/eventos/enlaces';
-import { calcularEstado, cierreEfectivo } from '../../lib/eventos/estado';
+import { calcularEstado, cierreEfectivo, ultimaJornada } from '../../lib/eventos/estado';
 import { eventoJsonLd, jsonLdComoTexto } from '../../lib/eventos/json-ld';
 import CartellEvento from './CartellEvento.astro';
 import ComArribar from './ComArribar.astro';
@@ -48,7 +48,7 @@ const jsonLd = jsonLdComoTexto(
 		precio: evento.precio,
 		sitio: sitio.href,
 		imagen: (await imagenParaCompartir(imagen.src, sitio)).url,
-		inscripcionUrl: destinoInscripcion(evento, lang),
+		inscripcionUrl: estado === 'finalitzat' ? null : destinoInscripcion(evento, lang),
 		apertura: inscripcion.apertura,
 	}),
 );
@@ -69,12 +69,13 @@ const jsonLd = jsonLdComoTexto(
 		data-apertura={inscripcion.apertura}
 		data-cierre={cierreEfectivo(inscripcion)}
 		data-cerrada-a-mano={String(inscripcion.cerradaAMano)}
+		data-fin={ultimaJornada(evento)}
 	>
 		<EnlaceVolver lang={lang} href={ruta(lang, 'eventos')} />
 
 		<CartellEvento lang={lang} evento={evento} estado={estado} />
 
-		<MenusTorneo lang={lang} menus={evento.menus} />
+		<MenusTorneo lang={lang} menus={evento.menus} estado={estado} />
 
 		<!-- El segundo Inscriure's va dentro: sin plazas quedaría pegado al primero. -->
 		<PlazasPorCategoria lang={lang} evento={evento} estado={estado} />
