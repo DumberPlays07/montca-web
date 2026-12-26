@@ -1,6 +1,6 @@
 # Resumen de la sesión automática · 26/12/2026 (tarde)
 
-**En una frase:** las seis tareas están hechas y hay cinco PR esperando a Saúl, que unidos funcionan sin conflictos. No se ha fusionado nada ni ha ido nada a producción.
+**En una frase:** las seis tareas y los dos arreglos de después están hechos. Hay seis PR esperando a Saúl, que unidos funcionan sin conflictos. No se ha fusionado nada ni ha ido nada a producción.
 
 ## La cola
 
@@ -13,6 +13,13 @@
 | 5. Unir los cinco PR en local | **Hecha**: sin conflictos y nada que arreglar |
 | 6. Documento del lote | **Hecho**: [lote-2027-01-04.md](informes/lote-2027-01-04.md) |
 
+**Arreglos posteriores, el mismo día:**
+
+| Arreglo | Resultado |
+| --- | --- |
+| Aviso del Repte 5 Cims (#216) | **Hecho**: habla en primera persona, con los textos que diste en VAL y CAST |
+| Botón de WhatsApp sobre la cuenta atrás | **Hecho**: PR #220. La cuenta atrás acaba antes de donde flota el botón, que no cambia de sitio |
+
 ## Estado de los PR
 
 | PR | Qué falta |
@@ -22,6 +29,7 @@
 | **#216** · Repte 5 Cims | Revisión de Saúl, sobre todo los textos. El issue #43 sigue abierto |
 | **#218** · torneo terminado | Revisión de Saúl |
 | **#219** · cabecera en una fila | Revisión de Saúl |
+| **#220** · WhatsApp y cuenta atrás | Revisión de Saúl |
 | **#215** · spec de Actividades, en borrador | Que Saúl conteste S-1 a S-4 y la excepción de los cuatro toques |
 | **#207** · formulario de solicitudes, de Saúl | El Apps Script y sus variables en Netlify |
 
@@ -42,17 +50,17 @@
 
 - **Cabecera:** he cambiado el logo largo por el símbolo en ese tramo, en vez de esconder el menú. Así se siguen viendo las seis secciones.
 - **Repte 5 Cims en el prototipo:** su frase también dice que todavía no ha empezado, para que coincida con #216.
+- **Cuenta atrás de la portada:** la he acortado en vez de mover el botón de WhatsApp, que así sigue en el mismo sitio en toda la web. De 1024 a unos 1.400 px, el nombre del torneo pasa a dos líneas.
 - **Ficha terminada:** sigue enseñando las plazas, el plazo y las preguntas frecuentes, como «Els premis s'anunciaran pròximament». Son datos de Montca y no invitan a apuntarse.
 
 ## Pendiente
 
 - **Escoles i AMPA** sigue diciendo «Rutes temàtiques». Pediste el cambio en la lista, en «També et pot agradar» y en su página, y esta tiene su propia copia de los datos; se arregla con C-01.
-- **Portada a 1280 × 800:** al cargar, el botón flotante de WhatsApp tapa el final de la frase «Comença el…» de la cuenta atrás. Se ve al bajar un poco. No sale de estos PR y no lo he tocado.
 - **Fecha de la política de privacidad:** hay que poner la del día de publicación. Los pasos están en el documento del lote.
 
 ## Qué le toca a Saúl
 
-1. **Revisar #213, #214, #216, #218 y #219**, en ese orden. Qué mirar en cada uno, en el documento del lote.
+1. **Revisar #213, #214, #216, #218, #219 y #220**, en ese orden. Qué mirar en cada uno, en el documento del lote.
 2. **Confirmar la fecha de la política de privacidad** antes del lote.
 3. **#215:** contestar S-1 a S-4 y aprobar o rechazar la excepción de los cuatro toques.
 4. **#207:** desplegar el Apps Script con la cuenta de Montca, poner las variables y unir `develop`.
@@ -70,11 +78,12 @@
 
 | Rama | `npm test` | Sobre `dist` | En Chrome, VAL y CAST |
 | --- | --- | --- | --- |
-| #216 | 2013 | 20 | La página a 180, 375 y 1280 px |
+| #216 | 2014 | 20 | La página a 180, 375 y 1280 px |
 | #218 | 2017 | 20 | Ficha, lista y portal con la hora simulada: 26/12, 27/12, 30/12, 3/1 a las 23:59 y 4/1 a las 00:01. VAL a 375 px y CAST a 1280 px |
 | #219 | 2007 | 20 | A 768, 1023, 1024, 1100, 1151, 1152, 1280 y 1440 px, y lo mismo con la letra al 200 % |
+| #220 | 2007 | 20 | La portada a 1024 × 768, 1280 × 800, 1366 × 768, 1440 × 900 y 1920 × 1080, al cargar y bajando, en tres estados de la cuenta atrás. De 320 a 1023 px, idéntica píxel a píxel a la de antes |
 | Prototipo | 2007 | 20 | Lista, Scape Room Castell y Rutes a 180, 375 y 1280 px |
-| Los cinco PR unidos | 2109 | 23 | Portada, eventos, torneo, Repte y Contacte a 375 y 1280 px, con fecha del 26/12 y del 4/1. La tarjeta del mapa en tres móviles en horizontal (CAST solo a 568 × 320) |
+| Los seis PR unidos | 2110 | 23 | La portada en los mismos cinco tamaños de #220, y Repte 5 Cims a 180, 375 y 1280 px. Con los cinco primeros (2109 pruebas): portada, eventos, torneo, Repte y Contacte a 375 y 1280 px, con fecha del 26/12 y del 4/1. La tarjeta del mapa en tres móviles en horizontal (CAST solo a 568 × 320) |
 
 **Sin comprobar:** Safari, un móvil real, un lector de pantalla, los correos en Outlook o Gmail, las pruebas de base de datos y e2e (aquí no hay Docker ni CLI de Supabase) y las cabeceras de `/admin/` en una respuesta real.
 
