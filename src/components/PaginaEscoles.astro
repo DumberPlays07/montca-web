@@ -169,6 +169,9 @@ const destinos = ['actividades', 'eventos', 'contacto'] as const;
 		justify-content: center;
 		gap: var(--espacio-2);
 		min-height: 3rem;
+		box-sizing: border-box;
+		min-width: 0;
+		max-width: 100%;
 		padding: var(--espacio-2) var(--espacio-4);
 		font-size: 1.125rem;
 		font-weight: 600;
@@ -308,6 +311,7 @@ const destinos = ['actividades', 'eventos', 'contacto'] as const;
 		font-size: 1.125rem;
 		line-height: 1.5;
 		text-wrap: pretty;
+		overflow-wrap: anywhere;
 		counter-increment: paso;
 	}
 

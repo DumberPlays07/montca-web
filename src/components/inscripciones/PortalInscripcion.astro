@@ -13,7 +13,7 @@
  *
  * ── Lo que usa el script ──
  * El portal reutiliza el de la 001 (`eventos-cliente.ts`), sin cambios:
- *   - La raíz lleva `data-evento` con `data-apertura`, `data-cierre` y `data-cerrada-a-mano`, y el
+ *   - La raíz lleva `data-evento` con `data-apertura`, `data-cierre`, `data-cerrada-a-mano` y `data-fin`, y el
  *     script recalcula el estado con la hora del navegador (FR-012).
  *   - `[data-estat]` (la línea de estado) lo repinta el script.
  *   - `[data-boto-inscripcio]` envuelve «Crear un equip», su título y las categorías: con las inscripciones
@@ -21,14 +21,14 @@
  *   - `[data-plazas-evento]` es el bloque de categorías: contador y botón de cada una (ver `PlazasPorCategoria`).
  * El bloque de crear equipo es `#portal-crear`; el del código, `#portal-codigo` (`[data-seccion-codigo]`, con el
  * formulario `#portal-codigo-formulario`: ver `EntrarConCodigo`); el de recuperar el panel es `#portal-recuperar` (ver `RecuperarEnlace`).
- * `[data-seccion-codigo]` lo oculta el script con `tancades` o `proximament`, también si el cierre llega de la base.
+ * `[data-seccion-codigo]` lo oculta el script con `tancades`, `proximament` o `finalitzat`, también si el cierre llega de la base.
  */
 import EnlaceVolver from '../EnlaceVolver.astro';
 import { type Idioma } from '../textos-navegacion';
 import EstatInscripcio from '../eventos/EstatInscripcio.astro';
 import PlazasPorCategoria from '../eventos/PlazasPorCategoria.astro';
 import type { DatosEvento } from '../eventos/tipos';
-import { calcularEstado, cierreEfectivo } from '../../lib/eventos/estado';
+import { calcularEstado, cierreEfectivo, ultimaJornada } from '../../lib/eventos/estado';
 import EntrarConCodigo from './EntrarConCodigo.astro';
 import RecuperarEnlace from './RecuperarEnlace.astro';
 import type { TextosPortalInscripcion } from './tipos-inscripciones';
@@ -50,8 +50,8 @@ const { inscripcion } = evento;
 
 // Como en la página del torneo: al construir solo cuentan las fechas del YAML; la base llega en el navegador.
 const estado = calcularEstado(evento, new Date());
-// Entrar con código sigue con las categorías completas; solo se quita cerrado o antes de abrir.
-const sinCodigo = estado === 'tancades' || estado === 'proximament';
+// Entrar con código sigue con las categorías completas; solo se quita cerrado, antes de abrir o con el torneo terminado.
+const sinCodigo = estado !== 'obertes' && estado !== 'completes';
 ---
 
 <div
@@ -60,6 +60,7 @@ const sinCodigo = estado === 'tancades' || estado === 'proximament';
 	data-apertura={inscripcion.apertura}
 	data-cierre={cierreEfectivo(inscripcion)}
 	data-cerrada-a-mano={String(inscripcion.cerradaAMano)}
+	data-fin={ultimaJornada(evento)}
 >
 	<EnlaceVolver lang={lang} href={urlTorneo} />
 
@@ -100,6 +101,13 @@ const sinCodigo = estado === 'tancades' || estado === 'proximament';
 	.portal h1 {
 		margin: 0;
 		font-size: clamp(2rem, 1.5rem + 2vw, 3rem);
+		overflow-wrap: anywhere;
+	}
+
+	/* Ninguna pieza es más ancha que la página, aunque su palabra más larga no quepa (reflujo a 180 px). */
+	.portal > :global(*) {
+		min-width: 0;
+		max-width: 100%;
 	}
 
 	.vias {
@@ -117,6 +125,11 @@ const sinCodigo = estado === 'tancades' || estado === 'proximament';
 	.vias h2,
 	.vias p {
 		margin: 0;
+	}
+
+	.vias,
+	.recuperar {
+		overflow-wrap: anywhere;
 	}
 
 	.vias p {

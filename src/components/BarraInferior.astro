@@ -35,10 +35,10 @@ const enlaces = [
 		? {
 				texto: t(lang, 'contacto'),
 				href: ruta(lang, 'contacto'),
-				icono: 'correo',
+				icono: 'correo' as const,
 				esActual: esSeccionActual(lang, 'contacto', rutaActual),
 			}
-		: { texto: t(lang, 'whatsapp'), href: enlaceWhatsapp, icono: 'whatsapp', esActual: false },
+		: { texto: t(lang, 'whatsapp'), href: enlaceWhatsapp, icono: 'whatsapp' as const, esActual: false },
 ] as const;
 ---
 
@@ -74,6 +74,11 @@ const enlaces = [
 	/* Deja sitio al final de la página para que la barra no tape el pie. */
 	:global(body) {
 		padding-bottom: calc(var(--alto-barra-inferior) + env(safe-area-inset-bottom));
+	}
+
+	/* Al tabular, el elemento con el foco se para encima de la barra y no debajo (WCAG 2.4.11). */
+	:global(html) {
+		scroll-padding-bottom: calc(var(--alto-barra-inferior) + env(safe-area-inset-bottom) + var(--espacio-4));
 	}
 
 	ul {
@@ -132,6 +137,10 @@ const enlaces = [
 
 		:global(body) {
 			padding-bottom: 0;
+		}
+
+		:global(html) {
+			scroll-padding-bottom: var(--espacio-2);
 		}
 	}
 </style>

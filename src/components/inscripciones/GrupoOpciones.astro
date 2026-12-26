@@ -8,6 +8,9 @@
  *
  * Los identificadores de los radios son `{id}-1`, `{id}-2`…; el enlace de `ResumenErrores`
  * a este grupo apunta a `{id}-1`.
+ *
+ * `role="radiogroup"`: un `fieldset` normal no admite `aria-required`, y el lector de pantalla no diría que es
+ * obligatorio.
  */
 import ErrorCampo from './ErrorCampo.astro';
 import './formulario.css';
@@ -35,6 +38,7 @@ const descritoPor = [ayuda ? idAyuda : null, idError].filter(Boolean).join(' ');
 <fieldset
 	class="campo grupo-opciones"
 	id={id}
+	role="radiogroup"
 	data-campo
 	aria-describedby={descritoPor}
 	aria-required={requerido ? 'true' : undefined}

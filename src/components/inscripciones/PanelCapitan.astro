@@ -207,7 +207,8 @@ const estados = ['pagado', 'inscrito_pendiente_pago', 'pendiente_verificacion'] 
 
 	/* Reserva el sitio del panel para que nada salte al llegar la respuesta. */
 	.carga {
-		min-height: 24rem;
+		/* Una pantalla como mínimo: así el pie no está a la vista y no salta al llegar el contenido. */
+		min-height: max(24rem, 100vh);
 	}
 
 	/* Plano Herba clara: informa, no es una acción. */

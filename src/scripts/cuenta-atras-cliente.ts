@@ -7,10 +7,10 @@
  * (la oculta el CSS). No hay región `aria-live`: las casillas van con `aria-hidden` y la frase que
  * oye el lector solo cambia al cambiar de día.
  */
-import { textosCuentaAtras } from '../components/cuenta-atras-textos';
+import { textosCuentaAtras } from '../components/cuenta-atras-textos.ts';
 import type { Idioma } from '../components/textos-navegacion';
-import { t } from '../components/textos-portada';
-import { type CuentaAtras, calcularCuentaAtras, casillasCuenta } from '../lib/eventos/cuenta-atras';
+import { t } from '../components/textos-portada.ts';
+import { type CuentaAtras, calcularCuentaAtras, casillasCuenta } from '../lib/eventos/cuenta-atras.ts';
 
 const INTERVALO_SEGUNDO_MS = 1_000;
 const INTERVALO_MINUTO_MS = 60_000;

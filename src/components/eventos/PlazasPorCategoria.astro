@@ -87,7 +87,7 @@ const fechaCierre = diaMes(cierreEfectivo(evento.inscripcion));
 							apertura={evento.inscripcion.apertura}
 							cierre={cierreEfectivo(evento.inscripcion)}
 						/>
-						{/* No sale con las inscripciones abiertas (ya está en la línea de estado) ni cerradas. */}
+						{/* No sale con las inscripciones abiertas (ya está en la línea de estado), ni cerradas, ni terminado. */}
 						<p class="cierre" data-plantilla-cierre={t(lang, 'cierreInscripciones')}>
 							{rellenar(t(lang, 'cierreInscripciones'), { fecha: fechaCierre })}
 						</p>
@@ -158,6 +158,7 @@ const fechaCierre = diaMes(cierreEfectivo(evento.inscripcion));
 <style>
 	.plazas-evento {
 		display: grid;
+		grid-template-columns: minmax(0, 1fr);
 		gap: var(--espacio-6);
 		margin-top: var(--espacio-12);
 	}
@@ -179,7 +180,8 @@ const fechaCierre = diaMes(cierreEfectivo(evento.inscripcion));
 	/* Abiertas, la línea de estado ya dice "fins al 20/12": no se repite. Cerradas, también a mano
 	   desde el panel, anunciar cuándo cierran contradice el estado. */
 	.bloque :global(.estat[data-estado='obertes']) + .cierre,
-	.bloque :global(.estat[data-estado='tancades']) + .cierre {
+	.bloque :global(.estat[data-estado='tancades']) + .cierre,
+	.bloque :global(.estat[data-estado='finalitzat']) + .cierre {
 		display: none;
 	}
 
@@ -209,6 +211,7 @@ const fechaCierre = diaMes(cierreEfectivo(evento.inscripcion));
 	h3 {
 		margin: 0;
 		font-size: 1.25rem;
+		overflow-wrap: anywhere;
 	}
 
 	.nacidos {

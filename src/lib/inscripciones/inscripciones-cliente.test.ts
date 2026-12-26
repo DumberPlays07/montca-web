@@ -16,6 +16,7 @@ import {
 	formatearEspera,
 	iniciarPaginaVerificacion,
 	iniciarUnirse,
+	inscripcionesCerradas,
 	leerFragmento,
 	marcarBotonOcupado,
 	mostrarResumenErrores,
@@ -650,6 +651,24 @@ describe('protegerDatosSinEnviar', () => {
 });
 
 // --- Nada en el navegador (FR-091, diseno.md §2) -------------------------------------------------------------
+
+describe('inscripcionesCerradas (S1 al cargar)', () => {
+	const CIERRE = '2026-12-20T23:59:00+01:00';
+	const antes = new Date('2026-12-20T23:58:00+01:00');
+	const despues = new Date('2026-12-21T00:00:00+01:00');
+
+	it('abiertas en la base y antes del cierre: no', () => {
+		assert.equal(inscripcionesCerradas({ inscripcionesAbiertas: true, cierreEfectivo: CIERRE }, antes), false);
+	});
+
+	it('cerradas a mano antes de su fecha: sí', () => {
+		assert.equal(inscripcionesCerradas({ inscripcionesAbiertas: false, cierreEfectivo: CIERRE }, antes), true);
+	});
+
+	it('pasado el cierre efectivo: sí, aunque la respuesta diga abiertas', () => {
+		assert.equal(inscripcionesCerradas({ inscripcionesAbiertas: true, cierreEfectivo: CIERRE }, despues), true);
+	});
+});
 
 describe('datos personales fuera del navegador', () => {
 	const ARCHIVOS = ['inscripciones-cliente.ts', 'inscripciones-prueba.ts'];

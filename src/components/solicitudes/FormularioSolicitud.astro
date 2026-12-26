@@ -1,0 +1,268 @@
+---
+/**
+ * Formulario de solicitudes de información o presupuesto (spec 003, diseno.md §2, FR-001 a FR-012).
+ *
+ * Funciona sin JavaScript: es un `<form method="post" action="/api/solicitud">` normal y la Function
+ * responde con una redirección a la página de agradecimiento o de error (D15). Con JavaScript,
+ * `src/scripts/solicitudes-cliente.ts` le pone `novalidate`, muestra solo los campos del tipo elegido,
+ * preselecciona `?tipus=` y `?activitat=`, valida en línea y envía en JSON.
+ *
+ * Ningún texto está escrito aquí: los de interfaz salen de `textos-solicitudes.ts`, los nombres de tipos y
+ * actividades de `src/lib/solicitudes/catalogo.ts` y el recuadro y la casilla legales del JSON generado de
+ * `docs/legal/capas-formularios.md` (apartado 1, `capa-solicitudes`).
+ *
+ * ── Lo que usa el script (ids y atributos `data-*`) ──
+ *
+ * - `form#solicitud-formulario[data-formulario-solicitud]` con `data-idioma="ca|es"`.
+ * - `#solicitud-errores`: `ResumenErrores` (`[data-titulo-resumen]`, `[data-lista-errores]`).
+ * - Radios del tipo: `name="tipo"`, ids `#solicitud-tipo-1` a `-5`.
+ * - `#solicitud-grupo[data-tramo-grupo]`: el tramo «Sobre el grup»; `[data-ayuda-sin-js]`, su ayuda sin script.
+ * - `[data-campo-extra="entidad|personas|edades|fecha"]`: el contenedor de cada campo extra.
+ * - Cada campo `#solicitud-<campo>` con su error en `#solicitud-<campo>-error`.
+ * - `#solicitud-aviso[data-aviso-envio]` (oculto): fallo de red con JavaScript; texto en `[data-texto-aviso]`.
+ * - `[data-boton-enviar]`: con `data-texto` y `data-texto-ocupado`.
+ */
+import textosLegalesGenerados from '../../content/legal/textos-legales.generated.json';
+import { ACTIVIDADES, LIMITES, TIPOS } from '../../lib/solicitudes/catalogo.ts';
+import { leerTextosLegales } from '../../lib/inscripciones/textos-legales.ts';
+import AvisoFormulario from '../inscripciones/AvisoFormulario.astro';
+import BotonEnviar from '../inscripciones/BotonEnviar.astro';
+import CampoTexto from '../inscripciones/CampoTexto.astro';
+import CasillaLegal from '../inscripciones/CasillaLegal.astro';
+import GrupoOpciones from '../inscripciones/GrupoOpciones.astro';
+import RecuadroInformativo from '../inscripciones/RecuadroInformativo.astro';
+import ResumenErrores from '../inscripciones/ResumenErrores.astro';
+import TramoFormulario from '../inscripciones/TramoFormulario.astro';
+import '../inscripciones/formulario.css';
+import type { Idioma } from '../textos-navegacion';
+import CampoArea from './CampoArea.astro';
+import CampoLista from './CampoLista.astro';
+import { textosSolicitudes } from './textos-solicitudes';
+
+interface Props {
+	lang: Idioma;
+}
+
+const { lang } = Astro.props;
+const textos = textosSolicitudes[lang];
+const capa = leerTextosLegales(textosLegalesGenerados).capas['capa-solicitudes'];
+if (capa === undefined || capa.casilla === undefined) {
+	throw new Error('Falta el recuadro «capa-solicitudes» (con su casilla) en los textos legales generados. Ejecuta «npm run generar:legal».');
+}
+
+const id = 'solicitud';
+const tipos = TIPOS.map((tipo) => ({ valor: tipo.id, etiqueta: tipo.nombre[lang] }));
+const actividades = ACTIVIDADES.map((actividad) => ({ valor: actividad.id, etiqueta: actividad.nombre[lang] }));
+---
+
+<form
+	class="formulario-solicitud"
+	id={`${id}-formulario`}
+	method="post"
+	action="/api/solicitud"
+	data-formulario-solicitud
+	data-idioma={lang}
+>
+	<ResumenErrores id={`${id}-errores`} titulo={textos.resumenTitulo} />
+
+	<p class="nota">{textos.obligatoriosTodos}</p>
+
+	<GrupoOpciones id={`${id}-tipo`} name="tipo" etiqueta={textos.etiquetaTipo} opciones={tipos} requerido />
+
+	<TramoFormulario id={`${id}-contacto`} titulo={textos.tramoContacto}>
+		<CampoTexto
+			id={`${id}-nombre`}
+			name="nombre"
+			etiqueta={textos.etiquetaNombre}
+			autocomplete="name"
+			autocapitalize="words"
+			maxlength={LIMITES.nombre}
+			requerido
+		/>
+		<CampoTexto
+			id={`${id}-correo`}
+			name="correo"
+			etiqueta={textos.etiquetaCorreo}
+			tipo="email"
+			autocomplete="email"
+			inputmode="email"
+			autocapitalize="off"
+			maxlength={LIMITES.correo}
+			requerido
+		/>
+		<CampoTexto
+			id={`${id}-telefono`}
+			name="telefono"
+			etiqueta={textos.etiquetaTelefono}
+			ayuda={textos.ayudaTelefono}
+			tipo="tel"
+			autocomplete="tel"
+			inputmode="tel"
+			corto
+		/>
+	</TramoFormulario>
+
+	<div data-tramo-grupo id={`${id}-grupo`}>
+		<TramoFormulario id={`${id}-grupo-tramo`} titulo={textos.tramoGrupo}>
+			<p class="campo-ayuda" data-ayuda-sin-js>{textos.ayudaTramoGrupoSinJs}</p>
+			<div data-campo-extra="entidad">
+				<CampoTexto
+					id={`${id}-entidad`}
+					name="entidad"
+					etiqueta={textos.etiquetaEntidad}
+					autocomplete="organization"
+					maxlength={LIMITES.entidad}
+					requerido
+				/>
+			</div>
+			<div data-campo-extra="personas">
+				<CampoTexto
+					id={`${id}-personas`}
+					name="personas"
+					etiqueta={textos.etiquetaPersonas}
+					inputmode="numeric"
+					autocomplete="off"
+					maxlength={4}
+					corto
+					requerido
+				/>
+			</div>
+			<div data-campo-extra="edades">
+				<CampoTexto
+					id={`${id}-edades`}
+					name="edades"
+					etiqueta={textos.etiquetaEdades}
+					ayuda={textos.ayudaEdades}
+					autocomplete="off"
+					maxlength={LIMITES.edades}
+				/>
+			</div>
+			<div data-campo-extra="fecha">
+				<CampoTexto
+					id={`${id}-fecha`}
+					name="fecha"
+					etiqueta={textos.etiquetaFecha}
+					ayuda={textos.ayudaFecha}
+					autocomplete="off"
+					maxlength={LIMITES.fecha}
+					requerido
+				/>
+			</div>
+		</TramoFormulario>
+	</div>
+
+	<TramoFormulario id={`${id}-peticion`} titulo={textos.tramoSolicitud}>
+		<CampoLista
+			id={`${id}-actividad`}
+			name="actividad"
+			etiqueta={textos.etiquetaActividad}
+			opcionVacia={textos.opcionActividadVacia}
+			opciones={actividades}
+		/>
+		<CampoArea
+			id={`${id}-mensaje`}
+			name="mensaje"
+			etiqueta={textos.etiquetaMensaje}
+			ayuda={textos.ayudaMensaje}
+			maxlength={LIMITES.mensaje}
+			requerido
+		/>
+	</TramoFormulario>
+
+	<RecuadroInformativo id={`${id}-capa`} texto={capa[lang].plantilla} borrador={capa[lang].borrador} textoNuevaPestana={textos.nuevaPestana} />
+
+	<div class="casilla-sola">
+		<p class="casillas-leyenda">{textos.casillaLeyenda}</p>
+		<CasillaLegal
+			id={`${id}-privacidad`}
+			name="privacidad"
+			codigo="privacidad"
+			titulo={textos.tramoPrivacidad}
+			texto={capa.casilla[lang]}
+			obligatoria={true}
+			textoObligatoria={textos.textoObligatoria}
+			borrador={capa[lang].borrador}
+			textoNuevaPestana={textos.nuevaPestana}
+		/>
+	</div>
+
+	<!-- Campo trampa (D8): fuera de la vista, del orden del teclado y de los lectores de pantalla. Una persona no lo rellena. -->
+	<div class="trampa" aria-hidden="true">
+		<label for={`${id}-sitio-web`}>{textos.etiquetaTrampa}</label>
+		<input id={`${id}-sitio-web`} type="text" name="sitio_web" tabindex="-1" autocomplete="off" />
+	</div>
+	<input type="hidden" name="idioma" value={lang} />
+
+	<div class="envio">
+		<p class="plazo">{textos.plazo}</p>
+		<div role="status" data-zona-aviso>
+			<div data-aviso-envio hidden id={`${id}-aviso`}>
+				<AvisoFormulario tipo="error">
+					<p data-texto-aviso></p>
+				</AvisoFormulario>
+			</div>
+		</div>
+		<BotonEnviar id={`${id}-enviar`} texto={textos.enviar} textoOcupado={textos.enviando} />
+	</div>
+</form>
+
+<script>
+	import '../../scripts/solicitudes-cliente';
+</script>
+
+<style>
+	.formulario-solicitud {
+		display: flex;
+		flex-direction: column;
+		gap: var(--espacio-6);
+	}
+
+	.nota {
+		margin: 0;
+		font-size: 1rem;
+		line-height: 1.45;
+	}
+
+	/* Cinco tipos en vertical (diseno.md §2): se leen de un vistazo y las etiquetas largas no se parten a media fila. */
+	.formulario-solicitud :global(.grupo-opciones .opciones) {
+		flex-direction: column;
+	}
+
+	/* Personas: un número de hasta cuatro cifras, el campo no necesita más. */
+	[data-campo-extra='personas'] :global(.campo-entrada) {
+		max-width: 8rem;
+	}
+
+	.casilla-sola {
+		display: flex;
+		flex-direction: column;
+		gap: var(--espacio-2);
+	}
+
+	.envio {
+		display: flex;
+		flex-direction: column;
+		gap: var(--espacio-3);
+	}
+
+	.plazo {
+		margin: 0;
+		font-weight: 600;
+	}
+
+	/* Fuera de la pantalla y sin ocupar sitio; `display: none` lo delataría ante algunos robots. */
+	.trampa {
+		position: absolute;
+		left: -10000px;
+		width: 1px;
+		height: 1px;
+		overflow: hidden;
+	}
+
+	/* Lo que el script oculta según el tipo. */
+	[data-tramo-grupo][hidden],
+	[data-campo-extra][hidden],
+	[data-ayuda-sin-js][hidden] {
+		display: none;
+	}
+</style>

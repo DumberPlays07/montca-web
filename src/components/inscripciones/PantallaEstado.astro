@@ -81,7 +81,8 @@ const hayAccion = Astro.slots.has('accion');
 
 	.pantalla-titulo {
 		margin: 0;
-		font-size: 1.75rem;
+		/* Headline de DESIGN.md: la pantalla sustituye a un formulario, no es la portada de una sección. */
+		font-size: clamp(1.5rem, 1.25rem + 1vw, 2rem);
 		line-height: 1.15;
 		/* Una palabra larga («inscripcions») solo se parte si no cabe entera; el tamaño de la letra no cambia. */
 		overflow-wrap: anywhere;

@@ -855,6 +855,11 @@ function limpiarErrores(formulario: ParentNode): void {
 	}
 }
 
+/** Si ya no se pueden crear equipos: cerradas en la base (a mano o por fecha) o pasado su cierre efectivo. */
+export function inscripcionesCerradas(estado: { inscripcionesAbiertas: boolean; cierreEfectivo: string }, ahora: Date): boolean {
+	return !estado.inscripcionesAbiertas || ahora.getTime() > Date.parse(estado.cierreEfectivo);
+}
+
 /**
  * Conecta la página «crear equipo»: paso de la fecha, las dos variantes, el envío a `POST /api/equipos`,
  * los errores por campo y las pantallas de estado. Todo el texto sale del HTML (lo dejó el build en el
@@ -890,13 +895,7 @@ export function iniciarCrearEquipo(pagina: HTMLElement, opciones: OpcionesCrearE
 
 	let categoriaActual: VarianteCrearEquipo | null = null;
 	let fechaActual = '';
-
-	// La explicación y la pantalla de cerradas nombran el cierre: el de la vista pública, no el del build (FR-080).
-	void opciones.plazas.obtenerPlazas(pagina.dataset.torneo ?? '').then((resultado) => {
-		if (resultado.tipo === 'ok') {
-			pintarFrasesDeCierre(pagina, resultado.estado.cierreEfectivo);
-		}
-	});
+	let cierreEnLaBase: string | null = null;
 
 	function nombreDeCategoria(variante: VarianteCrearEquipo): string {
 		return variantes.get(variante)?.dataset.nombreCategoria ?? variante;
@@ -1039,6 +1038,37 @@ export function iniciarCrearEquipo(pagina: HTMLElement, opciones: OpcionesCrearE
 		raiz.querySelector<HTMLElement>('#crear-fecha-dia')?.focus();
 	});
 
+	/**
+	 * La pantalla de cerradas solo dice «se cerraron el…» si ese día ya ha pasado. Cerradas a mano, la base conserva
+	 * la fecha prevista, que todavía es futura; y sin respuesta de la vista no se sabe cuál es: se dice sin fecha.
+	 */
+	function mostrarCerradas(): void {
+		const pantalla = raiz!.querySelector<HTMLElement>('#crear-pantalla-cerradas');
+		const frase = pantalla?.querySelector('[data-frase-sin-fecha]');
+		if (frase && (cierreEnLaBase === null || ahora().getTime() <= Date.parse(cierreEnLaBase))) {
+			frase.textContent = frase.getAttribute('data-frase-sin-fecha');
+		}
+		mostrarPantalla(pantalla);
+	}
+
+	/**
+	 * Lo que dice la vista pública al cargar. La explicación y la pantalla de cerradas nombran su cierre, no el del
+	 * build (FR-080), y si ya están cerradas se dice antes de rellenar nada (diseno.md S1). Si no responde, la página
+	 * se queda con lo del build y lo dirá el servidor.
+	 */
+	async function aplicarVistaPublica(): Promise<void> {
+		const resultado = await opciones.plazas.obtenerPlazas(pagina.dataset.torneo ?? '');
+		if (resultado.tipo !== 'ok') {
+			return;
+		}
+		pintarFrasesDeCierre(pagina, resultado.estado.cierreEfectivo);
+		cierreEnLaBase = resultado.estado.cierreEfectivo;
+		if (inscripcionesCerradas(resultado.estado, ahora())) {
+			mostrarCerradas();
+		}
+	}
+	void aplicarVistaPublica();
+
 	function pintarErrores(variante: VarianteCrearEquipo, formulario: HTMLFormElement, campos: Record<string, string>): void {
 		const errores = erroresDeCamposCrearEquipo(lang, variante, campos).filter((error) => error.campo !== 'crear-fecha-dia');
 		for (const error of errores) {
@@ -1096,7 +1126,7 @@ export function iniciarCrearEquipo(pagina: HTMLElement, opciones: OpcionesCrearE
 		}
 		switch (respuesta.error) {
 			case 'inscripciones_cerradas':
-				mostrarPantalla(raiz!.querySelector<HTMLElement>('#crear-pantalla-cerradas'));
+				mostrarCerradas();
 				return;
 			case 'categoria_completa':
 				mostrarCategoriaCompleta(variante);

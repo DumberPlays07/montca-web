@@ -9,7 +9,7 @@
  */
 import { getCollection } from 'astro:content';
 import { eventoParaFranja } from '../../lib/eventos/franja';
-import { cierreEfectivo } from '../../lib/eventos/estado';
+import { cierreEfectivo, ultimaJornada } from '../../lib/eventos/estado';
 import { diaMes } from '../../lib/eventos/fechas';
 import Icono from '../Icono.astro';
 import DatosPruebaPlazas from './DatosPruebaPlazas.astro';
@@ -36,6 +36,7 @@ const evento = eventoParaFranja(eventos, new Date());
 			data-apertura={evento.inscripcion.apertura}
 			data-cierre={cierreEfectivo(evento.inscripcion)}
 			data-cerrada-a-mano={String(evento.inscripcion.cerradaAMano)}
+			data-fin={ultimaJornada(evento)}
 		>
 			<span class="interior">
 				<span class="textos">

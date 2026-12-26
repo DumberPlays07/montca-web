@@ -28,6 +28,7 @@ const textoPorEstado: Record<EstadoInscripcion, string> = {
 	obertes: rellenar(t(lang, 'estadoObertes'), { fecha: diaMes(cierre) }),
 	completes: t(lang, 'estadoCompletes'),
 	tancades: t(lang, 'estadoTancades'),
+	finalitzat: t(lang, 'estadoFinalitzat'),
 };
 ---
 
@@ -39,6 +40,7 @@ const textoPorEstado: Record<EstadoInscripcion, string> = {
 	data-texto-obertes={textoPorEstado.obertes}
 	data-texto-completes={textoPorEstado.completes}
 	data-texto-tancades={textoPorEstado.tancades}
+	data-texto-finalitzat={textoPorEstado.finalitzat}
 	data-plantilla-obertes={t(lang, 'estadoObertes')}
 >
 	<span class="pintura" aria-hidden="true"></span>

@@ -23,6 +23,7 @@ const ESTADO_POR_ERROR: Readonly<Record<string, number>> = {
 	reenvio_demasiado_pronto: 429,
 	salud_sin_consentimiento: 400,
 	casilla_obligatoria: 400,
+	cuerpo_no_valido: 400,
 	no_disponible: 503,
 	// Sesión del panel de webmaster (api-admin.md «Sesión»).
 	credenciales: 401,
@@ -91,18 +92,15 @@ function cuerpoRechazado(error: string): ResultadoCuerpo {
 }
 
 /**
- * Lee el cuerpo como un objeto JSON de 32 KB como máximo. Cuenta los bytes mientras lee, así que
- * una cabecera `Content-Length` falsa no deja pasar un cuerpo mayor.
+ * Lee el cuerpo como texto UTF-8 de 32 KB como máximo, o `null` si es mayor. Cuenta los bytes mientras
+ * lee, así que una cabecera `Content-Length` falsa no deja pasar un cuerpo mayor. La usan
+ * `leerCuerpoJson` y el formulario de solicitudes (spec 003), que también recibe formularios normales.
  */
-export async function leerCuerpoJson(peticion: Request, opciones: OpcionesCuerpo = {}): Promise<ResultadoCuerpo> {
-	if (opciones.exigirJson && !(peticion.headers.get('content-type') ?? '').toLowerCase().startsWith('application/json')) {
-		return cuerpoRechazado('cuerpo_no_valido');
-	}
+export async function leerTextoLimitado(peticion: Request): Promise<string | null> {
 	const declarado = Number(peticion.headers.get('content-length'));
 	if (Number.isFinite(declarado) && declarado > LIMITE_CUERPO_BYTES) {
-		return cuerpoRechazado('cuerpo_demasiado_grande');
+		return null;
 	}
-
 	const trozos: Uint8Array[] = [];
 	let total = 0;
 	if (peticion.body !== null) {
@@ -115,15 +113,29 @@ export async function leerCuerpoJson(peticion: Request, opciones: OpcionesCuerpo
 			total += value.byteLength;
 			if (total > LIMITE_CUERPO_BYTES) {
 				await lector.cancel();
-				return cuerpoRechazado('cuerpo_demasiado_grande');
+				return null;
 			}
 			trozos.push(value);
 		}
 	}
+	return Buffer.concat(trozos).toString('utf8');
+}
+
+/**
+ * Lee el cuerpo como un objeto JSON de 32 KB como máximo (`leerTextoLimitado`).
+ */
+export async function leerCuerpoJson(peticion: Request, opciones: OpcionesCuerpo = {}): Promise<ResultadoCuerpo> {
+	if (opciones.exigirJson && !(peticion.headers.get('content-type') ?? '').toLowerCase().startsWith('application/json')) {
+		return cuerpoRechazado('cuerpo_no_valido');
+	}
+	const texto = await leerTextoLimitado(peticion);
+	if (texto === null) {
+		return cuerpoRechazado('cuerpo_demasiado_grande');
+	}
 
 	let valor: unknown;
 	try {
-		valor = JSON.parse(Buffer.concat(trozos).toString('utf8'));
+		valor = JSON.parse(texto);
 	} catch {
 		// JSON roto o cuerpo vacío: es una petición mal hecha, no un fallo del servidor.
 		return cuerpoRechazado('cuerpo_no_valido');
