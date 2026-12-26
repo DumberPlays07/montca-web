@@ -17,7 +17,7 @@ Antes de empezar:
 
 1. Abre [sheets.new](https://sheets.new) con la cuenta de Montca.
 2. Arriba a la izquierda, cambia «Hoja de cálculo sin título» por **`Montca · Sol·licituds`**.
-3. **Archivo → Configuración**: zona horaria **(GMT+01:00) Madrid** e idioma **España**. Guardar.
+3. **Archivo → Configuración**: zona horaria **(GMT+01:00) Madrid** e idioma **España**. Guardar. (Las fórmulas del script funcionan con cualquier configuración regional; esta es para que las fechas y los números salgan como aquí.)
 
 **Qué ves:** un Sheet vacío con ese nombre.
 
@@ -47,6 +47,8 @@ Antes de empezar:
 - **Resum**, con los recuentos a cero.
 
 En **Datos → Vistas de filtro** salen cinco vistas («Per estat: nova», «Per tipus: escoles»…). Si no salen, el servicio Sheets no está activo: revisa el paso 2.4.
+
+**Si se para con un error de fórmula** (en los colores o en las vistas) o en «Resum» sale `#ERROR!`, el `Codigo` pegado es anterior al 26/12/2026: separaba los argumentos con comas, y en una hoja en España van con `;`. Pega la versión actual de `Codigo.js` y vuelve a lanzar `prepararHoja`.
 
 `prepararHoja` se puede volver a lanzar cuando quieras (por ejemplo, después de poner `RESPONSABLES`): no borra filas ni duplica nada.
 
@@ -149,7 +151,7 @@ Si algo falla, mira:
 
 ## Cambiar el script más adelante
 
-1. Pega la versión nueva del archivo que cambie, en el editor, y guarda.
+1. Pega la versión nueva del archivo que cambie, en el editor, y guarda. Si cambia `prepararHoja`, lánzala otra vez.
 2. **Implementar → Gestionar implementaciones** → lápiz de la implementación activa → Versión: **Nueva versión** → **Implementar**.
 
 La URL no cambia, así que no hay que tocar Netlify. (Si haces «Nueva implementación» en vez de editar la existente, sale otra URL y habría que cambiarla en Netlify.)

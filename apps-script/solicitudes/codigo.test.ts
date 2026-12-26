@@ -67,7 +67,24 @@ function crearHoja(nombre: string, id: number) {
 	return hoja;
 }
 
-function cargar(propiedades: Record<string, string>, opciones: { cuota?: number; mailFalla?: boolean } = {}) {
+/**
+ * Lo que hace Google con una hoja en España: la coma es el decimal, así que como separador rompe la fórmula. Las comas
+ * de dentro de un texto entre comillas o del nombre de una pestaña no cuentan.
+ */
+function exigirFormulaValida(formula: string) {
+	const sinTextos = formula.replace(/"[^"]*"|'[^']*'/g, '');
+	if (/[,{}\\]|\d\.\d/.test(sinTextos)) {
+		throw new Error(`La fórmula depende de la configuración regional: ${formula}`);
+	}
+}
+
+function cargar(propiedades: Record<string, string>, opciones: { cuota?: number; mailFalla?: boolean; conSheets?: boolean } = {}) {
+	const formulas: string[] = [];
+	const vistas: Array<{ title: string }> = [];
+	const leerFormula = (formula: string) => {
+		exigirFormulaValida(formula);
+		formulas.push(formula);
+	};
 	const correos: Array<Record<string, string>> = [];
 	const cache = new Map<string, string>();
 	const solicitudes = crearHoja('Sol·licituds', 11);
@@ -75,13 +92,33 @@ function cargar(propiedades: Record<string, string>, opciones: { cuota?: number;
 	const hojas: Record<string, ReturnType<typeof crearHoja>> = { 'Sol·licituds': solicitudes };
 	const constructorRegla = () => {
 		const c: Record<string, unknown> = {};
-		for (const m of ['whenFormulaSatisfied', 'setBackground', 'setRanges', 'setFontColor', 'requireValueInList', 'setAllowInvalid']) {
+		for (const m of ['setBackground', 'setRanges', 'setFontColor', 'requireValueInList', 'setAllowInvalid']) {
 			c[m] = () => c;
 		}
+		c.whenFormulaSatisfied = (formula: string) => {
+			leerFormula(formula);
+			return c;
+		};
 		c.build = () => ({});
 		return c;
 	};
+	const servicioSheets = {
+		Spreadsheets: {
+			get: () => ({ sheets: [{ properties: { sheetId: 11 }, filterViews: vistas }] }),
+			batchUpdate: ({ requests }: { requests: any[] }) => {
+				for (const { addFilterView } of requests) {
+					for (const { filterCriteria } of addFilterView.filter.filterSpecs) {
+						if (filterCriteria.condition.type === 'CUSTOM_FORMULA') {
+							leerFormula(filterCriteria.condition.values[0].userEnteredValue);
+						}
+					}
+					vistas.push(addFilterView.filter);
+				}
+			},
+		},
+	};
 	const google = {
+		...(opciones.conSheets ? { Sheets: servicioSheets } : {}),
 		console: { error: () => {}, warn: () => {}, log: () => {} },
 		PropertiesService: { getScriptProperties: () => ({ getProperty: (nombre: string) => propiedades[nombre] ?? null }) },
 		CacheService: { getScriptCache: () => ({ get: (clave: string) => cache.get(clave) ?? null, put: (clave: string, valor: string) => cache.set(clave, valor) }) },
@@ -112,7 +149,7 @@ function cargar(propiedades: Record<string, string>, opciones: { cuota?: number;
 		// Codigo.js primero, a propósito: Apps Script no garantiza el orden de carga.
 		runInContext(readFileSync(join(CARPETA, archivo), 'utf8'), contexto, { filename: archivo });
 	}
-	return { contexto: contexto as Record<string, (...argumentos: unknown[]) => unknown>, correos, solicitudes, hojas };
+	return { contexto: contexto as Record<string, (...argumentos: unknown[]) => unknown>, correos, solicitudes, hojas, formulas, vistas };
 }
 
 const SOLICITUD = {
@@ -259,7 +296,32 @@ describe('revisarPlazos y prepararHoja', () => {
 		assert.equal(solicitudes.reglas.length, 6);
 		const resum = hojas.Resum.filas;
 		assert.equal(resum[0][0], 'Per estat');
-		assert.match(String(resum[1][1]), /^=COUNTIF\('Sol·licituds'!N:N,"nova"\)$/);
+		assert.match(String(resum[1][1]), /^=COUNTIF\('Sol·licituds'!N:N;"nova"\)$/);
 		assert.match(String(resum.at(-1)![1]), /COUNTIFS/);
+	});
+
+	it('prepararHoja escribe todas las fórmulas con «;»: colores, vistas de filtro y Resum', () => {
+		const { contexto, hojas, formulas, vistas } = cargar({ SECRETO }, { conSheets: true });
+		contexto.prepararHoja();
+		assert.equal(vistas.length, 5);
+		assert.equal(formulas.length, 9, 'seis colores y tres vistas por tipo');
+		assert.ok(formulas.includes('=AND($N2="tancada";$Q2<>"";$Q2<=EDATE(TODAY();-12))'));
+		assert.equal(formulas.filter((formula) => /^=OR\(\$B2="[^"]+";\$B2="[^"]+"\)$/.test(formula)).length, 2);
+		const delResum = hojas.Resum.filas.map((fila) => String(fila[1])).filter((valor) => valor.startsWith('='));
+		assert.ok(delResum.length >= 7);
+		delResum.forEach(exigirFormulaValida);
+	});
+
+	it('prepararHoja lanzada otra vez no duplica las vistas de filtro', () => {
+		const { contexto, vistas } = cargar({ SECRETO }, { conSheets: true });
+		contexto.prepararHoja();
+		contexto.prepararHoja();
+		assert.equal(vistas.length, 5);
+	});
+
+	it('la hoja falsa rechaza la coma como separador, pero no dentro de un texto', () => {
+		assert.throws(() => exigirFormulaValida('=COUNTIF(N:N,"nova")'));
+		assert.throws(() => exigirFormulaValida('=OR($B2="a",$B2="b")'));
+		assert.doesNotThrow(() => exigirFormulaValida('=COUNTIF(N:N;"una, dos")'));
 	});
 });

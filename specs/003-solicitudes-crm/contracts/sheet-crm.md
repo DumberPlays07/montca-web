@@ -2,6 +2,8 @@
 
 Lo crea `prepararHoja()` (FR-039). Lanzarla otra vez no borra filas ni duplica nada.
 
+**Fórmulas**: los argumentos se separan siempre con `;`. Google lee según la configuración regional de la hoja las tres vías que usa el script (`setValues` en las celdas, `whenFormulaSatisfied` en los colores y `CUSTOM_FORMULA` del servicio Sheets en las vistas): con España, la coma falla. El `;` vale en todas. Sin decimales ni matrices `{…}`, que sí cambian de una a otra.
+
 ## Pestaña `Sol·licituds`
 
 - Columnas A–R de [data-model.md §4](../data-model.md#4-fila-del-crm-pestaña-sollicituds), cabecera en negrita y primera fila fija.
